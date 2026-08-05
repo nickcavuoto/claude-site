@@ -1,0 +1,12 @@
+# Source archive — 145MB, exceeds GitHub's 100MB file limit
+*.zip
+
+# Raw source photos, not referenced by the site (98MB)
+uploads/
+
+# Netlify
+.netlify/
+
+# OS cruft
+.DS_Store
+.thumbnail
