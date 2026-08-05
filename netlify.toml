@@ -12,7 +12,9 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/*.html"
+  # "/*.html" only matches literal .html URLs, so clean URLs like "/" and
+  # "/about/" — which is what visitors actually hit — got no security headers.
+  for = "/*"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
