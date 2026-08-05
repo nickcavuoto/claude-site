@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon-512.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0A121C">
+<title>Start an Executive Conversation | Nick Cavuoto</title>
+<meta name="description" content="Bring the initiative that cannot remain another discussion. Start an executive conversation with Nick Cavuoto.">
+<link rel="canonical" href="https://nickcavuoto.com/fractional-executive-inquiry/">
+<meta name="robots" content="noindex,follow">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:'PP Neue Montreal';src:url('../assets/fonts/ppneuemontreal-thin.otf') format('opentype');font-weight:100 300;font-style:normal;font-display:swap;}
+  @font-face{font-family:'PP Neue Montreal';src:url('../assets/fonts/ppneuemontreal-book.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+  @font-face{font-family:'PP Neue Montreal';src:url('../assets/fonts/ppneuemontreal-medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:#0A121C;-webkit-font-smoothing:antialiased;}
+  input,textarea,select,button{font-family:inherit;}
+  a{color:#EAEEF5;}
+  a:hover{color:#1F8A5B;}
+  input::placeholder,textarea::placeholder{color:#7A8492;}
+  .fe-field{border:1px solid rgba(234,238,245,0.24); background:transparent; border-radius:8px; padding:13px 15px; font-size:14.5px; color:#EAEEF5; width:100%;}
+  .fe-label{font-size:12px; letter-spacing:0.04em; color:#8B95A3; margin-bottom:7px; display:block;}
+  select.fe-field{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238B95A3'/></svg>"); background-repeat:no-repeat; background-position:right 15px center;}
+  input[type=radio],input[type=checkbox]{accent-color:#1F8A5B;}
+</style>
+</helmet>
+<div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh;">
+  <header style="padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px); display:flex; align-items:center; justify-content:space-between;">
+    <a href="/" style="text-decoration:none; color:#EAEEF5; font-family:'Anton',sans-serif; font-size:clamp(16px,1.4vw,19px); letter-spacing:0.02em;">NICK CAVUOTO</a>
+    <a href="/fractional-executive/" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600;" style-hover="color:#8B95A3;">About Fractional Executive</a>
+  </header>
+
+  <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,64px) clamp(20px,3vw,32px);">
+    <div style="max-width:700px; margin:0 auto;">
+      <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Start an Executive Conversation</div>
+      <h1 style="margin:16px 0 0; font-size:clamp(26px,3.4vw,40px); line-height:1.16; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Bring the initiative that cannot remain another discussion.</h1>
+      <p style="margin:14px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">Please provide enough context for Nick&rsquo;s team to understand the company, sponsor, commercial objective, desired role, and current obstacle. Inquiries without a clear executive sponsor or meaningful initiative may be redirected.</p>
+    </div>
+  </section>
+
+  <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+    <section style="max-width:700px; margin:0 auto; padding:clamp(48px,7vw,80px) clamp(20px,5vw,64px); text-align:center;">
+      <span style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; border:1px solid rgba(234,238,245,0.28); font-size:22px; color:var(--accent,#1F8A5B);">&#10003;</span>
+      <h2 style="margin:22px 0 0; font-size:clamp(22px,2.8vw,30px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">Your executive inquiry has been received.</h2>
+      <p style="margin:16px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">Nick&rsquo;s team will review the company, sponsor, desired outcome, authority, timing, and likely scope. Qualified inquiries will be invited to an executive conversation focused on whether Nick is the right person to own the gap.</p>
+      <a href="/" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:15px 27px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+  <section style="max-width:700px; margin:0 auto; padding:0 clamp(20px,5vw,64px) clamp(70px,9vw,110px);">
+    <form name="fractional-executive-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit="{{ submit }}" style="display:flex; flex-direction:column; gap:36px;">
+      <input type="hidden" name="form-name" value="fractional-executive-inquiry">
+      <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabIndex="-1" autoComplete="off"></label></p>
+
+      <div>
+        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">You &amp; the company</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
+          <div><label class="fe-label">Name</label><input class="fe-field" type="text" name="name" required></div>
+          <div><label class="fe-label">Title</label><input class="fe-field" type="text" name="title"></div>
+          <div><label class="fe-label">Company</label><input class="fe-field" type="text" name="company" required></div>
+          <div><label class="fe-label">Email</label><input class="fe-field" type="email" name="email" required></div>
+          <div><label class="fe-label">Phone</label><input class="fe-field" type="tel" name="phone"></div>
+          <div><label class="fe-label">Website</label><input class="fe-field" type="url" name="website"></div>
+          <div><label class="fe-label">Company location</label><input class="fe-field" type="text" name="location"></div>
+          <div><label class="fe-label">Approximate annual revenue</label>
+            <select class="fe-field" name="revenue"><option>Under $10M</option><option>$10M&ndash;$25M</option><option>$25M&ndash;$50M</option><option>$50M&ndash;$100M</option><option>$100M+</option></select>
+          </div>
+          <div><label class="fe-label">Approximate number of employees</label><input class="fe-field" type="text" name="employees"></div>
+          <div>
+            <label class="fe-label">Ownership structure</label>
+            <select class="fe-field" name="ownership"><option>Privately held</option><option>Owner-led</option><option>Private-equity backed</option><option>Family-owned</option><option>Public company</option><option>Other</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The opportunity</div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div><label class="fe-label">What outcome does the company need?</label><textarea class="fe-field" name="outcome_needed" rows="2" required></textarea></div>
+          <div><label class="fe-label">Why is that outcome not happening now?</label><textarea class="fe-field" name="why_not_now" rows="2"></textarea></div>
+          <div>
+            <div class="fe-label">Which functions are involved?</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_revenue"> Revenue</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_marketing"> Marketing</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_sales"> Sales</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_ai"> AI / technology</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_ops"> Operations</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_leadership"> Leadership</label>
+            </div>
+          </div>
+          <div>
+            <label class="fe-label">What kind of role are you considering?</label>
+            <select class="fe-field" name="role_type"><option>Fractional CMO</option><option>Fractional revenue executive</option><option>AI implementation lead</option><option>Strategic initiative owner</option><option>Executive bridge during a search</option><option>Unsure</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">Scope &amp; readiness</div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div><label class="fe-label">Who is the executive sponsor?</label><input class="fe-field" type="text" name="sponsor"></div>
+          <div><label class="fe-label">What authority would the role hold?</label><textarea class="fe-field" name="authority" rows="2"></textarea></div>
+          <div><label class="fe-label">What internal team and resources are available?</label><textarea class="fe-field" name="internal_resources" rows="2"></textarea></div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
+            <div><label class="fe-label">Desired start date</label><input class="fe-field" type="text" name="start_date"></div>
+            <div><label class="fe-label">Expected engagement length</label><input class="fe-field" type="text" name="length"></div>
+            <div><label class="fe-label">Budget range (optional)</label><input class="fe-field" type="text" name="budget"></div>
+          </div>
+          <div><label class="fe-label">What would success look like in measurable terms?</label><textarea class="fe-field" name="success_definition" rows="2"></textarea></div>
+          <div><label class="fe-label">What happens if the initiative remains unresolved?</label><textarea class="fe-field" name="cost_of_delay" rows="2"></textarea></div>
+          <div><label class="fe-label">How did you hear about Nick?</label><input class="fe-field" type="text" name="how_heard"></div>
+          <div><label class="fe-label">Additional context</label><textarea class="fe-field" name="additional_context" rows="2"></textarea></div>
+        </div>
+      </div>
+
+      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Submit Inquiry</button>
+    </form>
+  </section>
+  </sc-if>
+
+  <section style="border-top:1px solid rgba(234,238,245,0.14); padding:24px clamp(20px,5vw,64px); text-align:center; font-size:11.5px; color:#7A8492;">&copy; 2026 CavuotoX, Inc., <a href="/" style="color:#7A8492;">Nick Cavuoto</a></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#2F6BFF&quot;],&quot;section&quot;:&quot;Style&quot;}}">
+class Component extends DCLogic {
+  state = { sent: false };
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#1F8A5B',
+      sent: this.state.sent,
+      notSent: !this.state.sent,
+      submit: (e) => { e.preventDefault(); const fd = new FormData(e.target); fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(fd).toString() }).catch(()=>{}); this.setState({ sent: true }); window.scrollTo(0,0); },
+    };
+  }
+}
+</script>
+</body>
+</html>
