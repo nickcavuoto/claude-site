@@ -34,6 +34,11 @@
   select.sp-field{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238B95A3'/></svg>"); background-repeat:no-repeat; background-position:right 15px center;}
   input[type=radio],input[type=checkbox]{accent-color:#1F8A5B;}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="../motion.js"></script>
 </helmet>
 <div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh;">
   <header style="padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px); display:flex; align-items:center; justify-content:space-between;">
@@ -44,7 +49,7 @@
   <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,64px) clamp(20px,3vw,32px);">
     <div style="max-width:700px; margin:0 auto;">
       <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Bring Nick to Your Event</div>
-      <h1 style="margin:16px 0 0; font-size:clamp(26px,3.4vw,40px); line-height:1.16; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Tell us about the event, the audience, and the outcome you want.</h1>
+      <h1 data-split style="margin:16px 0 0; font-size:clamp(26px,3.4vw,40px); line-height:1.16; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Tell us about the event, the audience, and the outcome you want.</h1>
       <p style="margin:14px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">Nick&rsquo;s team will review availability and whether the event is aligned with his topics and audience, then respond with next steps.</p>
     </div>
   </section>
@@ -54,7 +59,7 @@
       <span style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; border:1px solid rgba(234,238,245,0.28); font-size:22px; color:var(--accent,#1F8A5B);">&#10003;</span>
       <h2 style="margin:22px 0 0; font-size:clamp(22px,2.8vw,30px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">Thank you for considering Nick.</h2>
       <p style="margin:16px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">The team will review the event, audience, timing, format, budget, and desired outcome. Qualified inquiries will receive availability and next steps.</p>
-      <a href="/" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:15px 27px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
+      <a href="/" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:15px 27px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
     </section>
   </sc-if>
 
@@ -106,7 +111,7 @@
         </div>
       </div>
 
-      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Submit Speaking Inquiry</button>
+      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Submit Speaking Inquiry</button>
     </form>
   </section>
   </sc-if>

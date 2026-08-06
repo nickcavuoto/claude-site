@@ -64,10 +64,19 @@
   .nc-scroll::-webkit-scrollbar{display:none;}
   @keyframes ncReel{from{transform:translateY(0)}to{transform:translateY(-50%)}}
   @media (prefers-reduced-motion: reduce){ *{animation:none !important;} }
+  html.lenis,html.lenis body{height:auto;}
+  .lenis.lenis-smooth{scroll-behavior:auto !important;}
+  .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain;}
+  .lenis.lenis-stopped{overflow:hidden;}
 </style>
 <script>window.addEventListener('error',function(e){if(e&&e.message&&e.message.indexOf('ResizeObserver loop')>-1){e.stopImmediatePropagation();}});</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="../motion.js"></script>
 </helmet>
-<div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; overflow-x:hidden; position:relative;">
+<div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; position:relative;">
 
   <!-- LOADER -->
   <div style="position:fixed; inset:0; z-index:220; background:#0A121C; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; opacity:{{ loaderOpacity }}; pointer-events:{{ loaderPointer }}; transition:opacity 1s cubic-bezier(.4,0,.1,1);">
@@ -83,9 +92,9 @@
         <button onClick="{{ toggleMenu }}" style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; color:#EAEEF5; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer;">Close <span style="font-size:15px;">&#10005;</span></button>
       </div>
       <nav style="margin-top:clamp(24px,4vw,48px); display:flex; flex-direction:column;">
-        <a href="/about/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">01</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">About</span></a>
+        <a href="/about/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">01</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">About</span></a>
         <div style="padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14);">
-          <a href="/work-with-nick/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; text-decoration:none; color:#EAEEF5; transition:color .3s;" style-hover="color:#8B95A3;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">02</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">Work With Nick</span></a>
+          <a href="/work-with-nick/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; text-decoration:none; color:#EAEEF5; transition:color .3s;" style-hover="color:#8B95A3;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">02</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Work With Nick</span></a>
           <div style="margin:14px 0 0 34px; display:flex; flex-direction:column; gap:9px;">
             <a href="/owners-bottleneck-score/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Owner&rsquo;s Bottleneck Score</a>
             <a href="/emergency-room/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Emergency Room</a>
@@ -95,10 +104,10 @@
             <a href="/results/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Results</a>
           </div>
         </div>
-        <a href="/speaking/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">03</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">Speaking</span></a>
-        <a href="/second-to-none/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">04</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">Second to None</span></a>
-        <a href="/insights/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">05</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">Insights</span></a>
-        <a href="/contact/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-size:12px; letter-spacing:0.1em; color:#7A8492;">06</span><span style="font-size:clamp(28px,4.6vw,52px); font-weight:500; letter-spacing:-0.02em; line-height:1;">Contact</span></a>
+        <a href="/speaking/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">03</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Speaking</span></a>
+        <a href="/second-to-none/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">04</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Second to None</span></a>
+        <a href="/insights/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">05</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Insights</span></a>
+        <a href="/contact/" onClick="{{ toggleMenu }}" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">06</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Contact</span></a>
       </nav>
     </div>
   </div>
@@ -108,7 +117,7 @@
     <div style="max-width:1440px; margin:0 auto; padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px); display:flex; align-items:center; justify-content:space-between;">
       <a href="/" style="text-decoration:none; color:#EAEEF5; font-family:'Anton',sans-serif; font-size:clamp(16px,1.4vw,19px); letter-spacing:0.02em;">NICK CAVUOTO</a>
       <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
-        <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; transition:color .3s;" style-hover="color:#8B95A3;">Book a call</a>
+        <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; transition:color .3s; padding:15px 0; display:inline-block;" style-hover="color:#8B95A3;">Book a call</a>
         <button onClick="{{ toggleMenu }}" aria-label="Menu" style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:5px; width:44px; height:44px; background:transparent; border:none; cursor:pointer; padding:0;">
           <span style="width:26px; height:1.5px; background:#EAEEF5; display:block;"></span>
           <span style="width:19px; height:1.5px; background:#EAEEF5; display:block;"></span>
@@ -123,9 +132,9 @@
     <div style="max-width:1440px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(28px,5vw,64px); align-items:end;">
       <div data-reveal>
         <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">About Nick</div>
-        <h1 style="margin:clamp(18px,2.6vw,28px) 0 0; font-size:clamp(32px,5.4vw,72px); line-height:1.06; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5; text-wrap:pretty;">I have never fit cleanly inside one title.</h1>
+        <h1 data-split style="margin:clamp(18px,2.6vw,28px) 0 0; font-size:clamp(32px,5.4vw,72px); line-height:1.06; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5; text-wrap:pretty;">I have never fit cleanly inside one title.</h1>
         <p style="margin:clamp(20px,2.6vw,30px) 0 0; font-size:clamp(15px,1.3vw,18px); line-height:1.65; color:#8B95A3; max-width:48ch;">I am an entrepreneur. An advisor. A fractional executive. A speaker. A host. A husband and father. A former pastor who still believes business is one of the most human things we will ever build. The titles explain the rooms I work in. They do not fully explain the work, which is seeing what other people miss, naming what other people avoid, and helping people move when the next step matters.</p>
-        <a href="/work-with-nick/" style="margin-top:clamp(24px,3vw,34px); display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; text-decoration:none;">Explore working with Nick</a>
+        <a href="/work-with-nick/" style="margin-top:clamp(24px,3vw,34px); display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; text-decoration:none;">Explore working with Nick</a>
       </div>
       <div data-reveal data-delay="100" style="border-radius:14px; overflow:hidden; aspect-ratio:4/5; max-width:420px; justify-self:end;">
         <img src="../assets/nick-about.jpg" alt="Nick Cavuoto" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(0.2);">
@@ -168,41 +177,72 @@
     </div>
   </section>
 
-  <!-- SEEING PEOPLE -->
-  <section data-screen-label="Seeing People" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <h2 data-reveal style="margin:0; font-size:clamp(24px,3vw,38px); line-height:1.18; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">I started by learning to see people.</h2>
-      <div data-reveal data-delay="90" style="margin-top:clamp(22px,2.6vw,30px); font-size:clamp(15px,1.25vw,18px); line-height:1.7; color:#8B95A3;">
-        <p style="margin:0 0 16px;">Before I understood business models, funnels, or organizational design, I learned to sit with people. To listen beyond the words. To recognize when someone was saying the acceptable thing instead of the true thing.</p>
-        <p style="margin:0 0 16px;">My early life in ministry shaped that part of me. It taught me that people are not spreadsheets. That decisions carry emotional, relational, and spiritual weight. That a person can be successful in public and deeply uncertain in private.</p>
-        <p style="margin:0;">I no longer work primarily as a pastor. But I never stopped believing that leadership is sacred work. People place their income, careers, families, confidence, and future inside the decisions leaders make. That deserves more than tactics. It deserves discernment.</p>
+  <!-- MY STORY, GSAP PINNED HORIZONTAL TIMELINE -->
+  <section id="nc-story-sec" data-screen-label="My Story" style="position:relative; height:340vh; background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
+    <div id="nc-story" style="position:sticky; top:0; height:100vh; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:clamp(76px,10vh,116px) clamp(20px,5vw,64px) 0;">
+        <div style="max-width:1440px; margin:0 auto; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">My story</div>
+      </div>
+      <div style="flex:1; display:flex; align-items:center; overflow:hidden;">
+        <div id="nc-track" style="display:flex; flex:0 0 300%; width:300%; will-change:transform;">
+          <div data-slide style="flex:0 0 33.3333%; padding:0 clamp(20px,5vw,64px); display:flex; align-items:center;">
+            <div style="max-width:1180px; margin:0 auto; width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:clamp(26px,4vw,60px); align-items:center;">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;"><span style="width:6px; height:6px; border-radius:50%; background:var(--accent,#1F8A5B); display:inline-block;"></span>Ministry</div>
+                <h2 style="margin:clamp(14px,2vw,22px) 0 0; font-size:clamp(23px,3.1vw,40px); line-height:1.14; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">I started by learning to see people.</h2>
+                <div style="margin-top:clamp(16px,2vw,24px); font-size:clamp(13.5px,1.05vw,16.5px); line-height:1.68; color:#8B95A3;"><p style="margin:0 0 13px;">Before I understood business models, funnels, or organizational design, I learned to sit with people. To listen beyond the words. To recognize when someone was saying the acceptable thing instead of the true thing.</p><p style="margin:0 0 13px;">My early life in ministry shaped that part of me. It taught me that people are not spreadsheets. That decisions carry emotional, relational, and spiritual weight.</p><p style="margin:0;">I no longer work primarily as a pastor. But I never stopped believing that leadership is sacred work. People place their income, careers, families, confidence, and future inside the decisions leaders make. That deserves more than tactics. It deserves discernment.</p></div>
+              </div>
+              <div style="border-radius:14px; overflow:hidden; aspect-ratio:4/5; max-height:54vh; margin:0 auto; width:100%;">
+                <img src="../assets/nick-about.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; will-change:transform;">
+              </div>
+            </div>
+          </div>
+          <div data-slide style="flex:0 0 33.3333%; padding:0 clamp(20px,5vw,64px); display:flex; align-items:center;">
+            <div style="max-width:1180px; margin:0 auto; width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:clamp(26px,4vw,60px); align-items:center;">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;"><span style="width:6px; height:6px; border-radius:50%; background:var(--accent,#1F8A5B); display:inline-block;"></span>Business</div>
+                <h2 style="margin:clamp(14px,2vw,22px) 0 0; font-size:clamp(23px,3.1vw,40px); line-height:1.14; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Business taught me to make the truth practical.</h2>
+                <div style="margin-top:clamp(16px,2vw,24px); font-size:clamp(13.5px,1.05vw,16.5px); line-height:1.68; color:#8B95A3;"><p style="margin:0 0 13px;">Caring is not enough if the company cannot perform. A beautiful vision does not make payroll. A brilliant strategy that nobody can execute is still a failed strategy.</p><p style="margin:0;">Business taught me to connect insight to revenue, profit, pricing, offers, sales, marketing, people, systems, deadlines, ownership, and evidence. That combination, the human truth and the commercial reality, is where I do my best work. I care about what the number says. I also care about what the number is doing to the person responsible for creating it.</p></div>
+              </div>
+              <div style="border-radius:14px; overflow:hidden; aspect-ratio:4/5; max-height:54vh; margin:0 auto; width:100%;">
+                <img src="../assets/nick-control.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; will-change:transform;">
+              </div>
+            </div>
+          </div>
+          <div data-slide style="flex:0 0 33.3333%; padding:0 clamp(20px,5vw,64px); display:flex; align-items:center;">
+            <div style="max-width:1180px; margin:0 auto; width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:clamp(26px,4vw,60px); align-items:center;">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;"><span style="width:6px; height:6px; border-radius:50%; background:var(--accent,#1F8A5B); display:inline-block;"></span>Systems</div>
+                <h2 style="margin:clamp(14px,2vw,22px) 0 0; font-size:clamp(23px,3.1vw,40px); line-height:1.14; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">I see businesses as living systems.</h2>
+                <div style="margin-top:clamp(16px,2vw,24px); font-size:clamp(13.5px,1.05vw,16.5px); line-height:1.68; color:#8B95A3;"><p style="margin:0 0 13px;">Sales sees a lead problem. Marketing sees a message problem. Operations sees a process problem. Leadership sees an accountability problem. The owner sees all of it, and often cannot tell which part deserves attention first.</p><p style="margin:0;">I look at the relationship between the parts: the pricing decision affecting the sales conversation, the leadership behavior affecting team ownership, the owner&rsquo;s capacity affecting execution. I am not interested in adding another idea to the pile. I want to identify the leverage point. Then I want to move it.</p></div>
+              </div>
+              <div style="border-radius:14px; overflow:hidden; aspect-ratio:4/5; max-height:54vh; margin:0 auto; width:100%;">
+                <img src="../assets/nick-fractional.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; will-change:transform;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 clamp(20px,5vw,64px) clamp(36px,6vh,60px);">
+        <div style="max-width:1440px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+            <span data-mark style="font-size:13px; letter-spacing:0.02em; color:#7A8492;">Ministry</span>
+            <span data-mark style="font-size:13px; letter-spacing:0.02em; color:#7A8492;">Business</span>
+            <span data-mark style="font-size:13px; letter-spacing:0.02em; color:#7A8492;">Systems</span>
+          </div>
+          <div style="position:relative; height:1px; background:rgba(234,238,245,0.18);">
+            <div id="nc-fill" style="position:absolute; top:0; left:0; height:1px; width:0%; background:var(--accent,#1F8A5B);"></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- PRACTICAL TRUTH -->
-  <section data-screen-label="Practical Truth" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <h2 data-reveal style="margin:0; font-size:clamp(24px,3vw,38px); line-height:1.18; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Business taught me to make the truth practical.</h2>
-      <div data-reveal data-delay="90" style="margin-top:clamp(22px,2.6vw,30px); font-size:clamp(15px,1.25vw,18px); line-height:1.7; color:#8B95A3;">
-        <p style="margin:0 0 16px;">Caring is not enough if the company cannot perform. A beautiful vision does not make payroll. A brilliant strategy that nobody can execute is still a failed strategy.</p>
-        <p style="margin:0;">Business taught me to connect insight to revenue, profit, pricing, offers, sales, marketing, people, systems, deadlines, ownership, and evidence. That combination, the human truth and the commercial reality, is where I do my best work. I care about what the number says. I also care about what the number is doing to the person responsible for creating it.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- LIVING SYSTEMS + QUOTE -->
-  <section data-screen-label="Living Systems" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <h2 data-reveal style="margin:0; font-size:clamp(24px,3vw,38px); line-height:1.18; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">I see businesses as living systems.</h2>
-      <div data-reveal data-delay="90" style="margin-top:clamp(22px,2.6vw,30px); font-size:clamp(15px,1.25vw,18px); line-height:1.7; color:#8B95A3;">
-        <p style="margin:0 0 16px;">Sales sees a lead problem. Marketing sees a message problem. Operations sees a process problem. Leadership sees an accountability problem. The owner sees all of it, and often cannot tell which part deserves attention first.</p>
-        <p style="margin:0;">I look at the relationship between the parts: the pricing decision affecting the sales conversation, the leadership behavior affecting team ownership, the owner&rsquo;s capacity affecting execution. I am not interested in adding another idea to the pile. I want to identify the leverage point. Then I want to move it.</p>
-      </div>
-      <div data-reveal data-delay="160" style="margin-top:clamp(32px,4vw,48px); border-top:1px solid rgba(234,238,245,0.14); padding-top:clamp(24px,3vw,32px);">
-        <p style="margin:0; font-size:clamp(20px,2.2vw,28px); line-height:1.3; letter-spacing:-0.015em; font-weight:300; color:#EAEEF5;">&ldquo;The visible problem is rarely the whole problem. My job is to find the thing affecting everything else.&rdquo;</p>
-        <div style="margin-top:14px; font-size:13px; color:#8B95A3;">Nick Cavuoto</div>
-      </div>
+  <!-- STORY PULL QUOTE -->
+  <section data-screen-label="Story Quote" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
+    <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px); text-align:center;">
+      <p data-reveal style="margin:0; font-size:clamp(22px,2.8vw,36px); line-height:1.28; letter-spacing:-0.015em; font-weight:300; color:#EAEEF5;">&ldquo;The visible problem is rarely the whole problem. My job is to find the thing affecting everything else.&rdquo;</p>
+      <div data-reveal data-delay="80" style="margin-top:16px; font-size:13px; color:#7A8492;">Nick Cavuoto</div>
     </div>
   </section>
 
@@ -310,8 +350,8 @@
       <h2 data-reveal style="margin:0; font-size:clamp(26px,3.4vw,42px); line-height:1.2; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">I am still building. Still learning. Still trying to become the man my work, family, faith, and future require.</h2>
       <p data-reveal data-delay="90" style="margin:clamp(20px,2.4vw,28px) 0 0; font-size:15px; line-height:1.6; color:#8B95A3;">When the moment is important, the problem is complicated, and the right move is no longer obvious, that is usually where I belong.</p>
       <div data-reveal data-delay="150" style="margin-top:clamp(28px,3.4vw,40px); display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
-        <a href="/work-with-nick/" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; text-decoration:none;">Explore working with Nick</a>
-        <a href="/contact/" style="display:inline-flex; align-items:center; background:transparent; border:1px solid rgba(234,238,245,0.28); color:#EAEEF5; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:16px 28px; border-radius:100px; text-decoration:none; transition:border-color .3s;" style-hover="border-color:#EAEEF5;">Contact Nick&rsquo;s team</a>
+        <a href="/work-with-nick/" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; text-decoration:none;">Explore working with Nick</a>
+        <a href="/contact/" style="display:inline-flex; align-items:center; background:transparent; border:1px solid rgba(234,238,245,0.28); color:#EAEEF5; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:16px 28px; border-radius:100px; text-decoration:none; transition:border-color .3s;" style-hover="border-color:#EAEEF5;">Contact Nick&rsquo;s team</a>
       </div>
     </div>
   </section>
@@ -338,10 +378,151 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#2F6BFF&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;},&quot;motion&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Full&quot;,&quot;options&quot;:[&quot;Full&quot;,&quot;Reduced&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
 class Component extends DCLogic {
-  state = { loaded: (typeof sessionStorage!=='undefined' && sessionStorage.getItem('nc_visited')==='1'), menuOpen: false };
+  state = { loaded: (typeof sessionStorage!=='undefined' && sessionStorage.getItem('nc_visited')==='1'), menuOpen: false, storyP: 0 };
+
+  _libsReady = () => !!(window.gsap && window.ScrollTrigger && document.getElementById('nc-track'));
+
+  _initLenis = () => {
+    if (this._lenisInit) return;
+    const ST = window.ScrollTrigger;
+    const reduce = this.props.motion === 'Reduced' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduce || !window.Lenis || window.__ncLenis) { this._lenisInit = true; if (window.__ncLenis) { this._lenis = window.__ncLenis; window.__ncLenis.on('scroll', ST.update); } return; }
+    this._lenisInit = true;
+    const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: 1 });
+    this._lenis = lenis;
+    window.__ncLenis = lenis;
+    lenis.on('scroll', ST.update);
+    const raf = (t) => { lenis.raf(t); this._raf = requestAnimationFrame(raf); };
+    this._raf = requestAnimationFrame(raf);
+  };
+
+  // Rebuildable: React re-renders can detach the nodes ScrollTrigger holds,
+  // so this is re-run whenever the trigger goes missing.
+  _buildScrub = () => {
+    const g = window.gsap, ST = window.ScrollTrigger;
+    const track = document.getElementById('nc-track');
+    const sec = document.getElementById('nc-story-sec');
+    if (!g || !ST || !track || !sec) return;
+    g.registerPlugin(ST);
+
+    if (this._st) { try { this._st.scrollTrigger && this._st.scrollTrigger.kill(); this._st.kill(); } catch (err) {} this._st = null; }
+
+    const reduce = this.props.motion === 'Reduced' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const fill = document.getElementById('nc-fill');
+    const marks = Array.from(document.querySelectorAll('[data-mark]'));
+    const slides = Array.from(document.querySelectorAll('[data-slide]'));
+    const accent = this.props.accent ?? '#1F8A5B';
+    const last = Math.max(1, slides.length - 1);
+    const travel = () => Math.max(1, track.scrollWidth - window.innerWidth);
+
+    this._st = g.to(track, {
+      x: () => -travel(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: sec,
+        scrub: reduce ? true : 1,
+        start: 'top top',
+        end: 'bottom bottom',
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const p = self.progress;
+          if (fill) fill.style.width = (p * 100).toFixed(2) + '%';
+          const active = Math.round(p * last);
+          marks.forEach((m, i) => { m.style.color = i <= active ? accent : '#7A8492'; });
+          slides.forEach((sl, i) => {
+            const d = Math.min(1, Math.abs(p * last - i));
+            const body = sl.firstElementChild;
+            if (body) {
+              body.style.opacity = (1 - d * 0.85).toFixed(3);
+              body.style.transform = 'translateY(' + (d * 30).toFixed(1) + 'px)';
+            }
+            const img = sl.querySelector('img');
+            if (img) img.style.transform = 'scale(' + (1.09 - d * 0.09).toFixed(4) + ')';
+          });
+        },
+      },
+    });
+  };
+
+  // Lagging 1px ring cursor. Lives on document.body, outside React's tree.
+  _initCursor = () => {
+    if (this._cursorInit) return;
+    const g = window.gsap;
+    if (!g) return;
+    const reduce = this.props.motion === 'Reduced' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    if (reduce || !fine || window.__ncRing) { this._cursorInit = true; return; }
+    this._cursorInit = true;
+
+    const ring = document.createElement('div');
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.cssText = 'position:fixed;top:0;left:0;width:30px;height:30px;margin:-15px 0 0 -15px;' +
+      'border:1px solid rgba(234,238,245,0.55);border-radius:50%;pointer-events:none;z-index:9999;' +
+      'opacity:0;will-change:transform;';
+    document.body.appendChild(ring);
+    this._ring = ring;
+    window.__ncRing = ring;
+
+    const xTo = g.quickTo(ring, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = g.quickTo(ring, 'y', { duration: 0.5, ease: 'power3' });
+
+    this._onMove = (e) => {
+      xTo(e.clientX); yTo(e.clientY);
+      if (!this._cursorOn) { this._cursorOn = true; g.to(ring, { opacity: 1, duration: 0.4 }); }
+      const over = e.target && e.target.closest && e.target.closest('a,button,[data-slide] img');
+      const want = over ? 2.1 : 1;
+      if (want !== this._cursorScale) {
+        this._cursorScale = want;
+        g.to(ring, {
+          scale: want,
+          borderColor: over ? 'rgba(234,238,245,0.9)' : 'rgba(234,238,245,0.55)',
+          duration: 0.4, ease: 'power3.out',
+        });
+      }
+    };
+    this._onLeave = () => { this._cursorOn = false; g.to(ring, { opacity: 0, duration: 0.3 }); };
+    window.addEventListener('mousemove', this._onMove, { passive: true });
+    document.addEventListener('mouseleave', this._onLeave);
+  };
+
+  _ensureMotion = () => {
+    if (!this._libsReady()) {
+      if ((this._tries = (this._tries || 0) + 1) < 100) this._motionRetry = setTimeout(this._ensureMotion, 100);
+      return;
+    }
+    this._initLenis();
+    this._initCursor();
+    const alive = this._st && this._st.scrollTrigger && window.ScrollTrigger.getAll().indexOf(this._st.scrollTrigger) !== -1;
+    if (!alive) this._buildScrub();
+
+    if (!this._splitDone) {
+      this._splitDone = true;
+      const g = window.gsap, ST = window.ScrollTrigger;
+      const reduce = this.props.motion === 'Reduced' ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const runSplit = () => {
+        if (!window.SplitText || reduce) return;
+        const hd = document.querySelector('[data-split]');
+        if (!hd || hd.__ncSplit) return;
+        hd.__ncSplit = true;
+        try {
+          const split = new window.SplitText(hd, { type: 'lines,chars', mask: 'lines' });
+          g.from(split.chars, { yPercent: 115, duration: 1.2, ease: 'power3.out', stagger: 0.015 });
+        } catch (err) {}
+        ST.refresh();
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(runSplit); else runSplit();
+    }
+  };
+
+  componentDidUpdate() { this._ensureMotion(); }
 
   componentDidMount() {
     this._lt = setTimeout(() => { this.setState({ loaded: true }); try { sessionStorage.setItem('nc_visited','1'); } catch(e){} }, 1200);
+    this._ensureMotion();
     const reduce = this.props.motion === 'Reduced' ||
       (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (reduce || !('IntersectionObserver' in window)) return;
@@ -369,13 +550,28 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
+    if (this._onMove) window.removeEventListener('mousemove', this._onMove);
+    if (this._onLeave) document.removeEventListener('mouseleave', this._onLeave);
+    if (this._ring && this._ring.parentNode) this._ring.parentNode.removeChild(this._ring);
+    this._cursorInit = false;
+    if (this._motionRetry) clearTimeout(this._motionRetry);
+    if (this._raf) cancelAnimationFrame(this._raf);
+    if (this._lenis) { this._lenis.destroy(); this._lenis = null; window.__ncLenis = null; }
+    if (this._st) {
+      if (this._st.scrollTrigger) this._st.scrollTrigger.kill(true);
+      this._st.kill();
+      this._st = null;
+    }
+    // allow a clean re-init on remount (React double-invokes mount in dev)
+    this._motionInit = false;
+    this._tries = 0;
     if (this._lt) clearTimeout(this._lt);
     if (this._io) this._io.disconnect();
   }
 
   renderVals() {
     return {
-      accent: this.props.accent ?? '#2F6BFF',
+      accent: this.props.accent ?? '#1F8A5B',
       loaderOpacity: this.state.loaded ? 0 : 1,
       loaderPointer: this.state.loaded ? 'none' : 'auto',
       menuTransform: this.state.menuOpen ? 'translateY(0)' : 'translateY(-100%)',

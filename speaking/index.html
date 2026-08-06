@@ -60,6 +60,11 @@
   a:focus-visible,button:focus-visible{outline:2px solid var(--accent,#1F8A5B);outline-offset:3px;}
   @media (prefers-reduced-motion: reduce){ *{animation:none !important;} }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="../motion.js"></script>
 </helmet>
 <div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; overflow-x:hidden; position:relative;">
 
@@ -72,20 +77,20 @@
 
   <!-- HERO -->
   <section id="top" data-screen-label="Speaking Hero" style="position:relative; min-height:92vh; display:flex; flex-direction:column; justify-content:flex-end; padding:clamp(90px,11vh,140px) clamp(20px,5vw,64px) clamp(56px,8vw,90px); overflow:hidden;">
-    <div style="position:absolute; inset:0; background:#0A121C url('../assets/stage.png') center 30%/cover no-repeat; z-index:0;"></div>
+    <div data-parallax style="position:absolute; top:-9%; bottom:-9%; left:0; right:0; background:#0A121C url('../assets/stage.png') center 30%/cover no-repeat; z-index:0; will-change:transform;"></div>
     <div style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(10,18,28,0.35) 0%, rgba(10,18,28,0.3) 40%, rgba(10,18,28,0.97) 92%); z-index:1;"></div>
     <div style="position:relative; z-index:2; max-width:900px;">
-      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#C7CFDA; font-weight:600;">Speaking</div>
-      <h1 data-reveal data-delay="60" style="margin:clamp(16px,2.2vw,24px) 0 0; font-size:clamp(28px,4.4vw,52px); line-height:1.14; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5; text-wrap:pretty;">Your audience does not need more information. They need to see something differently.</h1>
+      <h1 data-split data-reveal data-delay="60" style="margin:0; font-size:clamp(28px,4.4vw,52px); line-height:1.14; letter-spacing:-0.02em; font-weight:300; color:#8B95A3; text-wrap:pretty;">Your audience does not need more information. <span style="color:#EAEEF5;">They need to see something differently.</span></h1>
       <p data-reveal data-delay="120" style="margin:clamp(16px,2vw,22px) 0 0; font-size:clamp(14px,1.2vw,17px); letter-spacing:0.06em; text-transform:uppercase; color:#C7CFDA;">4x Founder &amp; CEO &middot; Strategic Advisor &middot; Fractional Executive &middot; TEDx Speaker &middot; Host of Second to None</p>
-      <a href="/speaking-inquiry/" data-reveal data-delay="180" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; text-decoration:none;">Bring Nick to Your Event</a>
+      <a href="/speaking-inquiry/" data-reveal data-delay="180" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; text-decoration:none;">Bring Nick to Your Event</a>
     </div>
+    <div data-reveal data-delay="240" style="position:relative; z-index:2; margin:clamp(30px,4.4vw,60px) 0 0 -0.02em; font-family:'Anton',sans-serif; font-size:clamp(56px,15vw,220px); line-height:0.82; letter-spacing:0.004em; text-transform:uppercase; color:#EAEEF5;">Speaking</div>
   </section>
 
   <!-- MORE THAN INSPIRE -->
   <section data-screen-label="More Than Inspire" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <h2 data-reveal style="margin:0; font-size:clamp(24px,3vw,38px); line-height:1.18; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">A good talk does more than inspire the room.</h2>
+      <h2 data-split data-reveal style="margin:0; font-size:clamp(26px,3.4vw,44px); line-height:1.16; letter-spacing:-0.02em; font-weight:300; color:#8B95A3;">A good talk does more than <span style="color:#EAEEF5;">inspire the room.</span></h2>
       <p data-reveal data-delay="90" style="margin:22px 0 0; font-size:clamp(15px,1.25vw,18px); line-height:1.7; color:#8B95A3;">It gives the room language for something people have felt but could not explain. It helps a leader recognize the behavior quietly shaping the team. It helps an owner see why the company still depends on them, and gives them one idea they cannot stop thinking about after the event is over. That is the kind of room Nick builds.</p>
     </div>
   </section>
@@ -94,12 +99,12 @@
   <section data-screen-label="What Nick Brings" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
       <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">What Nick brings to the stage</div>
-      <div style="margin-top:clamp(24px,3vw,34px); display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; background:rgba(234,238,245,0.12); border:1px solid rgba(234,238,245,0.12);">
-        <div data-reveal style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Lived authority</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Speaks as a founder, advisor, and executive shaped by success and real-life adversity.</p></div>
-        <div data-reveal data-delay="40" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Pattern recognition</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Known for seeing the issue beneath the issue.</p></div>
-        <div data-reveal data-delay="80" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Commercial relevance</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Connects ideas to leadership, revenue, marketing, AI, and execution.</p></div>
-        <div data-reveal data-delay="120" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Human depth</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">People do not make decisions as spreadsheets. Identity, fear, and trust shape performance.</p></div>
-        <div data-reveal data-delay="160" style="background:#0A121C; padding:clamp(20px,2.4vw,26px); grid-column:span 2;"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Activation</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">The goal is not to leave an audience impressed. It is to leave them moved to act.</p></div>
+      <div style="margin-top:clamp(20px,2.6vw,30px); display:flex; flex-direction:column;">
+        <div data-reveal style="display:flex; gap:clamp(16px,3vw,40px); align-items:baseline; padding:clamp(18px,2.2vw,24px) 0; border-top:1px solid rgba(234,238,245,0.14);"><span style="font-family:'Anton',sans-serif; font-size:clamp(15px,1.4vw,19px); color:#7A8492; min-width:2.2em;">01</span><div style="flex:0 0 clamp(160px,20vw,260px); font-size:clamp(16px,1.5vw,21px); font-weight:500; color:#EAEEF5;">Lived authority</div><p style="margin:0; flex:1; font-size:14px; line-height:1.55; color:#8B95A3;">Speaks as a founder, advisor, and executive shaped by success and real-life adversity.</p></div>
+        <div data-reveal data-delay="40" style="display:flex; gap:clamp(16px,3vw,40px); align-items:baseline; padding:clamp(18px,2.2vw,24px) 0; border-top:1px solid rgba(234,238,245,0.14);"><span style="font-family:'Anton',sans-serif; font-size:clamp(15px,1.4vw,19px); color:#7A8492; min-width:2.2em;">02</span><div style="flex:0 0 clamp(160px,20vw,260px); font-size:clamp(16px,1.5vw,21px); font-weight:500; color:#EAEEF5;">Pattern recognition</div><p style="margin:0; flex:1; font-size:14px; line-height:1.55; color:#8B95A3;">Known for seeing the issue beneath the issue.</p></div>
+        <div data-reveal data-delay="80" style="display:flex; gap:clamp(16px,3vw,40px); align-items:baseline; padding:clamp(18px,2.2vw,24px) 0; border-top:1px solid rgba(234,238,245,0.14);"><span style="font-family:'Anton',sans-serif; font-size:clamp(15px,1.4vw,19px); color:#7A8492; min-width:2.2em;">03</span><div style="flex:0 0 clamp(160px,20vw,260px); font-size:clamp(16px,1.5vw,21px); font-weight:500; color:#EAEEF5;">Commercial relevance</div><p style="margin:0; flex:1; font-size:14px; line-height:1.55; color:#8B95A3;">Connects ideas to leadership, revenue, marketing, AI, and execution.</p></div>
+        <div data-reveal data-delay="120" style="display:flex; gap:clamp(16px,3vw,40px); align-items:baseline; padding:clamp(18px,2.2vw,24px) 0; border-top:1px solid rgba(234,238,245,0.14);"><span style="font-family:'Anton',sans-serif; font-size:clamp(15px,1.4vw,19px); color:#7A8492; min-width:2.2em;">04</span><div style="flex:0 0 clamp(160px,20vw,260px); font-size:clamp(16px,1.5vw,21px); font-weight:500; color:#EAEEF5;">Human depth</div><p style="margin:0; flex:1; font-size:14px; line-height:1.55; color:#8B95A3;">People do not make decisions as spreadsheets. Identity, fear, and trust shape performance.</p></div>
+        <div data-reveal data-delay="160" style="display:flex; gap:clamp(16px,3vw,40px); align-items:baseline; padding:clamp(18px,2.2vw,24px) 0; border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14);"><span style="font-family:'Anton',sans-serif; font-size:clamp(15px,1.4vw,19px); color:#7A8492; min-width:2.2em;">05</span><div style="flex:0 0 clamp(160px,20vw,260px); font-size:clamp(16px,1.5vw,21px); font-weight:500; color:#EAEEF5;">Activation</div><p style="margin:0; flex:1; font-size:14px; line-height:1.55; color:#8B95A3;">The goal is not to leave an audience impressed. It is to leave them moved to act.</p></div>
       </div>
     </div>
   </section>
@@ -108,35 +113,26 @@
   <section data-screen-label="Keynotes" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
       <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(28px,3.4vw,40px);">Signature keynotes</div>
-      <div style="display:flex; flex-direction:column; gap:1px; background:rgba(234,238,245,0.12); border:1px solid rgba(234,238,245,0.12);">
-        <div data-reveal style="background:#0E1826; padding:clamp(24px,3vw,36px);">
-          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Keynote 01</div>
-          <h3 style="margin:10px 0 0; font-size:clamp(20px,2.2vw,28px); font-weight:500; letter-spacing:-0.01em; color:#EAEEF5;">Clarity Is Contagious</h3>
-          <p style="margin:6px 0 0; font-size:13px; color:#8B95A3;">How the leader&rsquo;s internal state becomes the organization&rsquo;s external reality.</p>
-          <p style="margin:14px 0 0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:64ch;">A company eventually reflects the clarity of the people leading it. Nick shows how a leader&rsquo;s priorities, language, and decisions spread through the company, and how one clear move can release momentum across an entire system.</p>
-          <p style="margin:12px 0 0; font-size:12px; letter-spacing:0.04em; color:#7A8492;">Best for leadership conferences, executive retreats, and management teams.</p>
-        </div>
-        <div data-reveal data-delay="60" style="background:#0E1826; padding:clamp(24px,3vw,36px);">
-          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Keynote 02</div>
-          <h3 style="margin:10px 0 0; font-size:clamp(20px,2.2vw,28px); font-weight:500; letter-spacing:-0.01em; color:#EAEEF5;">When Everything Runs Through You</h3>
-          <p style="margin:6px 0 0; font-size:13px; color:#8B95A3;">How capable owners and leaders become the bottleneck, and how to build strength around them.</p>
-          <p style="margin:14px 0 0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:64ch;">The strongest person in the business often becomes the most overloaded. This keynote explores the hidden cost of constant rescue and how leaders can transfer outcomes and capability without removing what makes them valuable.</p>
-          <p style="margin:12px 0 0; font-size:12px; letter-spacing:0.04em; color:#7A8492;">Best for business-owner events, franchise organizations, and family businesses.</p>
-        </div>
-        <div data-reveal data-delay="120" style="background:#0E1826; padding:clamp(24px,3vw,36px);">
-          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Keynote 03</div>
-          <h3 style="margin:10px 0 0; font-size:clamp(20px,2.2vw,28px); font-weight:500; letter-spacing:-0.01em; color:#EAEEF5;">Human Judgment in the Age of AI</h3>
-          <p style="margin:6px 0 0; font-size:13px; color:#8B95A3;">Why better tools make discernment, trust, and leadership more valuable.</p>
-          <p style="margin:14px 0 0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:64ch;">AI is making information cheaper and execution faster. Nick helps audiences understand where AI creates practical leverage and why human judgment, trust, and courage remain the executive advantage.</p>
-          <p style="margin:12px 0 0; font-size:12px; letter-spacing:0.04em; color:#7A8492;">Best for corporate events, executive teams, and technology audiences.</p>
-        </div>
-        <div data-reveal data-delay="180" style="background:#0E1826; padding:clamp(24px,3vw,36px);">
-          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Keynote 04</div>
-          <h3 style="margin:10px 0 0; font-size:clamp(20px,2.2vw,28px); font-weight:500; letter-spacing:-0.01em; color:#EAEEF5;">The Business Should Give Something Back</h3>
-          <p style="margin:6px 0 0; font-size:13px; color:#8B95A3;">Building success that creates more than work.</p>
-          <p style="margin:14px 0 0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:64ch;">A company can grow while the owner&rsquo;s life becomes smaller. Nick challenges the incomplete definition of business success and helps leaders connect profit, capacity, family, and long-term sustainability.</p>
-          <p style="margin:12px 0 0; font-size:12px; letter-spacing:0.04em; color:#7A8492;">Best for entrepreneurial events, leadership retreats, and executive wellness events.</p>
-        </div>
+      <div style="display:flex; flex-direction:column; border-top:1px solid rgba(234,238,245,0.14);">
+        <sc-for list="{{ keynotes }}" as="k" hint-placeholder-count="4">
+          <div style="border-bottom:1px solid rgba(234,238,245,0.14);">
+            <button onClick="{{ k.toggle }}" aria-expanded="{{ k.openStr }}" style="all:unset; display:flex; width:100%; box-sizing:border-box; align-items:baseline; gap:clamp(16px,3vw,44px); padding:clamp(22px,2.8vw,34px) clamp(4px,1vw,12px); cursor:pointer; transition:background .4s;" style-hover="background:rgba(234,238,245,0.03)">
+              <span style="font-family:'Anton',sans-serif; font-size:clamp(24px,3.4vw,48px); line-height:1; color:{{ k.numColor }}; transition:color .5s cubic-bezier(.215,.61,.355,1); min-width:1.6em;">{{ k.num }}</span>
+              <span style="flex:1; min-width:0;">
+                <span style="display:block; font-size:clamp(20px,2.6vw,34px); font-weight:400; letter-spacing:-0.015em; line-height:1.15; color:#EAEEF5;">{{ k.title }}</span>
+                <span style="display:block; margin-top:6px; font-size:13.5px; color:#7A8492;">{{ k.sub }}</span>
+              </span>
+              <span aria-hidden="true" style="flex:0 0 auto; width:34px; height:34px; border:1px solid rgba(234,238,245,0.28); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:16px; font-weight:300; color:#EAEEF5; transform:{{ k.chevT }}; transition:transform .5s cubic-bezier(.215,.61,.355,1);">+</span>
+            </button>
+            <div style="overflow:hidden; max-height:{{ k.max }}; opacity:{{ k.op }}; transition:max-height .65s cubic-bezier(.215,.61,.355,1), opacity .5s;">
+              <div style="padding:0 clamp(4px,1vw,12px) clamp(24px,3vw,36px) 0; margin-left:calc(clamp(24px,3.4vw,48px) * 1.6 + clamp(16px,3vw,44px));">
+                <p style="margin:0; font-size:clamp(14.5px,1.15vw,16.5px); line-height:1.65; color:#8B95A3; max-width:64ch;">{{ k.body }}</p>
+                <p style="margin:14px 0 0; font-size:13px; letter-spacing:0.04em; color:#7A8492;">{{ k.best }}</p>
+                <a href="/speaking-inquiry/" style="margin-top:18px; display:inline-flex; align-items:center; gap:8px; color:#EAEEF5; font-size:14px; font-weight:500; text-decoration:none; border-bottom:1px solid rgba(234,238,245,0.35); padding-bottom:3px;" style-hover="color:#8B95A3;">Request this keynote <span aria-hidden="true">&#8594;</span></a>
+              </div>
+            </div>
+          </div>
+        </sc-for>
       </div>
     </div>
   </section>
@@ -158,8 +154,18 @@
   <!-- BEST FIT AUDIENCES -->
   <section data-screen-label="Best Fit" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:820px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <h2 data-reveal style="margin:0 0 22px; font-size:clamp(22px,2.8vw,32px); line-height:1.2; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Best-fit audiences</h2>
-      <p data-reveal data-delay="80" style="margin:0; font-size:15px; line-height:1.8; color:#8B95A3;">Business owners and entrepreneurs &middot; CEOs and executive teams &middot; Sales and marketing leaders &middot; Service-business and franchise groups &middot; Private-equity portfolio companies &middot; Leadership and culture conferences &middot; AI and technology events &middot; Faith-and-work audiences &middot; Family-business organizations</p>
+      <h2 data-reveal style="margin:0 0 26px; font-size:clamp(22px,2.8vw,32px); line-height:1.2; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Best-fit audiences</h2>
+      <div data-reveal data-delay="80" style="display:flex; flex-wrap:wrap; gap:10px;">
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Business owners &amp; entrepreneurs</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">CEOs &amp; executive teams</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Sales &amp; marketing leaders</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Service-business &amp; franchise groups</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Private-equity portfolio companies</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Leadership &amp; culture conferences</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">AI &amp; technology events</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Faith-and-work audiences</span>
+        <span style="display:inline-flex; align-items:center; border:1px solid rgba(234,238,245,0.22); border-radius:100px; padding:10px 18px; font-size:13.5px; color:#C7CFDA;">Family-business organizations</span>
+      </div>
     </div>
   </section>
 
@@ -168,10 +174,10 @@
     <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
       <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(24px,3vw,34px);">Booking process</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; background:rgba(234,238,245,0.12); border:1px solid rgba(234,238,245,0.12);">
-        <div data-reveal style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:18px; color:#7A8492;">01</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Send the inquiry</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Tell us about the event, audience, date, and desired outcome.</p></div>
-        <div data-reveal data-delay="60" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:18px; color:#7A8492;">02</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Confirm the fit</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">We determine availability and alignment with Nick&rsquo;s topics.</p></div>
-        <div data-reveal data-delay="120" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:18px; color:#7A8492;">03</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Design the engagement</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">We tailor the talk and align on the intended outcome.</p></div>
-        <div data-reveal data-delay="180" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:18px; color:#7A8492;">04</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Bring the idea into the room</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Nick delivers and helps the audience see what needs to change.</p></div>
+        <div data-reveal style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,40px); color:#7A8492;">01</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Send the inquiry</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Tell us about the event, audience, date, and desired outcome.</p></div>
+        <div data-reveal data-delay="60" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,40px); color:#7A8492;">02</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Confirm the fit</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">We determine availability and alignment with Nick&rsquo;s topics.</p></div>
+        <div data-reveal data-delay="120" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,40px); color:#7A8492;">03</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Design the engagement</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">We tailor the talk and align on the intended outcome.</p></div>
+        <div data-reveal data-delay="180" style="background:#0A121C; padding:clamp(20px,2.4vw,26px);"><span style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,40px); color:#7A8492;">04</span><div style="margin-top:10px; font-size:14.5px; font-weight:500; color:#EAEEF5;">Bring the idea into the room</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Nick delivers and helps the audience see what needs to change.</p></div>
       </div>
     </div>
   </section>
@@ -191,8 +197,8 @@
   <!-- FINAL CTA -->
   <section data-screen-label="Final CTA" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:820px; margin:0 auto; padding:clamp(56px,8vw,110px) clamp(20px,5vw,64px); text-align:center;">
-      <h2 data-reveal style="margin:0; font-size:clamp(24px,3.2vw,38px); line-height:1.2; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Do not give the audience one more talk they will forget by Monday.</h2>
-      <a href="/speaking-inquiry/" data-reveal data-delay="100" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:17px 30px; border-radius:100px; text-decoration:none;">Bring Nick to Your Event</a>
+      <h2 data-split data-reveal style="margin:0; font-size:clamp(24px,3.2vw,38px); line-height:1.2; letter-spacing:-0.02em; font-weight:300; color:#8B95A3;">Do not give the audience one more talk <span style="color:#EAEEF5;">they will forget by Monday.</span></h2>
+      <a href="/speaking-inquiry/" data-reveal data-delay="100" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; text-decoration:none;">Bring Nick to Your Event</a>
     </div>
   </section>
 
@@ -202,6 +208,15 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#2F6BFF&quot;],&quot;section&quot;:&quot;Style&quot;}}">
 class Component extends DCLogic {
+  state = { openK: 0 };
+
+  static KEYNOTES = [
+    { title: 'Clarity Is Contagious', sub: 'How the leader\u2019s internal state becomes the organization\u2019s external reality.', body: 'A company eventually reflects the clarity of the people leading it. Nick shows how a leader\u2019s priorities, language, and decisions spread through the company, and how one clear move can release momentum across an entire system.', best: 'Best for leadership conferences, executive retreats, and management teams.' },
+    { title: 'When Everything Runs Through You', sub: 'How capable owners and leaders become the bottleneck, and how to build strength around them.', body: 'The strongest person in the business often becomes the most overloaded. This keynote explores the hidden cost of constant rescue and how leaders can transfer outcomes and capability without removing what makes them valuable.', best: 'Best for business-owner events, franchise organizations, and family businesses.' },
+    { title: 'Human Judgment in the Age of AI', sub: 'Why better tools make discernment, trust, and leadership more valuable.', body: 'AI is making information cheaper and execution faster. Nick helps audiences understand where AI creates practical leverage and why human judgment, trust, and courage remain the executive advantage.', best: 'Best for corporate events, executive teams, and technology audiences.' },
+    { title: 'The Business Should Give Something Back', sub: 'Building success that creates more than work.', body: 'A company can grow while the owner\u2019s life becomes smaller. Nick challenges the incomplete definition of business success and helps leaders connect profit, capacity, family, and long-term sustainability.', best: 'Best for entrepreneurial events, leadership retreats, and executive wellness events.' },
+  ];
+
   componentDidMount() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nodes = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -211,7 +226,25 @@ class Component extends DCLogic {
     this._io = io;
   }
   componentWillUnmount(){ if(this._io) this._io.disconnect(); }
-  renderVals() { return { accent: this.props.accent ?? '#1F8A5B' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#1F8A5B';
+    return {
+      accent,
+      keynotes: Component.KEYNOTES.map((k, i) => {
+        const open = this.state.openK === i;
+        return {
+          ...k,
+          num: String(i + 1).padStart(2, '0'),
+          numColor: open ? accent : '#7A8492',
+          openStr: open ? 'true' : 'false',
+          chevT: open ? 'rotate(45deg)' : 'rotate(0deg)',
+          max: open ? '400px' : '0px',
+          op: open ? 1 : 0,
+          toggle: () => this.setState({ openK: open ? -1 : i }),
+        };
+      }),
+    };
+  }
 }
 </script>
 </body>

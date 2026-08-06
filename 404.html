@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Page Not Found | Nick Cavuoto</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
@@ -23,6 +24,11 @@
   a{color:#EAEEF5;}
   a:hover{color:#1F8A5B;}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="motion.js"></script>
 </helmet>
 <div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh; display:flex; flex-direction:column;">
   <header style="padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px);">
@@ -31,11 +37,11 @@
   <section style="flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(40px,8vw,90px) clamp(20px,5vw,64px); text-align:center;">
     <div style="max-width:560px;">
       <div style="font-family:'Anton',sans-serif; font-size:clamp(72px,14vw,150px); line-height:0.9; color:#EAEEF5;">404</div>
-      <h1 style="margin:20px 0 0; font-size:clamp(22px,2.8vw,32px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">This page moved, or it never existed.</h1>
+      <h1 data-split style="margin:20px 0 0; font-size:clamp(22px,2.8vw,32px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">This page moved, or it never existed.</h1>
       <p style="margin:16px 0 0; font-size:15px; line-height:1.6; color:#8B95A3;">Either way, you are too close to see it from here. Let&rsquo;s get you back to the thing affecting everything else.</p>
       <div style="margin-top:28px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
-        <a href="/" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:16px 28px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
-        <a href="/work-with-nick/" style="display:inline-flex; align-items:center; background:transparent; border:1px solid rgba(234,238,245,0.28); color:#EAEEF5; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; padding:15px 27px; border-radius:100px; text-decoration:none;">Work With Nick</a>
+        <a href="/" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:16px 28px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
+        <a href="/work-with-nick/" style="display:inline-flex; align-items:center; background:transparent; border:1px solid rgba(234,238,245,0.28); color:#EAEEF5; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:15px 27px; border-radius:100px; text-decoration:none;">Work With Nick</a>
       </div>
     </div>
   </section>
