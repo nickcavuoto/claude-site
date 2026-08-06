@@ -66,7 +66,9 @@
   .nc-scroll{scrollbar-width:none;-ms-overflow-style:none;}
   .nc-scroll::-webkit-scrollbar{display:none;}
   @keyframes ncReel{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-  @keyframes ncScrollDot{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(15px);opacity:0}}
+  @keyframes ncMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion: reduce){#cred-marquee>div{animation:none !important}#cred-marquee{flex-wrap:wrap;justify-content:center}}
+@keyframes ncScrollDot{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(15px);opacity:0}}
   @media (prefers-reduced-motion: reduce){ *{animation:none !important;} .nc-scroll{scroll-behavior:auto;} }
 </style>
 <script>window.addEventListener('error',function(e){if(e&&e.message&&e.message.indexOf('ResizeObserver loop')>-1){e.stopImmediatePropagation();}});</script>
@@ -174,13 +176,10 @@
   </section>
 
   <!-- CREDIBILITY STRIP -->
-  <section data-screen-label="Credibility" style="border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(22px,2.8vw,32px) clamp(20px,5vw,64px); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px clamp(18px,3vw,34px); font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:#8B95A3; text-align:center;">
-      <span>4x Founder &amp; CEO</span><span style="color:#7A8492;">&bull;</span>
-      <span>Strategic Business Advisor</span><span style="color:#7A8492;">&bull;</span>
-      <span>Fractional Executive</span><span style="color:#7A8492;">&bull;</span>
-      <span>TEDx Speaker</span><span style="color:#7A8492;">&bull;</span>
-      <span>Host of Second to None</span>
+  <section data-screen-label="Credibility" style="border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14); overflow:hidden;">
+    <div style="display:flex; padding:clamp(22px,2.8vw,32px) 0;" onMouseEnter="{{ pauseMarquee }}" onMouseLeave="{{ playMarquee }}" id="cred-marquee">
+      <div style="display:flex; flex:0 0 auto; align-items:center; gap:clamp(28px,4vw,56px); padding-right:clamp(28px,4vw,56px); animation:ncMarquee 32s linear infinite; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:#8B95A3; white-space:nowrap;"><span>4x Founder &amp; CEO</span><span style="color:#7A8492;">&bull;</span><span>Strategic Business Advisor</span><span style="color:#7A8492;">&bull;</span><span>Fractional Executive</span><span style="color:#7A8492;">&bull;</span><span>TEDx Speaker</span><span style="color:#7A8492;">&bull;</span><span>Host of Second to None</span><span style="color:#7A8492;">&bull;</span></div>
+      <div aria-hidden="true" style="display:flex; flex:0 0 auto; align-items:center; gap:clamp(28px,4vw,56px); padding-right:clamp(28px,4vw,56px); animation:ncMarquee 32s linear infinite; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:#8B95A3; white-space:nowrap;"><span>4x Founder &amp; CEO</span><span style="color:#7A8492;">&bull;</span><span>Strategic Business Advisor</span><span style="color:#7A8492;">&bull;</span><span>Fractional Executive</span><span style="color:#7A8492;">&bull;</span><span>TEDx Speaker</span><span style="color:#7A8492;">&bull;</span><span>Host of Second to None</span><span style="color:#7A8492;">&bull;</span></div>
     </div>
   </section>
 
