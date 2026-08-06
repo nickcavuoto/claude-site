@@ -200,3 +200,26 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+// ---- Overlay menu for static-header pages ----
+(function () {
+  if (window.__ncMenuBound) return;
+  window.__ncMenuBound = true;
+  function setMenu(open) {
+    var m = document.getElementById('nc-menu');
+    if (!m) return;
+    m.style.transform = open ? 'translateY(0)' : 'translateY(-100%)';
+    m.style.opacity = open ? '1' : '0';
+    m.style.pointerEvents = open ? 'auto' : 'none';
+    m.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-menu-toggle],[data-menu-close]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-menu-close')) return setMenu(false);
+    var m = document.getElementById('nc-menu');
+    setMenu(!(m && m.style.pointerEvents === 'auto'));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+})();
