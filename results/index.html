@@ -23,48 +23,6 @@
 <meta name="twitter:image" content="https://nickcavuoto.com/assets/nick-control.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","url":"https://nickcavuoto.com/results/","name":"Results & Case Studies"}</script>
 <script src="../support.js"></script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VB54L8K0CL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-VB54L8K0CL');
-</script>
-<style id="nc-overrides">
-/* --- Local overrides (NOT from the Claude Design export) --- */
-/* NOTE: the dc-runtime rewrites inline style attributes at load
-   (e.g. "position:fixed" -> "position: fixed", "rgba(10,18,28,.45)" ->
-   "rgba(10, 18, 28, 0.45)"), so each selector below is written twice to
-   match both the authored and the runtime-normalized form. */
-
-/* Nav sits at the top of the page instead of floating over content on
-   scroll. It ships transparent + fixed, so scrolled content showed through. */
-header[style*="position:fixed"],
-header[style*="position: fixed"]{position:absolute!important;}
-
-@media (max-width:767px){
-  /* nick-hero-wide.png is a wide crop anchored "right center". On a narrow
-     portrait viewport, cover-scaling + right anchoring pushes the subject out
-     of frame. Reframe so the face reads in the upper third. */
-  div[style*="nick-hero-wide"]{background-position:68% 8%!important;}
-
-  /* Swap the 105deg desktop scrim (built to darken the LEFT for desktop copy)
-     for a vertical one: photo visible up top, copy legible below. */
-  div[style*="105deg"]{
-    background:linear-gradient(180deg,
-      rgba(10,18,28,0.05) 0%,
-      rgba(10,18,28,0.20) 28%,
-      rgba(10,18,28,0.78) 46%,
-      rgba(10,18,28,0.95) 60%,
-      #0A121C 100%)!important;
-  }
-
-  /* Drop the second vertical scrim; the one above replaces it. */
-  div[style*="rgba(10,18,28,0.45) 0%"],
-  div[style*="rgba(10, 18, 28, 0.45) 0%"]{background:none!important;}
-}
-</style>
 </head>
 <body>
 <x-dc>
