@@ -193,8 +193,10 @@
           <form name="second-to-none-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit="{{ subscribe }}" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
             <input type="hidden" name="form-name" value="second-to-none-subscribe">
             <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabIndex="-1" autoComplete="off"></label></p>
-            <input type="email" required placeholder="Email address" value="{{ email }}" onInput="{{ onEmail }}" style="flex:1 1 220px; border:1px solid rgba(234,238,245,0.24); background:transparent; border-radius:8px; padding:14px 16px; font-size:15px; color:#EAEEF5;">
-            <button type="submit" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:14px 26px; border-radius:100px; border:none; cursor:pointer;">Join the List</button>
+            <label for="stn-email" style="flex:1 1 100%; text-align:center; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#8B95A3; font-weight:500;">Email address <span style="text-transform:none; letter-spacing:0; color:#7A8492;">(required)</span></label>
+            <input name="email" id="stn-email" autocomplete="email" type="email" required value="{{ email }}" onInput="{{ onEmail }}" style="flex:1 1 220px; border:1px solid rgba(234,238,245,0.24); background:transparent; border-radius:8px; padding:14px 16px; font-size:15px; color:#EAEEF5;">
+            <button type="submit" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:14px 26px; border-radius:100px; border:none; cursor:pointer;">{{ submitLabel }}</button>
+            <div role="alert" style="display:{{ errorDisplay }}; flex:1 1 100%; border:1px solid rgba(255,107,107,0.4); border-radius:8px; padding:12px 16px; font-size:14px; line-height:1.5; color:#FF6B6B;">That did not go through. Your email is still here &mdash; please try again.</div>
           </form>
         </sc-if>
       </div>
@@ -245,7 +247,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}">
 class Component extends DCLogic {
-  state = { videoOpen: false, subscribed: false, email: '' };
+  state = { sending: false, error: false, videoOpen: false, subscribed: false, email: '' };
   componentDidMount() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const nodes = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -263,9 +265,11 @@ class Component extends DCLogic {
       closeVideo: () => this.setState({ videoOpen: false }),
       subscribed: this.state.subscribed,
       notSubscribed: !this.state.subscribed,
+      submitLabel: this.state.sending ? 'Sending\u2026' : "Join the List",
+      errorDisplay: this.state.error ? 'block' : 'none',
       email: this.state.email,
       onEmail: e => this.setState({ email: e.target.value }),
-      subscribe: e => { e.preventDefault(); if (this.state.email.trim()) { const fd = new FormData(e.target); fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(fd).toString() }).catch(()=>{}); this.setState({ subscribed: true }); } },
+      subscribe: async e => { e.preventDefault(); if (this.state.sending) return; this.setState({ sending: true, error: false }); try { const res = await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(e.target)).toString() }); if (!res.ok) throw new Error(String(res.status)); this.setState({ subscribed: true, sending: false }); } catch (_) { this.setState({ sending: false, error: true }); } },
     };
   }
 }

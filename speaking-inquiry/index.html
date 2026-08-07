@@ -109,46 +109,47 @@
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">You &amp; the organization</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-          <div><label class="sp-label">Name</label><input class="sp-field" type="text" name="name" required></div>
-          <div><label class="sp-label">Organization</label><input class="sp-field" type="text" name="organization" required></div>
-          <div><label class="sp-label">Role</label><input class="sp-field" type="text" name="role"></div>
-          <div><label class="sp-label">Email</label><input class="sp-field" type="email" name="email" required></div>
-          <div><label class="sp-label">Phone</label><input class="sp-field" type="tel" name="phone"></div>
+          <div><label class="sp-label" for="spk-name">Name</label><input autocomplete="name" id="spk-name" class="sp-field" type="text" name="name" required></div>
+          <div><label class="sp-label" for="spk-organization">Organization</label><input autocomplete="organization" id="spk-organization" class="sp-field" type="text" name="organization" required></div>
+          <div><label class="sp-label" for="spk-role">Role</label><input autocomplete="organization-title" id="spk-role" class="sp-field" type="text" name="role"></div>
+          <div><label class="sp-label" for="spk-email">Email</label><input autocomplete="email" id="spk-email" class="sp-field" type="email" name="email" required></div>
+          <div><label class="sp-label" for="spk-phone">Phone</label><input autocomplete="tel" id="spk-phone" class="sp-field" type="tel" name="phone"></div>
         </div>
       </div>
 
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The event</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-          <div><label class="sp-label">Event name</label><input class="sp-field" type="text" name="event_name"></div>
-          <div><label class="sp-label">Event date</label><input class="sp-field" type="text" name="event_date"></div>
-          <div><label class="sp-label">Location / virtual</label><input class="sp-field" type="text" name="event_location"></div>
-          <div><label class="sp-label">Estimated audience size</label><input class="sp-field" type="text" name="audience_size"></div>
+          <div><label class="sp-label" for="spk-event_name">Event name</label><input id="spk-event_name" class="sp-field" type="text" name="event_name"></div>
+          <div><label class="sp-label" for="spk-event_date">Event date</label><input id="spk-event_date" class="sp-field" type="text" name="event_date"></div>
+          <div><label class="sp-label" for="spk-event_location">Location / virtual</label><input id="spk-event_location" class="sp-field" type="text" name="event_location"></div>
+          <div><label class="sp-label" for="spk-audience_size">Estimated audience size</label><input id="spk-audience_size" class="sp-field" type="text" name="audience_size"></div>
         </div>
-        <div style="margin-top:16px;"><label class="sp-label">Describe the audience</label><textarea class="sp-field" name="audience_description" rows="2"></textarea></div>
+        <div style="margin-top:16px;"><label class="sp-label" for="spk-audience_description">Describe the audience</label><textarea id="spk-audience_description" class="sp-field" name="audience_description" rows="2"></textarea></div>
         <div style="margin-top:16px;">
-          <label class="sp-label">Desired format</label>
-          <select class="sp-field" name="format"><option>Keynote</option><option>Workshop</option><option>Executive session</option><option>Fireside conversation</option><option>Panel</option><option>Event host / emcee</option><option>Live podcast recording</option><option>Other</option></select>
+          <label class="sp-label" for="spk-format">Desired format</label>
+          <select id="spk-format" class="sp-field" name="format"><option>Keynote</option><option>Workshop</option><option>Executive session</option><option>Fireside conversation</option><option>Panel</option><option>Event host / emcee</option><option>Live podcast recording</option><option>Other</option></select>
         </div>
       </div>
 
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The outcome</div>
         <div style="display:flex; flex-direction:column; gap:16px;">
-          <div><label class="sp-label">Topic of interest</label><input class="sp-field" type="text" name="topic" placeholder="e.g. Clarity Is Contagious"></div>
-          <div><label class="sp-label">What should the audience think, feel, or do afterward?</label><textarea class="sp-field" name="desired_outcome" rows="2"></textarea></div>
+          <div><label class="sp-label" for="spk-topic">Topic of interest</label><input id="spk-topic" class="sp-field" type="text" name="topic" placeholder="e.g. Clarity Is Contagious"></div>
+          <div><label class="sp-label" for="spk-desired_outcome">What should the audience think, feel, or do afterward?</label><textarea id="spk-desired_outcome" class="sp-field" name="desired_outcome" rows="2"></textarea></div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-            <div><label class="sp-label">Desired length</label><input class="sp-field" type="text" name="length"></div>
-            <div><label class="sp-label">Budget range</label><input class="sp-field" type="text" name="budget"></div>
+            <div><label class="sp-label" for="spk-length">Desired length</label><input id="spk-length" class="sp-field" type="text" name="length"></div>
+            <div><label class="sp-label" for="spk-budget">Budget range</label><input id="spk-budget" class="sp-field" type="text" name="budget"></div>
           </div>
-          <div><label class="sp-label">Travel and production details</label><textarea class="sp-field" name="travel_production" rows="2"></textarea></div>
-          <div><label class="sp-label">Links to the event or prior programs</label><input class="sp-field" type="url" name="links"></div>
-          <div><label class="sp-label">How did you hear about Nick?</label><input class="sp-field" type="text" name="how_heard"></div>
-          <div><label class="sp-label">Additional context</label><textarea class="sp-field" name="additional_context" rows="2"></textarea></div>
+          <div><label class="sp-label" for="spk-travel_production">Travel and production details</label><textarea id="spk-travel_production" class="sp-field" name="travel_production" rows="2"></textarea></div>
+          <div><label class="sp-label" for="spk-links">Links to the event or prior programs</label><input id="spk-links" class="sp-field" type="url" name="links"></div>
+          <div><label class="sp-label" for="spk-how_heard">How did you hear about Nick?</label><input id="spk-how_heard" class="sp-field" type="text" name="how_heard"></div>
+          <div><label class="sp-label" for="spk-additional_context">Additional context</label><textarea id="spk-additional_context" class="sp-field" name="additional_context" rows="2"></textarea></div>
         </div>
       </div>
 
-      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Submit Speaking Inquiry</button>
+      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">{{ submitLabel }}</button>
+            <div role="alert" style="display:{{ errorDisplay }}; border:1px solid rgba(255,107,107,0.4); border-radius:8px; padding:12px 16px; font-size:14px; line-height:1.5; color:#FF6B6B;">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
     </form>
   </section>
   </sc-if>
@@ -180,13 +181,15 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}">
 class Component extends DCLogic {
-  state = { sent: false };
+  state = { sent: false, sending: false, error: false };
   renderVals() {
     return {
       accent: this.props.accent ?? '#1F8A5B',
       sent: this.state.sent,
       notSent: !this.state.sent,
-      submit: (e) => { e.preventDefault(); const fd = new FormData(e.target); fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(fd).toString() }).catch(()=>{}); this.setState({ sent: true }); window.scrollTo(0,0); },
+      submitLabel: this.state.sending ? 'Sending\u2026' : "Submit Speaking Inquiry",
+      errorDisplay: this.state.error ? 'block' : 'none',
+      submit: async (e) => { e.preventDefault(); if (this.state.sending) return; this.setState({ sending: true, error: false }); try { const res = await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(e.target)).toString() }); if (!res.ok) throw new Error(String(res.status)); this.setState({ sent: true, sending: false }); window.scrollTo(0,0); } catch (_) { this.setState({ sending: false, error: true }); } },
     };
   }
 }

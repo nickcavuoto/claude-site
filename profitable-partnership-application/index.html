@@ -109,50 +109,50 @@
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">About you &amp; the business</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-          <div><label class="pp-label">Full name</label><input class="pp-field" type="text" name="name" required></div>
-          <div><label class="pp-label">Email</label><input class="pp-field" type="email" name="email" required></div>
-          <div><label class="pp-label">Mobile number</label><input class="pp-field" type="tel" name="phone"></div>
-          <div><label class="pp-label">Business name</label><input class="pp-field" type="text" name="business" required></div>
-          <div><label class="pp-label">Website</label><input class="pp-field" type="url" name="website"></div>
-          <div><label class="pp-label">Location</label><input class="pp-field" type="text" name="location"></div>
+          <div><label class="pp-label" for="ppa-name">Full name</label><input autocomplete="name" id="ppa-name" class="pp-field" type="text" name="name" required></div>
+          <div><label class="pp-label" for="ppa-email">Email</label><input autocomplete="email" id="ppa-email" class="pp-field" type="email" name="email" required></div>
+          <div><label class="pp-label" for="ppa-phone">Mobile number</label><input autocomplete="tel" id="ppa-phone" class="pp-field" type="tel" name="phone"></div>
+          <div><label class="pp-label" for="ppa-business">Business name</label><input autocomplete="organization" id="ppa-business" class="pp-field" type="text" name="business" required></div>
+          <div><label class="pp-label" for="ppa-website">Website</label><input autocomplete="url" id="ppa-website" class="pp-field" type="url" name="website"></div>
+          <div><label class="pp-label" for="ppa-location">Location</label><input id="ppa-location" class="pp-field" type="text" name="location"></div>
         </div>
-        <div style="margin-top:16px;"><label class="pp-label">What does the company sell, and to whom?</label><textarea class="pp-field" name="what_you_sell" rows="2" required></textarea></div>
+        <div style="margin-top:16px;"><label class="pp-label" for="ppa-what_you_sell">What does the company sell, and to whom?</label><textarea id="ppa-what_you_sell" class="pp-field" name="what_you_sell" rows="2" required></textarea></div>
       </div>
 
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">Where things stand</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-          <div><label class="pp-label">Approximate revenue, last 12 months</label>
-            <select class="pp-field" name="revenue">
+          <div><label class="pp-label" for="ppa-revenue">Approximate revenue, last 12 months</label>
+            <select id="ppa-revenue" class="pp-field" name="revenue">
               <option>Below $250,000</option><option>$250,000&ndash;$999,999</option><option>$1M&ndash;$2.49M</option><option>$2.5M&ndash;$4.99M</option><option>$5M&ndash;$9.99M</option><option>$10M+</option>
             </select>
           </div>
-          <div><label class="pp-label">Team size</label><input class="pp-field" type="text" name="team_size" placeholder="e.g. 12 full-time"></div>
-          <div><label class="pp-label">Years in operation</label><input class="pp-field" type="text" name="years"></div>
+          <div><label class="pp-label" for="ppa-team_size">Team size</label><input id="ppa-team_size" class="pp-field" type="text" name="team_size" placeholder="e.g. 12 full-time"></div>
+          <div><label class="pp-label" for="ppa-years">Years in operation</label><input id="ppa-years" class="pp-field" type="text" name="years"></div>
         </div>
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:16px;">
-          <div><label class="pp-label">What is working well right now?</label><textarea class="pp-field" name="working_well" rows="2"></textarea></div>
-          <div><label class="pp-label">What should be working better than it is?</label><textarea class="pp-field" name="should_be_better" rows="2"></textarea></div>
-          <div><label class="pp-label">What still depends too heavily on you?</label><textarea class="pp-field" name="depends_on_you" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-working_well">What is working well right now?</label><textarea id="ppa-working_well" class="pp-field" name="working_well" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-should_be_better">What should be working better than it is?</label><textarea id="ppa-should_be_better" class="pp-field" name="should_be_better" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-depends_on_you">What still depends too heavily on you?</label><textarea id="ppa-depends_on_you" class="pp-field" name="depends_on_you" rows="2"></textarea></div>
         </div>
       </div>
 
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The constraint</div>
         <div style="display:flex; flex-direction:column; gap:16px;">
-          <div><label class="pp-label">The three most important problems or opportunities in the business</label><textarea class="pp-field" name="top_problems" rows="3" required></textarea></div>
-          <div><label class="pp-label">Which one do you believe is affecting everything else?</label><textarea class="pp-field" name="core_constraint" rows="2"></textarea></div>
-          <div><label class="pp-label">What have you already tried?</label><textarea class="pp-field" name="already_tried" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-top_problems">The three most important problems or opportunities in the business</label><textarea id="ppa-top_problems" class="pp-field" name="top_problems" rows="3" required></textarea></div>
+          <div><label class="pp-label" for="ppa-core_constraint">Which one do you believe is affecting everything else?</label><textarea id="ppa-core_constraint" class="pp-field" name="core_constraint" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-already_tried">What have you already tried?</label><textarea id="ppa-already_tried" class="pp-field" name="already_tried" rows="2"></textarea></div>
         </div>
       </div>
 
       <div>
         <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The result you want</div>
         <div style="display:flex; flex-direction:column; gap:16px;">
-          <div><label class="pp-label">What result do you want in the next 12 months?</label><textarea class="pp-field" name="12mo_result" rows="2"></textarea></div>
-          <div><label class="pp-label">What would that make possible personally?</label><textarea class="pp-field" name="personal_meaning" rows="2"></textarea></div>
-          <div><label class="pp-label">What decision have you delayed?</label><textarea class="pp-field" name="delayed_decision" rows="2"></textarea></div>
-          <div><label class="pp-label">Who else is involved in major business decisions?</label><input class="pp-field" type="text" name="other_decision_makers"></div>
+          <div><label class="pp-label" for="ppa-12mo_result">What result do you want in the next 12 months?</label><textarea id="ppa-12mo_result" class="pp-field" name="12mo_result" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-personal_meaning">What would that make possible personally?</label><textarea id="ppa-personal_meaning" class="pp-field" name="personal_meaning" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-delayed_decision">What decision have you delayed?</label><textarea id="ppa-delayed_decision" class="pp-field" name="delayed_decision" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-other_decision_makers">Who else is involved in major business decisions?</label><input id="ppa-other_decision_makers" class="pp-field" type="text" name="other_decision_makers"></div>
         </div>
       </div>
 
@@ -188,7 +188,7 @@
               <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="support_ai"> AI &amp; operational leverage</label>
             </div>
           </div>
-          <div><label class="pp-label">Have you worked with a coach, advisor, consultant, or agency before? What worked, what disappointed you?</label><textarea class="pp-field" name="prior_experience" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-prior_experience">Have you worked with a coach, advisor, consultant, or agency before? What worked, what disappointed you?</label><textarea id="ppa-prior_experience" class="pp-field" name="prior_experience" rows="2"></textarea></div>
           <div>
             <div class="pp-label">Are you prepared to invest in an ongoing advisory relationship if the fit and value are clear?</div>
             <div style="display:flex; flex-wrap:wrap; gap:18px;">
@@ -197,13 +197,14 @@
               <label style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:#C7CFDA;"><input type="radio" name="ready_to_invest" value="no"> No</label>
             </div>
           </div>
-          <div><label class="pp-label">Why do you believe Nick is the right advisor for this season?</label><textarea class="pp-field" name="why_nick" rows="2"></textarea></div>
-          <div><label class="pp-label">How did you hear about Nick?</label><input class="pp-field" type="text" name="how_heard"></div>
-          <div><label class="pp-label">Anything else Nick should know?</label><textarea class="pp-field" name="anything_else" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-why_nick">Why do you believe Nick is the right advisor for this season?</label><textarea id="ppa-why_nick" class="pp-field" name="why_nick" rows="2"></textarea></div>
+          <div><label class="pp-label" for="ppa-how_heard">How did you hear about Nick?</label><input id="ppa-how_heard" class="pp-field" type="text" name="how_heard"></div>
+          <div><label class="pp-label" for="ppa-anything_else">Anything else Nick should know?</label><textarea id="ppa-anything_else" class="pp-field" name="anything_else" rows="2"></textarea></div>
         </div>
       </div>
 
-      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Submit Application</button>
+      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">{{ submitLabel }}</button>
+            <div role="alert" style="display:{{ errorDisplay }}; border:1px solid rgba(255,107,107,0.4); border-radius:8px; padding:12px 16px; font-size:14px; line-height:1.5; color:#FF6B6B;">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
     </form>
   </section>
   </sc-if>
@@ -235,13 +236,15 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}">
 class Component extends DCLogic {
-  state = { sent: false };
+  state = { sent: false, sending: false, error: false };
   renderVals() {
     return {
       accent: this.props.accent ?? '#1F8A5B',
       sent: this.state.sent,
       notSent: !this.state.sent,
-      submit: (e) => { e.preventDefault(); const fd = new FormData(e.target); fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(fd).toString() }).catch(()=>{}); this.setState({ sent: true }); window.scrollTo(0,0); },
+      submitLabel: this.state.sending ? 'Sending\u2026' : "Submit Application",
+      errorDisplay: this.state.error ? 'block' : 'none',
+      submit: async (e) => { e.preventDefault(); if (this.state.sending) return; this.setState({ sending: true, error: false }); try { const res = await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(e.target)).toString() }); if (!res.ok) throw new Error(String(res.status)); this.setState({ sent: true, sending: false }); window.scrollTo(0,0); } catch (_) { this.setState({ sending: false, error: true }); } },
     };
   }
 }
