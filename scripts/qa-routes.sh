@@ -78,7 +78,13 @@ for f in "${PAGES_ALL[@]}"; do
 done
 
 note "== menu state-machine contract (§6.4) =="
+# Application/inquiry routes use the §8.1 minimal header (brand + back link, no menu).
+MENU_EXEMPT="private-advisory-application/index.html fractional-executive-inquiry/index.html speaking-inquiry/index.html"
 for f in "${PAGES_ALL[@]}"; do
+  case " $MENU_EXEMPT " in *" $f "*)
+    grep -q 'class="mini-header"' "$f" || bad "$f exempt from menu but missing mini-header"
+    continue;;
+  esac
   grep -q 'data-menu-toggle aria-expanded="false" aria-controls="nc-menu"' "$f" || bad "$f toggle missing aria contract"
   grep -q 'id="nc-menu"' "$f" || bad "$f missing #nc-menu overlay"
   grep -q 'data-menu-close' "$f" || bad "$f missing close control"

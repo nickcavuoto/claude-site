@@ -3,218 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon-512.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<meta name="theme-color" content="#0A121C">
 <title>Start an Executive Conversation | Nick Cavuoto</title>
-<meta name="description" content="Bring the initiative that cannot remain another discussion. Start an executive conversation with Nick Cavuoto.">
+<meta name="description" content="Start an Executive Conversation — a stepped, private application reviewed personally by Nick's team.">
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://nickcavuoto.com/fractional-executive-inquiry/">
-<meta name="robots" content="noindex,follow">
-<script src="../support.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="preload" href="/assets/fonts/ppneuemontreal-thin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/foundations.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+  .shell { max-width: 46rem; margin: 0 auto; padding-inline: var(--page-gutter); }
+  .mini-header { position: fixed; top: 0; left: 0; right: 0; z-index: var(--layer-header); background: rgba(10,18,28,.9); backdrop-filter: blur(8px); }
+  .mini-header .bar { max-width: var(--container-shell); margin: 0 auto; padding: 12px var(--page-gutter); display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 19px); letter-spacing: .02em; }
+  .backlink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--text-muted); font: 500 .8125rem/1 var(--font-sans); letter-spacing: .06em; }
+  .backlink:hover { color: var(--text-primary); }
+  .page-hero { padding: calc(var(--header-h) + var(--space-24)) 0 var(--space-24); }
+  .eyebrow { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--signal-on-dark); margin: 0; }
+  .page-hero h1 { margin: 14px 0 0; font: 300 clamp(1.75rem, calc(1.35rem + 1.8vw), 2.75rem)/1.15 var(--font-sans); letter-spacing: -.02em; }
+  .page-hero .lede { margin: 14px 0 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-muted); }
+  .page-hero .lede a { color: var(--text-secondary); }
+
+  form { margin: var(--space-24) 0 var(--space-64); }
+  .fstep { border: none; padding: 0; margin: 0; }
+  .fstep > legend, .fstep > h2 { font: 500 1.125rem/1.3 var(--font-sans); color: var(--text-primary); padding: 0; margin: 0 0 var(--space-16); }
+  .fstep > legend { display: block; width: 100%; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; }
+  .frow { margin-bottom: var(--space-16); }
+  .flabel { display: block; font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .04em; color: var(--text-secondary); margin-bottom: 8px; }
+  .reqopt { color: #7A8492; font-weight: 400; letter-spacing: 0; }
+  .field { min-height: 52px; width: 100%; border: 1px solid rgba(234,238,245,.24); background: transparent; border-radius: 10px; padding: 14px 16px; font-size: 1rem; line-height: 1.5; color: var(--text-primary); }
+  select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B95A3' fill='none' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+  select.field option { background: var(--surface-1); color: var(--text-primary); }
+  .field:focus-visible { border-color: var(--signal-hover); }
+  .group { border: 1px solid var(--border-subtle); border-radius: 10px; padding: var(--space-16); margin: 0 0 var(--space-16); }
+  .group legend { font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .04em; color: var(--text-secondary); padding: 0 6px; }
+  .optrow { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .optrow input { width: 22px; height: 22px; accent-color: var(--signal-on-dark); flex: 0 0 auto; }
+  .optrow label { font: 400 .9375rem/1.4 var(--font-sans); color: var(--text-primary); display: flex; align-items: center; min-height: 44px; flex: 1; cursor: pointer; }
+  .rangerow { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+  .rangerow input { flex: 1; accent-color: var(--signal-on-dark); }
+  .rangerow output { font: 500 1rem/1 var(--font-sans); color: var(--signal-on-dark); min-width: 2ch; text-align: center; }
+
+  .fnav { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-24); flex-wrap: wrap; }
+  .fnav [data-counter] { font: 500 .8125rem/1 var(--font-sans); letter-spacing: .08em; color: #7A8492; order: -1; flex-basis: 100%; }
+  .btn-primary { min-height: 52px; padding-inline: 28px; border-radius: 999px; font: 500 .9375rem/1 var(--font-sans); background: var(--action-bg); color: var(--action-text); border: none; cursor: pointer; display: inline-flex; align-items: center; }
+  .btn-secondary { min-height: 52px; padding-inline: 24px; border-radius: 999px; font: 500 .9375rem/1 var(--font-sans); background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); cursor: pointer; display: inline-flex; align-items: center; }
+  .ferror { border: 1px solid rgba(255,107,107,.4); border-radius: 10px; padding: 14px 16px; font: 400 .9375rem/1.5 var(--font-sans); color: var(--error); margin-top: var(--space-16); }
+  .fsuccess { border: 1px solid var(--border-strong); border-radius: 14px; padding: clamp(28px,4vw,44px); margin: var(--space-32) 0 var(--space-64); box-shadow: inset 0 2px 0 var(--signal-on-dark); }
+  .fsuccess h2 { margin: 0; font: 300 1.75rem/1.2 var(--font-sans); letter-spacing: -.02em; }
+  .fsuccess p { margin: 12px 0 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-muted); }
+  .privacy-note { font: 400 .8125rem/1.6 var(--font-sans); color: #7A8492; margin-top: var(--space-16); }
+  .privacy-note a { color: var(--text-muted); }
+
+  [data-review-list] .rev-group { border: 1px solid var(--border-subtle); border-radius: 10px; padding: var(--space-16); margin-bottom: var(--space-12); }
+  .rev-head { display: flex; justify-content: space-between; align-items: center; font: 500 .9375rem/1.2 var(--font-sans); color: var(--text-primary); }
+  .rev-edit { background: transparent; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-primary); font: 500 .8125rem/1 var(--font-sans); min-height: 44px; padding-inline: 18px; cursor: pointer; }
+  [data-review-list] dl { margin: 12px 0 0; display: grid; grid-template-columns: minmax(120px, 40%) 1fr; gap: 6px 14px; font-size: .8438rem; line-height: 1.5; }
+  [data-review-list] dt { color: #7A8492; }
+  [data-review-list] dd { margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+  .mini-footer { border-top: 1px solid var(--border-subtle); }
+  .mini-footer .row { max-width: var(--container-shell); margin: 0 auto; padding: 24px var(--page-gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font: 400 11.5px/1.6 var(--font-sans); color: #7A8492; }
+  .mini-footer a { color: #7A8492; min-height: 44px; display: inline-flex; align-items: center; padding: 0 2px; }
+</style>
 </head>
 <body>
-<x-dc>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-<helmet>
-  <link rel="preload" href="/assets/fonts/ppneuemontreal-thin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/foundations.css">
-<style>
-  *{box-sizing:border-box;}
-  body{margin:0;background:#0A121C;-webkit-font-smoothing:antialiased;}
-  input,textarea,select,button{font-family:inherit;}
-  a{color:#EAEEF5;}
-  a:hover{color:#1F8A5B;}
-  input::placeholder,textarea::placeholder{color:#7A8492;}
-  .fe-field{border:1px solid rgba(234,238,245,0.24); background:transparent; border-radius:8px; padding:13px 15px; font-size:14.5px; color:#EAEEF5; width:100%;}
-  .fe-label{font-size:12px; letter-spacing:0.04em; color:#8B95A3; margin-bottom:7px; display:block;}
-  select.fe-field{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238B95A3'/></svg>"); background-repeat:no-repeat; background-position:right 15px center;}
-  input[type=radio],input[type=checkbox]{accent-color:#1F8A5B;}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="../motion.js"></script>
-</helmet>
-<div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh;">
-    <!-- OVERLAY MENU -->
-  <div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:170; background:#0A121C; transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .6s ease; overflow-y:auto;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(18px,2.4vw,28px) clamp(20px,5vw,64px) clamp(40px,6vw,80px);">
-      <div style="display:flex; align-items:center; justify-content:space-between; height:44px;">
-        <span style="font-family:'Anton',sans-serif; font-size:19px; letter-spacing:0.02em; color:#EAEEF5;">NICK CAVUOTO</span>
-        <button data-menu-close style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; color:#EAEEF5; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer;">Close <span style="font-size:15px;">&#10005;</span></button>
-      </div>
-      <nav style="margin-top:clamp(24px,4vw,48px); display:flex; flex-direction:column;">
-        <a href="/about/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">01</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">About</span></a>
-        <div style="padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14);">
-          <a href="/work-with-nick/" style="display:flex; align-items:baseline; gap:18px; text-decoration:none; color:#EAEEF5; transition:color .3s;" style-hover="color:#8B95A3;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">02</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Work With Nick</span></a>
-          <div style="margin:14px 0 0 34px; display:flex; flex-direction:column; gap:9px;">
-            <a href="/owners-bottleneck-score/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Owner&rsquo;s Bottleneck Score</a>
-            <a href="/emergency-room/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Emergency Room</a>
-            <a href="/private-advisory/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Private 1:1 Advisory</a>
-            <a href="/fractional-executive/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Fractional Executive</a>
-            <a href="/shoulder-to-shoulder/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Shoulder to Shoulder</a>
-            <a href="/results/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Results</a>
-          </div>
-        </div>
-        <a href="/speaking/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">03</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Speaking</span></a>
-        <a href="/second-to-none/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">04</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Second to None</span></a>
-        <a href="/insights/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">05</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Insights</span></a>
-        <a href="/contact/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">06</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Contact</span></a>
-      </nav>
-    </div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="mini-header">
+  <div class="bar">
+    <a href="/" class="brand">NICK CAVUOTO</a>
+    <a href="/fractional-executive/" class="backlink"><span aria-hidden="true">&larr;</span> Back to Fractional Executive</a>
   </div>
+</header>
 
-  <header style="position:fixed; top:0; left:0; right:0; z-index:90;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px); display:flex; align-items:center; justify-content:space-between;">
-      <a href="/" style="text-decoration:none; color:#EAEEF5; font-family:'Anton',sans-serif; font-size:clamp(16px,1.4vw,19px); letter-spacing:0.02em;">NICK CAVUOTO</a>
-      <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
-        <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; transition:color .3s; padding:15px 0; display:inline-block;" style-hover="color:#8B95A3;">Book a call</a>
-        <button data-menu-toggle aria-expanded="false" aria-controls="nc-menu" aria-label="Menu" style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:5px; width:44px; height:44px; background:transparent; border:none; cursor:pointer; padding:0;">
-          <span style="width:26px; height:1.5px; background:#EAEEF5; display:block;"></span>
-          <span style="width:19px; height:1.5px; background:#EAEEF5; display:block;"></span>
-          <span style="width:12px; height:1.5px; background:#EAEEF5; display:block;"></span>
-        </button>
-      </div>
+<main id="main-content" tabindex="-1">
+  <div class="shell">
+    <div class="page-hero">
+      <p class="eyebrow">Start an Executive Conversation</p>
+      <h1>Is there a meaningful initiative, a sponsor, and a mandate?</h1>
+      <p class="lede">A strong inquiry names the outcome the company needs, the executive who sponsors the work, and the authority the role would hold. Everything you share is used only to evaluate fit, and is never sold or shared.</p>
     </div>
-  </header>
 
-  <main id="main-content" tabindex="-1">
-  <section style="padding:clamp(40px,6vw,64px) clamp(20px,5vw,64px) clamp(20px,3vw,32px);">
-    <div style="max-width:700px; margin:0 auto;">
-      <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Start an Executive Conversation</div>
-      <h1 data-split style="margin:16px 0 0; font-size:clamp(26px,3.4vw,40px); line-height:1.16; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">Bring the initiative that cannot remain another discussion.</h1>
-      <p style="margin:14px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">Please provide enough context for Nick&rsquo;s team to understand the company, sponsor, commercial objective, desired role, and current obstacle. Inquiries without a clear executive sponsor or meaningful initiative may be redirected.</p>
+    <div class="fsuccess" data-success hidden role="status">
+      <h2>Inquiry received.</h2>
+      <p>Nick&rsquo;s team reviews every inquiry personally. You hear back either way &mdash; and if the fit is real, the next step is a direct executive conversation about scope and shape.</p>
+      <p style="margin-top:16px;"><a href="/fractional-executive/" style="color:var(--text-secondary);">Back to Fractional Executive</a></p>
     </div>
-  </section>
 
-  <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
-    <section style="max-width:700px; margin:0 auto; padding:clamp(48px,7vw,80px) clamp(20px,5vw,64px); text-align:center;">
-      <span style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; border:1px solid rgba(234,238,245,0.28); font-size:22px; color:var(--accent,#1F8A5B);">&#10003;</span>
-      <h2 style="margin:22px 0 0; font-size:clamp(22px,2.8vw,30px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">Your executive inquiry has been received.</h2>
-      <p style="margin:16px 0 0; font-size:14.5px; line-height:1.65; color:#8B95A3;">Nick&rsquo;s team will review the company, sponsor, desired outcome, authority, timing, and likely scope. Qualified inquiries will be invited to an executive conversation focused on whether Nick is the right person to own the gap.</p>
-      <a href="/" style="margin-top:26px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:15px 27px; border-radius:100px; text-decoration:none;">Back to Homepage</a>
-    </section>
-  </sc-if>
-
-  <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
-  <section style="max-width:700px; margin:0 auto; padding:0 clamp(20px,5vw,64px) clamp(70px,9vw,110px);">
-    <form name="fractional-executive-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit="{{ submit }}" style="display:flex; flex-direction:column; gap:36px;">
+    <form name="fractional-executive-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-stepper>
       <input type="hidden" name="form-name" value="fractional-executive-inquiry">
-      <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabIndex="-1" autoComplete="off"></label></p>
+      <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      
+<fieldset class="fstep" data-step><legend>Company and executive sponsor</legend><div class="frow"><label class="flabel" for="fei-name">Name <span class="reqopt">(required)</span></label><input class="field" type="text" id="fei-name" name="name" autocomplete="name" required></div><div class="frow"><label class="flabel" for="fei-title">Title <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-title" name="title"></div><div class="frow"><label class="flabel" for="fei-company">Company <span class="reqopt">(required)</span></label><input class="field" type="text" id="fei-company" name="company" autocomplete="organization" required></div><div class="frow"><label class="flabel" for="fei-email">Email <span class="reqopt">(required)</span></label><input class="field" type="email" id="fei-email" name="email" autocomplete="email" required></div><div class="frow"><label class="flabel" for="fei-phone">Phone <span class="reqopt">(optional)</span></label><input class="field" type="tel" id="fei-phone" name="phone" autocomplete="tel"></div><div class="frow"><label class="flabel" for="fei-website">Website <span class="reqopt">(optional)</span></label><input class="field" type="url" id="fei-website" name="website" autocomplete="url"></div><div class="frow"><label class="flabel" for="fei-location">Company location <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-location" name="location"></div><div class="frow"><label class="flabel" for="fei-revenue">Approximate annual revenue <span class="reqopt">(optional)</span></label><select class="field" id="fei-revenue" name="revenue"><option value="" selected>Select&hellip;</option><option>Under $1M</option><option>$1M–$3M</option><option>$3M–$10M</option><option>$10M–$25M</option><option>$25M+</option></select></div><div class="frow"><label class="flabel" for="fei-employees">Approximate number of employees <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-employees" name="employees"></div><div class="frow"><label class="flabel" for="fei-ownership">Ownership structure <span class="reqopt">(optional)</span></label><select class="field" id="fei-ownership" name="ownership"><option value="" selected>Select&hellip;</option><option>Privately held</option><option>Owner-led</option><option>Private-equity backed</option><option>Family-owned</option><option>Public company</option><option>Other</option></select></div><div class="frow"><label class="flabel" for="fei-sponsor">Who is the executive sponsor? <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-sponsor" name="sponsor"></div></fieldset>
 
-      <div>
-        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">You &amp; the company</div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-          <div><label class="fe-label" for="fei-name">Name</label><input autocomplete="name" id="fei-name" class="fe-field" type="text" name="name" required></div>
-          <div><label class="fe-label" for="fei-title">Title</label><input id="fei-title" class="fe-field" type="text" name="title"></div>
-          <div><label class="fe-label" for="fei-company">Company</label><input autocomplete="organization" id="fei-company" class="fe-field" type="text" name="company" required></div>
-          <div><label class="fe-label" for="fei-email">Email</label><input autocomplete="email" id="fei-email" class="fe-field" type="email" name="email" required></div>
-          <div><label class="fe-label" for="fei-phone">Phone</label><input autocomplete="tel" id="fei-phone" class="fe-field" type="tel" name="phone"></div>
-          <div><label class="fe-label" for="fei-website">Website</label><input autocomplete="url" id="fei-website" class="fe-field" type="url" name="website"></div>
-          <div><label class="fe-label" for="fei-location">Company location</label><input id="fei-location" class="fe-field" type="text" name="location"></div>
-          <div><label class="fe-label" for="fei-revenue">Approximate annual revenue</label>
-            <select id="fei-revenue" class="fe-field" name="revenue"><option>Under $1M</option><option>$1M&ndash;$3M</option><option>$3M&ndash;$10M</option><option>$10M&ndash;$25M</option><option>$25M+</option></select>
-          </div>
-          <div><label class="fe-label" for="fei-employees">Approximate number of employees</label><input id="fei-employees" class="fe-field" type="text" name="employees"></div>
-          <div>
-            <label class="fe-label" for="fei-ownership">Ownership structure</label>
-            <select id="fei-ownership" class="fe-field" name="ownership"><option>Privately held</option><option>Owner-led</option><option>Private-equity backed</option><option>Family-owned</option><option>Public company</option><option>Other</option></select>
-          </div>
-        </div>
+<fieldset class="fstep" data-step><legend>The outcome and the obstacle</legend><div class="frow"><label class="flabel" for="fei-outcome_needed">What outcome does the company need? <span class="reqopt">(required)</span></label><textarea class="field" id="fei-outcome_needed" name="outcome_needed" rows="5" required style="min-height:120px; resize:vertical;"></textarea></div><div class="frow"><label class="flabel" for="fei-why_not_now">Why is that outcome not happening now? <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-why_not_now" name="why_not_now" rows="5" style="min-height:120px; resize:vertical;"></textarea></div><fieldset class="group"><legend>Which functions are involved? <span class="reqopt">(optional)</span></legend><div class="optrow"><input type="checkbox" id="fei-functions-0" name="fn_revenue" value="yes"><label for="fei-functions-0">Revenue</label></div><div class="optrow"><input type="checkbox" id="fei-functions-1" name="fn_marketing" value="yes"><label for="fei-functions-1">Marketing</label></div><div class="optrow"><input type="checkbox" id="fei-functions-2" name="fn_sales" value="yes"><label for="fei-functions-2">Sales</label></div><div class="optrow"><input type="checkbox" id="fei-functions-3" name="fn_ai" value="yes"><label for="fei-functions-3">AI / technology</label></div><div class="optrow"><input type="checkbox" id="fei-functions-4" name="fn_ops" value="yes"><label for="fei-functions-4">Operations</label></div><div class="optrow"><input type="checkbox" id="fei-functions-5" name="fn_leadership" value="yes"><label for="fei-functions-5">Leadership</label></div></fieldset><div class="frow"><label class="flabel" for="fei-role_type">What kind of role are you considering? <span class="reqopt">(optional)</span></label><select class="field" id="fei-role_type" name="role_type"><option value="" selected>Select&hellip;</option><option>Fractional CMO</option><option>Fractional revenue executive</option><option>AI implementation lead</option><option>Strategic initiative owner</option><option>Executive bridge during a search</option><option>Unsure</option></select></div></fieldset>
+
+<fieldset class="fstep" data-step><legend>Scope, authority, and timing</legend><div class="frow"><label class="flabel" for="fei-authority">What authority would the role hold? <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-authority" name="authority" rows="3" style="min-height:120px; resize:vertical;"></textarea></div><div class="frow"><label class="flabel" for="fei-internal_resources">What internal team and resources are available? <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-internal_resources" name="internal_resources" rows="3" style="min-height:120px; resize:vertical;"></textarea></div><div class="frow"><label class="flabel" for="fei-start_date">Desired start date <span class="reqopt">(optional)</span></label><input class="field" type="date" id="fei-start_date" name="start_date"></div><div class="frow"><label class="flabel" for="fei-length">Expected engagement length <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-length" name="length"></div><div class="frow"><label class="flabel" for="fei-budget">Budget range <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-budget" name="budget"></div><div class="frow"><label class="flabel" for="fei-success_definition">What would success look like in measurable terms? <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-success_definition" name="success_definition" rows="3" style="min-height:120px; resize:vertical;"></textarea></div><div class="frow"><label class="flabel" for="fei-cost_of_delay">What happens if the initiative remains unresolved? <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-cost_of_delay" name="cost_of_delay" rows="3" style="min-height:120px; resize:vertical;"></textarea></div><div class="frow"><label class="flabel" for="fei-how_heard">How did you hear about Nick? <span class="reqopt">(optional)</span></label><input class="field" type="text" id="fei-how_heard" name="how_heard"></div><div class="frow"><label class="flabel" for="fei-additional_context">Additional context <span class="reqopt">(optional)</span></label><textarea class="field" id="fei-additional_context" name="additional_context" rows="3" style="min-height:120px; resize:vertical;"></textarea></div></fieldset>
+
+<section class="fstep" data-step data-review aria-label="Review your answers"><h2>Review your answers</h2><div data-review-list></div><p class="privacy-note">By submitting, you confirm the information is accurate. It goes directly to Nick&rsquo;s team, is used only to evaluate fit, and is handled per the <a href="/privacy-policy/">privacy policy</a>.</p></section>
+
+      <div class="ferror" data-error hidden tabindex="-1" role="alert">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
+      <div class="fnav" data-fnav hidden>
+        <span data-counter></span>
+        <button type="button" class="btn-secondary" data-back hidden>Back</button>
+        <button type="button" class="btn-primary" data-next data-submit-label="Submit inquiry">Continue</button>
       </div>
-
-      <div>
-        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">The opportunity</div>
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div><label class="fe-label" for="fei-outcome_needed">What outcome does the company need?</label><textarea id="fei-outcome_needed" class="fe-field" name="outcome_needed" rows="2" required></textarea></div>
-          <div><label class="fe-label" for="fei-why_not_now">Why is that outcome not happening now?</label><textarea id="fei-why_not_now" class="fe-field" name="why_not_now" rows="2"></textarea></div>
-          <div>
-            <div class="fe-label">Which functions are involved?</div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px;">
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_revenue"> Revenue</label>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_marketing"> Marketing</label>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_sales"> Sales</label>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_ai"> AI / technology</label>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_ops"> Operations</label>
-              <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; color:#C7CFDA;"><input type="checkbox" name="fn_leadership"> Leadership</label>
-            </div>
-          </div>
-          <div>
-            <label class="fe-label" for="fei-role_type">What kind of role are you considering?</label>
-            <select id="fei-role_type" class="fe-field" name="role_type"><option>Fractional CMO</option><option>Fractional revenue executive</option><option>AI implementation lead</option><option>Strategic initiative owner</option><option>Executive bridge during a search</option><option>Unsure</option></select>
-          </div>
+      <noscript>
+        <div class="fnav" style="display:flex;">
+          <button type="submit" class="btn-primary">Submit inquiry</button>
         </div>
-      </div>
-
-      <div>
-        <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:16px; border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:10px;">Scope &amp; readiness</div>
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div><label class="fe-label" for="fei-sponsor">Who is the executive sponsor?</label><input id="fei-sponsor" class="fe-field" type="text" name="sponsor"></div>
-          <div><label class="fe-label" for="fei-authority">What authority would the role hold?</label><textarea id="fei-authority" class="fe-field" name="authority" rows="2"></textarea></div>
-          <div><label class="fe-label" for="fei-internal_resources">What internal team and resources are available?</label><textarea id="fei-internal_resources" class="fe-field" name="internal_resources" rows="2"></textarea></div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px;">
-            <div><label class="fe-label" for="fei-start_date">Desired start date</label><input id="fei-start_date" class="fe-field" type="text" name="start_date"></div>
-            <div><label class="fe-label" for="fei-length">Expected engagement length</label><input id="fei-length" class="fe-field" type="text" name="length"></div>
-            <div><label class="fe-label" for="fei-budget">Budget range (optional)</label><input id="fei-budget" class="fe-field" type="text" name="budget"></div>
-          </div>
-          <div><label class="fe-label" for="fei-success_definition">What would success look like in measurable terms?</label><textarea id="fei-success_definition" class="fe-field" name="success_definition" rows="2"></textarea></div>
-          <div><label class="fe-label" for="fei-cost_of_delay">What happens if the initiative remains unresolved?</label><textarea id="fei-cost_of_delay" class="fe-field" name="cost_of_delay" rows="2"></textarea></div>
-          <div><label class="fe-label" for="fei-how_heard">How did you hear about Nick?</label><input id="fei-how_heard" class="fe-field" type="text" name="how_heard"></div>
-          <div><label class="fe-label" for="fei-additional_context">Additional context</label><textarea id="fei-additional_context" class="fe-field" name="additional_context" rows="2"></textarea></div>
-        </div>
-      </div>
-
-      <button type="submit" style="align-self:flex-start; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">{{ submitLabel }}</button>
-            <div role="alert" style="display:{{ errorDisplay }}; border:1px solid rgba(255,107,107,0.4); border-radius:8px; padding:12px 16px; font-size:14px; line-height:1.5; color:#FF6B6B;">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
+      </noscript>
     </form>
-  </section>
-  </sc-if>
+  </div>
+</main>
 
+<footer class="mini-footer">
+  <div class="row">
+    <span>&copy; 2026 CavuotoX, Inc. &middot; <a href="/privacy-policy/">Privacy</a> &middot; <a href="/terms/">Terms</a></span>
+    <span><a href="/fractional-executive/">Back to Fractional Executive</a></span>
+  </div>
+</footer>
 
-
-  <!-- FOOTER -->
-  </main>
-  <footer id="contact" data-screen-label="Footer" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14); overflow:hidden;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,96px) clamp(20px,5vw,64px) 0;">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:clamp(28px,4vw,56px); padding-bottom:clamp(30px,4vw,48px); border-bottom:1px solid rgba(234,238,245,0.14);">
-        <div style="min-width:200px;">
-          <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:18px;">Nick Cavuoto</div>
-          <p style="margin:0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:30ch;">4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
-          <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="margin-top:22px; display:inline-flex; align-items:center; gap:10px; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:14px 26px; border-radius:100px; text-decoration:none; transition:background .3s;" style-hover="background:#8B95A3;">Book a call <span aria-hidden="true">&#8594;</span></a>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Explore</div><a href="/about/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">About</a><a href="/work-with-nick/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Work With Nick</a><a href="/speaking/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Speaking</a><a href="/second-to-none/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Second to None</a><a href="/insights/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Insights</a></div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Work with Nick</div><a href="/owners-bottleneck-score/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Bottleneck Score</a><a href="/emergency-room/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Emergency Room</a><a href="/private-advisory/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Private 1:1 Advisory</a><a href="/fractional-executive/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Fractional Executive</a><a href="/shoulder-to-shoulder/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Shoulder to Shoulder</a></div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Connect</div><a href="/contact/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Contact</a><a href="/media-inquiries/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Media Inquiries</a><a href="https://www.linkedin.com/in/nickcavuoto" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">LinkedIn</a><a href="https://x.com/nickcavuoto" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">X</a></div>
-      </div>
-      <div style="padding:24px 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; font-size:11.5px; letter-spacing:0.04em; color:#7A8492;">
-        <span>&copy; 2026 CavuotoX, Inc. All rights reserved. &middot; <a href="/privacy-policy/" style="color:#7A8492;">Privacy</a> &middot; <a href="/terms/" style="color:#7A8492;">Terms</a> &middot; <a href="/disclaimer/" style="color:#7A8492;">Disclaimer</a></span>
-        <span>See what others miss. Move what matters.</span>
-      </div>
-    </div>
-    <div style="font-family:'Anton',sans-serif; font-size:clamp(64px,20vw,300px); line-height:0.78; color:transparent; -webkit-text-stroke:1px rgba(234,238,245,0.08); text-align:center; white-space:nowrap; padding-bottom:clamp(8px,2vw,26px); user-select:none; pointer-events:none;" aria-hidden="true">CAVUOTO</div>
-  </footer>
-
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}">
-class Component extends DCLogic {
-  state = { sent: false, sending: false, error: false };
-  renderVals() {
-    return {
-      accent: this.props.accent ?? '#1F8A5B',
-      sent: this.state.sent,
-      notSent: !this.state.sent,
-      submitLabel: this.state.sending ? 'Sending\u2026' : "Submit Inquiry",
-      errorDisplay: this.state.error ? 'block' : 'none',
-      submit: async (e) => { e.preventDefault(); if (this.state.sending) return; this.setState({ sending: true, error: false }); try { const res = await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(e.target)).toString() }); if (!res.ok) throw new Error(String(res.status)); this.setState({ sent: true, sending: false }); window.scrollTo(0,0); } catch (_) { this.setState({ sending: false, error: true }); } },
-    };
-  }
-}
-</script>
-<script src="/assets/js/menu.js" defer></script>
+<script src="/assets/js/form-stepper.js" defer></script>
 </body>
 </html>
