@@ -1,0 +1,36 @@
+{
+  "$schema": "internal:design-contract/v1",
+  "source": "assets/css/foundations.css + assets/css/fonts.css (transformation brief §§5, 6, 12)",
+  "families": {
+    "display": { "name": "Anton", "weights": [400], "styles": ["normal"], "use": "wordmark, giant slugs, monumental numerals only" },
+    "sans": { "name": "PP Neue Montreal", "weights": [300, 400, 500, 700], "styles": ["normal", "italic-400"], "use": "everything else" }
+  },
+  "forbiddenFamilies": ["Arial (rendered)", "Times (rendered)", "Georgia", "Helvetica (as primary)"],
+  "colors": {
+    "--ink-950": "#0A121C", "--ink-975": "#080D15",
+    "--surface-1": "#0E1826", "--surface-2": "#142132",
+    "--text-primary": "#EAEEF5", "--text-secondary": "#C7CFDA", "--text-muted": "#8B95A3",
+    "--border-subtle": "rgba(234, 238, 245, .12)", "--border-strong": "rgba(234, 238, 245, .28)",
+    "--signal-on-dark": "#2AAE70", "--signal-hover": "#34C884", "--signal-solid": "#176947",
+    "--action-bg": "#EAEEF5", "--action-text": "#0A121C",
+    "--error": "#FF6B6B", "--warning": "#F1C75B", "--info": "#68A7FF"
+  },
+  "deprecatedColors": { "#1F8A5B": "legacy green — 4.34:1 on ink-950; replace with --signal-on-dark during route slices; never for new small text" },
+  "spacingScalePx": [4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 160],
+  "radiiPx": { "editorial": 0, "card": 10, "pill": 999, "circle": "50%" },
+  "breakpointsRem": { "sm": 30, "md": 48, "lg": 64, "xl": 80, "2xl": 96 },
+  "containers": { "contentRem": 82, "shellRem": 90, "readingMaxCh": 68 },
+  "headerHeight": { "mobile": "4rem + safe-area", "desktop": "4.5rem + safe-area" },
+  "controls": {
+    "button": { "minHeightPx": 52, "paddingInlinePx": 28, "radius": "pill", "font": "PP 500 .9375rem/1", "letterSpacing": ".01em" },
+    "compactControl": { "minHeightPx": 44 },
+    "field": { "minHeightPx": 52, "fontSizePx": 16, "radiusPx": 10 },
+    "iconOnly": { "sizePx": 44, "iconPx": 20 },
+    "minimumTargetPx": 44
+  },
+  "focus": { "outline": "2px solid --signal-hover", "outerRing": "3px translucent", "contractSelector": ":focus-visible" },
+  "motionMs": { "instant": 0, "fast": 120, "base": 180, "slow": 320, "hero": 480, "staggerStep": 35, "staggerMaxTotal": 175, "uiCeiling": 320 },
+  "layers": { "base": 0, "decorative": 10, "content": 20, "sticky": 50, "header": 100, "overlay": 1000, "toast": 1100 },
+  "shell": { "perRoute": ["skip-link first-focusable", "one <header>", "one <main id=main-content tabindex=-1>", "one <footer>"] },
+  "fixtures": { "visualRegressionSource": "/design-system/ (noindex, excluded from sitemap)" }
+}

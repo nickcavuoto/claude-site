@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Design System Fixture | nickcavuoto.com</title>
+<link rel="preload" href="/assets/fonts/ppneuemontreal-thin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/foundations.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+  .shell { max-width: var(--container-content); margin: 0 auto; padding: var(--space-64) var(--page-gutter) var(--space-128); }
+  .ds-section { margin-top: var(--space-80); border-top: 1px solid var(--border-subtle); padding-top: var(--space-40); }
+  .ds-title { composes: t-eyebrow; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-16); margin-top: var(--space-24); }
+  .swatch { border: 1px solid var(--border-subtle); border-radius: var(--radius-card); overflow: hidden; }
+  .swatch > div:first-child { height: 72px; }
+  .swatch > div:last-child { padding: 10px 12px; font-size: .8125rem; color: var(--text-muted); }
+  .swatch code { color: var(--text-secondary); }
+  .roles > * { margin: var(--space-24) 0 0; color: var(--text-primary); }
+  .roles .meta { display: block; font: 400 .75rem/1.4 var(--font-sans); letter-spacing: .04em; color: var(--text-muted); margin-top: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; margin-top: var(--space-24); }
+  .bar { height: 16px; background: var(--signal-solid); border-radius: 2px; }
+  .bar-row { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-8); font-size: .8125rem; color: var(--text-muted); }
+  .field-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
+  .surface-demo { padding: var(--space-24); border-radius: var(--radius-card); font-size: .875rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1" class="shell">
+  <p class="t-eyebrow" style="color: var(--signal-on-dark);">Design system fixture &middot; noindex &middot; visual-regression source</p>
+  <h1 class="t-h1" style="margin: var(--space-16) 0 0;">Every role, token, and control state on one page.</h1>
+  <p class="t-lede" style="color: var(--text-muted); margin: var(--space-24) 0 0;">This fixture consumes only <code>foundations.css</code> and <code>fonts.css</code>. If a value here drifts from the live site, the contract — not the page — decides who is wrong.</p>
+
+  <section class="ds-section" aria-label="Color tokens">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Color tokens</h2>
+    <div class="grid">
+      <div class="swatch"><div style="background: var(--ink-950);"></div><div>--ink-950 <code>#0A121C</code></div></div>
+      <div class="swatch"><div style="background: var(--ink-975);"></div><div>--ink-975 <code>#080D15</code></div></div>
+      <div class="swatch"><div style="background: var(--surface-1);"></div><div>--surface-1 <code>#0E1826</code></div></div>
+      <div class="swatch"><div style="background: var(--surface-2);"></div><div>--surface-2 <code>#142132</code></div></div>
+      <div class="swatch"><div style="background: var(--text-primary);"></div><div>--text-primary <code>#EAEEF5</code></div></div>
+      <div class="swatch"><div style="background: var(--text-secondary);"></div><div>--text-secondary <code>#C7CFDA</code></div></div>
+      <div class="swatch"><div style="background: var(--text-muted);"></div><div>--text-muted <code>#8B95A3</code></div></div>
+      <div class="swatch"><div style="background: var(--signal-on-dark);"></div><div>--signal-on-dark <code>#2AAE70</code></div></div>
+      <div class="swatch"><div style="background: var(--signal-hover);"></div><div>--signal-hover <code>#34C884</code></div></div>
+      <div class="swatch"><div style="background: var(--signal-solid);"></div><div>--signal-solid <code>#176947</code></div></div>
+      <div class="swatch"><div style="background: var(--error);"></div><div>--error <code>#FF6B6B</code></div></div>
+      <div class="swatch"><div style="background: var(--warning);"></div><div>--warning <code>#F1C75B</code></div></div>
+      <div class="swatch"><div style="background: var(--info);"></div><div>--info <code>#68A7FF</code></div></div>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-label="Type roles">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Type roles (style by role, never by heading level)</h2>
+    <div class="roles">
+      <p class="t-masthead" aria-hidden="true" style="color: var(--text-primary);">NICK<span class="meta">t-masthead &middot; Anton 400 &middot; decorative only</span></p>
+      <p class="t-h1">See what others miss. Move what matters.<span class="meta">t-h1 &middot; PP 300 &middot; max 20ch</span></p>
+      <p class="t-h2">The constraint is rarely where the noise is.<span class="meta">t-h2 &middot; PP 300 &middot; max 24ch</span></p>
+      <p class="t-h3">One accountable owner beats three advisors.<span class="meta">t-h3 &middot; PP 400 &middot; max 30ch</span></p>
+      <p class="t-card">Card and index titles hold one line of intent.<span class="meta">t-card &middot; PP 500 &middot; max 32ch</span></p>
+      <p class="t-quote">&ldquo;Truth over reassurance, movement over motion.&rdquo;<span class="meta">t-quote &middot; PP 300 &middot; max 28ch</span></p>
+      <p class="t-metric" data-metric>4.6x<span class="meta">t-metric &middot; PP 300 &middot; tabular numerals</span></p>
+      <p class="t-lede">A lede sets the stakes in one or two sentences, readable at arm's length, sixty characters to a line.<span class="meta">t-lede &middot; PP 400 &middot; max 60ch</span></p>
+      <p class="t-body">Body copy is 16px minimum with a 1.65 line height and a 68-character measure. It never falls below 16px, never sits over a photograph on mobile, and never asks the reader to work for it.<span class="meta">t-body &middot; PP 400 &middot; max 68ch</span></p>
+      <p class="t-body-sm">Small body carries secondary detail at 14px.<span class="meta">t-body-sm &middot; PP 400</span></p>
+      <p class="t-caption">Captions and metadata sit at 13px with a touch of tracking.<span class="meta">t-caption &middot; PP 400</span></p>
+      <p class="t-eyebrow" style="color: var(--signal-on-dark);">Eyebrow label<span class="meta" style="text-transform: none; letter-spacing: .04em;">t-eyebrow &middot; PP 500 &middot; uppercase, short only</span></p>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-label="Buttons and links">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Controls — exactly four interaction styles</h2>
+    <div class="row">
+      <a class="button button--primary" href="#main-content">Book a fit call</a>
+      <a class="button button--secondary" href="#main-content">Explore speaking</a>
+      <a class="button button--compact button--secondary" href="#main-content">Menu</a>
+      <a href="#main-content" style="font: 500 .9375rem/1 var(--font-sans); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;"><span style="color: var(--signal-on-dark);">&#8594;</span> Tertiary text link</a>
+    </div>
+    <p class="t-caption" style="color: var(--text-muted); margin-top: var(--space-16);">Primary and secondary share identical geometry: 52px min-height, 28px inline padding, pill radius, PP 500 at 15px. Variants change color only.</p>
+  </section>
+
+  <section class="ds-section" aria-label="Form fields">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Field states</h2>
+    <div class="field-demo">
+      <label class="t-label" for="ds-default" style="color: var(--text-muted);">Default <span style="color: #7A8492;">(required)</span></label>
+      <input class="field" id="ds-default" name="ds-default" type="text">
+      <label class="t-label" for="ds-invalid" style="color: var(--text-muted);">Invalid</label>
+      <input class="field" id="ds-invalid" name="ds-invalid" type="email" aria-invalid="true" aria-describedby="ds-err">
+      <p id="ds-err" role="alert" style="margin: 0; border: 1px solid rgba(255,107,107,.4); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--error);">Error text names the problem and preserves the entry.</p>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-label="Surfaces and spacing">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Surfaces, borders, radii</h2>
+    <div class="grid">
+      <div class="surface-demo" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">surface-1 + border-subtle + radius-card</div>
+      <div class="surface-demo" style="background: var(--surface-2); border: 1px solid var(--border-strong);">surface-2 + border-strong</div>
+      <div class="surface-demo" style="background: transparent; border: 1px dashed var(--border-strong);">honest prelaunch panel</div>
+    </div>
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: var(--space-40) 0 0;">Spacing scale (approved values only)</h2>
+    <div>
+      <div class="bar-row"><span style="width: 4ch;">4</span><div class="bar" style="width: 4px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">8</span><div class="bar" style="width: 8px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">16</span><div class="bar" style="width: 16px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">24</span><div class="bar" style="width: 24px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">32</span><div class="bar" style="width: 32px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">48</span><div class="bar" style="width: 48px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">64</span><div class="bar" style="width: 64px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">96</span><div class="bar" style="width: 96px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">128</span><div class="bar" style="width: 128px;"></div></div>
+      <div class="bar-row"><span style="width: 4ch;">160</span><div class="bar" style="width: 160px;"></div></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

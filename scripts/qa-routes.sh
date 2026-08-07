@@ -60,6 +60,42 @@ sys.exit(bad)
 PY
 [ $? -eq 0 ] || fail=1
 
+note "== foundations wiring (Phase 2) =="
+PAGES_ALL=(index.html 404.html)
+for d in */index.html; do [ "$d" = "design-system/index.html" ] || PAGES_ALL+=("$d"); done
+for f in "${PAGES_ALL[@]}"; do
+  grep -q '/assets/css/foundations.css' "$f" || bad "$f missing foundations.css link"
+  grep -q '/assets/css/fonts.css' "$f" || bad "$f missing fonts.css link"
+  grep -q '@font-face' "$f" && bad "$f still has inline @font-face"
+  grep -q 'fonts.googleapis\|fonts.gstatic\|\.otf' "$f" && bad "$f references third-party fonts or OTF"
+done
+
+note "== semantic shell per route =="
+for f in "${PAGES_ALL[@]}"; do
+  [ "$(grep -c '<main id="main-content"' "$f")" = "1" ] || bad "$f main count != 1"
+  [ "$(grep -c '<footer' "$f")" = "1" ] || bad "$f footer count != 1"
+  grep -q 'class="skip-link" href="#main-content"' "$f" || bad "$f missing skip link"
+done
+
+note "== design contract parses; colors match foundations =="
+python3 - <<'PY' || fail=1
+import json, re, sys
+c = json.load(open('docs/design-contract.json'))
+css = open('assets/css/foundations.css').read()
+bad = 0
+for name, val in c['colors'].items():
+    pat = re.escape(name) + r':\s*' + re.escape(val).replace(r'\ ', r'\s*')
+    if not re.search(pat, css):
+        print(f'FAIL contract color {name} = {val} not found in foundations.css'); bad = 1
+sys.exit(bad)
+PY
+
+note "== design-system fixture =="
+code=$(curl -s -o /tmp/qa-ds.html -w '%{http_code}' "http://localhost:$PORT/design-system/")
+[ "$code" = "200" ] || bad "/design-system/ status $code"
+grep -q 'noindex' /tmp/qa-ds.html || bad "/design-system/ missing noindex"
+grep -q 'design-system' sitemap.xml && bad "design-system leaked into sitemap"
+
 note "== noindex pages present in sitemap =="
 for p in $(grep -rl 'noindex' --include='index.html' . | sed 's|^\./||;s|/index.html||'); do
   grep -q "nickcavuoto.com/$p/" sitemap.xml && bad "noindex /$p/ is in sitemap.xml"
