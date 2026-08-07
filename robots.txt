@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /uploads/
+Disallow: /screenshots/
 
 User-agent: GPTBot
 Allow: /
@@ -30,8 +32,5 @@ Allow: /
 
 User-agent: meta-externalagent
 Allow: /
-
-Disallow: /uploads/
-Disallow: /screenshots/
 
 Sitemap: https://nickcavuoto.com/sitemap.xml
