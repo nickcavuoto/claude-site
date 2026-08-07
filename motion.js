@@ -18,31 +18,6 @@
       document.head.appendChild(st);
     }
 
-    // ---- Odometer preloader (first visit this session) ----
-    var firstVisit = false;
-    try { firstVisit = !sessionStorage.getItem('nc_visited'); } catch (e) {}
-    if (firstVisit && !reduce && !window.__ncOdo) {
-      window.__ncOdo = true;
-      var pre = document.createElement('div');
-      pre.setAttribute('aria-hidden', 'true');
-      pre.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0A121C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;';
-      pre.innerHTML = '<div style="font:600 11px \'PP Neue Montreal\',sans-serif;letter-spacing:0.3em;text-transform:uppercase;color:#7A8492;">Loading</div>' +
-        '<div id="nc-odo" style="font-family:\'Anton\',sans-serif;font-size:clamp(64px,12vw,140px);line-height:1;color:#EAEEF5;">0</div>';
-      document.body.appendChild(pre);
-      var num = pre.querySelector('#nc-odo');
-      var o = { v: 0 };
-      g.to(o, {
-        v: 100, duration: 1.6, ease: 'power2.inOut',
-        onUpdate: function () { num.textContent = Math.round(o.v); },
-        onComplete: function () {
-          g.to(pre, {
-            yPercent: -100, duration: 0.8, ease: 'power3.inOut', delay: 0.15,
-            onComplete: function () { pre.remove(); },
-          });
-        },
-      });
-    }
-
     // ---- Tile-wipe page transitions ----
     function tileGrid(color) {
       var wrap = document.createElement('div');
@@ -201,25 +176,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
-// ---- Overlay menu for static-header pages ----
-(function () {
-  if (window.__ncMenuBound) return;
-  window.__ncMenuBound = true;
-  function setMenu(open) {
-    var m = document.getElementById('nc-menu');
-    if (!m) return;
-    m.style.transform = open ? 'translateY(0)' : 'translateY(-100%)';
-    m.style.opacity = open ? '1' : '0';
-    m.style.pointerEvents = open ? 'auto' : 'none';
-    m.setAttribute('aria-hidden', open ? 'false' : 'true');
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('[data-menu-toggle],[data-menu-close]') : null;
-    if (!t) return;
-    e.preventDefault();
-    if (t.hasAttribute('data-menu-close')) return setMenu(false);
-    var m = document.getElementById('nc-menu');
-    setMenu(!(m && m.style.pointerEvents === 'auto'));
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-})();
+

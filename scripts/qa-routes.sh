@@ -77,6 +77,16 @@ for f in "${PAGES_ALL[@]}"; do
   grep -q 'class="skip-link" href="#main-content"' "$f" || bad "$f missing skip link"
 done
 
+note "== menu state-machine contract (§6.4) =="
+for f in "${PAGES_ALL[@]}"; do
+  grep -q 'data-menu-toggle aria-expanded="false" aria-controls="nc-menu"' "$f" || bad "$f toggle missing aria contract"
+  grep -q 'id="nc-menu"' "$f" || bad "$f missing #nc-menu overlay"
+  grep -q 'data-menu-close' "$f" || bad "$f missing close control"
+  grep -q '/assets/js/menu.js' "$f" || bad "$f missing menu.js"
+  grep -q 'onClick="{{ toggleMenu }}"' "$f" && bad "$f residual x-dc menu binding"
+done
+grep -q 'ncMenuBound\|nc-odo\|nc_visited' motion.js && bad "motion.js still contains old menu/preloader code"
+
 note "== design contract parses; colors match foundations =="
 python3 - <<'PY' || fail=1
 import json, re, sys

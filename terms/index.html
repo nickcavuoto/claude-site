@@ -35,7 +35,7 @@
 </helmet>
 <div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh;">
     <!-- OVERLAY MENU -->
-  <div id="nc-menu" aria-hidden="true" style="position:fixed; inset:0; z-index:170; background:#0A121C; transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .6s ease; overflow-y:auto;">
+  <div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:170; background:#0A121C; transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .6s ease; overflow-y:auto;">
     <div style="max-width:1440px; margin:0 auto; padding:clamp(18px,2.4vw,28px) clamp(20px,5vw,64px) clamp(40px,6vw,80px);">
       <div style="display:flex; align-items:center; justify-content:space-between; height:44px;">
         <span style="font-family:'Anton',sans-serif; font-size:19px; letter-spacing:0.02em; color:#EAEEF5;">NICK CAVUOTO</span>
@@ -67,7 +67,7 @@
       <a href="/" style="text-decoration:none; color:#EAEEF5; font-family:'Anton',sans-serif; font-size:clamp(16px,1.4vw,19px); letter-spacing:0.02em;">NICK CAVUOTO</a>
       <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
         <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; transition:color .3s; padding:15px 0; display:inline-block;" style-hover="color:#8B95A3;">Book a call</a>
-        <button data-menu-toggle aria-label="Menu" style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:5px; width:44px; height:44px; background:transparent; border:none; cursor:pointer; padding:0;">
+        <button data-menu-toggle aria-expanded="false" aria-controls="nc-menu" aria-label="Menu" style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:5px; width:44px; height:44px; background:transparent; border:none; cursor:pointer; padding:0;">
           <span style="width:26px; height:1.5px; background:#EAEEF5; display:block;"></span>
           <span style="width:19px; height:1.5px; background:#EAEEF5; display:block;"></span>
           <span style="width:12px; height:1.5px; background:#EAEEF5; display:block;"></span>
@@ -139,5 +139,6 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}"></script>
+<script src="/assets/js/menu.js" defer></script>
 </body>
 </html>
