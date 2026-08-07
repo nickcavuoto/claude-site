@@ -30,3 +30,19 @@ Key facts from the extension's own documentation:
 ## Status
 
 UNVERIFIED remains: why deploy-triggered cache clearing is not working (needs extension UI/logs, owner session). No settings were modified in this investigation.
+
+## Resolution (2026-08-07, owner-approved)
+
+The serving integration was **Prerender.io** (third-party, token-based), not Netlify's own
+prerender extension — its stale cache lives in a Prerender.io account with no active login
+in Nick's browser. Nick approved disabling it. Executed: extension uninstalled via Netlify
+API (`change-extension-installation`, slug `prerenderio`) after its sandboxed dashboard
+iframe rejected UI automation; a no-cache production redeploy of the already-published
+commit `1713678` (deploy `6a75fe92706fad69a52fd4a5`) removed the leftover edge function.
+
+Verified live: Googlebot now receives 184,030 bytes / 122 content blocks on /results/ —
+byte-identical to the browser response; no `x-prerendered` headers. Post-change smoke:
+4/4 routes 200, GA4 snippet injected, form registration intact, MX ×5.
+
+Crawler parity for the CURRENT production site: achieved. CI parity tests (brief §9.2)
+still pending for the transformation branch.
