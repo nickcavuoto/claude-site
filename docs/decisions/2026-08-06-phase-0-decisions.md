@@ -61,8 +61,12 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
 12. **Pricing visibility: hidden everywhere** — including the Emergency Room price.
     Offer pages say terms are discussed after qualification/booking.
 13. **Emergency Room:** the session is now **60 minutes** (was 90 — update all copy).
-    CTA books the real session directly via a dedicated Calendly event (to be
-    created; payment-at-booking decision deferred to that build).
+    CTA books the real session directly via a dedicated Calendly event.
+    **EXECUTED 2026-08-07:** event "The Emergency Room | 60-Minute Session" created
+    on Nick's Calendly (calendly.com/nickcavuoto/the-emergency-room-60-minute-session,
+    60 min, instant booking, prep question included, no payment collection —
+    consistent with hidden pricing; payment-at-booking can be added in Calendly
+    settings later if desired).
 14. **Offer menu (Work With Nick router): RESOLVED 2026-08-07** — working session
     held in-chat with rendered mockups. Nick chose **Variant A: four equal paths**
     ("here's the 4 ways to work with me"), orientation map + numbered
