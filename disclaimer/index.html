@@ -3,137 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../assets/favicon-512.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<meta name="theme-color" content="#0A121C">
 <title>Disclaimer | Nick Cavuoto</title>
 <meta name="description" content="Legal disclaimer for nickcavuoto.com.">
 <link rel="canonical" href="https://nickcavuoto.com/disclaimer/">
-<meta name="robots" content="noindex,follow">
-<script src="../support.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/ppneuemontreal-thin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/foundations.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  img { max-width: 100%; }
+  .shell { max-width: var(--container-shell); margin: 0 auto; padding-inline: var(--page-gutter); }
+
+  /* chrome */
+  .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: var(--layer-header); background: linear-gradient(180deg, rgba(10,18,28,.88), rgba(10,18,28,0)); }
+  .site-header .bar { max-width: var(--container-shell); margin: 0 auto; padding: clamp(16px, 2.2vw, 26px) var(--page-gutter); display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 19px); letter-spacing: .02em; }
+  .header-cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font: 500 11px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; padding: 15px 0; transition: color var(--motion-fast) var(--ease-standard); }
+  .burger { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px; width: 44px; height: 44px; background: transparent; border: none; cursor: pointer; padding: 0; }
+  .burger span { width: 26px; height: 1.5px; background: var(--text-primary); display: block; }
+  .burger span:nth-child(2) { width: 19px; } .burger span:nth-child(3) { width: 12px; }
+  @media (hover:hover) and (pointer:fine) { .header-cta:hover { color: var(--text-muted); } }
+  .menu-link { display: flex; align-items: baseline; gap: 18px; padding: clamp(12px, 1.6vw, 18px) 0; border-top: 1px solid var(--border-subtle); text-decoration: none; color: var(--text-primary); transition: color var(--motion-base) var(--ease-standard); }
+  .menu-link .num { font-family: var(--font-display); font-size: clamp(12px, 1.15vw, 16px); letter-spacing: .04em; color: #7A8492; }
+  .menu-link .word { font-family: var(--font-display); font-size: clamp(38px, 8.2vw, 108px); font-weight: 400; letter-spacing: .005em; line-height: .94; text-transform: uppercase; }
+  .menu-sub { color: var(--text-muted); text-decoration: none; font-size: 15px; padding: 4px 0; display: inline-block; transition: color var(--motion-base) var(--ease-standard); }
+  .menu-social { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: none; transition: color var(--motion-base) var(--ease-standard); }
+  @media (hover:hover) and (pointer:fine) {
+    .menu-link:hover { color: var(--text-muted); }
+    .menu-sub:hover, .menu-social:hover { color: var(--text-primary); }
+  }
+
+  /* legal layout */
+  main { padding: calc(var(--header-h) + var(--space-32)) 0 clamp(64px, 9vw, 120px); }
+  .leg { max-width: 70ch; }
+  .eyebrow { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; margin: 0; }
+  .leg h1 { margin: clamp(14px, 2vw, 22px) 0 0; font: 300 clamp(2rem, calc(1.4rem + 2.2vw), 3.375rem)/1.08 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); }
+  .updated { margin: var(--space-16) 0 0; font: 400 .8125rem/1.5 var(--font-sans); color: #7A8492; }
+  .leg .lede { margin: clamp(20px, 2.6vw, 30px) 0 0; font: 400 1.0625rem/1.65 var(--font-sans); color: var(--text-secondary); }
+  .leg h2 { margin: clamp(32px, 4.4vw, 52px) 0 0; padding-top: clamp(20px, 2.6vw, 28px); border-top: 1px solid var(--border-subtle); font: 500 1.125rem/1.35 var(--font-sans); color: var(--text-primary); }
+  .leg p { margin: var(--space-12) 0 0; font: 400 1rem/1.7 var(--font-sans); color: var(--text-muted); }
+  .leg a { color: var(--text-secondary); }
+  @media (hover:hover) and (pointer:fine) { .leg a:hover { color: var(--text-primary); } }
+
+  /* 404 */
+  .nf { min-height: calc(100svh - var(--header-h) - 240px); display: flex; flex-direction: column; justify-content: center; }
+  .nf-mast { font-family: var(--font-display); font-weight: 400; font-size: clamp(90px, 22vw, 300px); line-height: .82; color: var(--text-primary); user-select: none; margin: 0; }
+  .nf h1 { margin: clamp(20px, 3vw, 32px) 0 0; font: 300 clamp(1.5rem, calc(1.15rem + 1.5vw), 2.5rem)/1.16 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); max-width: 24ch; }
+  .nf p { margin: var(--space-16) 0 0; font: 400 1rem/1.65 var(--font-sans); color: var(--text-muted); max-width: 50ch; }
+  .nf .acts { margin-top: clamp(24px, 3vw, 36px); display: flex; flex-wrap: wrap; gap: var(--space-12); }
+  .nf .more { margin-top: var(--space-20); font: 400 .875rem/1.6 var(--font-sans); color: #7A8492; }
+  .nf .more a { color: var(--text-muted); min-height: 44px; display: inline-flex; align-items: center; padding: 0 2px; }
+  @media (max-width: 479px) { .nf .acts .button { width: 100%; } }
+
+  /* footer */
+  .site-footer { background: var(--ink-950); border-top: 1px solid var(--border-subtle); overflow: hidden; }
+  .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: clamp(28px, 4vw, 56px); padding: clamp(56px, 7vw, 96px) 0 clamp(30px, 4vw, 48px); border-bottom: 1px solid var(--border-subtle); }
+  .foot-k { font: 500 11px/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; margin-bottom: 14px; }
+  .foot-link { color: var(--text-primary); text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; transition: color var(--motion-fast) var(--ease-standard); }
+  .foot-col { display: flex; flex-direction: column; }
+  @media (hover:hover) and (pointer:fine) { .foot-link:hover { color: var(--text-muted); } }
+  .foot-legal { padding: 24px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; font: 400 11.5px/1.6 var(--font-sans); letter-spacing: .04em; color: #7A8492; }
+  .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 2px; display: inline-flex; align-items: center; }
+  .foot-mast { font-family: var(--font-display); font-size: clamp(64px, 20vw, 300px); line-height: .78; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.08); text-align: center; white-space: nowrap; padding-bottom: clamp(8px, 2vw, 26px); user-select: none; pointer-events: none; }
+</style>
 </head>
 <body>
-<x-dc>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-<helmet>
-  <link rel="preload" href="/assets/fonts/ppneuemontreal-thin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/foundations.css">
-<style>
-  *{box-sizing:border-box;}
-  body{margin:0;background:#0A121C;-webkit-font-smoothing:antialiased;}
-  a{color:#EAEEF5;}
-  a:hover{color:#1F8A5B;}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script src="../motion.js"></script>
-</helmet>
-<div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; min-height:100vh;">
-    <!-- OVERLAY MENU -->
-  <div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:170; background:#0A121C; transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .6s ease; overflow-y:auto;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(18px,2.4vw,28px) clamp(20px,5vw,64px) clamp(40px,6vw,80px);">
-      <div style="display:flex; align-items:center; justify-content:space-between; height:44px;">
-        <span style="font-family:'Anton',sans-serif; font-size:19px; letter-spacing:0.02em; color:#EAEEF5;">NICK CAVUOTO</span>
-        <button data-menu-close style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; color:#EAEEF5; font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer;">Close <span style="font-size:15px;">&#10005;</span></button>
-      </div>
-      <nav style="margin-top:clamp(24px,4vw,48px); display:flex; flex-direction:column;">
-        <a href="/about/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">01</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">About</span></a>
-        <div style="padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14);">
-          <a href="/work-with-nick/" style="display:flex; align-items:baseline; gap:18px; text-decoration:none; color:#EAEEF5; transition:color .3s;" style-hover="color:#8B95A3;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">02</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Work With Nick</span></a>
-          <div style="margin:14px 0 0 34px; display:flex; flex-direction:column; gap:9px;">
-            <a href="/owners-bottleneck-score/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Owner&rsquo;s Bottleneck Score</a>
-            <a href="/emergency-room/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">The Emergency Room</a>
-            <a href="/private-advisory/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Private 1:1 Advisory</a>
-            <a href="/fractional-executive/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Fractional Executive</a>
-            <a href="/shoulder-to-shoulder/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Shoulder to Shoulder</a>
-            <a href="/results/" style="color:#8B95A3; text-decoration:none; font-size:15px;" style-hover="color:#EAEEF5;">Results</a>
-          </div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:1000; background:var(--ink-950); transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .24s cubic-bezier(.16,1,.3,1), opacity .24s ease; overflow-y:auto; overscroll-behavior:contain;">
+  <div class="shell" style="padding-top:clamp(18px,2.4vw,28px); padding-bottom:clamp(40px,6vw,80px);">
+    <div style="display:flex; align-items:center; justify-content:space-between; height:44px;">
+      <span style="font-family:var(--font-display); font-size:19px; letter-spacing:.02em; color:var(--text-primary);">NICK CAVUOTO</span>
+      <button data-menu-close style="display:inline-flex; align-items:center; gap:10px; background:transparent; border:none; cursor:pointer; font:500 11px/1 var(--font-sans); letter-spacing:.2em; text-transform:uppercase; color:var(--text-primary); min-height:44px;">Close <span style="font-size:15px;" aria-hidden="true">&#10005;</span></button>
+    </div>
+    <nav aria-label="Primary" style="margin-top:clamp(24px,4vw,48px); display:flex; flex-direction:column;">
+      <a href="/about/" class="menu-link"><span class="num">01</span><span class="word">About</span></a>
+      <div style="padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid var(--border-subtle);">
+        <a href="/work-with-nick/" class="menu-link" style="border-top:none; padding:0;"><span class="num">02</span><span class="word">Work With Nick</span></a>
+        <div style="margin:14px 0 0 34px; display:flex; flex-direction:column; gap:2px;">
+          <a href="/owners-bottleneck-score/" class="menu-sub">The Owner&rsquo;s Bottleneck Score</a>
+          <a href="/emergency-room/" class="menu-sub">The Emergency Room</a>
+          <a href="/private-advisory/" class="menu-sub">Private 1:1 Advisory</a>
+          <a href="/fractional-executive/" class="menu-sub">Fractional Executive</a>
+          <a href="/shoulder-to-shoulder/" class="menu-sub">Shoulder to Shoulder</a>
+          <a href="/results/" class="menu-sub">Results</a>
         </div>
-        <a href="/speaking/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">03</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Speaking</span></a>
-        <a href="/second-to-none/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">04</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Second to None</span></a>
-        <a href="/insights/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">05</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Insights</span></a>
-        <a href="/contact/" style="display:flex; align-items:baseline; gap:18px; padding:clamp(12px,1.6vw,18px) 0; border-top:1px solid rgba(234,238,245,0.14); border-bottom:1px solid rgba(234,238,245,0.14); text-decoration:none; color:#EAEEF5; transition:color .3s, padding-left .4s;" style-hover="color:#8B95A3; padding-left:12px;"><span style="font-family:'Anton',sans-serif; font-size:clamp(12px,1.15vw,16px); letter-spacing:0.04em; color:#7A8492;">06</span><span style="font-family:'Anton',sans-serif; font-size:clamp(38px,8.2vw,108px); font-weight:400; letter-spacing:0.005em; line-height:0.94; text-transform:uppercase;">Contact</span></a>
-      </nav>
+      </div>
+      <a href="/speaking/" class="menu-link"><span class="num">03</span><span class="word">Speaking</span></a>
+      <a href="/second-to-none/" class="menu-link"><span class="num">04</span><span class="word">Second to None</span></a>
+      <a href="/insights/" class="menu-link"><span class="num">05</span><span class="word">Insights</span></a>
+      <a href="/contact/" class="menu-link" style="border-bottom:1px solid var(--border-subtle);"><span class="num">06</span><span class="word">Contact</span></a>
+    </nav>
+    <div style="margin-top:clamp(24px,3.4vw,44px); display:flex; flex-wrap:wrap; gap:12px 24px; font:500 11px/1.2 var(--font-sans); letter-spacing:.2em; text-transform:uppercase;">
+      <a href="https://www.linkedin.com/in/nickcavuoto" class="menu-social" style="padding:12px 0;">LinkedIn</a>
+      <a href="https://x.com/nickcavuoto" class="menu-social" style="padding:12px 0;">X</a>
+      <a href="https://www.instagram.com/nickcavuoto" class="menu-social" style="padding:12px 0;">Instagram</a>
+      <a href="https://www.youtube.com/@nick.cavuoto" class="menu-social" style="padding:12px 0;">YouTube</a>
     </div>
   </div>
-
-  <header style="position:fixed; top:0; left:0; right:0; z-index:90;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(16px,2.2vw,26px) clamp(20px,5vw,64px); display:flex; align-items:center; justify-content:space-between;">
-      <a href="/" style="text-decoration:none; color:#EAEEF5; font-family:'Anton',sans-serif; font-size:clamp(16px,1.4vw,19px); letter-spacing:0.02em;">NICK CAVUOTO</a>
-      <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
-        <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="text-decoration:none; color:#EAEEF5; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600; transition:color .3s; padding:15px 0; display:inline-block;" style-hover="color:#8B95A3;">Book a call</a>
-        <button data-menu-toggle aria-expanded="false" aria-controls="nc-menu" aria-label="Menu" style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:5px; width:44px; height:44px; background:transparent; border:none; cursor:pointer; padding:0;">
-          <span style="width:26px; height:1.5px; background:#EAEEF5; display:block;"></span>
-          <span style="width:19px; height:1.5px; background:#EAEEF5; display:block;"></span>
-          <span style="width:12px; height:1.5px; background:#EAEEF5; display:block;"></span>
-        </button>
-      </div>
-    </div>
-  </header>
-  <main id="main-content" tabindex="-1">
-  <section style="max-width:760px; margin:0 auto; padding:clamp(40px,6vw,80px) clamp(20px,5vw,64px) clamp(80px,10vw,140px);">
-    <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Legal</div>
-    <h1 data-split style="margin:16px 0 0; font-size:clamp(28px,3.6vw,42px); font-weight:300; letter-spacing:-0.02em; color:#EAEEF5;">Disclaimer</h1>
-    <p style="margin:24px 0 0; font-size:13px; color:#7A8492;">Last updated: August 2026</p>
-
-    <div style="margin-top:36px; display:flex; flex-direction:column; gap:26px; font-size:15px; line-height:1.75; color:#8B95A3;">
-      <p>The content on this website, including advisory sessions, keynotes, articles, and Second to None episodes, reflects Nick Cavuoto&rsquo;s professional opinions and experience. It is provided for general informational and educational purposes and does not constitute legal, tax, medical, or licensed financial advice.</p>
-
-      <div>
-        <h2 style="font-size:17px; font-weight:500; color:#EAEEF5; margin:0 0 8px;">No guaranteed results</h2>
-        <p style="margin:0;">Past client outcomes described on this site, including revenue, profit, or capacity results, are specific to the businesses involved and are not guarantees of future performance. Business results depend on the accuracy of information shared, market conditions, execution, and factors outside any advisor&rsquo;s control. The client remains responsible for their own business decisions and implementation.</p>
-      </div>
-
-      <div>
-        <h2 style="font-size:17px; font-weight:500; color:#EAEEF5; margin:0 0 8px;">Advisory and fractional executive services</h2>
-        <p style="margin:0;">The Emergency Room, Private 1:1 Advisory, Fractional Executive engagements, and Shoulder to Shoulder are strategic advisory and leadership services. They are not a substitute for licensed legal, accounting, tax, investment, or medical advice. Engage the appropriate licensed professional for those matters.</p>
-      </div>
-
-      <div>
-        <h2 style="font-size:17px; font-weight:500; color:#EAEEF5; margin:0 0 8px;">The Owner&rsquo;s Bottleneck Score</h2>
-        <p style="margin:0;">The assessment provides a general, self-reported read on business operations. It is a diagnostic tool, not a professional audit, and should not be the sole basis for major business decisions.</p>
-      </div>
-
-      <div>
-        <h2 style="font-size:17px; font-weight:500; color:#EAEEF5; margin:0 0 8px;">Speaking and media</h2>
-        <p style="margin:0;">Views expressed by Nick Cavuoto in interviews, articles, or on stage are his own and do not necessarily reflect the views of any organization, client, or media outlet referenced.</p>
-      </div>
-
-      <p>Questions about this disclaimer can be directed through the <a href="/contact/" style="text-decoration:underline;">contact page</a>.</p>
-    </div>
-  </section>
-
-
-  <!-- FOOTER -->
-  </main>
-  <footer id="contact" data-screen-label="Footer" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14); overflow:hidden;">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,96px) clamp(20px,5vw,64px) 0;">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:clamp(28px,4vw,56px); padding-bottom:clamp(30px,4vw,48px); border-bottom:1px solid rgba(234,238,245,0.14);">
-        <div style="min-width:200px;">
-          <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:18px;">Nick Cavuoto</div>
-          <p style="margin:0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:30ch;">4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
-          <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" style="margin-top:22px; display:inline-flex; align-items:center; gap:10px; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:14px 26px; border-radius:100px; text-decoration:none; transition:background .3s;" style-hover="background:#8B95A3;">Book a call <span aria-hidden="true">&#8594;</span></a>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Explore</div><a href="/about/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">About</a><a href="/work-with-nick/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Work With Nick</a><a href="/speaking/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Speaking</a><a href="/second-to-none/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Second to None</a><a href="/insights/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Insights</a></div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Work with Nick</div><a href="/owners-bottleneck-score/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Bottleneck Score</a><a href="/emergency-room/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Emergency Room</a><a href="/private-advisory/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Private 1:1 Advisory</a><a href="/fractional-executive/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Fractional Executive</a><a href="/shoulder-to-shoulder/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Shoulder to Shoulder</a></div>
-        <div style="display:flex; flex-direction:column; gap:13px;"><div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; margin-bottom:4px;">Connect</div><a href="/contact/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Contact</a><a href="/media-inquiries/" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">Media Inquiries</a><a href="https://www.linkedin.com/in/nickcavuoto" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">LinkedIn</a><a href="https://x.com/nickcavuoto" style="color:#EAEEF5; text-decoration:none; font-size:16px;" style-hover="color:#8B95A3;">X</a></div>
-      </div>
-      <div style="padding:24px 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; font-size:11.5px; letter-spacing:0.04em; color:#7A8492;">
-        <span>&copy; 2026 CavuotoX, Inc. All rights reserved. &middot; <a href="/privacy-policy/" style="color:#7A8492;">Privacy</a> &middot; <a href="/terms/" style="color:#7A8492;">Terms</a> &middot; <a href="/disclaimer/" style="color:#7A8492;">Disclaimer</a></span>
-        <span>See what others miss. Move what matters.</span>
-      </div>
-    </div>
-    <div style="font-family:'Anton',sans-serif; font-size:clamp(64px,20vw,300px); line-height:0.78; color:transparent; -webkit-text-stroke:1px rgba(234,238,245,0.08); text-align:center; white-space:nowrap; padding-bottom:clamp(8px,2vw,26px); user-select:none; pointer-events:none;" aria-hidden="true">CAVUOTO</div>
-  </footer>
-
 </div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F8A5B&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F8A5B&quot;,&quot;#EAEEF5&quot;,&quot;#C8A15A&quot;,&quot;#1F8A5B&quot;],&quot;section&quot;:&quot;Style&quot;}}"></script>
+
+<header class="site-header">
+  <div class="bar">
+    <a href="/" class="brand">NICK CAVUOTO</a>
+    <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
+      <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" class="header-cta">Book a call</a>
+      <button data-menu-toggle aria-expanded="false" aria-controls="nc-menu" aria-label="Menu" class="burger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <div class="shell">
+    <div class="leg">
+      <p class="eyebrow">Legal</p>
+      <h1>Disclaimer</h1>
+      <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
+      <p class="lede">The content on this website, including advisory sessions, keynotes, articles, and Second to None episodes, reflects Nick Cavuoto&rsquo;s professional opinions and experience. It is provided for general informational and educational purposes and does not constitute legal, tax, medical, or licensed financial advice.</p>
+      <h2>No guaranteed results</h2>
+      <p>Past client outcomes described on this site, including revenue, profit, or capacity results, are specific to the businesses involved and are not guarantees of future performance. Business results depend on the accuracy of information shared, market conditions, execution, and factors outside any advisor&rsquo;s control. The client remains responsible for their own business decisions and implementation.</p>
+      <h2>Advisory and fractional executive services</h2>
+      <p>The Emergency Room, Private 1:1 Advisory, Fractional Executive engagements, and Shoulder to Shoulder are strategic advisory and leadership services. They are not a substitute for licensed legal, accounting, tax, investment, or medical advice. Engage the appropriate licensed professional for those matters.</p>
+      <h2>The Owner&rsquo;s Bottleneck Score</h2>
+      <p>The assessment provides a general, self-reported read on business operations. It is a diagnostic tool, not a professional audit, and should not be the sole basis for major business decisions.</p>
+      <h2>Speaking and media</h2>
+      <p>Views expressed by Nick Cavuoto in interviews, articles, or on stage are his own and do not necessarily reflect the views of any organization, client, or media outlet referenced.</p>
+      <p>Questions about this disclaimer can be directed through the <a href="/contact/">contact page</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" id="contact">
+  <div class="shell">
+    <div class="foot-grid">
+      <div style="min-width:200px;">
+        <div class="foot-k">Nick Cavuoto</div>
+        <p style="margin:0; font:400 14.5px/1.6 var(--font-sans); color:var(--text-muted); max-width:30ch;">4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
+        <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" class="button button--primary" style="margin-top:22px;">Book a call <span aria-hidden="true">&#8594;</span></a>
+      </div>
+      <div class="foot-col"><div class="foot-k">Explore</div><a href="/about/" class="foot-link">About</a><a href="/work-with-nick/" class="foot-link">Work With Nick</a><a href="/speaking/" class="foot-link">Speaking</a><a href="/second-to-none/" class="foot-link">Second to None</a><a href="/insights/" class="foot-link">Insights</a></div>
+      <div class="foot-col"><div class="foot-k">Work with Nick</div><a href="/owners-bottleneck-score/" class="foot-link">Bottleneck Score</a><a href="/emergency-room/" class="foot-link">Emergency Room</a><a href="/private-advisory/" class="foot-link">Private 1:1 Advisory</a><a href="/fractional-executive/" class="foot-link">Fractional Executive</a><a href="/shoulder-to-shoulder/" class="foot-link">Shoulder to Shoulder</a></div>
+      <div class="foot-col"><div class="foot-k">Connect</div><a href="/contact/" class="foot-link">Contact</a><a href="/media-inquiries/" class="foot-link">Media Inquiries</a><a href="https://www.linkedin.com/in/nickcavuoto" class="foot-link">LinkedIn</a><a href="https://x.com/nickcavuoto" class="foot-link">X</a></div>
+    </div>
+    <div class="foot-legal">
+      <span>&copy; 2026 CavuotoX, Inc. All rights reserved. &middot; <a href="/privacy-policy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/disclaimer/">Disclaimer</a> &middot; <a href="/accessibility/">Accessibility</a></span>
+      <span>See what others miss. Move what matters.</span>
+    </div>
+  </div>
+  <div class="foot-mast" aria-hidden="true">CAVUOTO</div>
+</footer>
+
 <script src="/assets/js/menu.js" defer></script>
 </body>
 </html>
