@@ -1,0 +1,9 @@
+== route status + titles + H1s ==
+== forbidden production strings ==
+== generic social/platform roots ==
+== visible form controls without name= ==
+== noindex pages present in sitemap ==
+== unresolved-looking tokens outside x-dc templates: informational ==
+(x-dc runtime resolves {{ }} client-side; count tracked, not gated, until static rebuild)
+pages with {{ }}: 22
+RESULT: PASS
