@@ -91,3 +91,18 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
 - Offer-menu working session (item 14)
 - Future superseding strategy docs (item 5)
 - ~10GB disk cleanup on this Mac (item 2)
+
+19. **Claims: ALL owner-attested (2026-08-07).** Nick rules that every claim on the
+    live site — including everything the brief's §11.5 lists as "unsupported until
+    records attached" (Selected Results names, Dave/Trey/AM/West Bay/BMI detail
+    figures, capacity statements) — is legitimate and verified. Do NOT remove,
+    soften, or gate live claims on registry grounds. The claims registry remains
+    useful for lineage but is not a removal mechanism. Restore anything removed on
+    that basis (Selected Results wall restored to /results/ this date).
+20. **Design elevation workstream (2026-08-07).** Nick's direction: the rebuilds
+    must not strip the site's unique visuals. The interactive charts, rich case
+    layouts, and distinctive design moments are to be RESTORED AND SURPASSED —
+    a dedicated design pass over every rebuilt page, with Claude Design available
+    as the visual sketchpad (per decision #1) and Nick reviewing. Case microsites
+    (/results/*) were ported with broken asset paths and missing page CSS — fix
+    immediately; then elevate.
