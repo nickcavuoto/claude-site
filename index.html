@@ -39,8 +39,8 @@
   /* chrome */
   .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: var(--layer-header); }
   .site-header .bar { max-width: var(--container-shell); margin: 0 auto; padding: clamp(16px, 2.2vw, 26px) var(--page-gutter); display: flex; align-items: center; justify-content: space-between; }
-  .brand { text-decoration: none; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 19px); letter-spacing: .02em; }
-  .header-cta { text-decoration: none; color: var(--text-primary); font: 500 11px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; padding: 15px 0; transition: color var(--motion-fast) var(--ease-standard); }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 19px); letter-spacing: .02em; }
+  .header-cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font: 500 11px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; padding: 15px 0; transition: color var(--motion-fast) var(--ease-standard); }
   .burger { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px; width: 44px; height: 44px; background: transparent; border: none; cursor: pointer; padding: 0; }
   .burger span { width: 26px; height: 1.5px; background: var(--text-primary); display: block; }
   .burger span:nth-child(2) { width: 19px; } .burger span:nth-child(3) { width: 12px; }
@@ -50,7 +50,7 @@
   .menu-link .num { font-family: var(--font-display); font-size: clamp(12px, 1.15vw, 16px); letter-spacing: .04em; color: #7A8492; }
   .menu-link .word { font-family: var(--font-display); font-size: clamp(38px, 8.2vw, 108px); font-weight: 400; letter-spacing: .005em; line-height: .94; text-transform: uppercase; }
   .menu-sub { color: var(--text-muted); text-decoration: none; font-size: 15px; padding: 4px 0; display: inline-block; transition: color var(--motion-base) var(--ease-standard); }
-  .menu-social { color: var(--text-muted); text-decoration: none; transition: color var(--motion-base) var(--ease-standard); }
+  .menu-social { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: none; transition: color var(--motion-base) var(--ease-standard); }
   @media (hover:hover) and (pointer:fine) {
     .menu-link:hover { color: var(--text-muted); }
     .menu-sub:hover, .menu-social:hover { color: var(--text-primary); }
@@ -186,11 +186,11 @@
   .site-footer { background: var(--ink-950); border-top: 1px solid var(--border-subtle); overflow: hidden; }
   .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: clamp(28px, 4vw, 56px); padding: clamp(56px, 7vw, 96px) 0 clamp(30px, 4vw, 48px); border-bottom: 1px solid var(--border-subtle); }
   .foot-k { font: 500 11px/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; margin-bottom: 14px; }
-  .foot-link { color: var(--text-primary); text-decoration: none; font-size: 16px; padding: 4px 0; display: inline-block; transition: color var(--motion-fast) var(--ease-standard); }
-  .foot-col { display: flex; flex-direction: column; gap: 9px; }
+  .foot-link { color: var(--text-primary); text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; transition: color var(--motion-fast) var(--ease-standard); }
+  .foot-col { display: flex; flex-direction: column; }
   @media (hover:hover) and (pointer:fine) { .foot-link:hover { color: var(--text-muted); } }
   .foot-legal { padding: 24px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; font: 400 11.5px/1.6 var(--font-sans); letter-spacing: .04em; color: #7A8492; }
-  .foot-legal a { color: #7A8492; padding: 4px 2px; display: inline-block; }
+  .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 2px; display: inline-flex; align-items: center; }
   .foot-mast { font-family: var(--font-display); font-size: clamp(64px, 20vw, 300px); line-height: .78; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.08); text-align: center; white-space: nowrap; padding-bottom: clamp(8px, 2vw, 26px); user-select: none; pointer-events: none; }
 
   @media (max-width: 479px) {
