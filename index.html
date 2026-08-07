@@ -26,6 +26,7 @@
 </head>
 <body>
 <x-dc>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 <helmet>
 <title>Nick Cavuoto | Strategic Business Advisor, Fractional Executive &amp; Speaker</title>
 <meta name="description" content="Nick Cavuoto helps business owners and leadership teams find the one issue affecting everything else, then move it. Advisory, fractional executive work, keynote speaking, and the Second to None podcast.">
@@ -128,6 +129,7 @@
   </header>
 
   <!-- HERO -->
+  <main id="main-content" tabindex="-1">
   <section id="top" data-screen-label="Hero" style="position:relative; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; padding:clamp(90px,11vh,140px) clamp(20px,5vw,64px) clamp(26px,4vh,42px); overflow:hidden;">
     <div data-parallax style="position:absolute; top:-9%; bottom:-9%; left:0; right:0; background:#0A121C url('assets/nick-hero-wide.png') right center/cover no-repeat; z-index:0; will-change:transform;"></div>
     <div style="position:absolute; inset:0; background:linear-gradient(105deg, #0A121C 26%, rgba(10,18,28,0.72) 46%, rgba(10,18,28,0.12) 68%, rgba(10,18,28,0.5) 100%); z-index:1;"></div>
@@ -469,7 +471,8 @@
   </section>
 
   <!-- FOOTER -->
-  <section id="contact" data-screen-label="Footer" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14); overflow:hidden;">
+  </main>
+  <footer id="contact" data-screen-label="Footer" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14); overflow:hidden;">
     <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,96px) clamp(20px,5vw,64px) 0;">
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:clamp(28px,4vw,56px); padding-bottom:clamp(30px,4vw,48px); border-bottom:1px solid rgba(234,238,245,0.14);">
         <div style="min-width:200px;">
@@ -487,7 +490,7 @@
       </div>
     </div>
     <div style="font-family:'Anton',sans-serif; font-size:clamp(64px,20vw,300px); line-height:0.78; color:transparent; -webkit-text-stroke:1px rgba(234,238,245,0.08); text-align:center; white-space:nowrap; padding-bottom:clamp(8px,2vw,26px); user-select:none; pointer-events:none;" aria-hidden="true">CAVUOTO</div>
-  </section>
+  </footer>
 
 </div>
 </x-dc>
