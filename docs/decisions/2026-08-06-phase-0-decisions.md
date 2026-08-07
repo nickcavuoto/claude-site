@@ -81,6 +81,9 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
     /private-advisory-application/, with permanent 301s from the old URLs and the
     Netlify form renamed to private-advisory-application. Lane A doc keeps its
     historical title; its claims map to the new offer name.
+18. **Fractional engagement horizon (2026-08-07):** typical engagements run
+    **12–18 months** (supersedes the brief's "3–6+ months where verified" and all
+    prior page copy; shorter terms remain reserved for tightly scoped initiatives).
 
 ## Open items owed by Nick
 
