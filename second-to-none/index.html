@@ -71,15 +71,6 @@
 <div style="--accent:{{ accent }}; background:#0A121C; color:#EAEEF5; font-family:'PP Neue Montreal',sans-serif; overflow-x:hidden; position:relative;">
 
   <!-- LIGHTBOX -->
-  <div style="position:fixed; inset:0; z-index:200; background:rgba(6,10,16,0.95); display:{{ videoDisplay }}; align-items:center; justify-content:center; padding:clamp(20px,5vw,80px);">
-    <button onClick="{{ closeVideo }}" aria-label="Close video" style="position:absolute; top:clamp(20px,4vw,44px); right:clamp(20px,5vw,64px); width:46px; height:46px; border-radius:50%; border:1px solid rgba(234,238,245,0.3); background:transparent; color:#EAEEF5; font-size:16px; cursor:pointer;">&#10005;</button>
-    <div style="width:min(980px,100%); aspect-ratio:16/9; border-radius:14px; overflow:hidden; position:relative; border:1px solid rgba(234,238,245,0.14);">
-      <img src="../assets/nick-podcast.jpg" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
-      <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(6,10,16,0.8), rgba(6,10,16,0.15));"></div>
-      <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;"><span style="width:74px; height:74px; border-radius:50%; background:rgba(234,238,245,0.95); color:#0A121C; display:flex; align-items:center; justify-content:center; font-size:20px; padding-left:4px;">&#9654;</span></div>
-      <div style="position:absolute; left:clamp(20px,3vw,32px); bottom:clamp(18px,2.6vw,28px); font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:#EAEEF5;">Episode library coming soon</div>
-    </div>
-  </div>
 
     <!-- OVERLAY MENU -->
   <div id="nc-menu" aria-hidden="true" style="position:fixed; inset:0; z-index:170; background:#0A121C; transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .8s cubic-bezier(.7,0,.2,1), opacity .6s ease; overflow-y:auto;">
@@ -135,7 +126,6 @@
         <span style="width:2px; height:30%; background:rgba(234,238,245,0.3); animation:ncWave 1.1s ease-in-out -0.5s infinite;"></span><span style="width:2px; height:65%; background:rgba(234,238,245,0.4); animation:ncWave 1.3s ease-in-out -0.2s infinite;"></span><span style="width:2px; height:100%; background:var(--accent,#1F8A5B); animation:ncWave 0.9s ease-in-out -0.8s infinite;"></span><span style="width:2px; height:45%; background:rgba(234,238,245,0.35); animation:ncWave 1.2s ease-in-out -0.4s infinite;"></span><span style="width:2px; height:80%; background:rgba(234,238,245,0.45); animation:ncWave 1s ease-in-out -0.1s infinite;"></span><span style="width:2px; height:55%; background:var(--accent,#1F8A5B); animation:ncWave 1.4s ease-in-out -0.6s infinite;"></span><span style="width:2px; height:90%; background:rgba(234,238,245,0.4); animation:ncWave 0.95s ease-in-out -0.3s infinite;"></span><span style="width:2px; height:40%; background:rgba(234,238,245,0.3); animation:ncWave 1.25s ease-in-out -0.7s infinite;"></span><span style="width:2px; height:70%; background:rgba(234,238,245,0.45); animation:ncWave 1.05s ease-in-out -0.9s infinite;"></span>
       </div>
       <div data-reveal data-delay="180" style="margin-top:26px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
-        <button onClick="{{ openVideo }}" style="display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:17px 30px; border-radius:100px; border:none; cursor:pointer;">Watch the Latest Episode</button>
         <a href="#follow" style="display:inline-flex; align-items:center; background:transparent; border:1px solid rgba(234,238,245,0.28); color:#EAEEF5; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:16px 28px; border-radius:100px; text-decoration:none;" style-hover="border-color:#EAEEF5;">Listen to the Podcast</a>
       </div>
     </div>
@@ -171,26 +161,11 @@
   <!-- FEATURED EPISODES -->
   <section data-screen-label="Featured Episodes" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
     <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
-      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(28px,3.4vw,40px);">Featured conversations</div>
-      <div class="nc-scroll" style="display:flex; gap:20px; overflow-x:auto; padding-bottom:8px;">
-        <button onClick="{{ openVideo }}" aria-label="Play featured episode" data-reveal style="all:unset; cursor:pointer; flex:0 0 auto; width:clamp(240px,60vw,300px); border-radius:14px; overflow:hidden; position:relative; aspect-ratio:4/5;">
-          <img src="../assets/nick-podcast.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(0.3); transition:transform .7s cubic-bezier(.215,.61,.355,1), filter .5s;" style-hover="transform:scale(1.06); filter:grayscale(0)">
-          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(10,18,28,0.9), transparent 55%);"></div>
-          <span aria-hidden="true" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:14px; height:14px; border:1px solid #EAEEF5;"></span>
-          <div style="position:absolute; left:18px; right:18px; bottom:18px; display:flex; justify-content:space-between; align-items:baseline;"><div style="font-size:11px; color:#8B95A3;">Episode details coming soon</div><span style="font-family:'Anton',sans-serif; font-size:20px; color:rgba(234,238,245,0.5);">01</span></div>
-        </button>
-        <button onClick="{{ openVideo }}" aria-label="Play featured episode" data-reveal data-delay="60" style="all:unset; cursor:pointer; flex:0 0 auto; width:clamp(240px,60vw,300px); border-radius:14px; overflow:hidden; position:relative; aspect-ratio:4/5;">
-          <img src="../assets/nick-meltzer.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(0.3); transition:transform .7s cubic-bezier(.215,.61,.355,1), filter .5s;" style-hover="transform:scale(1.06); filter:grayscale(0)">
-          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(10,18,28,0.9), transparent 55%);"></div>
-          <span aria-hidden="true" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:14px; height:14px; border:1px solid #EAEEF5;"></span>
-          <div style="position:absolute; left:18px; right:18px; bottom:18px; display:flex; justify-content:space-between; align-items:baseline;"><div style="font-size:11px; color:#8B95A3;">Episode details coming soon</div><span style="font-family:'Anton',sans-serif; font-size:20px; color:rgba(234,238,245,0.5);">02</span></div>
-        </button>
-        <button onClick="{{ openVideo }}" aria-label="Play featured episode" data-reveal data-delay="120" style="all:unset; cursor:pointer; flex:0 0 auto; width:clamp(240px,60vw,300px); border-radius:14px; overflow:hidden; position:relative; aspect-ratio:4/5;">
-          <img src="../assets/nick-control.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(0.3); transition:transform .7s cubic-bezier(.215,.61,.355,1), filter .5s;" style-hover="transform:scale(1.06); filter:grayscale(0)">
-          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(10,18,28,0.9), transparent 55%);"></div>
-          <span aria-hidden="true" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:14px; height:14px; border:1px solid #EAEEF5;"></span>
-          <div style="position:absolute; left:18px; right:18px; bottom:18px; display:flex; justify-content:space-between; align-items:baseline;"><div style="font-size:11px; color:#8B95A3;">Episode details coming soon</div><span style="font-family:'Anton',sans-serif; font-size:20px; color:rgba(234,238,245,0.5);">03</span></div>
-        </button>
+      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(28px,3.4vw,40px);">The conversations</div>
+      <div data-reveal style="border:1px dashed rgba(234,238,245,0.28); border-radius:14px; padding:clamp(32px,5vw,56px); text-align:center;">
+        <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7A8492;">In production</div>
+        <p style="margin:12px auto 0; font-size:14.5px; line-height:1.6; color:#8B95A3; max-width:52ch;">The first conversations are being recorded now. Episodes will be published here &mdash; full video, notes, and transcripts &mdash; as they are released.</p>
+        <a href="#follow" style="margin-top:20px; display:inline-flex; align-items:center; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:14px 26px; border-radius:100px; text-decoration:none;">Get notified at launch</a>
       </div>
     </div>
   </section>

@@ -130,41 +130,8 @@
   </section>
 
   <!-- FEATURED ESSAY -->
-  <section data-screen-label="Featured Essay" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px); display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:clamp(32px,5vw,64px); align-items:center;">
-      <div data-reveal>
-        <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Start here</div>
-        <h2 style="margin:clamp(16px,2vw,22px) 0 0; font-size:clamp(26px,3.6vw,44px); line-height:1.12; letter-spacing:-0.02em; font-weight:300; color:#EAEEF5;">When Everything Runs Through You</h2>
-        <p style="margin:clamp(18px,2.2vw,24px) 0 0; font-size:clamp(15px,1.2vw,17px); line-height:1.68; color:#8B95A3;">How capable business owners accidentally train the company to wait for them. The pattern is rarely a lack of talent on the team. It is a system, built one reasonable decision at a time, that keeps every important call routed through one person.</p>
-        <div data-reveal data-delay="80" style="margin-top:22px; display:flex; align-items:center; gap:14px; font-size:12.5px; color:#7A8492;"><span>Business Ownership</span><span>&middot;</span><span>Full essay publishing soon</span></div>
-      </div>
-      <div data-reveal data-delay="100" style="border-radius:14px; overflow:hidden; aspect-ratio:4/3;">
-        <img src="../assets/nick-control.jpg" alt="" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(0.2);">
-      </div>
-    </div>
-  </section>
 
   <!-- ESSAY LIST -->
-  <section data-screen-label="Essay List" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Filter by</div>
-      <div data-reveal data-delay="60" style="margin:clamp(14px,2vw,20px) 0 clamp(8px,1.4vw,14px); display:flex; flex-wrap:wrap; align-items:baseline; gap:clamp(10px,1.6vw,22px);">
-        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
-          <button onClick="{{ f.select }}" style="all:unset; cursor:pointer; font-size:clamp(19px,2.5vw,31px); font-weight:300; letter-spacing:-0.01em; line-height:1.2; color:{{ f.color }}; transition:color .5s cubic-bezier(.215,.61,.355,1);">{{ f.label }}</button>
-        </sc-for>
-      </div>
-      <div style="display:flex; flex-direction:column;">
-        <sc-for list="{{ essays }}" as="e" hint-placeholder-count="4">
-          <div style="display:flex; gap:clamp(16px,2.4vw,32px); padding:clamp(20px,2.6vw,28px) 0; border-top:1px solid rgba(234,238,245,0.14); align-items:baseline;">
-            <span style="flex:0 0 auto; font-family:'Anton',sans-serif; font-size:15px; color:#7A8492; min-width:2.4em;">{{ e.num }}</span>
-            <div style="flex:1; min-width:0;"><div style="font-size:17px; font-weight:500; color:#EAEEF5;">{{ e.title }}</div><p style="margin-top:6px; font-size:13.5px; line-height:1.5; color:#8B95A3;">{{ e.blurb }}</p></div>
-            <span style="flex:0 0 auto; font-size:11.5px; color:#7A8492;">{{ e.cat }}</span>
-          </div>
-        </sc-for>
-      </div>
-      <p data-reveal data-delay="160" style="margin-top:20px; font-size:13px; color:#7A8492;">Full essays publish soon. Join the list below to get them first.</p>
-    </div>
-  </section>
 
   <!-- PULL QUOTE -->
   <section data-screen-label="Pull Quote" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
@@ -175,19 +142,6 @@
   </section>
 
   <!-- EXPLORE BY TOPIC -->
-  <section data-screen-label="By Topic" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
-      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(24px,3vw,34px);">Explore by topic</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
-        <div data-reveal style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Business Ownership</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">The private reality of carrying a company and building strength beyond the owner.</p></div>
-        <div data-reveal data-delay="40" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Leadership &amp; Culture</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Ownership, accountability, and how a leader&rsquo;s internal state becomes organizational reality.</p></div>
-        <div data-reveal data-delay="80" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Revenue &amp; Growth</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Offers, positioning, sales, pricing, pipeline, and commercial decisions.</p></div>
-        <div data-reveal data-delay="120" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">AI &amp; Human Judgment</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Practical AI use, decision support, and what stays irreducibly human.</p></div>
-        <div data-reveal data-delay="160" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">The Business &amp; the Life</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Family, ambition, faith, and what the business is supposed to make possible.</p></div>
-        <a href="/second-to-none/" data-reveal data-delay="200" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px); text-decoration:none; display:block; transition:background .3s;" style-hover="background:#132234;"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Second to None</div><p style="margin-top:8px; font-size:13px; line-height:1.5; color:#8B95A3;">Long-form conversations and lessons from the show.</p></a>
-      </div>
-    </div>
-  </section>
 
   <!-- NEWSLETTER -->
   <section id="subscribe" data-screen-label="Newsletter" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
@@ -209,17 +163,6 @@
   </section>
 
   <!-- FRAMEWORKS -->
-  <section data-screen-label="Frameworks" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,100px) clamp(20px,5vw,64px);">
-      <div data-reveal style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600; margin-bottom:clamp(24px,3vw,34px);">Popular frameworks</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px;">
-        <div data-reveal style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">The Read. The Recommendation. The Reason. The Question.</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Giving direct advice without removing the other person&rsquo;s ownership.</p></div>
-        <div data-reveal data-delay="40" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">See It. Name It. Move It. Build From It.</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">A practical model for turning diagnosis into momentum.</p></div>
-        <div data-reveal data-delay="80" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">The Owner&rsquo;s Bottleneck</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Identifying where decisions, knowledge, and responsibility are slowing the company down.</p></div>
-        <div data-reveal data-delay="120" style="border:1px solid rgba(234,238,245,0.12); border-radius:10px; background:rgba(234,238,245,0.03); box-shadow:inset 0 1px 0 rgba(234,238,245,0.05), 0 24px 48px -26px rgba(2,8,16,0.72); background:#0E1826; padding:clamp(20px,2.4vw,26px);"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">The Three-Part Result</div><p style="margin-top:8px; font-size:12.5px; line-height:1.5; color:#8B95A3;">Commercial movement. Organizational strength. Human benefit.</p></div>
-      </div>
-    </div>
-  </section>
 
 
 
