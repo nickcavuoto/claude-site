@@ -9,5 +9,12 @@
 /assessment-results/  /owners-bottleneck-score/  301
 /assessment-results   /owners-bottleneck-score/  301
 
+
+# Offer rename 2026-08-07 (owner decision via brand coach): Profitable Partnership -> Private 1:1 Advisory
+/profitable-partnership/               /private-advisory/                301
+/profitable-partnership               /private-advisory/                301
+/profitable-partnership-application/  /private-advisory-application/    301
+/profitable-partnership-application   /private-advisory-application/    301
+
 # Catch-all must stay last.
 /*                    /404.html                  404

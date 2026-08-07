@@ -13,8 +13,8 @@ sleep 1
 
 ROUTES=(/ /404.html /about/ /accessibility/ /contact/ /disclaimer/ /emergency-room/
   /fractional-executive/ /fractional-executive-inquiry/ /insights/ /media-inquiries/
-  /owners-bottleneck-score/ /privacy-policy/ /profitable-partnership/
-  /profitable-partnership-application/ /results/ /second-to-none/ /shoulder-to-shoulder/
+  /owners-bottleneck-score/ /privacy-policy/ /private-advisory/
+  /private-advisory-application/ /results/ /second-to-none/ /shoulder-to-shoulder/
   /speaking/ /speaking-inquiry/ /terms/ /work-with-nick/)
 # assessment-results is intentionally absent post-retirement; baseline run adds it via ASSESSMENT=1
 [ "${ASSESSMENT:-0}" = "1" ] && ROUTES+=(/assessment-results/)

@@ -74,6 +74,13 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
     "that's the best way to get someone into action." Two-lane emphasis shelved.
 15. **"Flagship" label:** dropped entirely, on both Partnership and Fractional.
 16. **"Bottleneck" framework name:** kept; the older retirement rule is superseded.
+17. **Offer rename (2026-08-07, via brand coach Mike, relayed and endorsed by Nick):**
+    "The Profitable Partnership" becomes **"Private 1:1 Advisory"** across all copy.
+    Nick additionally approved renaming the routes: /profitable-partnership/ ->
+    /private-advisory/ and /profitable-partnership-application/ ->
+    /private-advisory-application/, with permanent 301s from the old URLs and the
+    Netlify form renamed to private-advisory-application. Lane A doc keeps its
+    historical title; its claims map to the new offer name.
 
 ## Open items owed by Nick
 
