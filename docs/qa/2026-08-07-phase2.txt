@@ -4,6 +4,7 @@
 == visible form controls without name= ==
 == foundations wiring (Phase 2) ==
 == semantic shell per route ==
+== menu state-machine contract (§6.4) ==
 == design contract parses; colors match foundations ==
 == design-system fixture ==
 == noindex pages present in sitemap ==
