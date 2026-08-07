@@ -63,8 +63,11 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
 13. **Emergency Room:** the session is now **60 minutes** (was 90 — update all copy).
     CTA books the real session directly via a dedicated Calendly event (to be
     created; payment-at-booking decision deferred to that build).
-14. **Offer menu (Work With Nick router):** undecided — working session with
-    both-way mockups (four paths vs two lanes) before that slice is built.
+14. **Offer menu (Work With Nick router): RESOLVED 2026-08-07** — working session
+    held in-chat with rendered mockups. Nick chose **Variant A: four equal paths**
+    ("here's the 4 ways to work with me"), orientation map + numbered
+    situation-framed rows, each pointing to one specific next step and CTA —
+    "that's the best way to get someone into action." Two-lane emphasis shelved.
 15. **"Flagship" label:** dropped entirely, on both Partnership and Fractional.
 16. **"Bottleneck" framework name:** kept; the older retirement rule is superseded.
 
