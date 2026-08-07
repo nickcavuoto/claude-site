@@ -1,0 +1,76 @@
+# Phase 0 Decisions — World-Class Website Transformation
+
+Recorded 2026-08-06 from Nick Cavuoto's answers to the Stage 0 decision interview
+(Claude Code popup Q&A, this date). These rulings exercise the owner authority
+defined in the transformation brief (§11, §18.6) and supersede conflicting
+statements in the brief or in older strategy documents.
+
+Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
+`6a74f17528a9e800089cc0e2` (Netlify site `04035dea-7620-44a6-97ad-7c78530fe155`).
+
+## Structural
+
+1. **Source of truth: this repository.** Claude Design becomes a visual-exploration
+   sketchpad only (brief §§4–8, 12). The `/website-update` export→publish pipeline is
+   retired; no Claude Design zip may be published to this repo again.
+2. **Workspace:** isolated clone at `~/dev/claude-site` (outside iCloud). The old
+   clone at `~/Documents/GitHub/claude-site` is reference-only. Disk cleanup
+   (~10GB target) pending.
+3. **Git safety (approved):** all work on `codex/world-class-site-transformation`;
+   never push `main`; explicit-path staging only; production publish only on Nick's
+   explicit approval naming the SHA.
+
+## Authorities
+
+4. **Master Brand & Credibility Document:** does not exist / skipped. Authority =
+   Lane A/B/C docs + Testimonial Bank. Claims that cannot be traced there (or to
+   Nick's explicit rulings below) come off the site until sourced.
+5. **Business Context v3:** skipped as superseded. Nick will deliver new superseding
+   strategy docs later; claim sources must be swappable when those land.
+6. **PP Neue Montreal license:** Nick confirms he holds a license and, as owner,
+   waives the brief's documentation requirement. Web-format conversion (WOFF2
+   subsets, exact weights) is authorized. (Owner attestation, 2026-08-06.)
+
+## Verified profile URLs (replace all generic platform roots)
+
+- LinkedIn: https://www.linkedin.com/in/nickcavuoto
+- Instagram: https://www.instagram.com/nickcavuoto
+- YouTube: https://www.youtube.com/@nick.cavuoto
+- Facebook: https://www.facebook.com/realnickcavuoto
+- X: https://x.com/nickcavuoto
+- Apple Podcasts / Spotify: none yet — podcast platform icons stay off until real
+  show destinations exist.
+
+## Content rulings
+
+7. **Migration recovery:** joint Google Search Console session approved (pending
+   scheduling, ~10 min) to export legacy URLs for the full redirect map. Note:
+   GSC "removal" hides URLs temporarily and burns link equity; 301s preserve it.
+8. **Assessment:** removed for launch. Strip every "Take the Assessment" promise and
+   the fake `62/100` results page. Real assessment is a post-launch project.
+9. **Covenant School passage:** stays on About — presented quietly, no animation,
+   no lead capture or conversion pressure adjacent. (Owner sign-off, 2026-08-06.)
+10. **Aggregate claims (owner-approved wording, one set everywhere):**
+    `$2.4B in client results` · `$600M+ client revenue generated` ·
+    `215+ CEOs advised` · `17+ years experience`.
+    Results page copy (currently `$550M+ across 215+ brands`) aligns to this set.
+    Registry status: owner-attested 2026-08-06; deeper source lineage still welcome
+    when future docs land.
+11. **Fractional ICP:** `$3M–$25M` annual revenue (Lane B wording wins over the
+    live page's `$10M–$100M`).
+12. **Pricing visibility: hidden everywhere** — including the Emergency Room price.
+    Offer pages say terms are discussed after qualification/booking.
+13. **Emergency Room:** the session is now **60 minutes** (was 90 — update all copy).
+    CTA books the real session directly via a dedicated Calendly event (to be
+    created; payment-at-booking decision deferred to that build).
+14. **Offer menu (Work With Nick router):** undecided — working session with
+    both-way mockups (four paths vs two lanes) before that slice is built.
+15. **"Flagship" label:** dropped entirely, on both Partnership and Fractional.
+16. **"Bottleneck" framework name:** kept; the older retirement rule is superseded.
+
+## Open items owed by Nick
+
+- GSC session (10 min, unlocks redirect map — item 7)
+- Offer-menu working session (item 14)
+- Future superseding strategy docs (item 5)
+- ~10GB disk cleanup on this Mac (item 2)
