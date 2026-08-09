@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Elevated Homepage Concept — Internal Fixture</title>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/foundations.css">
+<!-- Fixture only: Fraunces via CDN to preview the serif voice. Production ships a self-hosted Latin subset (OFL), same pipeline as Anton. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+  .shell { max-width: var(--container-shell); margin: 0 auto; padding-inline: var(--page-gutter); }
+  .eyebrow { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; margin: 0; }
+  .eyebrow.accent { color: var(--signal-on-dark); }
+  .serif { font-family: "Fraunces", Georgia, serif; }
+  .note { position: fixed; bottom: 14px; left: 14px; z-index: 50; font: 500 10px/1.4 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #5A6472; background: rgba(10,18,28,.8); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 6px 10px; }
+
+  /* ===== 1. HERO — living dot-field + wordmark behind portrait ===== */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; padding: calc(var(--space-32) + 60px) 0 clamp(30px, 5vh, 56px); }
+  #dots { position: absolute; inset: 0; z-index: 0; opacity: .55; }
+  .hero-mast { position: absolute; z-index: 1; left: 50%; top: 44%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: clamp(120px, 24vw, 420px); line-height: 1; letter-spacing: .01em; color: rgba(234,238,245,.05); -webkit-text-stroke: 1px rgba(234,238,245,.09); user-select: none; white-space: nowrap; }
+  .hero-portrait { position: absolute; z-index: 2; right: clamp(16px, 8vw, 140px); bottom: 0; width: clamp(300px, 30vw, 460px); }
+  .hero-portrait img { display: block; width: 100%; height: auto; filter: grayscale(.15) contrast(1.04); mask-image: linear-gradient(180deg, #000 82%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); }
+  .hero-copy { position: relative; z-index: 3; max-width: 58ch; }
+  .hero-kicker { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .hero-h1 { margin: clamp(16px, 2vw, 24px) 0 0; font: 300 clamp(2.5rem, calc(1.6rem + 3.4vw), 4.75rem)/1.02 var(--font-sans); letter-spacing: -.028em; max-width: 15ch; }
+  .hero-h1 .serif-i { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 340; letter-spacing: -.01em; color: var(--text-muted); }
+  .hero-lede { margin: clamp(18px, 2.2vw, 28px) 0 0; font: 400 1.0625rem/1.62 var(--font-sans); color: var(--text-secondary); max-width: 46ch; }
+  .hero-ctas { margin-top: clamp(24px, 3vw, 36px); display: flex; flex-wrap: wrap; gap: var(--space-12); }
+  @media (max-width: 899px) {
+    .hero-portrait { position: relative; inset: auto; width: min(78vw, 380px); margin: 32px auto -30px; order: 2; }
+    .hero { flex-direction: column; align-items: stretch; }
+  }
+
+  /* ===== 2. SERIF MANIFESTO STATEMENT (obsidian register) ===== */
+  .manifesto { border-top: 1px solid var(--border-subtle); background: var(--ink-900); padding: clamp(72px, 11vw, 150px) 0; text-align: center; position: relative; overflow: hidden; }
+  .manifesto .halo { position: absolute; inset: -40% -20%; background: radial-gradient(50% 45% at 50% 52%, rgba(31,138,91,.09) 0%, transparent 70%); pointer-events: none; }
+  .manifesto p.m-line { position: relative; margin: 0 auto; font-family: "Fraunces", Georgia, serif; font-weight: 320; font-size: clamp(1.875rem, calc(1.2rem + 3vw), 3.875rem); line-height: 1.14; letter-spacing: -.015em; max-width: 22ch; }
+  .manifesto p.m-line em { font-style: italic; color: var(--signal-on-dark); }
+  .manifesto .m-credit { position: relative; margin-top: clamp(20px, 3vw, 32px); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .22em; text-transform: uppercase; color: #7A8492; }
+
+  /* ===== 3. POSTER PROOF WALL (vanguard register, live count-up) ===== */
+  .proof { border-top: 1px solid var(--border-subtle); padding: clamp(64px, 9vw, 130px) 0; position: relative; overflow: hidden; }
+  .proof .ghost { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: clamp(200px, 34vw, 560px); line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.055); user-select: none; pointer-events: none; }
+  .proof-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+  .proof-cell { padding: clamp(28px, 4vw, 56px); border: 1px solid var(--border-subtle); margin: -1px 0 0 -1px; }
+  .proof-cell .v { font-family: var(--font-display); font-size: clamp(3.25rem, 7.5vw, 7rem); line-height: .92; letter-spacing: .005em; font-variant-numeric: tabular-nums; }
+  .proof-cell .v .sig { color: var(--signal-on-dark); }
+  .proof-cell .d { margin-top: 14px; font: 400 .9375rem/1.5 var(--font-sans); color: var(--text-muted); }
+  @media (max-width: 699px) { .proof-grid { grid-template-columns: 1fr; } }
+
+  /* ===== 4. SCROLL-SCRUB STATEMENT (apex register) ===== */
+  .scrub-zone { height: 260svh; position: relative; border-top: 1px solid var(--border-subtle); background: var(--ink-900); }
+  .scrub-stick { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .scrub-line { font-family: var(--font-display); font-size: clamp(64px, 11.5vw, 190px); line-height: .92; letter-spacing: .004em; text-transform: uppercase; white-space: nowrap; will-change: transform; }
+  .scrub-line.l2 { color: transparent; -webkit-text-stroke: 1.5px rgba(234,238,245,.75); margin-top: .1em; }
+  .scrub-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font: 500 .6875rem/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #5A6472; }
+
+  /* ===== 5. CASE OPENER — media expands on scroll ===== */
+  .opener { border-top: 1px solid var(--border-subtle); padding: clamp(64px, 9vw, 120px) 0 0; }
+  .opener-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(36px, 5vw, 64px); }
+  .opener-head h2 { margin: 14px 0 0; font: 300 clamp(1.75rem, 3vw, 2.75rem)/1.12 var(--font-sans); letter-spacing: -.02em; }
+  .opener-head h2 .serif-i { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 340; color: var(--text-muted); }
+  .expand-wrap { display: flex; justify-content: center; padding-bottom: clamp(64px, 9vw, 120px); }
+  .expand-media { width: min(92vw, 640px); border-radius: 18px; overflow: hidden; position: relative; transform-origin: center top; will-change: transform; box-shadow: 0 40px 90px -30px rgba(2, 8, 16, .8); }
+  .expand-media img { display: block; width: 100%; height: auto; }
+  .expand-media .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 26px; background: linear-gradient(180deg, transparent, rgba(10,18,28,.92)); display: flex; justify-content: space-between; align-items: baseline; }
+  .expand-media .cap .t { font: 500 1.0625rem/1.2 var(--font-sans); }
+  .expand-media .cap .s { font-family: var(--font-display); font-size: 1.4rem; color: var(--signal-on-dark); }
+
+  /* ===== 6. ELEVATED ROUTER ROW ===== */
+  .router-x { border-top: 1px solid var(--border-subtle); background: var(--ink-900); padding: clamp(64px, 9vw, 120px) 0; }
+  .rx-row { position: relative; display: grid; grid-template-columns: minmax(48px, 90px) 1fr auto; gap: clamp(16px, 3vw, 44px); align-items: center; padding: clamp(26px, 3.6vw, 44px) clamp(8px, 1.4vw, 20px); border-top: 1px solid var(--border-subtle); text-decoration: none; color: inherit; overflow: hidden; transition: padding-left .45s cubic-bezier(.22,1,.36,1); }
+  .rx-row:last-of-type { border-bottom: 1px solid var(--border-subtle); }
+  .rx-row::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(31,138,91,.10), transparent 60%); transform: translateX(-101%); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+  .rx-row .n { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 34px); color: #7A8492; transition: color .3s; }
+  .rx-row h3 { margin: 0; font: 300 clamp(1.5rem, 2.6vw, 2.375rem)/1.1 var(--font-sans); letter-spacing: -.018em; }
+  .rx-row p { margin: 8px 0 0; font: 400 .9375rem/1.55 var(--font-sans); color: var(--text-muted); max-width: 56ch; }
+  .rx-row .go { width: 52px; height: 52px; border: 1px solid var(--border-strong); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; transition: transform .45s cubic-bezier(.22,1,.36,1), background .3s, border-color .3s; }
+  @media (hover:hover) {
+    .rx-row:hover::before { transform: translateX(0); }
+    .rx-row:hover { padding-left: clamp(18px, 2.4vw, 36px); }
+    .rx-row:hover .n { color: var(--signal-on-dark); }
+    .rx-row:hover .go { transform: rotate(-45deg); background: var(--signal-on-dark); border-color: var(--signal-on-dark); color: #06130C; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scrub-zone { height: auto; }
+    .scrub-stick { position: static; height: auto; padding: 64px 0; }
+    .expand-media { width: min(96vw, 1100px) !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="note">Internal fixture — elevated homepage concept · everything moves live, shown here at rest</div>
+
+<!-- 1. HERO -->
+<section class="hero">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="hero-mast" aria-hidden="true">CAVUOTO</div>
+  <div class="hero-portrait" aria-hidden="true">
+    <img src="/assets/img/about-cutout-800.jpg" alt="">
+  </div>
+  <div class="shell" style="width:100%;">
+    <div class="hero-copy">
+      <p class="hero-kicker">Strategic Advisor &amp; Fractional Executive</p>
+      <h1 class="hero-h1">See what others miss. <span class="serif-i">Move what matters.</span></h1>
+      <p class="hero-lede">Nick Cavuoto helps owners, CEOs, and leadership teams find the constraint affecting everything else &mdash; and turn the right decision into measurable movement.</p>
+      <div class="hero-ctas">
+        <a href="#" class="button button--primary">Work with Nick <span aria-hidden="true">&#8594;</span></a>
+        <a href="#" class="button button--secondary">See the results</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SERIF MANIFESTO -->
+<section class="manifesto">
+  <div class="halo" aria-hidden="true"></div>
+  <div class="shell">
+    <p class="m-line serif">The visible problem is rarely the whole problem. My job is to find the thing <em>affecting everything else.</em></p>
+    <p class="m-credit">Nick Cavuoto</p>
+  </div>
+</section>
+
+<!-- 3. POSTER PROOF WALL -->
+<section class="proof">
+  <div class="ghost" aria-hidden="true">PROOF</div>
+  <div class="shell">
+    <p class="eyebrow accent" style="margin-bottom:clamp(22px,3vw,36px);">Client results, owner-attested</p>
+    <div class="proof-grid">
+      <div class="proof-cell"><div class="v">$<span data-count="2.4" data-dec="1">0.0</span><span class="sig">B</span></div><div class="d">in client results</div></div>
+      <div class="proof-cell"><div class="v">$<span data-count="600">0</span><span class="sig">M+</span></div><div class="d">client revenue generated</div></div>
+      <div class="proof-cell"><div class="v"><span data-count="215">0</span><span class="sig">+</span></div><div class="d">CEOs advised</div></div>
+      <div class="proof-cell"><div class="v"><span data-count="17">0</span><span class="sig">+</span></div><div class="d">years experience</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SCROLL-SCRUB STATEMENT -->
+<section class="scrub-zone" id="scrub">
+  <div class="scrub-stick">
+    <div class="scrub-line l1" id="sl1">SEE WHAT OTHERS MISS.</div>
+    <div class="scrub-line l2" id="sl2">MOVE WHAT MATTERS.</div>
+    <div class="scrub-hint" aria-hidden="true">Scroll — the lines cross as you move</div>
+  </div>
+</section>
+
+<!-- 5. CASE OPENER -->
+<section class="opener">
+  <div class="shell">
+    <div class="opener-head">
+      <p class="eyebrow accent">Results</p>
+      <h2>Case studies that open <span class="serif-i">like films.</span></h2>
+    </div>
+  </div>
+  <div class="expand-wrap">
+    <div class="expand-media" id="expander">
+      <img src="/assets/img/family-studio-1200.jpg" alt="West Bay Pools case study opener">
+      <div class="cap"><span class="t">West Bay Pools</span><span class="s">Case 01</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ELEVATED ROUTER -->
+<section class="router-x">
+  <div class="shell">
+    <p class="eyebrow accent" style="margin-bottom:clamp(22px,3vw,36px);">Four ways in</p>
+    <a class="rx-row" href="#"><span class="n">01</span><span><h3>The Emergency Room</h3><p>A focused session for the urgent problem, opportunity, or decision that needs clarity now.</p></span><span class="go" aria-hidden="true">&#8594;</span></a>
+    <a class="rx-row" href="#"><span class="n">02</span><span><h3>Private 1:1 Advisory</h3><p>Ongoing private advisory for business owners building stronger, more profitable companies.</p></span><span class="go" aria-hidden="true">&#8594;</span></a>
+    <a class="rx-row" href="#"><span class="n">03</span><span><h3>Fractional Executive</h3><p>Executive-level commercial and strategic leadership for established organizations.</p></span><span class="go" aria-hidden="true">&#8594;</span></a>
+    <a class="rx-row" href="#"><span class="n">04</span><span><h3>Shoulder to Shoulder</h3><p>A private community for owners who want perspective, accountability, truth, and proximity.</p></span><span class="go" aria-hidden="true">&#8594;</span></a>
+  </div>
+</section>
+
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* living dot-field (dotted-surface-waves technique, canvas 2D, monochrome) */
+  var cv = document.getElementById('dots'), cx = cv.getContext('2d');
+  function size() { cv.width = cv.offsetWidth * devicePixelRatio; cv.height = cv.offsetHeight * devicePixelRatio; }
+  size(); addEventListener('resize', size);
+  var t = 0;
+  function field() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    var gap = 42 * devicePixelRatio, amp = 14 * devicePixelRatio;
+    for (var x = gap / 2; x < cv.width; x += gap) {
+      for (var y = gap / 2; y < cv.height * .92; y += gap) {
+        var w = Math.sin(x * .0016 / devicePixelRatio + t) * Math.cos(y * .0013 / devicePixelRatio + t * .8);
+        var yy = y + w * amp;
+        var a = .05 + (w + 1) * .045;
+        cx.beginPath();
+        cx.arc(x, yy, 1.1 * devicePixelRatio, 0, 7);
+        cx.fillStyle = 'rgba(234,238,245,' + a.toFixed(3) + ')';
+        cx.fill();
+      }
+    }
+    if (!reduce) { t += .012; requestAnimationFrame(field); }
+  }
+  field();
+
+  /* count-up on view */
+  var counters = document.querySelectorAll('[data-count]');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      var el = e.target, target = parseFloat(el.getAttribute('data-count')), dec = +(el.getAttribute('data-dec') || 0);
+      if (reduce) { el.textContent = target.toFixed(dec); return; }
+      var start = null;
+      function tick(ts) {
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / 1400);
+        p = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * p).toFixed(dec);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: .5 });
+  counters.forEach(function (c) { io.observe(c); });
+
+  /* scroll-scrub statement */
+  var zone = document.getElementById('scrub'), l1 = document.getElementById('sl1'), l2 = document.getElementById('sl2');
+  /* case-opener expansion */
+  var ex = document.getElementById('expander');
+  function onScroll() {
+    if (reduce) return;
+    var r = zone.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    var vw = innerWidth;
+    l1.style.transform = 'translateX(' + ((0.5 - p) * vw * 0.55) + 'px)';
+    l2.style.transform = 'translateX(' + ((p - 0.5) * vw * 0.55) + 'px)';
+    if (ex) {
+      var er = ex.getBoundingClientRect();
+      var ep = Math.min(1, Math.max(0, 1 - (er.top - innerHeight * .12) / (innerHeight * .7)));
+      var scale = 1 + ep * (Math.min(vw * .96, 1200) / ex.offsetWidth - 1);
+      ex.style.transform = 'scale(' + Math.max(1, scale).toFixed(4) + ')';
+    }
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* capture helper: #s=<px> scrolls there on load (screenshot rigs) */
+  var m = location.hash.match(/s=(\d+)/);
+  if (m) { setTimeout(function () { scrollTo(0, +m[1]); onScroll(); }, 300); }
+
+  /* capture helper: #iso=<n> shows only section n, statically posed */
+  var iso = location.hash.match(/iso=(\d+)/);
+  if (iso) {
+    var secs = document.querySelectorAll('body > section');
+    secs.forEach(function (s, i) { if (i !== +iso[1]) s.style.display = 'none'; });
+    var z = document.getElementById('scrub');
+    if (z && z.style.display !== 'none') {
+      z.style.height = 'auto';
+      z.querySelector('.scrub-stick').style.position = 'static';
+      l1.style.transform = 'translateX(6vw)';
+      l2.style.transform = 'translateX(-4vw)';
+    }
+    if (ex && ex.closest('section').style.display !== 'none') {
+      ex.style.width = 'min(88vw, 1150px)';
+    }
+  }
+})();
+</script>
+</body>
+</html>
