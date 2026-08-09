@@ -106,3 +106,20 @@ Baseline: commit `17136781977ecf590474642d99ca6748a300bdd2` = production deploy
     as the visual sketchpad (per decision #1) and Nick reviewing. Case microsites
     (/results/*) were ported with broken asset paths and missing page CSS — fix
     immediately; then elevate.
+
+## Decision #21 — Sitewide design theme (2026-08-09, owner)
+The **Second to None hero format is the theme for all pages**: full-bleed
+studio/cinematic photo, heavy scrim, centered Anton display wordmark, H1 +
+lede + CTAs beneath. Owner dislikes the wordmark words stacked on top of
+each other ("Second / to None") — arrange display wordmarks on a single
+line (or otherwise not stacked). Format/layout otherwise "pretty solid."
+
+## Decision #22 — Photo source (2026-08-09, owner)
+Photos App album/folder "personal branding images" on Nick's Mac is
+approved as a site image source — use anything in it. Export via osxphotos
+(see photo-library-branding-assets memory for pipeline + traps).
+
+## Decision #23 — home-v2 constraints learned (2026-08-09, owner)
+No italics anywhere. No typefaces beyond PP Neue Montreal + Anton.
+Trust bar: 13 white logos (owner-supplied 5 + CBS/NBC/Fox/Salesforce/
+Google/iHeartRadio/Paychex/Pandora from Commons), scrolling marquee.
