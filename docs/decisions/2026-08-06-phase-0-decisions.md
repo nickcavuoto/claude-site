@@ -123,3 +123,9 @@ approved as a site image source — use anything in it. Export via osxphotos
 No italics anywhere. No typefaces beyond PP Neue Montreal + Anton.
 Trust bar: 13 white logos (owner-supplied 5 + CBS/NBC/Fox/Salesforce/
 Google/iHeartRadio/Paychex/Pandora from Commons), scrolling marquee.
+
+## Decision #24 — No reduced-motion handling (2026-08-09, owner)
+Owner directive: full motion for all visitors. All prefers-reduced-motion
+handling removed from foundations.css (§6.8 block deleted), reveal.js,
+and home-v2. Accessibility statement no longer claims reduced-motion
+support. Brief §6.8 is overridden by this ruling.
