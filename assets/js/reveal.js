@@ -1,10 +1,11 @@
 // Scroll-entrance reveals for [data-reveal] elements.
-// Progressive enhancement: without JS (or no IO support)
+// Progressive enhancement: without JS (or with reduced motion / no IO support)
 // nothing is hidden — elements simply render in place. JS applies .rv-wait
 // before first paint, then an IntersectionObserver swaps it for .rv-in.
 (function () {
   'use strict';
   if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
   if (!nodes.length) return;
