@@ -87,6 +87,11 @@
   .rail-label { font: 500 .6875rem/1.4 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; }
   .rail a.rail-item { text-decoration: none; border-bottom: 1px solid var(--border-strong); padding-bottom: 2px; transition: color var(--motion-fast) var(--ease-standard); }
   @media (hover:hover) and (pointer:fine) { .rail a.rail-item:hover { color: var(--text-primary); } }
+  .trust { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(26px, 4vw, 64px); padding: clamp(18px, 2.4vw, 28px) 0 clamp(22px, 2.8vw, 32px); }
+  .trust img { height: clamp(18px, 2vw, 28px); width: auto; display: block; opacity: .66; transition: opacity var(--motion-fast) var(--ease-standard); }
+  .trust .lg-gary img { height: clamp(24px, 2.6vw, 36px); }
+  .trust a { display: inline-flex; min-height: 44px; align-items: center; }
+  @media (hover:hover) { .trust img:hover, .trust a:hover img { opacity: 1; } }
 
   /* differentiator + leverage flow */
   .diagram { margin-top: clamp(30px, 4.4vw, 52px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
@@ -273,12 +278,15 @@
   <!-- EVIDENCE RAIL -->
   <div class="rail" aria-label="Credentials and press">
     <div class="shell">
-      <div class="rail-inner">
-        <span class="rail-label">Featured &amp; quoted</span>
-        <a class="rail-item" href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener">Forbes</a>
-        <a class="rail-item" href="https://www.eofire.com/podcast/nickcavuoto/" target="_blank" rel="noopener">Entrepreneurs on Fire</a>
-        <a class="rail-item" href="https://tri-merit.com/podcast/personal-branding/" target="_blank" rel="noopener">Tri-Merit</a>
-        <a class="rail-item" href="https://shoutoutcolorado.com/meet-nick-cavuoto-founder-ceo-of-tenurebrands-com-business-expert-serial-entrepreneur/" target="_blank" rel="noopener">Shoutout Colorado</a>
+      <div class="rail-inner" style="padding-bottom:0;">
+        <span class="rail-label">Featured in &amp; worked with</span>
+      </div>
+      <div class="trust" aria-label="Featured in and worked with">
+        <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener" aria-label="Forbes"><img src="/assets/img/press/forbes.png" alt="Forbes"></a>
+        <img src="/assets/img/press/entrepreneur.png" alt="Entrepreneur Magazine">
+        <img src="/assets/img/press/microsoft.png" alt="Microsoft">
+        <img src="/assets/img/press/hubspot.png" alt="HubSpot">
+        <span class="lg-gary"><img src="/assets/img/press/gary-vaynerchuk.png" alt="Gary Vaynerchuk"></span>
       </div>
     </div>
   </div>
