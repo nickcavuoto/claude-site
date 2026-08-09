@@ -73,7 +73,7 @@
   .mono-stack .row.ghost { color: transparent; -webkit-text-stroke: 1.5px rgba(234,238,245,.6); }
   .hero-whisper { margin: clamp(16px, 2.4vh, 28px) auto 0; text-align: center; font: 400 clamp(.9375rem, 1.4vw, 1.1875rem)/1.55 var(--font-sans); letter-spacing: .01em; color: rgba(234,238,245,.78); max-width: 50ch; }
   .hero-ctas { margin-top: clamp(20px, 2.8vh, 32px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
-  .hero-meta { margin-top: clamp(22px, 3.6vh, 40px); border-top: 1px solid rgba(234,238,245,.16); padding-top: 15px; display: flex; justify-content: space-between; gap: 18px; font: 500 .6875rem/1.5 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: rgba(234,238,245,.55); }
+  .hero-meta { margin-top: clamp(22px, 3.6vh, 40px); display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 44px); flex-wrap: wrap; font: 500 .6875rem/1.5 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: rgba(234,238,245,.6); }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .in-1 { animation: rise var(--motion-slow) var(--ease-enter) backwards; }
   .in-2 { animation: rise var(--motion-hero) var(--ease-enter) .04s backwards; }
@@ -202,7 +202,7 @@
   .foot-col { display: flex; flex-direction: column; }
   @media (hover:hover) and (pointer:fine) { .foot-link:hover { color: var(--text-muted); } }
   .foot-legal { padding: 24px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; font: 400 11.5px/1.6 var(--font-sans); letter-spacing: .04em; color: #7A8492; }
-  .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 2px; display: inline-flex; align-items: center; }
+  .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 6px; display: inline-flex; align-items: center; }
   .foot-mast { font-family: var(--font-display); font-size: clamp(64px, 20vw, 300px); line-height: .78; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.08); text-align: center; white-space: nowrap; padding-bottom: clamp(8px, 2vw, 26px); user-select: none; pointer-events: none; }
 
   @media (max-width: 479px) { .hero-ctas .button, .final .acts .button { width: 100%; } }
@@ -260,7 +260,7 @@
 <main id="main-content" tabindex="-1">
 
   <!-- HERO -->
-  <section class="hero" aria-label="Introduction" style="padding-block:0;">
+  <section class="hero" aria-label="Introduction" style="padding-top:0;">
     <div class="hero-bg" aria-hidden="true">
       <picture>
         <source type="image/avif" srcset="/assets/img/hero-wide-1024.avif 1024w, /assets/img/hero-wide-2560.avif 2560w" sizes="100vw">
@@ -288,40 +288,40 @@
   <!-- EVIDENCE RAIL -->
   <div class="rail" aria-label="Credentials and press">
     <div class="shell">
-      <div class="rail-inner" style="padding-bottom:0;">
+      <div class="rail-inner" style="padding-bottom:6px;">
         <span class="rail-label">Featured in &amp; worked with</span>
       </div>
       <div class="trust-marquee" aria-label="Featured in and worked with">
         <div class="trust-track">
           <div class="trust-set">
-          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener" aria-label="Forbes"><img src="/assets/img/press/forbes.png" alt="Forbes"></a>
-          <img src="/assets/img/press/entrepreneur.png" alt="Entrepreneur Magazine">
-          <img src="/assets/img/press/cbs.png" alt="CBS">
-          <span class="lg-tall"><img src="/assets/img/press/nbc.png" alt="NBC"></span>
-          <img src="/assets/img/press/fox.png" alt="Fox">
-          <img src="/assets/img/press/google.png" alt="Google">
-          <img src="/assets/img/press/microsoft.png" alt="Microsoft">
-          <span class="lg-tall"><img src="/assets/img/press/salesforce.png" alt="Salesforce"></span>
-          <img src="/assets/img/press/hubspot.png" alt="HubSpot">
-          <img src="/assets/img/press/iheartradio.png" alt="iHeartRadio">
-          <img src="/assets/img/press/paychex.png" alt="Paychex">
-          <img src="/assets/img/press/pandora.png" alt="Pandora">
-          <span class="lg-tall"><img src="/assets/img/press/gary-vaynerchuk.png" alt="Gary Vaynerchuk"></span>
+          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener" aria-label="Forbes"><img src="/assets/img/press/forbes.png" width="618" height="240" alt="Forbes"></a>
+          <img src="/assets/img/press/entrepreneur.png" width="480" height="240" alt="Entrepreneur Magazine">
+          <img src="/assets/img/press/cbs.png" width="823" height="240" alt="CBS">
+          <span class="lg-tall"><img src="/assets/img/press/nbc.png" width="244" height="240" alt="NBC"></span>
+          <img src="/assets/img/press/fox.png" width="568" height="240" alt="Fox">
+          <img src="/assets/img/press/google.png" width="710" height="240" alt="Google">
+          <img src="/assets/img/press/microsoft.png" width="480" height="240" alt="Microsoft">
+          <span class="lg-tall"><img src="/assets/img/press/salesforce.png" width="343" height="240" alt="Salesforce"></span>
+          <img src="/assets/img/press/hubspot.png" width="846" height="240" alt="HubSpot">
+          <img src="/assets/img/press/iheartradio.png" width="749" height="240" alt="iHeartRadio">
+          <img src="/assets/img/press/paychex.png" width="720" height="240" alt="Paychex">
+          <img src="/assets/img/press/pandora.png" width="1068" height="240" alt="Pandora">
+          <span class="lg-tall"><img src="/assets/img/press/gary-vaynerchuk.png" width="480" height="240" alt="Gary Vaynerchuk"></span>
           </div>
           <div class="trust-set" aria-hidden="true">
-          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener"><img src="/assets/img/press/forbes.png" alt="" data-brand="Forbes"></a>
-          <img src="/assets/img/press/entrepreneur.png" alt="" data-brand="Entrepreneur Magazine">
-          <img src="/assets/img/press/cbs.png" alt="" data-brand="CBS">
-          <span class="lg-tall"><img src="/assets/img/press/nbc.png" alt="" data-brand="NBC"></span>
-          <img src="/assets/img/press/fox.png" alt="" data-brand="Fox">
-          <img src="/assets/img/press/google.png" alt="" data-brand="Google">
-          <img src="/assets/img/press/microsoft.png" alt="" data-brand="Microsoft">
-          <span class="lg-tall"><img src="/assets/img/press/salesforce.png" alt="" data-brand="Salesforce"></span>
-          <img src="/assets/img/press/hubspot.png" alt="" data-brand="HubSpot">
-          <img src="/assets/img/press/iheartradio.png" alt="" data-brand="iHeartRadio">
-          <img src="/assets/img/press/paychex.png" alt="" data-brand="Paychex">
-          <img src="/assets/img/press/pandora.png" alt="" data-brand="Pandora">
-          <span class="lg-tall"><img src="/assets/img/press/gary-vaynerchuk.png" alt="" data-brand="Gary Vaynerchuk"></span>
+          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener"><img src="/assets/img/press/forbes.png" width="618" height="240" alt="" data-brand="Forbes"></a>
+          <img src="/assets/img/press/entrepreneur.png" width="480" height="240" alt="" data-brand="Entrepreneur Magazine">
+          <img src="/assets/img/press/cbs.png" width="823" height="240" alt="" data-brand="CBS">
+          <span class="lg-tall"><img src="/assets/img/press/nbc.png" width="244" height="240" alt="" data-brand="NBC"></span>
+          <img src="/assets/img/press/fox.png" width="568" height="240" alt="" data-brand="Fox">
+          <img src="/assets/img/press/google.png" width="710" height="240" alt="" data-brand="Google">
+          <img src="/assets/img/press/microsoft.png" width="480" height="240" alt="" data-brand="Microsoft">
+          <span class="lg-tall"><img src="/assets/img/press/salesforce.png" width="343" height="240" alt="" data-brand="Salesforce"></span>
+          <img src="/assets/img/press/hubspot.png" width="846" height="240" alt="" data-brand="HubSpot">
+          <img src="/assets/img/press/iheartradio.png" width="749" height="240" alt="" data-brand="iHeartRadio">
+          <img src="/assets/img/press/paychex.png" width="720" height="240" alt="" data-brand="Paychex">
+          <img src="/assets/img/press/pandora.png" width="1068" height="240" alt="" data-brand="Pandora">
+          <span class="lg-tall"><img src="/assets/img/press/gary-vaynerchuk.png" width="480" height="240" alt="" data-brand="Gary Vaynerchuk"></span>
           </div>
         </div>
       </div>
