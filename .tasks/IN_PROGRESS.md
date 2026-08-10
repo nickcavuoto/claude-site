@@ -1,1 +1,43 @@
 # In Progress
+
+## TASK-002: Elevate every site section with a cohesive visual system
+**Priority:** P0 | **Tags:** ux, visual-design, frontend, sitewide, accessibility
+
+Audit every production page section by section, preserve the established typography and brand foundations, and design a selective system of distinctive layouts, visual evidence, interactive components, and page-specific moments inspired by strong contemporary references without turning the static site into a component demo.
+
+### Plan
+
+- Inventory the current site, decisions, shared systems, route families, and section patterns.
+- Review the referenced component libraries and adjacent best-in-class patterns for transferable ideas.
+- Audit every production route visually at representative desktop and mobile sizes.
+- Classify sections as preserve, refine, recompose, or introduce a new visual treatment.
+- Define global primitives and a small set of reusable section themes without changing fonts, weights, or core foundations.
+- Propose two or three design-system approaches, with trade-offs and a recommended direction.
+- Present the section-by-section design in reviewable waves and secure owner approval.
+- Write and commit the approved design specification, then produce the implementation plan.
+
+### Direction selected
+
+- Use an adaptive intensity system instead of one sitewide treatment.
+- Controlled Editorial is the default improvement layer for hierarchy, evidence, comparison, and section rhythm.
+- Cinematic Expressive is reserved for landmark narrative moments where sequencing and emotional emphasis improve comprehension.
+- Experimental Systems is reserved for high-value moments where exploration reveals a relationship, diagnosis, or decision.
+- Existing charts, graphs, metric ledgers, and dashboard-like evidence may be redesigned when clearer hierarchy, labeling, comparison, responsiveness, or interaction will improve comprehension; underlying claims and data remain unchanged.
+- Preserve the existing typography, weights, color foundations, claims, strongest heroes, About compositions, and case-study identities.
+
+### Design approvals
+
+- Adaptive intensity system approved.
+- Page-family allocation and global evidence language approved.
+- Wave 1 approved: Home, Work With Nick, Owner's Bottleneck Score, and Contact section roles and intensity levels.
+- Wave 2 approved: four offer pages and their attached conversion flows.
+- Wave 3 approved: Results hub and all seven case records, including their evidence visualizations and interactions.
+- Wave 4 approved: About, Speaking, Second to None, Insights, Media, and the speaking inquiry.
+- Wave 5 approved: global components, adaptive conversion grammar, reusable section themes, utility routes, and quality contracts.
+- Written specification completed and self-reviewed; awaiting owner review before implementation planning.
+
+### Specification
+
+- `docs/superpowers/specs/2026-08-10-sitewide-section-elevation-design.md`
+
+---
