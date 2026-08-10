@@ -34,10 +34,21 @@ Audit every production page section by section, preserve the established typogra
 - Wave 3 approved: Results hub and all seven case records, including their evidence visualizations and interactions.
 - Wave 4 approved: About, Speaking, Second to None, Insights, Media, and the speaking inquiry.
 - Wave 5 approved: global components, adaptive conversion grammar, reusable section themes, utility routes, and quality contracts.
-- Written specification completed and self-reviewed; awaiting owner review before implementation planning.
+- Written specification approved by the owner.
+- Implementation program and six independently reviewable child plans completed; awaiting selection of the execution approach.
 
 ### Specification
 
 - `docs/superpowers/specs/2026-08-10-sitewide-section-elevation-design.md`
+
+### Implementation plans
+
+- `docs/superpowers/plans/2026-08-10-sitewide-section-elevation-program.md`
+- `docs/superpowers/plans/2026-08-10-section-foundations-global-shell.md`
+- `docs/superpowers/plans/2026-08-10-core-decision-journey.md`
+- `docs/superpowers/plans/2026-08-10-offers-conversion-flows.md`
+- `docs/superpowers/plans/2026-08-10-results-evidence-system.md`
+- `docs/superpowers/plans/2026-08-10-public-identity-pages.md`
+- `docs/superpowers/plans/2026-08-10-utility-routes-final-qa.md`
 
 ---

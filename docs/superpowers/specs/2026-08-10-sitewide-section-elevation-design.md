@@ -1,7 +1,7 @@
 # Sitewide Section Elevation Design
 
 Date: 2026-08-10
-Status: Visual direction approved; written specification awaiting owner review
+Status: Approved by owner
 Target branch: `codex/sitewide-section-elevation`
 
 ## Purpose
