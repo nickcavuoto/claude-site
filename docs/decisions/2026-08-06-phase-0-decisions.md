@@ -130,3 +130,11 @@ who enabled "Reduce Motion" in their OS accessibility settings; all other
 visitors always get full motion. Owner is fine with that — §6.8 handling
 stays exactly as built (foundations kill block, reveal.js gate, home-v2
 static fallbacks, accessibility-statement claim all restored).
+
+## Decision #25 (2026-08-09) — Sitewide cinematic hero theme + motion icons + no em-dashes
+Owner directives after the S2N review:
+1. The Second to None hero format is the template for EVERY page except the homepage: full-bleed image background with gradient scrim, single-line Anton wordmark, a statement or question, the paragraph under it, then an icon, then button(s).
+2. The S2N soundwave icon gets idle motion; every page's hero icon is animated (page-specific motifs: rings, EKG pulse, stepper dots, chart bars, converge, clock, chevrons, ticks, cursor, duo, dot). Static under OS Reduce Motion only (per decision #24).
+3. NO em-dashes anywhere on the site. All 150+ instances rewritten; qa-routes.sh now fails on any literal or entity em-dash.
+4. Image sourcing widened: the Photos App folder "personal branding images" is the starting point, but ANY image in the entire Photos library may be used.
+Implementation: assets/css/cine-hero.css + assets/img/hero/ (16 image sets from owner's confirmed-Nick pools), rolled out to 22 routes (commits 471e554, 7cdd328, f384043). The 7 /results/* case pages were left with their protected client-led compositions (decision #20) pending owner's call on whether the template should override them.
