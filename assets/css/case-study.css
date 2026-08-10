@@ -108,6 +108,10 @@
   padding-inline: 0;
 }
 
+.case-chapter--flush {
+  padding: 0;
+}
+
 .case-evidence {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));

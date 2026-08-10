@@ -20,7 +20,9 @@ for (const study of cases) {
     'class="case-evidence"', 'class="case-quote"', 'class="case-next"',
     `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next
   ]) assert.ok(html.includes(token), `${study.name} missing ${token}`);
+  assert.match(html, /class="[^"]*\bcase-chapter\b[^"]*"/, `${study.name} missing case chapter`);
   if (study.previous) assert.ok(html.includes(study.previous), `${study.name} missing previous-case link`);
+  assert.doesNotMatch(html, /(?:—|\\u2014|&mdash;|&#8212;)/, `${study.name} contains a forbidden em dash form`);
 
   const nav = html.match(/<nav\b[^>]*class="[^"]*sx-casenav[^"]*"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav, `${study.name} missing case navigation`);
