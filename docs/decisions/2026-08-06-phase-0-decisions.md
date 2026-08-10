@@ -148,3 +148,6 @@ Owner: "all those awesome charts and graphs and interactive elements ... I like 
 3. Leadership chapter header changed ("I see businesses as living systems" did not fit leadership).
 4. Work With Nick orientation map rebuilt as linked quadrant cards (concept approved, first implementation rejected).
 5. Speaking keynotes get photo columns; root cause of the "aligned left" bug was the page .t-body class colliding with the foundations.css typography utility (max-width 68ch) — renamed .tk-body. Watch for utility-name collisions.
+
+## Decision #28 (2026-08-09) — Experience layer (design-elevation round two)
+Owner asked for unique feature improvements sourced from claude-directory, vibecodecomponents.com, and Untitled UI (React references, translated to vanilla for the static site). Shipped sitewide via assets/css/enhance.css + assets/js/enhance.js: Cmd/Ctrl+K command palette, scroll-progress hairline, header glass-blur on scroll, sticky scrollspy chip nav on all 7 case studies, count-up stat numerals (Reduce Motion safe), cursor spotlight on the Work With Nick cards, and an "As seen on" press marquee on Media Inquiries. All progressive enhancement.
