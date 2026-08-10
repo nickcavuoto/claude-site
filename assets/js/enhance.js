@@ -19,7 +19,7 @@
     bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
     var header = document.querySelector('.site-header');
     if (header) header.classList.toggle('sx-scrolled', h.scrollTop > 8);
-    if (nav) spy();
+    if (nav) { syncCaseNavMetrics(); spy(); }
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paintScroll); } }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -83,8 +83,24 @@
     }).filter(function (t) { return t.el; });
   }
   var activeSpyTarget = null;
+  var caseStickyOffset = 120;
+  function syncCaseNavMetrics() {
+    if (!nav) return;
+    var header = document.querySelector('.site-header');
+    var headerHeight = header ? header.getBoundingClientRect().height : 0;
+    var navHeight = nav.getBoundingClientRect().height;
+    var headerValue = Math.ceil(headerHeight) + 'px';
+    var navValue = Math.ceil(navHeight) + 'px';
+    if (document.documentElement.style.getPropertyValue('--case-header-h') !== headerValue) {
+      document.documentElement.style.setProperty('--case-header-h', headerValue);
+    }
+    if (document.documentElement.style.getPropertyValue('--case-nav-h') !== navValue) {
+      document.documentElement.style.setProperty('--case-nav-h', navValue);
+    }
+    caseStickyOffset = Math.ceil(headerHeight + navHeight + 16);
+  }
   function spy() {
-    var y = window.scrollY + 120;
+    var y = window.scrollY + caseStickyOffset;
     var current = spyTargets.length ? spyTargets[0] : null;
     spyTargets.forEach(function (t) { if (t.el.offsetTop <= y) current = t; });
     spyTargets.forEach(function (t) {
@@ -105,8 +121,14 @@
       event: 'case_chapter',
       route: window.location.pathname,
       caseId: document.querySelector('.case-page')?.getAttribute('data-case') || '',
+      state: 'current',
       action: current.a.getAttribute('href').slice(1)
     }}));
+  }
+  if (nav) {
+    syncCaseNavMetrics();
+    window.addEventListener('resize', syncCaseNavMetrics);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncCaseNavMetrics);
   }
 
   // ---- count-up stats (Anton numerals in case stat bands) ----
@@ -559,6 +581,8 @@
   }
 
   window.addEventListener('nc:lens-request-open', function (event) {
+    if (!lensDialog) return;
+    event.preventDefault();
     openLens(event.detail && event.detail.returnFocus);
   });
 

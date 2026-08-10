@@ -7,6 +7,7 @@ import vm from 'node:vm';
 const enhanceSource = readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
 const widgetSource = readFileSync(new URL('../assets/js/case-widgets.js', import.meta.url), 'utf8');
 const caseStudyCss = readFileSync(new URL('../assets/css/case-study.css', import.meta.url), 'utf8');
+const enhanceCss = readFileSync(new URL('../assets/css/enhance.css', import.meta.url), 'utf8');
 const combinedSource = `${enhanceSource}\n${widgetSource}\n${caseStudyCss}`;
 
 for (const token of [
@@ -112,9 +113,11 @@ function runWidgetRuntimeContract() {
     querySelectorAll() { return []; }
   };
   const events = [];
+  const windowListeners = new Map();
   const window = {
     location: { pathname: '/results/runtime-case/' },
-    addEventListener() {},
+    addEventListener(type, listener) { windowListeners.set(type, listener); },
+    requestAnimationFrame(listener) { listener(); },
     dispatchEvent(event) { events.push(event); }
   };
   class CustomEvent {
@@ -138,6 +141,15 @@ function runWidgetRuntimeContract() {
   assert.equal(semanticallyHidden(accordionRows[0].panel), true, 'previous accordion panel becomes hidden');
   assert.equal(semanticallyHidden(accordionRows[1].panel), false, 'new accordion panel becomes exposed');
   assert.equal(events[0]?.detail.action, 'accordion_open', 'opening another row emits one evidence event');
+  assert.equal(events[0]?.detail.state, 'open', 'accordion evidence event carries coherent component state');
+  for (const listener of accordionRows[1].panel.listeners.get('transitionend') ?? []) listener({ propertyName: 'max-height' });
+  assert.equal(accordionRows[1].panel.style.maxHeight, 'none', 'settled open accordion removes its fixed cap');
+  accordionRows[1].panel.scrollHeight = 240;
+  windowListeners.get('resize')();
+  assert.equal(accordionRows[1].panel.style.maxHeight, 'none', 'settled open accordion remains naturally sized after responsive reflow');
+  activate(accordionRows[0].button, 'click');
+  assert.equal(accordionRows[1].panel.style.maxHeight, '0px', 'settled panel restores a numeric cap before animated collapse');
+  assert.equal(semanticallyHidden(accordionRows[1].panel), true, 'collapsed panel retains semantic hidden state');
   for (const { button, panel } of accordionRows) {
     assert.ok(panel.id, 'accordion panel receives an ID');
     assert.equal(button.getAttribute('aria-controls'), panel.id, 'accordion control references its panel ID');
@@ -150,6 +162,7 @@ function runWidgetRuntimeContract() {
   activate(tabs[0], 'click');
   assert.equal(agentPanel.getAttribute('aria-labelledby'), tabs[0].id, 'click selection updates the tabpanel label');
   assert.equal(tabs[0].getAttribute('aria-selected'), 'true', 'clicked agent tab becomes selected');
+  assert.equal(events.at(-1)?.detail.state, 'selected', 'agent evidence event carries selected state');
   assert.equal(activate(tabs[0], 'keydown', 'End'), true, 'agent keyboard navigation prevents page scrolling');
   assert.equal(agentPanel.getAttribute('aria-labelledby'), tabs[1].id, 'keyboard selection updates the tabpanel label');
 }
@@ -158,6 +171,11 @@ runWidgetRuntimeContract();
 
 assert.match(caseStudyCss, /\[data-ag-tab\][\s\S]{0,160}min-width:\s*44px/, 'agent tabs need a 44px minimum width');
 assert.match(caseStudyCss, /\.sx-casenav a[\s\S]{0,160}min-height:\s*44px/, 'chapter links need a 44px minimum height');
+assert.match(enhanceCss, /\.sx-casenav\s*\{[^}]*top:\s*var\(--case-header-h, var\(--header-h\)\)[^}]*z-index:\s*var\(--layer-sticky\)/s, 'chapter row must stick below the measured fixed global header');
+assert.match(caseStudyCss, /\.case-page \[id\]\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--case-header-h\)\s*\+\s*var\(--case-nav-h\)\s*\+\s*1rem\)/s, 'every case hash target must clear the combined header and chapter row');
+assert.match(enhanceSource, /state:\s*'current'/, 'chapter events need coherent current state');
+assert.match(enhanceSource, /--case-nav-h/, 'scrollspy must measure the rendered chapter row');
+assert.match(enhanceSource, /--case-header-h/, 'sticky layering must measure the rendered global header');
 
 for (const token of [
   "setAttribute('role', 'tab')", "setAttribute('tabindex'",
@@ -168,14 +186,18 @@ for (const token of [
   'min-width: 44px', 'min-height: 44px', 'prefers-reduced-motion: reduce'
 ]) assert.ok(combinedSource.includes(token), `missing ${token}`);
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 const cases = [
-  { path: 'results/west-bay-pools/index.html', name: 'West Bay', slug: 'west-bay-pools', next: '/results/bmi-imaging/' },
-  { path: 'results/bmi-imaging/index.html', name: 'BMI', slug: 'bmi-imaging', previous: '/results/west-bay-pools/', next: '/results/abundant-mines/' },
-  { path: 'results/abundant-mines/index.html', name: 'Abundant Mines', slug: 'abundant-mines', previous: '/results/bmi-imaging/', next: '/results/glass-therapy/' },
-  { path: 'results/glass-therapy/index.html', name: 'Glass Therapy', slug: 'glass-therapy', previous: '/results/abundant-mines/', next: '/results/honey-rock/' },
-  { path: 'results/honey-rock/index.html', name: 'Honey Rock', slug: 'honey-rock', previous: '/results/glass-therapy/', next: '/results/lord-studio/' },
-  { path: 'results/lord-studio/index.html', name: 'Lord Studio', slug: 'lord-studio', previous: '/results/honey-rock/', next: '/results/paychex/', editorial: true },
-  { path: 'results/paychex/index.html', name: 'Paychex', slug: 'paychex', previous: '/results/lord-studio/', next: '/results/west-bay-pools/' }
+  { path: 'results/west-bay-pools/index.html', name: 'West Bay', slug: 'west-bay-pools', next: '/results/bmi-imaging/', fallback: '/assets/jonathon-dunford.png' },
+  { path: 'results/bmi-imaging/index.html', name: 'BMI', slug: 'bmi-imaging', previous: '/results/west-bay-pools/', next: '/results/abundant-mines/', fallback: '/assets/bmi-imaging.png' },
+  { path: 'results/abundant-mines/index.html', name: 'Abundant Mines', slug: 'abundant-mines', previous: '/results/bmi-imaging/', next: '/results/glass-therapy/', fallback: '/assets/abundant-mines.png' },
+  { path: 'results/glass-therapy/index.html', name: 'Glass Therapy', slug: 'glass-therapy', previous: '/results/abundant-mines/', next: '/results/honey-rock/', fallback: '/assets/dave-scribani.jpg' },
+  { path: 'results/honey-rock/index.html', name: 'Honey Rock', slug: 'honey-rock', previous: '/results/glass-therapy/', next: '/results/lord-studio/', fallback: '/assets/trey-honeyrock.png' },
+  { path: 'results/lord-studio/index.html', name: 'Lord Studio', slug: 'lord-studio', previous: '/results/honey-rock/', next: '/results/paychex/', fallback: '/assets/austin-lord.png', editorial: true },
+  { path: 'results/paychex/index.html', name: 'Paychex', slug: 'paychex', previous: '/results/lord-studio/', next: '/results/west-bay-pools/', fallback: '/assets/paychex.png' }
 ];
 
 for (const study of cases) {
@@ -200,7 +222,12 @@ for (const study of cases) {
     assert.match(deck, /\b28-year-old\b/, 'Paychex deck missing the owner-attested age claim');
   }
   assert.match(html, /class="[^"]*\bcase-chapter\b[^"]*"/, `${study.name} missing case chapter`);
-  if (study.previous) assert.ok(html.includes(study.previous), `${study.name} missing previous-case link`);
+  const close = html.match(/<section\b[^>]*class="[^"]*\bcase-close\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+  const previousHrefs = [...close.matchAll(/<a\b[^>]*class="[^"]*\btertiary\b[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .filter((match) => /Previous case:/.test(match[2]))
+    .map((match) => match[1]);
+  assert.deepEqual(previousHrefs, study.previous ? [study.previous] : [], `${study.name} must have the exact closing previous href`);
+  assert.deepEqual([...close.matchAll(/<a\b[^>]*class="[^"]*\bcase-next\b[^"]*"[^>]*href="([^"]+)"/g)].map((match) => match[1]), [study.next], `${study.name} must have the exact closing next href`);
   assert.doesNotMatch(html, /(?:—|\\u2014|&mdash;|&#8212;)/, `${study.name} contains a forbidden em dash form`);
 
   const nav = html.match(/<nav\b[^>]*class="[^"]*sx-casenav[^"]*"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -212,8 +239,10 @@ for (const study of cases) {
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${study.name} must have exactly one h1`);
   const siteHeader = html.match(/<header\b[^>]*class="[^"]*site-header[^"]*"[^>]*>[\s\S]*?<\/header>/)?.[0] || '';
   assert.ok(!siteHeader.includes('header-cta'), `${study.name} header must not include .header-cta`);
-  assert.match(html, /<source\b[^>]*type="image\/avif"[^>]*srcset=/, `${study.name} missing AVIF source set`);
-  assert.match(html, /<source\b[^>]*type="image\/webp"[^>]*srcset=/, `${study.name} missing WebP source set`);
+  const picture = html.match(/<picture\b[^>]*class="[^"]*\bcase-picture\b[^"]*"[^>]*>([\s\S]*?)<\/picture>/)?.[1] || '';
+  assert.match(picture, new RegExp(`<source\\b[^>]*type="image/avif"[^>]*srcset="/assets/img/cases/${study.slug}-480\\.avif 480w, /assets/img/cases/${study.slug}-960\\.avif 960w"`), `${study.name} missing exact AVIF source set`);
+  assert.match(picture, new RegExp(`<source\\b[^>]*type="image/webp"[^>]*srcset="/assets/img/cases/${study.slug}-480\\.webp 480w, /assets/img/cases/${study.slug}-960\\.webp 960w"`), `${study.name} missing exact WebP source set`);
+  assert.match(picture, new RegExp(`<img\\b[^>]*src="${escapeRegExp(study.fallback)}"`), `${study.name} missing exact image fallback`);
 
   const accordionPanels = [...html.matchAll(/<[^>]*\bdata-acc-panel\b[^>]*>/g)];
   const hasStaticAccordionOverride = html.includes(`<noscript><style>[data-case="${study.slug}"] [data-acc-panel] { max-height: none !important; opacity: 1 !important; }</style></noscript>`);

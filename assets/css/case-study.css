@@ -1,4 +1,9 @@
 /* Shared editorial spine for evidence-led case studies. */
+:root {
+  --case-header-h: var(--header-h);
+  --case-nav-h: 65px;
+}
+
 .case-page {
   --ink-900: var(--surface-1);
   background: var(--ink-950);
@@ -67,7 +72,10 @@
 .case-stage,
 .case-chapter {
   padding: clamp(52px, 7vw, 108px) var(--page-gutter);
-  scroll-margin-top: 116px;
+}
+
+.case-page [id] {
+  scroll-margin-top: calc(var(--case-header-h) + var(--case-nav-h) + 1rem);
 }
 
 .case-stage-inner {

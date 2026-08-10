@@ -12,10 +12,12 @@
   }
 
   function emitEvidence(action) {
+    var state = action === 'accordion_open' ? 'open' : action === 'agent_select' ? 'selected' : 'changed';
     window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
       event: 'case_evidence',
       route: window.location.pathname,
       caseId: document.querySelector('.case-page')?.getAttribute('data-case') || '',
+      state: state,
       action: action
     }}));
   }
@@ -106,6 +108,15 @@
   var acc = document.querySelector('[data-accordion]');
   if (acc) {
     var rows = Array.prototype.slice.call(acc.querySelectorAll('[data-acc-row]'));
+    function closePanel(panel) {
+      if (panel.style.maxHeight === 'none') {
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        panel.offsetHeight;
+        window.requestAnimationFrame(function () { panel.style.maxHeight = '0px'; });
+      } else {
+        panel.style.maxHeight = '0px';
+      }
+    }
     function setOpen(openIdx) {
       rows.forEach(function (row, i) {
         var open = i === openIdx;
@@ -115,10 +126,20 @@
         var chev = row.querySelector('[data-acc-chev]');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0px';
+        if (open) panel.style.maxHeight = panel.scrollHeight + 'px';
+        else closePanel(panel);
         panel.style.opacity = open ? '1' : '0';
         if (num) num.style.color = open ? 'var(--accent,#1F8A5B)' : '#7A8492';
         if (chev) chev.style.transform = open ? 'rotate(45deg)' : 'none';
+      });
+    }
+    function sizeOpenPanel() {
+      rows.forEach(function (row) {
+        var btn = row.querySelector('button');
+        var panel = row.querySelector('[data-acc-panel]');
+        if (btn.getAttribute('aria-expanded') === 'true' && panel.style.maxHeight !== 'none') {
+          panel.style.maxHeight = panel.scrollHeight + 'px';
+        }
       });
     }
     rows.forEach(function (row, i) {
@@ -127,6 +148,11 @@
       var panelId = 'case-' + (document.querySelector('.case-page')?.getAttribute('data-case') || 'study') + '-accordion-panel-' + (i + 1);
       panel.id = panelId;
       button.setAttribute('aria-controls', panelId);
+      panel.addEventListener('transitionend', function (event) {
+        if (event.propertyName === 'max-height' && button.getAttribute('aria-expanded') === 'true') {
+          panel.style.maxHeight = 'none';
+        }
+      });
       button.addEventListener('click', function () {
         var isOpen = button.getAttribute('aria-expanded') === 'true';
         if (isOpen) return;
@@ -135,6 +161,9 @@
       });
     });
     setOpen(0);
+    window.addEventListener('resize', sizeOpenPanel);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeOpenPanel);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', sizeOpenPanel);
   }
 
   // ---- AI agent day selector ----

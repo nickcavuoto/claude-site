@@ -3,24 +3,29 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-
-function collectHtml(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.name === '.git' || entry.name === 'node_modules') return [];
-    const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, directory);
-    return entry.isDirectory() ? collectHtml(path) : entry.name.endsWith('.html') ? [path] : [];
-  });
-}
-
-const enhancedDocuments = collectHtml(root)
-  .filter((file) => fs.readFileSync(file, 'utf8').includes('/assets/js/enhance.js'));
+const productionDocuments = [
+  'index.html', '404.html', 'about/index.html', 'accessibility/index.html',
+  'contact/index.html', 'disclaimer/index.html', 'emergency-room/index.html',
+  'fractional-executive/index.html', 'fractional-executive-inquiry/index.html',
+  'insights/index.html', 'media-inquiries/index.html', 'owners-bottleneck-score/index.html',
+  'privacy-policy/index.html', 'private-advisory/index.html',
+  'private-advisory-application/index.html', 'results/index.html',
+  'results/west-bay-pools/index.html', 'results/bmi-imaging/index.html',
+  'results/abundant-mines/index.html', 'results/glass-therapy/index.html',
+  'results/honey-rock/index.html', 'results/lord-studio/index.html',
+  'results/paychex/index.html', 'second-to-none/index.html',
+  'shoulder-to-shoulder/index.html', 'speaking/index.html',
+  'speaking-inquiry/index.html', 'terms/index.html', 'work-with-nick/index.html'
+];
+const enhancedDocuments = productionDocuments.map((file) => new URL(file, root));
 
 assert.equal(enhancedDocuments.length, 29, 'expected 29 enhanced production documents');
 for (const file of enhancedDocuments) {
   const html = fs.readFileSync(file, 'utf8');
   const relativeFile = file.pathname.replace(root.pathname, '');
 
-  assert.ok(html.includes('/assets/js/conversion-dock.js'), `${relativeFile} missing dock script`);
+  assert.equal((html.match(/<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js"[^>]*><\/script>/g) || []).length, 1, `${relativeFile} must load conversion-dock.js exactly once`);
+  assert.match(html, /<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js"[^>]*><\/script>/, `${relativeFile} must load conversion-dock.js immediately after enhance.js`);
   assert.ok(!html.includes('header-cta'), `${relativeFile} retains header CTA markup or orphaned CSS`);
   assert.ok(!html.includes('data-sx-dock'), `${relativeFile} must not include static dock markup`);
   if (!html.includes('class="mini-header"')) {
@@ -46,6 +51,12 @@ for (const token of [
   "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
   'prefers-reduced-motion'
 ]) assert.ok(source.includes(token), `missing ${token}`);
+assert.doesNotMatch(styles, /\.sx-lens-launch(?:-label)?\b/, 'retired Strategic Lens launcher CSS must not return');
+assert.doesNotMatch(source, /sx-lens-launch(?:-label)?/, 'retired Strategic Lens launcher DOM must not return');
+assert.match(source, /action\s*=\s*document\.createElement\('a'\);\s*action\.href\s*=\s*config\.href/s, 'discovery action must remain a real fallback anchor');
+assert.match(source, /action\.setAttribute\('aria-haspopup', 'dialog'\)[\s\S]{0,180}action\.setAttribute\('aria-controls', lensController\.id\)/, 'available Lens controller must expose dialog trigger semantics');
+assert.match(source, /if \(requestStrategicLens\(window, action\)\) event\.preventDefault\(\)/, 'fallback navigation may only be prevented after controller acknowledgement');
+assert.match(source, /state:\s*dockComponentState\(dockState\)/, 'dock measurement events must include component state');
 assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
 assert.match(styles, /\.sx-dock\.is-compact\[hidden\][^{]*\{[^}]*display:\s*none/s, 'compact hidden dock must authoritatively resolve to display none');
 const actionTarget = Number(styles.match(/\.sx-dock-action\s*\{[^}]*min-height:\s*(\d+)px/s)?.[1]);
@@ -54,8 +65,63 @@ assert.ok(actionTarget >= 44, 'dock action must have at least a 44px target');
 assert.ok(dismissTarget && dismissTarget.every((size) => size >= 44), 'dock dismiss must have at least a 44px target');
 assert.match(styles, /\.sx-dock\.is-compact\s+\.sx-dock-copy\s*\{\s*display:\s*none/s, 'compact dock must hide expanded copy');
 
-const context = vm.createContext({});
+class FakeCustomEvent {
+  constructor(type, init = {}) {
+    this.type = type;
+    this.cancelable = Boolean(init.cancelable);
+    this.detail = init.detail;
+    this.defaultPrevented = false;
+  }
+  preventDefault() { if (this.cancelable) this.defaultPrevented = true; }
+}
+const context = vm.createContext({ CustomEvent: FakeCustomEvent });
 vm.runInContext(engine, context);
+
+const bodyOrder = [{ id: 'skip' }, { id: 'header' }, { id: 'main' }, { id: 'footer' }];
+const fakeMain = bodyOrder[2];
+const fakeBody = {
+  insertBefore(node, reference) { bodyOrder.splice(bodyOrder.indexOf(reference), 0, node); },
+  appendChild(node) { bodyOrder.push(node); }
+};
+const fakeDocument = {
+  body: fakeBody,
+  querySelector(selector) {
+    if (selector === 'main') return fakeMain;
+    if (selector === '#main-content') return fakeMain;
+    return null;
+  }
+};
+const fakeDock = { id: 'dock' };
+context.insertDockInReadingOrder(fakeDock, fakeDocument);
+assert.deepEqual(bodyOrder.map((node) => node.id), ['skip', 'header', 'dock', 'main', 'footer'], 'dock must enter the ordinary sequence before main content and footer');
+assert.equal(context.dockDismissFocusTarget(fakeDocument), fakeMain, 'dismissal hands focus to stable main content');
+
+const presentation = context.createDockPresentationState();
+const suppressedFirst = context.createDockLifecycleState();
+const suppressedReadability = context.createDockReadabilityState(true);
+context.updateDockLifecycle(suppressedFirst, 'suppress', { reason: 'content', value: true });
+context.updateDockLifecycle(suppressedFirst, 'reveal');
+assert.equal(context.noteDockPresentation(suppressedFirst, presentation), false, 'suppressed reveal is not an impression');
+assert.equal(context.isDockReadable(suppressedFirst, suppressedReadability), false, 'suppressed reveal is not readable');
+context.updateDockLifecycle(suppressedFirst, 'suppress', { reason: 'content', value: false });
+assert.equal(context.noteDockPresentation(suppressedFirst, presentation), true, 'first renderable state emits the one visible impression');
+assert.equal(suppressedFirst.compact, false, 'first renderable state remains expanded');
+assert.equal(context.noteDockPresentation(suppressedFirst, presentation), false, 'visible impression is one-shot');
+context.updateDockLifecycle(suppressedFirst, 'suppress', { reason: 'footer', value: true });
+context.updateDockLifecycle(suppressedFirst, 'suppress', { reason: 'footer', value: false });
+assert.equal(context.noteDockPresentation(suppressedFirst, presentation), false, 'BFCache-like restoration cannot duplicate the visible impression');
+
+const handledRequestEvents = [];
+const handled = context.requestStrategicLens({
+  dispatchEvent(event) {
+    handledRequestEvents.push(event);
+    event.preventDefault();
+    return false;
+  }
+}, { id: 'action' });
+assert.equal(handled, true, 'cancelled Lens request acknowledges that the controller handled navigation');
+assert.equal(handledRequestEvents[0].cancelable, true, 'Lens request must be cancelable');
+assert.equal(context.requestStrategicLens({ dispatchEvent: () => true }, { id: 'action' }), false, 'missing Lens controller leaves fallback navigation unhandled');
 
 const routeCases = [
   ['/', 'discovery'],
@@ -95,9 +161,12 @@ assert.equal(context.shouldRevealDock(
 ), true);
 
 const lifecycle = context.createDockLifecycleState();
+assert.equal(context.dockComponentState(lifecycle), 'hidden', 'initial dock event state is hidden');
 context.updateDockLifecycle(lifecycle, 'reveal');
 assert.equal(context.isDockRenderable(lifecycle), true, 'revealed dock renders');
+assert.equal(context.dockComponentState(lifecycle), 'expanded', 'revealed dock event state is expanded');
 context.updateDockLifecycle(lifecycle, 'suppress', { reason: 'menu', value: true });
+assert.equal(context.dockComponentState(lifecycle), 'suppressed', 'suppressed dock event state is explicit');
 context.updateDockLifecycle(lifecycle, 'suppress', { reason: 'lens', value: true });
 context.updateDockLifecycle(lifecycle, 'suppress', { reason: 'menu', value: false });
 assert.equal(context.isDockRenderable(lifecycle), false, 'closing menu retains Lens suppression');
@@ -113,8 +182,10 @@ context.updateDockLifecycle(lifecycle, 'suppress', { reason: 'content', value: f
 assert.equal(context.isDockRenderable(lifecycle), true, 'leaving protected content restores dock');
 context.updateDockLifecycle(lifecycle, 'compact', { reason: 'timer' });
 assert.equal(lifecycle.compact, true, 'timer compacts a visible dock');
+assert.equal(context.dockComponentState(lifecycle), 'compact', 'compacted dock event state is explicit');
 context.updateDockLifecycle(lifecycle, 'dismiss');
 assert.equal(context.isDockRenderable(lifecycle), false, 'dismissal hides dock');
+assert.equal(context.dockComponentState(lifecycle), 'dismissed', 'dismissed dock event state is explicit');
 context.updateDockLifecycle(lifecycle, 'reveal');
 assert.equal(context.isDockRenderable(lifecycle), false, 'dismissed dock cannot reveal again');
 

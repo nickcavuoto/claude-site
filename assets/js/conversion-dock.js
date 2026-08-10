@@ -67,6 +67,41 @@
     return Boolean(state.visible && !state.suppressed && !state.dismissed);
   }
 
+  function dockComponentState(state) {
+    if (state.dismissed) return 'dismissed';
+    if (state.suppressed) return 'suppressed';
+    if (!state.visible) return 'hidden';
+    return state.compact ? 'compact' : 'expanded';
+  }
+
+  function createDockPresentationState() {
+    return { impressionEmitted: false };
+  }
+
+  function noteDockPresentation(state, presentation) {
+    if (!isDockRenderable(state) || presentation.impressionEmitted) return false;
+    presentation.impressionEmitted = true;
+    return true;
+  }
+
+  function insertDockInReadingOrder(dock, doc) {
+    var main = doc.querySelector('main');
+    if (main) doc.body.insertBefore(dock, main);
+    else doc.body.appendChild(dock);
+  }
+
+  function dockDismissFocusTarget(doc) {
+    return doc.querySelector('#main-content') || doc.querySelector('main') || null;
+  }
+
+  function requestStrategicLens(target, returnFocus) {
+    var request = new CustomEvent('nc:lens-request-open', {
+      cancelable: true,
+      detail: { returnFocus: returnFocus }
+    });
+    return target.dispatchEvent(request) === false;
+  }
+
   function createDockVisibleTimer(options) {
     var duration = options.duration;
     var remainingTime = duration;
@@ -333,6 +368,7 @@
 
   var dockState = createDockLifecycleState();
   var dockReadability = createDockReadabilityState(!document.hidden);
+  var dockPresentation = createDockPresentationState();
   var scrollCompaction = createScrollCompactionState();
   var directScrollIntent = createDockDirectIntentState();
   var dock = document.createElement('aside');
@@ -360,17 +396,19 @@
   dock.appendChild(geometryProbe);
   if (reducedMotion) dock.style.transitionDuration = '1ms';
 
+  action = document.createElement('a');
+  action.href = config.href;
   if (config.mode === 'discovery') {
-    action = document.createElement('button');
-    action.type = 'button';
-    action.textContent = config.label;
+    var lensController = document.getElementById('sx-strategic-lens');
+    if (lensController && lensController.getAttribute('role') === 'dialog') {
+      action.setAttribute('aria-haspopup', 'dialog');
+      action.setAttribute('aria-controls', lensController.id);
+    }
   } else {
-    action = document.createElement('a');
-    action.href = config.href;
     action.target = '_blank';
     action.rel = 'noopener';
-    action.textContent = config.label;
   }
+  action.textContent = config.label;
   action.className = 'sx-dock-action';
   action.setAttribute('data-sx-dock-action', '');
   dock.appendChild(action);
@@ -382,7 +420,7 @@
   dismiss.setAttribute('aria-label', 'Dismiss this prompt');
   dismiss.innerHTML = '<span aria-hidden="true">&times;</span>';
   dock.appendChild(dismiss);
-  document.body.appendChild(dock);
+  insertDockInReadingOrder(dock, document);
 
   function renderDockState() {
     dock.hidden = !isDockRenderable(dockState);
@@ -394,11 +432,13 @@
     updateDockLifecycle(dockState, event, detail);
     renderDockState();
     syncDockTimerForLifecycle(compactTimer, dockState, dockReadability);
+    if (noteDockPresentation(dockState, dockPresentation)) onFirstDockVisibility();
   }
 
   function emitDockEvent(event, actionName) {
     window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
-      event: event, route: window.location.pathname, mode: config.mode, action: actionName || ''
+      event: event, route: window.location.pathname, mode: config.mode,
+      state: dockComponentState(dockState), action: actionName || ''
     }}));
   }
 
@@ -407,7 +447,7 @@
   }
 
   function protectedContentOverlapsDock() {
-    if (config.mode !== 'case' || !dockState.visible) return false;
+    if (config.mode !== 'case') return false;
     var wasHidden = dock.hidden;
     var previousVisibility = dock.style.visibility;
     var previousPointerEvents = dock.style.pointerEvents;
@@ -441,7 +481,7 @@
   }
 
   function compactDock(reason) {
-    if (!dockState.visible || dockState.compact) return;
+    if (!isDockReadable(dockState, dockReadability) || dockState.compact) return;
     if (scrollIdleTimer) { window.clearTimeout(scrollIdleTimer); scrollIdleTimer = null; }
     compactTimer.cancel();
     applyDockLifecycle('compact', { reason: reason || 'scroll' });
@@ -451,10 +491,14 @@
   function revealDock() {
     if (revealed || dockState.dismissed) return;
     revealed = true;
-    noteDockReveal(scrollCompaction, window.scrollY || document.documentElement.scrollTop || 0);
     applyDockLifecycle('reveal');
-    emitDockEvent('dock-reveal');
     startDockTimerForLifecycle(compactTimer, dockState, dockReadability);
+  }
+
+  function onFirstDockVisibility() {
+    noteDockReveal(scrollCompaction, window.scrollY || document.documentElement.scrollTop || 0);
+    emitDockEvent('dock-reveal');
+    scheduleScrollIdle();
   }
 
   function progress() {
@@ -465,8 +509,13 @@
 
   function scheduleScrollIdle() {
     if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    if (!isDockReadable(dockState, dockReadability)) {
+      scrollIdleTimer = null;
+      return;
+    }
     scrollIdleTimer = window.setTimeout(function () {
       scrollIdleTimer = null;
+      if (!isDockReadable(dockState, dockReadability)) return;
       if (!armDockScrollCompaction(scrollCompaction)) scheduleScrollIdle();
     }, 220);
   }
@@ -476,7 +525,7 @@
     if (active) beginDockScrollGesture(scrollCompaction);
     else {
       endDockScrollGesture(scrollCompaction);
-      if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+      if (isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
     }
   }
 
@@ -532,7 +581,7 @@
 
   function onDirectEnd(type) {
     var result = endDockDirectIntent(directScrollIntent, scrollCompaction, type);
-    if (result !== 'none' && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    if (result !== 'none' && isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
   }
 
   function onTouchStart(event) { onDirectStart(event, 'touch'); }
@@ -556,17 +605,17 @@
   function onKeyUp(event) {
     var intent = endDockKeyboardIntent(scrollCompaction, event);
     if (intent === 'scroll') activeScrollInputs.keyboard = false;
-    if (intent !== 'none' && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    if (intent !== 'none' && isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
   }
 
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
-    if (!revealed && top > 32 && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
     setSuppression('content', protectedContentOverlapsDock());
-    if (revealed && !dockState.dismissed && noteDockScroll(scrollCompaction, top)) {
+    if (!revealed && top > 32 && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
+    if (isDockReadable(dockState, dockReadability) && noteDockScroll(scrollCompaction, top)) {
       compactDock('scroll');
     }
-    if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    if (isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
   }
 
   function updateFromResize() {
@@ -586,13 +635,14 @@
     compactTimer.cancel();
     try { window.sessionStorage.setItem('ncDockDismissed', '1'); } catch (error) {}
     emitDockEvent('dock-dismiss');
+    var focusTarget = dockDismissFocusTarget(document);
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
   });
 
   action.addEventListener('click', function (event) {
     if (config.mode === 'discovery') {
-      event.preventDefault();
       emitDockEvent('dock-action', 'strategic-lens');
-      window.dispatchEvent(new CustomEvent('nc:lens-request-open', { detail: { returnFocus: action } }));
+      if (requestStrategicLens(window, action)) event.preventDefault();
     } else {
       emitDockEvent('dock-action', 'calendly');
     }
@@ -654,7 +704,7 @@
     if (document.hidden) clearTransientTimers();
     else updateFromResize();
     syncDockTimerForLifecycle(compactTimer, dockState, dockReadability);
-    if (!document.hidden && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    if (!document.hidden && isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
   });
 
   window.addEventListener('pagehide', function (event) {
@@ -666,6 +716,6 @@
     updateDockDocumentVisibility(dockReadability, document.hidden);
     updateFromResize();
     handleDockPageLifecycle(compactTimer, dockState, dockReadability, 'pageshow', true);
-    if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    if (isDockReadable(dockState, dockReadability)) scheduleScrollIdle();
   });
 })();
