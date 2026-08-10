@@ -132,22 +132,39 @@
     });
   }
 
-  function syncDockTimerForLifecycle(timer, state) {
-    timer.sync(isDockRenderable(state) && !state.compact);
+  function createDockReadabilityState(documentVisible) {
+    return { documentVisible: documentVisible !== false, pageActive: true };
   }
 
-  function startDockTimerForLifecycle(timer, state) {
+  function updateDockDocumentVisibility(readability, hidden) {
+    readability.documentVisible = !hidden;
+    return readability;
+  }
+
+  function isDockReadable(state, readability) {
+    return Boolean(isDockRenderable(state) && !state.compact && readability.documentVisible && readability.pageActive);
+  }
+
+  function syncDockTimerForLifecycle(timer, state, readability) {
+    timer.sync(isDockReadable(state, readability));
+  }
+
+  function startDockTimerForLifecycle(timer, state, readability) {
     timer.start();
-    syncDockTimerForLifecycle(timer, state);
+    syncDockTimerForLifecycle(timer, state, readability);
   }
 
-  function handleDockPageLifecycle(timer, state, type, persisted) {
+  function handleDockPageLifecycle(timer, state, readability, type, persisted) {
     if (type === 'pagehide') {
+      readability.pageActive = false;
       if (persisted) timer.pause();
       else timer.cancel();
       return;
     }
-    if (type === 'pageshow' && persisted) syncDockTimerForLifecycle(timer, state);
+    if (type === 'pageshow' && persisted) {
+      readability.pageActive = true;
+      syncDockTimerForLifecycle(timer, state, readability);
+    }
   }
 
   function createScrollCompactionState() {
@@ -183,10 +200,98 @@
     return true;
   }
 
+  function cancelDockScrollCandidate(state) {
+    state.armed = false;
+    state.inputActive = false;
+    state.gestureActive = false;
+    state.anchor = state.lastTop;
+  }
+
   function isInteractiveInputTarget(target) {
     if (!target) return false;
     if (target.isContentEditable) return true;
     return Boolean(target.closest && target.closest('a, button, input, select, textarea, summary, [role="button"], [role="link"], [contenteditable="true"]'));
+  }
+
+  function isDockActivationKey(event) {
+    return Boolean(event && !event.metaKey && !event.ctrlKey && !event.altKey &&
+      (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') &&
+      isInteractiveInputTarget(event.target));
+  }
+
+  function isPageScrollKey(event) {
+    if (!event || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isDockActivationKey(event)) return false;
+    var target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return false;
+    return ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'].indexOf(event.key) !== -1;
+  }
+
+  function beginDockKeyboardIntent(state, event) {
+    if (isDockActivationKey(event)) {
+      cancelDockScrollCandidate(state);
+      return 'activation';
+    }
+    if (!isPageScrollKey(event)) return 'none';
+    beginDockScrollGesture(state);
+    return 'scroll';
+  }
+
+  function endDockKeyboardIntent(state, event) {
+    if (isDockActivationKey(event)) return 'activation';
+    if (!isPageScrollKey(event)) return 'none';
+    endDockScrollGesture(state);
+    return 'scroll';
+  }
+
+  function createDockDirectIntentState() {
+    return { active: false, type: '', interactive: false, confirmed: false, wasArmed: false, startX: 0, startY: 0, anchor: 0 };
+  }
+
+  function resetDockDirectIntent(intent) {
+    intent.active = false;
+    intent.type = '';
+    intent.interactive = false;
+    intent.confirmed = false;
+    intent.wasArmed = false;
+    return intent;
+  }
+
+  function beginDockDirectIntent(intent, scrollState, detail) {
+    if (intent.active) return false;
+    intent.active = true;
+    intent.type = detail.type || '';
+    intent.interactive = Boolean(detail.interactive);
+    intent.confirmed = !intent.interactive;
+    intent.wasArmed = scrollState.armed;
+    intent.startX = detail.x || 0;
+    intent.startY = detail.y || 0;
+    intent.anchor = scrollState.lastTop;
+    if (intent.interactive) cancelDockScrollCandidate(scrollState);
+    else beginDockScrollGesture(scrollState);
+    return true;
+  }
+
+  function moveDockDirectIntent(intent, scrollState, x, y, type) {
+    if (!intent.active || (type && intent.type !== type)) return false;
+    if (intent.confirmed) return true;
+    var deltaX = x - intent.startX;
+    var deltaY = y - intent.startY;
+    if ((deltaX * deltaX) + (deltaY * deltaY) < 144) return false;
+    intent.confirmed = true;
+    if (intent.wasArmed) {
+      scrollState.armed = true;
+      scrollState.anchor = intent.anchor;
+    }
+    beginDockScrollGesture(scrollState);
+    return true;
+  }
+
+  function endDockDirectIntent(intent, scrollState, type) {
+    if (!intent.active || (type && intent.type !== type)) return 'none';
+    var result = intent.interactive && !intent.confirmed ? 'activation' : 'scroll';
+    if (result === 'scroll') endDockScrollGesture(scrollState);
+    resetDockDirectIntent(intent);
+    return result;
   }
 
   function resolvedPixel(value) {
@@ -227,7 +332,9 @@
   if (!config || !document.body) return;
 
   var dockState = createDockLifecycleState();
+  var dockReadability = createDockReadabilityState(!document.hidden);
   var scrollCompaction = createScrollCompactionState();
+  var directScrollIntent = createDockDirectIntentState();
   var dock = document.createElement('aside');
   var action = null;
   var scrollIdleTimer = null;
@@ -286,7 +393,7 @@
   function applyDockLifecycle(event, detail) {
     updateDockLifecycle(dockState, event, detail);
     renderDockState();
-    syncDockTimerForLifecycle(compactTimer, dockState);
+    syncDockTimerForLifecycle(compactTimer, dockState, dockReadability);
   }
 
   function emitDockEvent(event, actionName) {
@@ -347,7 +454,7 @@
     noteDockReveal(scrollCompaction, window.scrollY || document.documentElement.scrollTop || 0);
     applyDockLifecycle('reveal');
     emitDockEvent('dock-reveal');
-    startDockTimerForLifecycle(compactTimer, dockState);
+    startDockTimerForLifecycle(compactTimer, dockState, dockReadability);
   }
 
   function progress() {
@@ -378,13 +485,6 @@
     syncScrollInputState();
   }
 
-  function isPageScrollKey(event) {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return false;
-    var target = event.target;
-    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return false;
-    return ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'].indexOf(event.key) !== -1;
-  }
-
   function onWheel() {
     setScrollInput('wheel', true);
     if (wheelIdleTimer) window.clearTimeout(wheelIdleTimer);
@@ -394,12 +494,70 @@
     }, 140);
   }
 
-  function onTouchStart(event) { if (!isInteractiveInputTarget(event.target)) setScrollInput('touch', true); }
-  function onTouchEnd() { setScrollInput('touch', false); }
-  function onPointerDown(event) { if (!isInteractiveInputTarget(event.target)) setScrollInput('pointer', true); }
-  function onPointerUp() { setScrollInput('pointer', false); }
-  function onKeyDown(event) { if (isPageScrollKey(event)) setScrollInput('keyboard', true); }
-  function onKeyUp(event) { if (isPageScrollKey(event)) setScrollInput('keyboard', false); }
+  function directPoint(event, type) {
+    var touch = type === 'touch' && event.touches && event.touches[0];
+    return { x: touch ? touch.clientX : event.clientX || 0, y: touch ? touch.clientY : event.clientY || 0 };
+  }
+
+  function clearScrollCandidateTimers() {
+    if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    if (wheelIdleTimer) window.clearTimeout(wheelIdleTimer);
+    scrollIdleTimer = null;
+    wheelIdleTimer = null;
+  }
+
+  function onDirectStart(event, type) {
+    if (type === 'pointer' && event.button !== undefined && event.button !== 0) return;
+    var point = directPoint(event, type);
+    var began = beginDockDirectIntent(directScrollIntent, scrollCompaction, {
+      type: type,
+      interactive: isInteractiveInputTarget(event.target),
+      x: point.x,
+      y: point.y
+    });
+    if (!began) return;
+    clearScrollCandidateTimers();
+    activeScrollInputs.touch = false;
+    activeScrollInputs.pointer = false;
+    if (directScrollIntent.interactive) {
+      activeScrollInputs.keyboard = false;
+      activeScrollInputs.wheel = false;
+    }
+  }
+
+  function onDirectMove(event, type) {
+    var point = directPoint(event, type);
+    moveDockDirectIntent(directScrollIntent, scrollCompaction, point.x, point.y, type);
+  }
+
+  function onDirectEnd(type) {
+    var result = endDockDirectIntent(directScrollIntent, scrollCompaction, type);
+    if (result !== 'none' && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+  }
+
+  function onTouchStart(event) { onDirectStart(event, 'touch'); }
+  function onTouchMove(event) { onDirectMove(event, 'touch'); }
+  function onTouchEnd() { onDirectEnd('touch'); }
+  function onPointerDown(event) { onDirectStart(event, 'pointer'); }
+  function onPointerMove(event) { onDirectMove(event, 'pointer'); }
+  function onPointerUp() { onDirectEnd('pointer'); }
+  function onKeyDown(event) {
+    var intent = beginDockKeyboardIntent(scrollCompaction, event);
+    if (intent === 'activation') {
+      clearScrollCandidateTimers();
+      activeScrollInputs.touch = false;
+      activeScrollInputs.pointer = false;
+      activeScrollInputs.keyboard = false;
+      activeScrollInputs.wheel = false;
+    } else if (intent === 'scroll') {
+      activeScrollInputs.keyboard = true;
+    }
+  }
+  function onKeyUp(event) {
+    var intent = endDockKeyboardIntent(scrollCompaction, event);
+    if (intent === 'scroll') activeScrollInputs.keyboard = false;
+    if (intent !== 'none' && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+  }
 
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
@@ -471,34 +629,43 @@
   }
   window.addEventListener('wheel', onWheel, { passive: true });
   window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
   window.addEventListener('touchend', onTouchEnd, { passive: true });
   window.addEventListener('touchcancel', onTouchEnd, { passive: true });
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerup', onPointerUp, { passive: true });
   window.addEventListener('pointercancel', onPointerUp, { passive: true });
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('resize', updateFromResize);
   function clearTransientTimers() {
-    if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
-    if (wheelIdleTimer) window.clearTimeout(wheelIdleTimer);
-    scrollIdleTimer = null;
-    wheelIdleTimer = null;
+    clearScrollCandidateTimers();
     activeScrollInputs.touch = false;
     activeScrollInputs.pointer = false;
     activeScrollInputs.keyboard = false;
     activeScrollInputs.wheel = false;
-    endDockScrollGesture(scrollCompaction);
+    resetDockDirectIntent(directScrollIntent);
+    cancelDockScrollCandidate(scrollCompaction);
   }
+
+  document.addEventListener('visibilitychange', function () {
+    updateDockDocumentVisibility(dockReadability, document.hidden);
+    if (document.hidden) clearTransientTimers();
+    else updateFromResize();
+    syncDockTimerForLifecycle(compactTimer, dockState, dockReadability);
+    if (!document.hidden && revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+  });
 
   window.addEventListener('pagehide', function (event) {
     clearTransientTimers();
-    handleDockPageLifecycle(compactTimer, dockState, 'pagehide', event.persisted);
+    handleDockPageLifecycle(compactTimer, dockState, dockReadability, 'pagehide', event.persisted);
   });
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
+    updateDockDocumentVisibility(dockReadability, document.hidden);
     updateFromResize();
-    handleDockPageLifecycle(compactTimer, dockState, 'pageshow', true);
+    handleDockPageLifecycle(compactTimer, dockState, dockReadability, 'pageshow', true);
     if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
   });
 })();

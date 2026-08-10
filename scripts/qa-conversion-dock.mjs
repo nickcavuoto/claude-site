@@ -41,6 +41,7 @@ for (const token of [
   "new CustomEvent('nc:experience'",
   "addEventListener('nc:menu-open'",
   "addEventListener('nc:lens-open'",
+  "document.addEventListener('visibilitychange'",
   "querySelector('.site-footer')",
   "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
   'prefers-reduced-motion'
@@ -145,6 +146,88 @@ assert.equal(context.isInteractiveInputTarget({ closest: () => ({}) }), true, 'i
 assert.equal(context.isInteractiveInputTarget({ closest: () => null }), false, 'page surfaces remain eligible direct-scroll origins');
 assert.equal(context.isInteractiveInputTarget({ isContentEditable: true, closest: () => null }), true, 'editable surfaces are interactive origins');
 
+const interactiveTarget = { closest: () => ({}) };
+const pageTarget = { closest: () => null, tagName: 'DIV' };
+const activationPolicy = context.createScrollCompactionState();
+context.noteDockReveal(activationPolicy, 100);
+context.endDockScrollGesture(activationPolicy);
+context.armDockScrollCompaction(activationPolicy);
+context.beginDockScrollGesture(activationPolicy);
+context.noteDockScroll(activationPolicy, 120);
+assert.equal(
+  context.beginDockKeyboardIntent(activationPolicy, { key: ' ', target: interactiveTarget }),
+  'activation',
+  'Space on a button is activation rather than page-scroll intent'
+);
+assert.equal(context.noteDockScroll(activationPolicy, 180), false, 'Space activation cancels the prior scroll candidate');
+assert.equal(
+  context.beginDockKeyboardIntent(activationPolicy, { key: 'Enter', target: interactiveTarget }),
+  'activation',
+  'Enter on a link is activation rather than page-scroll intent'
+);
+context.endDockKeyboardIntent(activationPolicy, { key: ' ', target: interactiveTarget });
+assert.equal(context.armDockScrollCompaction(activationPolicy), true, 'activation completion permits a fresh idle boundary');
+assert.equal(
+  context.beginDockKeyboardIntent(activationPolicy, { key: 'PageDown', target: pageTarget }),
+  'scroll',
+  'page-scroll keys on document content retain keyboard scroll intent'
+);
+assert.equal(context.noteDockScroll(activationPolicy, 220), true, 'a later keyboard page-scroll gesture can compact');
+context.endDockKeyboardIntent(activationPolicy, { key: 'PageDown', target: pageTarget });
+
+const tapPolicy = context.createScrollCompactionState();
+context.noteDockReveal(tapPolicy, 100);
+context.endDockScrollGesture(tapPolicy);
+context.armDockScrollCompaction(tapPolicy);
+context.beginDockScrollGesture(tapPolicy);
+context.noteDockScroll(tapPolicy, 120);
+context.endDockScrollGesture(tapPolicy);
+const tapIntent = context.createDockDirectIntentState();
+assert.equal(
+  context.beginDockDirectIntent(tapIntent, tapPolicy, { type: 'pointer', interactive: true, x: 8, y: 8 }),
+  true,
+  'an interactive pointer start begins a tap-versus-drag candidate'
+);
+assert.equal(context.endDockDirectIntent(tapIntent, tapPolicy), 'activation', 'a pointer tap remains activation');
+assert.equal(context.noteDockScroll(tapPolicy, 180), false, 'an immediate menu tap cannot inherit the preceding gesture');
+
+const touchTapPolicy = context.createScrollCompactionState();
+context.noteDockReveal(touchTapPolicy, 100);
+context.endDockScrollGesture(touchTapPolicy);
+context.armDockScrollCompaction(touchTapPolicy);
+const touchTapIntent = context.createDockDirectIntentState();
+context.beginDockDirectIntent(touchTapIntent, touchTapPolicy, { type: 'touch', interactive: true, x: 14, y: 18 });
+assert.equal(context.moveDockDirectIntent(touchTapIntent, touchTapPolicy, 20, 23), false, 'small touch movement stays a tap');
+assert.equal(context.endDockDirectIntent(touchTapIntent, touchTapPolicy), 'activation', 'interactive touch tap does not become scroll intent');
+
+const dragPolicy = context.createScrollCompactionState();
+context.noteDockReveal(dragPolicy, 100);
+context.endDockScrollGesture(dragPolicy);
+context.armDockScrollCompaction(dragPolicy);
+const dragIntent = context.createDockDirectIntentState();
+context.beginDockDirectIntent(dragIntent, dragPolicy, { type: 'pointer', interactive: true, x: 20, y: 20 });
+assert.equal(context.moveDockDirectIntent(dragIntent, dragPolicy, 23, 25), false, 'interactive pointer movement below threshold remains activation');
+assert.equal(context.moveDockDirectIntent(dragIntent, dragPolicy, 20, 48), true, 'interactive pointer drag crosses into scroll intent');
+assert.equal(context.noteDockScroll(dragPolicy, 140), true, 'confirmed drag from an interactive origin can compact');
+assert.equal(context.endDockDirectIntent(dragIntent, dragPolicy), 'scroll', 'confirmed interactive drag ends as scroll intent');
+
+const ordinaryDirectPolicy = context.createScrollCompactionState();
+context.noteDockReveal(ordinaryDirectPolicy, 100);
+context.endDockScrollGesture(ordinaryDirectPolicy);
+context.armDockScrollCompaction(ordinaryDirectPolicy);
+const ordinaryIntent = context.createDockDirectIntentState();
+context.beginDockDirectIntent(ordinaryIntent, ordinaryDirectPolicy, { type: 'touch', interactive: false, x: 40, y: 60 });
+assert.equal(context.noteDockScroll(ordinaryDirectPolicy, 138), true, 'ordinary later direct-scroll gesture compacts');
+assert.equal(context.endDockDirectIntent(ordinaryIntent, ordinaryDirectPolicy), 'scroll', 'noninteractive direct input remains scroll intent');
+const clearedDirectIntent = context.createDockDirectIntentState();
+const clearedDirectPolicy = context.createScrollCompactionState();
+clearedDirectPolicy.armed = true;
+context.beginDockDirectIntent(clearedDirectIntent, clearedDirectPolicy, { type: 'touch', interactive: false, x: 2, y: 3 });
+context.resetDockDirectIntent(clearedDirectIntent);
+context.cancelDockScrollCandidate(clearedDirectPolicy);
+assert.equal(clearedDirectIntent.active, false, 'page lifecycle cleanup clears active direct input');
+assert.equal(clearedDirectPolicy.armed, false, 'page lifecycle cleanup cannot retain a stale compaction candidate');
+
 const portraitInsets = context.resolveDockGeometry(
   { width: '26px', borderRightWidth: '18px', height: '32px' },
   { maxWidth: '346px' }
@@ -221,6 +304,7 @@ function createFakeClock() {
 }
 
 const timerLifecycle = context.createDockLifecycleState();
+const timerReadability = context.createDockReadabilityState(true);
 context.updateDockLifecycle(timerLifecycle, 'reveal');
 const timerClock = createFakeClock();
 let timerCompactions = 0;
@@ -229,20 +313,20 @@ const visibleTimer = context.createDockCompactionTimer({
   setTimeout: timerClock.setTimeout,
   clearTimeout: timerClock.clearTimeout
 }, () => { timerCompactions += 1; });
-context.startDockTimerForLifecycle(visibleTimer, timerLifecycle);
+context.startDockTimerForLifecycle(visibleTimer, timerLifecycle, timerReadability);
 timerClock.advance(2500);
 context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'menu', value: true });
-context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle, timerReadability);
 timerClock.advance(10000);
 assert.equal(timerCompactions, 0, 'suppressed time must not count toward the readable six seconds');
 assert.equal(visibleTimer.remaining(), 3500, 'timer retains only unread visible time');
 context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'lens', value: true });
 context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'menu', value: false });
-context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle, timerReadability);
 timerClock.advance(5000);
 assert.equal(timerCompactions, 0, 'nested Lens suppression keeps the paused timer stopped');
 context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'lens', value: false });
-context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle, timerReadability);
 timerClock.advance(3499);
 assert.equal(timerCompactions, 0, 'restored timer waits for its full readable remainder');
 timerClock.advance(1);
@@ -251,6 +335,7 @@ assert.equal(timerCompactions, 1, 'restored timer compacts after six readable se
 const initiallySuppressedClock = createFakeClock();
 let initiallySuppressedCompactions = 0;
 const initiallySuppressedLifecycle = context.createDockLifecycleState();
+const initiallySuppressedReadability = context.createDockReadabilityState(true);
 context.updateDockLifecycle(initiallySuppressedLifecycle, 'suppress', { reason: 'menu', value: true });
 context.updateDockLifecycle(initiallySuppressedLifecycle, 'reveal');
 const initiallySuppressedTimer = context.createDockCompactionTimer({
@@ -258,11 +343,11 @@ const initiallySuppressedTimer = context.createDockCompactionTimer({
   setTimeout: initiallySuppressedClock.setTimeout,
   clearTimeout: initiallySuppressedClock.clearTimeout
 }, () => { initiallySuppressedCompactions += 1; });
-context.startDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle);
+context.startDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle, initiallySuppressedReadability);
 initiallySuppressedClock.advance(10000);
 assert.equal(initiallySuppressedCompactions, 0, 'a dock revealed under suppression starts paused');
 context.updateDockLifecycle(initiallySuppressedLifecycle, 'suppress', { reason: 'menu', value: false });
-context.syncDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle);
+context.syncDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle, initiallySuppressedReadability);
 initiallySuppressedClock.advance(5999);
 assert.equal(initiallySuppressedCompactions, 0, 'initial suppression preserves the full readable duration');
 initiallySuppressedClock.advance(1);
@@ -287,6 +372,7 @@ assert.equal(dismissClock.pending(), 0, 'dismissal leaves no scheduled timer');
 const cacheClock = createFakeClock();
 let cacheCompactions = 0;
 const cacheLifecycle = context.createDockLifecycleState();
+const cacheReadability = context.createDockReadabilityState(true);
 context.updateDockLifecycle(cacheLifecycle, 'reveal');
 const cacheTimer = context.createDockCompactionTimer({
   now: cacheClock.now,
@@ -295,14 +381,14 @@ const cacheTimer = context.createDockCompactionTimer({
 }, () => { cacheCompactions += 1; });
 cacheTimer.start();
 cacheClock.advance(1500);
-context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pagehide', true);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, cacheReadability, 'pagehide', true);
 cacheClock.advance(6000);
 assert.equal(cacheCompactions, 0, 'persisted pagehide pauses readable timing');
-context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pageshow', true);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, cacheReadability, 'pageshow', true);
 cacheClock.advance(1500);
-context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pagehide', true);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, cacheReadability, 'pagehide', true);
 cacheClock.advance(6000);
-context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pageshow', true);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, cacheReadability, 'pageshow', true);
 cacheClock.advance(2999);
 assert.equal(cacheCompactions, 0, 'repeated BFCache cycles resume from the saved readable remainder');
 cacheClock.advance(1);
@@ -316,9 +402,65 @@ const unloadTimer = context.createDockCompactionTimer({
   clearTimeout: unloadClock.clearTimeout
 }, () => { unloadCompactions += 1; });
 unloadTimer.start();
-context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, 'pagehide', false);
-context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, 'pageshow', true);
+context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, cacheReadability, 'pagehide', false);
+context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, cacheReadability, 'pageshow', true);
 unloadClock.advance(10000);
 assert.equal(unloadCompactions, 0, 'non-persisted unload cancellation cannot be revived');
+
+const visibilityClock = createFakeClock();
+let visibilityCompactions = 0;
+const visibilityLifecycle = context.createDockLifecycleState();
+const visibilityReadability = context.createDockReadabilityState(true);
+context.updateDockLifecycle(visibilityLifecycle, 'reveal');
+const visibilityTimer = context.createDockCompactionTimer({
+  now: visibilityClock.now,
+  setTimeout: visibilityClock.setTimeout,
+  clearTimeout: visibilityClock.clearTimeout
+}, () => { visibilityCompactions += 1; });
+context.startDockTimerForLifecycle(visibilityTimer, visibilityLifecycle, visibilityReadability);
+visibilityClock.advance(2100);
+context.updateDockDocumentVisibility(visibilityReadability, true);
+context.syncDockTimerForLifecycle(visibilityTimer, visibilityLifecycle, visibilityReadability);
+visibilityClock.advance(12000);
+assert.equal(visibilityCompactions, 0, 'background time does not count toward six readable seconds');
+assert.equal(visibilityTimer.remaining(), 3900, 'visibility pause retains the exact visible remainder');
+context.updateDockDocumentVisibility(visibilityReadability, false);
+context.syncDockTimerForLifecycle(visibilityTimer, visibilityLifecycle, visibilityReadability);
+visibilityClock.advance(3899);
+assert.equal(visibilityCompactions, 0, 'foreground timing waits for the complete visible remainder');
+visibilityClock.advance(1);
+assert.equal(visibilityCompactions, 1, 'foreground timing resumes once and completes');
+
+const nestedVisibilityClock = createFakeClock();
+let nestedVisibilityCompactions = 0;
+const nestedVisibilityLifecycle = context.createDockLifecycleState();
+const nestedVisibilityReadability = context.createDockReadabilityState(true);
+context.updateDockLifecycle(nestedVisibilityLifecycle, 'reveal');
+const nestedVisibilityTimer = context.createDockCompactionTimer({
+  now: nestedVisibilityClock.now,
+  setTimeout: nestedVisibilityClock.setTimeout,
+  clearTimeout: nestedVisibilityClock.clearTimeout
+}, () => { nestedVisibilityCompactions += 1; });
+context.startDockTimerForLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability);
+nestedVisibilityClock.advance(1000);
+context.updateDockDocumentVisibility(nestedVisibilityReadability, true);
+context.syncDockTimerForLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability);
+context.updateDockLifecycle(nestedVisibilityLifecycle, 'suppress', { reason: 'menu', value: true });
+context.syncDockTimerForLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability);
+nestedVisibilityClock.advance(5000);
+context.updateDockDocumentVisibility(nestedVisibilityReadability, false);
+context.syncDockTimerForLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability);
+nestedVisibilityClock.advance(5000);
+assert.equal(nestedVisibilityCompactions, 0, 'visibility restoration cannot resume beneath menu suppression');
+context.handleDockPageLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability, 'pagehide', true);
+context.updateDockLifecycle(nestedVisibilityLifecycle, 'suppress', { reason: 'menu', value: false });
+context.syncDockTimerForLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability);
+nestedVisibilityClock.advance(5000);
+assert.equal(nestedVisibilityCompactions, 0, 'suppression restoration cannot resume while page is in BFCache');
+context.handleDockPageLifecycle(nestedVisibilityTimer, nestedVisibilityLifecycle, nestedVisibilityReadability, 'pageshow', true);
+nestedVisibilityClock.advance(4999);
+assert.equal(nestedVisibilityCompactions, 0, 'nested visibility, suppression, and BFCache preserve one exact remainder');
+nestedVisibilityClock.advance(1);
+assert.equal(nestedVisibilityCompactions, 1, 'nested readable state resumes exactly once');
 
 console.log('Conversion dock route, lifecycle, timer, geometry, and gesture contracts pass.');
