@@ -30,6 +30,10 @@ for (const study of cases) {
   } else {
     assert.ok(html.includes('class="case-evidence"'), `${study.name} missing class="case-evidence"`);
   }
+  if (study.slug === 'paychex') {
+    const deck = html.match(/<p\b[^>]*class="[^"]*\bcase-deck\b[^"]*"[^>]*>([\s\S]*?)<\/p>/)?.[1] || '';
+    assert.match(deck, /\b28-year-old\b/, 'Paychex deck missing the owner-attested age claim');
+  }
   assert.match(html, /class="[^"]*\bcase-chapter\b[^"]*"/, `${study.name} missing case chapter`);
   if (study.previous) assert.ok(html.includes(study.previous), `${study.name} missing previous-case link`);
   assert.doesNotMatch(html, /(?:—|\\u2014|&mdash;|&#8212;)/, `${study.name} contains a forbidden em dash form`);
