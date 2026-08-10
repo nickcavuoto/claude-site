@@ -33,7 +33,7 @@ for r in "${ROUTES[@]}"; do
 done
 
 note "== forbidden production strings =="
-for s in '\[Placeholder\]' 'Client Name' 'Episode details coming soon' 'Full clip coming soon' 'being finalized' 'Take the Assessment' 'Immediate results'; do
+for s in '\[Placeholder\]' 'Client Name' 'Episode details coming soon' 'Full clip coming soon' 'being finalized' 'Take the Assessment' 'Immediate results' 'Profitable Partnership' 'profitable-partnership'; do
   hits=$(grep -rl "$s" --include='*.html' . 2>/dev/null | grep -v node_modules || true)
   [ -z "$hits" ] || bad "forbidden string '$s' in: $(echo $hits | tr '\n' ' ')"
 done
