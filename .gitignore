@@ -10,6 +10,9 @@ uploads/
 # Local visual brainstorming artifacts
 .superpowers/
 
+# Local feature worktrees
+.worktrees/
+
 # OS cruft
 .DS_Store
 .thumbnail
