@@ -436,6 +436,7 @@
     var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
     var menuClose = document.querySelector('[data-menu-close]');
     if (menuToggle && menuClose) menuClose.click();
+    window.dispatchEvent(new CustomEvent('nc:lens-open'));
     document.dispatchEvent(new CustomEvent('nc:lens-open'));
     lensState.lastFocus = opener || document.activeElement;
     lensState.step = 0;
@@ -520,14 +521,6 @@
   }
 
   function buildLens() {
-    var trigger = document.createElement('button');
-    trigger.className = 'sx-lens-launch';
-    trigger.type = 'button';
-    trigger.setAttribute('data-sx-lens-open', '');
-    trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.setAttribute('aria-controls', 'sx-strategic-lens');
-    trigger.innerHTML = '<span class="sx-lens-launch-mark" aria-hidden="true"><i></i></span><span class="sx-lens-launch-label">Find your next move</span>';
-
     lensDialog = document.createElement('div');
     lensDialog.id = 'sx-strategic-lens';
     lensDialog.className = 'sx-lens';
@@ -536,7 +529,6 @@
     lensDialog.setAttribute('aria-modal', 'true');
     lensDialog.setAttribute('aria-labelledby', 'sx-lens-title');
     lensDialog.innerHTML = '<div class="sx-lens-shell"><header class="sx-lens-head"><div class="sx-lens-brand">Nick Cavuoto</div><div class="sx-lens-utility">The Strategic Lens</div><button class="sx-lens-close" type="button" data-sx-lens-close><span>Close</span><span class="sx-lens-x" aria-hidden="true"></span></button></header><div class="sx-lens-main" data-sx-lens-view></div><div class="sx-lens-sr" aria-live="polite" aria-atomic="true"></div></div>';
-    document.body.appendChild(trigger);
     document.body.appendChild(lensDialog);
     lensView = lensDialog.querySelector('[data-sx-lens-view]');
     lensLive = lensDialog.querySelector('.sx-lens-sr');
@@ -545,6 +537,10 @@
     document.addEventListener('keydown', onLensKeydown, true);
     window.addEventListener('pageshow', function (event) { if (event.persisted) closeLens(); });
   }
+
+  window.addEventListener('nc:lens-request-open', function (event) {
+    openLens(event.detail && event.detail.returnFocus);
+  });
 
   buildLens();
 })();

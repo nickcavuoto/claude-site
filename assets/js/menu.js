@@ -79,6 +79,7 @@
     background().forEach(function (el) { el.inert = true; });
     lockScroll();
     setExpanded(true);
+    window.dispatchEvent(new CustomEvent('nc:menu-open'));
     var close = m.querySelector('[data-menu-close]') || focusables(m)[0];
     if (close) close.focus();
     document.addEventListener('keydown', onKeydown, true);
@@ -92,6 +93,7 @@
     background().forEach(function (el) { el.inert = false; });
     unlockScroll();
     setExpanded(false);
+    window.dispatchEvent(new CustomEvent('nc:menu-close'));
     // Restore focus BEFORE hiding — never hide an element that contains focus.
     if (opener && document.contains(opener)) opener.focus();
     if (!m) return;

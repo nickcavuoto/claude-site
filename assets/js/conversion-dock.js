@@ -37,4 +37,141 @@
     return Boolean(config && (state.markerReached || state.progress >= config.threshold));
   }
   /* CONVERSION_DOCK_ENGINE_END */
+
+  var config = resolveDockConfig(window.location.pathname);
+  if (!config || !document.body) return;
+
+  var dockState = { visible: false, compact: false, suppressed: false, dismissed: false, markerReached: false };
+  var dock = document.createElement('aside');
+  var action = null;
+  var revealTimer = null;
+  var revealed = false;
+  var revealScrollTop = 0;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  dock.className = 'sx-dock';
+  dock.hidden = true;
+  dock.setAttribute('data-sx-dock', '');
+  dock.setAttribute('aria-label', 'Next step');
+  dock.innerHTML = '<div class="sx-dock-copy"><span class="sx-dock-eyebrow">' + config.eyebrow + '</span><p>' + config.message + '</p></div>';
+  if (reducedMotion) dock.style.transitionDuration = '1ms';
+
+  if (config.mode === 'discovery') {
+    action = document.createElement('button');
+    action.type = 'button';
+    action.textContent = config.label;
+  } else {
+    action = document.createElement('a');
+    action.href = config.href;
+    action.target = '_blank';
+    action.rel = 'noopener';
+    action.textContent = config.label;
+  }
+  action.className = 'sx-dock-action';
+  action.setAttribute('data-sx-dock-action', '');
+  dock.appendChild(action);
+
+  var dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'sx-dock-dismiss';
+  dismiss.setAttribute('data-sx-dock-dismiss', '');
+  dismiss.setAttribute('aria-label', 'Dismiss this prompt');
+  dismiss.innerHTML = '<span aria-hidden="true">&times;</span>';
+  dock.appendChild(dismiss);
+  document.body.appendChild(dock);
+
+  function setDockState(name, value) {
+    dockState[name] = value;
+    dock.hidden = !dockState.visible || dockState.suppressed || dockState.dismissed;
+    dock.classList.toggle('is-expanded', dockState.visible && !dockState.compact);
+    dock.classList.toggle('is-compact', dockState.visible && dockState.compact);
+  }
+
+  function emitDockEvent(event, actionName) {
+    window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
+      event: event, route: window.location.pathname, mode: config.mode, action: actionName || ''
+    }}));
+  }
+
+  function compactDock() {
+    if (!dockState.visible || dockState.compact) return;
+    setDockState('compact', true);
+    emitDockEvent('dock-compact');
+  }
+
+  function revealDock() {
+    if (revealed || dockState.dismissed) return;
+    revealed = true;
+    revealScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    setDockState('visible', true);
+    emitDockEvent('dock-reveal');
+    revealTimer = window.setTimeout(compactDock, 6000);
+  }
+
+  function progress() {
+    var root = document.documentElement;
+    var max = root.scrollHeight - root.clientHeight;
+    return max > 0 ? root.scrollTop / max : 0;
+  }
+
+  function updateFromScroll() {
+    var top = window.scrollY || document.documentElement.scrollTop || 0;
+    if (!revealed && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
+    if (revealed && Math.abs(top - revealScrollTop) > 32) {
+      if (revealTimer) { window.clearTimeout(revealTimer); revealTimer = null; }
+      compactDock();
+    }
+  }
+
+  try {
+    if (window.sessionStorage.getItem('ncDockDismissed') === '1') setDockState('dismissed', true);
+  } catch (error) {}
+
+  dismiss.addEventListener('click', function () {
+    if (revealTimer) window.clearTimeout(revealTimer);
+    setDockState('dismissed', true);
+    try { window.sessionStorage.setItem('ncDockDismissed', '1'); } catch (error) {}
+    emitDockEvent('dock-dismiss');
+  });
+
+  action.addEventListener('click', function (event) {
+    if (config.mode === 'discovery') {
+      event.preventDefault();
+      emitDockEvent('dock-action', 'strategic-lens');
+      window.dispatchEvent(new CustomEvent('nc:lens-request-open', { detail: { returnFocus: action } }));
+    } else {
+      emitDockEvent('dock-action', 'calendly');
+    }
+  });
+
+  window.addEventListener('nc:menu-open', function () { setDockState('suppressed', true); });
+  window.addEventListener('nc:menu-close', function () { setDockState('suppressed', false); });
+  window.addEventListener('nc:lens-open', function () { setDockState('suppressed', true); });
+  window.addEventListener('nc:lens-close', function () { setDockState('suppressed', false); });
+
+  var marker = document.querySelector('[data-dock-trigger]');
+  var footer = document.querySelector('.site-footer');
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        if (entry.target === marker) {
+          setDockState('markerReached', true);
+          revealDock();
+        }
+        if (entry.target === footer) compactDock();
+      });
+    }, { threshold: 0.15 });
+    if (marker) observer.observe(marker);
+    if (footer) observer.observe(footer);
+  }
+
+  if (!marker || !('IntersectionObserver' in window)) {
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
+    updateFromScroll();
+  } else {
+    window.addEventListener('scroll', function () {
+      if (revealed) updateFromScroll();
+    }, { passive: true });
+  }
 })();

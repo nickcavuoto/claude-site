@@ -7,6 +7,17 @@ const engine = source.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\
 
 assert.ok(engine, 'conversion dock engine markers must be present');
 
+for (const token of [
+  'data-sx-dock', 'data-sx-dock-dismiss', 'data-sx-dock-action',
+  "sessionStorage.setItem('ncDockDismissed', '1')",
+  "new CustomEvent('nc:lens-request-open'",
+  "new CustomEvent('nc:experience'",
+  "addEventListener('nc:menu-open'",
+  "addEventListener('nc:lens-open'",
+  "querySelector('.site-footer')",
+  'prefers-reduced-motion'
+]) assert.ok(source.includes(token), `missing ${token}`);
+
 const context = vm.createContext({});
 vm.runInContext(engine, context);
 

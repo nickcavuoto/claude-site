@@ -50,54 +50,66 @@
   .sx-press { mask-image: none; -webkit-mask-image: none; }
 }
 
-/* ---- Strategic Lens 2.0 ---- */
-.sx-lens-launch {
+/* ---- adaptive conversion dock ---- */
+.sx-dock {
   position: fixed;
-  right: max(22px, env(safe-area-inset-right));
-  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 980;
+  max-width: min(430px, calc(100vw - 36px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 22px;
+  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--ink-950);
+  color: var(--text-primary);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .32);
+  transform: translateY(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--motion-base) var(--ease-enter), opacity var(--motion-base) var(--ease-enter);
+}
+.sx-dock.is-expanded,
+.sx-dock.is-compact { transform: none; opacity: 1; pointer-events: auto; }
+.sx-dock.is-compact { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+.sx-dock-copy { min-width: 0; }
+.sx-dock-eyebrow { display: block; margin-bottom: 6px; color: var(--signal-on-dark); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
+.sx-dock-copy p { margin: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); }
+.sx-dock-action {
+  grid-column: 1;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 50px;
-  padding: 10px 16px 10px 11px;
-  border: 1px solid rgba(234, 238, 245, .22);
+  justify-content: center;
+  width: fit-content;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--signal-on-dark);
   border-radius: var(--radius-pill);
-  background: rgba(10, 18, 28, .88);
-  color: var(--text-primary);
-  box-shadow: 0 18px 58px rgba(0, 0, 0, .34);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  font: 500 .75rem/1 var(--font-sans);
+  background: var(--signal-on-dark);
+  color: var(--action-text);
+  font: 500 .6875rem/1 var(--font-sans);
   letter-spacing: .09em;
+  text-decoration: none;
   text-transform: uppercase;
   cursor: pointer;
-  transition: transform var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), background var(--motion-base) var(--ease-standard);
+  transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
-.sx-lens-launch-mark {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(42, 174, 112, .74);
-  border-radius: 50%;
-}
-.sx-lens-launch-mark::before,
-.sx-lens-launch-mark::after,
-.sx-lens-launch-mark i {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-.sx-lens-launch-mark::before { inset: 4px; border: 1px solid rgba(42, 174, 112, .38); }
-.sx-lens-launch-mark::after { inset: 8px; border: 1px solid rgba(42, 174, 112, .28); }
-.sx-lens-launch-mark i { width: 5px; height: 5px; background: var(--signal-on-dark); box-shadow: 0 0 0 4px rgba(42, 174, 112, .12); }
+.sx-dock-dismiss { align-self: start; display: grid; place-items: center; width: 28px; height: 28px; margin: -5px -5px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+.sx-dock-dismiss span { font-size: 1.25rem; line-height: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .sx-lens-launch:hover { transform: translateY(-3px); border-color: rgba(42, 174, 112, .72); background: rgba(14, 24, 38, .96); }
+  .sx-dock-action:hover { border-color: var(--signal-hover); background: var(--signal-hover); }
+  .sx-dock-dismiss:hover { background: rgba(234, 238, 245, .08); color: var(--text-primary); }
+}
+@media (max-width: 620px) {
+  .sx-dock { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-dock { transition-duration: 1ms; transform: none; }
 }
 
+/* ---- Strategic Lens 2.0 ---- */
 html.sx-lens-open { overflow: hidden; }
 .sx-lens[hidden] { display: none; }
 .sx-lens {
