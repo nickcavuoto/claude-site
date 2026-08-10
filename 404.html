@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page Not Found — Nick Cavuoto</title>
+<title>Page Not Found | Nick Cavuoto</title>
 <meta name="description" content="The page you were looking for could not be found.">
 <link rel="canonical" href="https://nickcavuoto.com/404">
 <meta name="robots" content="noindex, nofollow">
@@ -14,6 +14,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -122,18 +123,28 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
-    <div class="nf">
-      <div class="nf-mast" aria-hidden="true">404</div>
-      <h1>This page moved, or it never existed.</h1>
-      <p>Either way, you are too close to see it from here. Let&rsquo;s get you back to the thing affecting everything else.</p>
-      <div class="acts">
-        <a href="/" class="button button--primary">Back to Homepage <span aria-hidden="true">&#8594;</span></a>
-        <a href="/work-with-nick/" class="button button--secondary">Work With Nick</a>
-      </div>
-      <p class="more">Or try <a href="/insights/">Insights</a> &middot; <a href="/contact/">Contact</a></p>
+  <section class="cine-hero cine-hero--quiet">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
     </div>
-  </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">404</div>
+        <h1 class="cine-h1 in-2">This page moved, <span class="lift">or it never existed.</span></h1>
+        <p class="cine-lede in-3">Either way, you are too close to see it from here. Let&rsquo;s get you back to the thing affecting everything else.</p>
+        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="/" class="button button--primary">Back to Homepage <span aria-hidden="true">&#8594;</span></a>
+          <a href="/work-with-nick/" class="button button--secondary">Work With Nick</a>
+        </div>
+        <p class="more in-3" style="margin-top:var(--space-16);">Or try <a href="/insights/">Insights</a> &middot; <a href="/contact/">Contact</a></p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer" id="contact">

@@ -13,6 +13,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -121,12 +122,30 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
+  <section class="cine-hero cine-hero--quiet" style="--mast-size: clamp(32px, 7vw, 104px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Disclaimer</div>
+        <h1 class="cine-h1 in-2">Professional opinions and experience, <span class="lift">not licensed advice.</span></h1>
+        <p class="cine-lede in-3">The content on this website, including advisory sessions, keynotes, articles, and Second to None episodes, reflects Nick Cavuoto&rsquo;s professional opinions and experience. It is provided for general informational and educational purposes and does not constitute legal, tax, medical, or licensed financial advice.</p>
+        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#doc" class="button button--primary">Read the disclaimer <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="doc">
     <div class="leg">
       <p class="eyebrow">Legal</p>
-      <h1>Disclaimer</h1>
       <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
-      <p class="lede">The content on this website, including advisory sessions, keynotes, articles, and Second to None episodes, reflects Nick Cavuoto&rsquo;s professional opinions and experience. It is provided for general informational and educational purposes and does not constitute legal, tax, medical, or licensed financial advice.</p>
       <h2>No guaranteed results</h2>
       <p>Past client outcomes described on this site, including revenue, profit, or capacity results, are specific to the businesses involved and are not guarantees of future performance. Business results depend on the accuracy of information shared, market conditions, execution, and factors outside any advisor&rsquo;s control. The client remains responsible for their own business decisions and implementation.</p>
       <h2>Advisory and fractional executive services</h2>

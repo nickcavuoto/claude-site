@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speaking Inquiry | Nick Cavuoto</title>
-<meta name="description" content="Speaking Inquiry — a stepped, private application reviewed personally by Nick's team.">
+<meta name="description" content="Speaking Inquiry: a stepped, private application reviewed personally by Nick's team.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://nickcavuoto.com/speaking-inquiry/">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -12,6 +12,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -81,16 +82,34 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
-    <div class="page-hero">
+  <section class="cine-hero" style="--mast-size: clamp(26px, 5.6vw, 82px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/speaking-inquiry-960.avif 960w, /assets/img/hero/speaking-inquiry-1440.avif 1440w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/speaking-inquiry-960.webp 960w, /assets/img/hero/speaking-inquiry-1440.webp 1440w" sizes="100vw">
+        <img src="/assets/img/hero/speaking-inquiry-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Speaking Inquiry</div>
+        <h1 class="cine-h1 in-2">Is this event, audience, <span class="lift">and outcome a fit?</span></h1>
+        <p class="cine-lede in-3">Tell us about the room, the people in it, and what you want to be different after Nick leaves the stage. Everything you share is used only to evaluate the engagement, and is never sold or shared.</p>
+        <div class="motif motif--steps in-3" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#form" class="button button--primary">Start the inquiry <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="form">
+    <div class="page-hero" style="padding-top: var(--space-24);">
       <p class="eyebrow">Speaking Inquiry</p>
-      <h1>Is this event, audience, and outcome a fit?</h1>
-      <p class="lede">Tell us about the room, the people in it, and what you want to be different after Nick leaves the stage. Everything you share is used only to evaluate the engagement, and is never sold or shared.</p>
     </div>
 
     <div class="fsuccess" data-success hidden role="status">
       <h2>Inquiry received.</h2>
-      <p>Nick&rsquo;s team reviews every speaking inquiry personally and replies either way &mdash; with availability, fit, and next steps when the room is right.</p>
+      <p>Nick&rsquo;s team reviews every speaking inquiry personally and replies either way, with availability, fit, and next steps when the room is right.</p>
       <p style="margin-top:16px;"><a href="/speaking/" style="color:var(--text-secondary);">Back to Speaking</a></p>
     </div>
 
@@ -106,7 +125,7 @@
 
 <section class="fstep" data-step data-review aria-label="Review your answers"><h2>Review your answers</h2><div data-review-list></div><p class="privacy-note">By submitting, you confirm the information is accurate. It goes directly to Nick&rsquo;s team, is used only to evaluate fit, and is handled per the <a href="/privacy-policy/">privacy policy</a>.</p></section>
 
-      <div class="ferror" data-error hidden tabindex="-1" role="alert">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
+      <div class="ferror" data-error hidden tabindex="-1" role="alert">Your submission did not send. Everything you entered is still here. Please try again.</div>
       <div class="fnav" data-fnav hidden>
         <span data-counter></span>
         <button type="button" class="btn-secondary" data-back hidden>Back</button>

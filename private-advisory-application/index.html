@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apply for Private 1:1 Advisory | Nick Cavuoto</title>
-<meta name="description" content="Apply for Private 1:1 Advisory — a stepped, private application reviewed personally by Nick's team.">
+<meta name="description" content="Apply for Private 1:1 Advisory: a stepped, private application reviewed personally by Nick's team.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://nickcavuoto.com/private-advisory-application/">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -12,6 +12,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -81,16 +82,34 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
-    <div class="page-hero">
+  <section class="cine-hero" style="--mast-size: clamp(30px, 6.5vw, 96px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/private-advisory-application-960.avif 960w, /assets/img/hero/private-advisory-application-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/private-advisory-application-960.webp 960w, /assets/img/hero/private-advisory-application-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/private-advisory-application-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Application</div>
+        <h1 class="cine-h1 in-2">Tell the truth. <span class="lift">Do not try to impress.</span></h1>
+        <p class="cine-lede in-3">The strongest applications are honest about what is working, what is not, and what you actually want. Everything you share goes directly to Nick&rsquo;s team, is used only to evaluate fit, and is never sold or shared.</p>
+        <div class="motif motif--steps in-3" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#form" class="button button--primary">Start the application <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="form">
+    <div class="page-hero" style="padding-top: var(--space-24);">
       <p class="eyebrow">Apply for Private 1:1 Advisory</p>
-      <h1>Tell the truth. Do not try to impress.</h1>
-      <p class="lede">The strongest applications are honest about what is working, what is not, and what you actually want. Everything you share goes directly to Nick&rsquo;s team, is used only to evaluate fit, and is never sold or shared.</p>
     </div>
 
     <div class="fsuccess" data-success hidden role="status">
       <h2>Application received.</h2>
-      <p>Nick&rsquo;s team reads every application personally. You hear back either way &mdash; whether the answer is a conversation, a better-fitting path, or an honest no.</p>
+      <p>Nick&rsquo;s team reads every application personally. You hear back either way, whether the answer is a conversation, a better-fitting path, or an honest no.</p>
       <p style="margin-top:16px;"><a href="/private-advisory/" style="color:var(--text-secondary);">Back to Private 1:1 Advisory</a></p>
     </div>
 
@@ -108,7 +127,7 @@
 
 <section class="fstep" data-step data-review aria-label="Review your answers"><h2>Review your answers</h2><div data-review-list></div><p class="privacy-note">By submitting, you confirm the information is accurate. It goes directly to Nick&rsquo;s team, is used only to evaluate fit, and is handled per the <a href="/privacy-policy/">privacy policy</a>.</p></section>
 
-      <div class="ferror" data-error hidden tabindex="-1" role="alert">Your submission did not send. Everything you entered is still here &mdash; please try again.</div>
+      <div class="ferror" data-error hidden tabindex="-1" role="alert">Your submission did not send. Everything you entered is still here. Please try again.</div>
       <div class="fnav" data-fnav hidden>
         <span data-counter></span>
         <button type="button" class="btn-secondary" data-back hidden>Back</button>

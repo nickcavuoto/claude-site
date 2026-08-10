@@ -23,6 +23,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebPage","@id":"https://nickcavuoto.com/media-inquiries/#webpage","url":"https://nickcavuoto.com/media-inquiries/","name":"Media Inquiries","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/#person"}},
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nickcavuoto.com/"},{"@type":"ListItem","position":2,"name":"Media Inquiries","item":"https://nickcavuoto.com/media-inquiries/"}]}]}</script>
@@ -183,14 +184,31 @@
 <main id="main-content" tabindex="-1">
 
   <!-- Hero -->
-  <section class="med-hero">
+  <section class="cine-hero">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/media-inquiries-960.avif 960w, /assets/img/hero/media-inquiries-1440.avif 1086w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/media-inquiries-960.webp 960w, /assets/img/hero/media-inquiries-1440.webp 1086w" sizes="100vw">
+        <img src="/assets/img/hero/media-inquiries-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="shell">
-      <p class="eyebrow in-1">Media</p>
-      <h1 class="med-h1 in-2">Media, interviews, and commentary.</h1>
-      <p class="med-lede in-3">Nick Cavuoto is available for selected interviews, podcasts, television, editorial features, live conversations, and expert commentary on business ownership, leadership, revenue, marketing, AI, culture, and human performance.</p>
-      <div class="med-ctas in-3">
-        <a href="#media-form" class="button button--primary">Submit a Media Inquiry <span aria-hidden="true">&#8594;</span></a>
-        <a href="/speaking/" class="tertiary">Booking a speaker instead? <span class="arrow" aria-hidden="true">&#8594;</span></a>
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Media</div>
+        <h1 class="cine-h1 in-2">Media, interviews, <span class="lift">and commentary.</span></h1>
+        <p class="cine-lede in-3">Nick Cavuoto is available for selected interviews, podcasts, television, editorial features, live conversations, and expert commentary on business ownership, leadership, revenue, marketing, AI, culture, and human performance.</p>
+        <div class="motif motif--rings in-3" aria-hidden="true"><i></i><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#media-form" class="button button--primary">Submit a Media Inquiry <span aria-hidden="true">&#8594;</span></a>
+          <a href="/speaking/" class="button button--secondary">Booking a speaker instead?</a>
+        </div>
+        <div class="cine-mobile-media in-3">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/hero/media-inquiries-card-480.avif 480w, /assets/img/hero/media-inquiries-card-768.avif 768w" sizes="100vw">
+            <source type="image/webp" srcset="/assets/img/hero/media-inquiries-card-480.webp 480w, /assets/img/hero/media-inquiries-card-768.webp 768w" sizes="100vw">
+            <img src="/assets/img/hero/media-inquiries-card-768.jpg" width="768" height="432" alt="Nick Cavuoto at a microphone, in black and white." loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
     </div>
   </section>
@@ -235,7 +253,7 @@
     </div>
   </section>
 
-  <!-- Media assets — honest availability -->
+  <!-- Media assets: honest availability -->
   <section class="rule-top" style="background:var(--ink-900);">
     <div class="shell">
       <p class="eyebrow">Media assets</p>
@@ -253,7 +271,7 @@
     <div class="shell">
       <p class="eyebrow accent">Media inquiry</p>
       <h2 class="sec-h2">Looking for a clear, human perspective <span class="dim">on business, leadership, AI, or the life behind the work?</span></h2>
-      <div data-success hidden tabindex="-1" class="m-ok" style="margin-top:var(--space-24);">Received. Your inquiry goes straight to Nick&rsquo;s team &mdash; expect a reply within two business days.</div>
+      <div data-success hidden tabindex="-1" class="m-ok" style="margin-top:var(--space-24);">Received. Your inquiry goes straight to Nick&rsquo;s team. Expect a reply within two business days.</div>
       <form name="media-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mform">
         <input type="hidden" name="form-name" value="media-inquiry">
         <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -261,8 +279,8 @@
         <div class="field"><label for="mi-outlet">Outlet or show <span class="opt">(required)</span></label><input id="mi-outlet" name="outlet" type="text" autocomplete="organization" required></div>
         <div class="field"><label for="mi-email">Email <span class="opt">(required)</span></label><input id="mi-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="mi-deadline">Deadline <span class="opt">(optional)</span></label><input id="mi-deadline" name="deadline" type="date"></div>
-        <div class="field"><label for="mi-request">The request <span class="opt">(required &mdash; topic, format, and what you need from Nick)</span></label><textarea id="mi-request" name="request" required></textarea></div>
-        <div role="alert" data-error hidden tabindex="-1" class="m-err">That did not go through. Everything you typed is still here &mdash; please try again.</div>
+        <div class="field"><label for="mi-request">The request <span class="opt">(required: topic, format, and what you need from Nick)</span></label><textarea id="mi-request" name="request" required></textarea></div>
+        <div role="alert" data-error hidden tabindex="-1" class="m-err">That did not go through. Everything you typed is still here. Please try again.</div>
         <button type="submit" data-submit class="button button--primary">Send the inquiry <span aria-hidden="true">&#8594;</span></button>
       </form>
     </div>
@@ -307,7 +325,7 @@
     });
   });
 
-  // media form — honest async submit
+  // media form: honest async submit
   var form = document.querySelector('form[name="media-inquiry"]');
   if (!form) return;
   var err = form.querySelector('[data-error]');

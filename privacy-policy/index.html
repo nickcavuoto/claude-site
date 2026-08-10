@@ -13,6 +13,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -121,12 +122,30 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
+  <section class="cine-hero cine-hero--quiet" style="--mast-size: clamp(28px, 6.2vw, 92px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Privacy Policy</div>
+        <h1 class="cine-h1 in-2">What we collect, how it is used, <span class="lift">and the choices available to you.</span></h1>
+        <p class="cine-lede in-3">This policy explains what information CavuotoX, Inc. (&ldquo;Nick Cavuoto,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) collects through this website, how it is used, and the choices available to you.</p>
+        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#doc" class="button button--primary">Read the policy <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="doc">
     <div class="leg">
       <p class="eyebrow">Legal</p>
-      <h1>Privacy Policy</h1>
       <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
-      <p class="lede">This policy explains what information CavuotoX, Inc. (&ldquo;Nick Cavuoto,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) collects through this website, how it is used, and the choices available to you.</p>
       <h2>Information we collect</h2>
       <p>When you submit a form, the newsletter signup, the Owner&rsquo;s Bottleneck Score, a founding-member request, a booking, or a contact/inquiry form, we collect the information you provide, which may include your name, email, phone number, business name, website, and details about your situation. We do not collect sensitive financial documents through public forms.</p>
       <h2>How we use information</h2>

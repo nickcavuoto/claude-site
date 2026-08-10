@@ -13,6 +13,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -121,16 +122,34 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
+  <section class="cine-hero cine-hero--quiet" style="--mast-size: clamp(30px, 6.8vw, 100px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Terms of Use</div>
+        <h1 class="cine-h1 in-2">The terms you agree to <span class="lift">by using this site.</span></h1>
+        <p class="cine-lede in-3">By using this website, booking a session, applying for an engagement, or joining a list, you agree to the following terms.</p>
+        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#doc" class="button button--primary">Read the terms <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="doc">
     <div class="leg">
       <p class="eyebrow">Legal</p>
-      <h1>Terms of Use</h1>
       <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
-      <p class="lede">By using this website, booking a session, applying for an engagement, or joining a list, you agree to the following terms.</p>
       <h2>Use of the site</h2>
       <p>This site and its content are provided for informational purposes. You agree not to misuse the site, misrepresent your identity in forms or bookings, or reproduce site content for commercial purposes without permission.</p>
       <h2>Bookings and payments</h2>
-      <p>Paid sessions, including The Emergency Room, are booked through our scheduling provider and require payment to confirm. Cancellation and rescheduling policies will be communicated at the time of booking. Private 1:1 Advisory, Fractional Executive engagements, and Shoulder to Shoulder membership are governed by their own separate agreements once terms are finalized between the parties &mdash; where a signed agreement exists, that agreement controls.</p>
+      <p>Paid sessions, including The Emergency Room, are booked through our scheduling provider and require payment to confirm. Cancellation and rescheduling policies will be communicated at the time of booking. Private 1:1 Advisory, Fractional Executive engagements, and Shoulder to Shoulder membership are governed by their own separate agreements once terms are finalized between the parties. Where a signed agreement exists, that agreement controls.</p>
       <h2>No guarantee of outcome</h2>
       <p>Advisory, fractional executive, speaking, and community services are provided based on professional judgment and available information. No specific business result is guaranteed. See the <a href="/disclaimer/">Disclaimer</a> for more detail.</p>
       <h2>Intellectual property</h2>

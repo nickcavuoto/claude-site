@@ -23,6 +23,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebPage","@id":"https://nickcavuoto.com/shoulder-to-shoulder/#webpage","url":"https://nickcavuoto.com/shoulder-to-shoulder/","name":"Shoulder to Shoulder","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/#person"}},
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nickcavuoto.com/"},{"@type":"ListItem","position":2,"name":"Shoulder to Shoulder","item":"https://nickcavuoto.com/shoulder-to-shoulder/"}]}]}</script>
@@ -223,13 +224,31 @@
 <main id="main-content" tabindex="-1">
 
   <!-- Hero -->
-  <section class="sts-hero">
+  <section class="cine-hero" style="--mast-size: clamp(26px, 5.6vw, 82px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/shoulder-960.avif 960w, /assets/img/hero/shoulder-1440.avif 1440w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/shoulder-960.webp 960w, /assets/img/hero/shoulder-1440.webp 1440w" sizes="100vw">
+        <img src="/assets/img/hero/shoulder-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="shell">
-      <p class="status in-1"><span class="dot" aria-hidden="true"></span>Founding member list &mdash; prelaunch</p>
-      <h1 class="sts-h1 in-2">You may own the business. <span class="dim">You do not have to carry it alone.</span></h1>
-      <p class="sts-lede in-3">A private community for business owners who want honest perspective, strategic support, accountability, and a room where they do not have to explain why the weight is heavy.</p>
-      <div class="sts-ctas in-3">
-        <a href="#founding" class="button button--primary">Join the Founding Member List <span aria-hidden="true">&#8594;</span></a>
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Shoulder to Shoulder</div>
+        <h1 class="cine-h1 in-2">You may own the business. <span class="lift">You do not have to carry it alone.</span></h1>
+        <p class="cine-lede in-3">A private community for business owners who want honest perspective, strategic support, accountability, and a room where they do not have to explain why the weight is heavy.</p>
+        <div class="motif motif--duo in-3" aria-hidden="true"><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#founding" class="button button--primary">Join the Founding Member List <span aria-hidden="true">&#8594;</span></a>
+        </div>
+        <p class="status in-3" style="margin-top:var(--space-16); justify-content:center;"><span class="dot" aria-hidden="true"></span>Founding member list &middot; prelaunch</p>
+        <div class="cine-mobile-media in-3">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/hero/shoulder-card-480.avif 480w, /assets/img/hero/shoulder-card-768.avif 768w" sizes="100vw">
+            <source type="image/webp" srcset="/assets/img/hero/shoulder-card-480.webp 480w, /assets/img/hero/shoulder-card-768.webp 768w" sizes="100vw">
+            <img src="/assets/img/hero/shoulder-card-768.jpg" width="768" height="432" alt="Nick Cavuoto in a group working session with business owners." loading="lazy" decoding="async">
+          </picture>
+        </div>
       </div>
     </div>
   </section>
@@ -241,7 +260,7 @@
       <h2 class="sec-h2">Most owners have people around them. <span class="dim">Very few have people they can tell the whole truth to.</span></h2>
       <div class="prose">
         <p>Your employees need direction from you. Your customers need confidence from you. Your friends may care deeply and still have no idea what it feels like to carry payroll, make a high-stakes hire, or wonder whether the business can keep supporting everyone who depends on it.</p>
-        <p>So you edit the story. You keep the full weight inside your own head. That is heroic isolation &mdash; it looks like strength from the outside and often feels like loneliness from the inside. Shoulder to Shoulder exists because the person responsible for everyone else should have somewhere to receive support too.</p>
+        <p>So you edit the story. You keep the full weight inside your own head. That is heroic isolation. It looks like strength from the outside and often feels like loneliness from the inside. Shoulder to Shoulder exists because the person responsible for everyone else should have somewhere to receive support too.</p>
       </div>
     </div>
   </section>
@@ -251,7 +270,7 @@
     <div class="shell">
       <p class="eyebrow accent">The contrast</p>
       <h2 class="sec-h2">This is not another <span class="dim">online business group.</span></h2>
-      <p class="prose">You do not need more notifications, more content you will never finish, or more people performing success while privately falling apart. Shoulder to Shoulder is designed to be a high-trust room &mdash; a place to bring:</p>
+      <p class="prose">You do not need more notifications, more content you will never finish, or more people performing success while privately falling apart. Shoulder to Shoulder is designed to be a high-trust room, a place to bring:</p>
       <ul class="bring">
         <li data-reveal><span class="g" aria-hidden="true">&#8594;</span>The decision before it becomes a crisis</li>
         <li data-reveal><span class="g" aria-hidden="true">&#8594;</span>The employee situation you cannot discuss publicly</li>
@@ -344,9 +363,9 @@
         <div class="col" data-reveal>
           <h3>What we can tell you now</h3>
           <ul>
-            <li><span class="g" aria-hidden="true">&#10003;</span>A high-trust owner community and advisory room &mdash; not a traditional short-term cohort</li>
+            <li><span class="g" aria-hidden="true">&#10003;</span>A high-trust owner community and advisory room, not a traditional short-term cohort</li>
             <li><span class="g" aria-hidden="true">&#10003;</span>Direct access to Nick inside the defined community format</li>
-            <li><span class="g" aria-hidden="true">&#10003;</span>Founding members hear final details first &mdash; with no obligation to join</li>
+            <li><span class="g" aria-hidden="true">&#10003;</span>Founding members hear final details first, with no obligation to join</li>
           </ul>
         </div>
         <div class="col col--tbd" data-reveal>
@@ -355,7 +374,7 @@
             <li><span class="g" aria-hidden="true">&#9679;</span>Format and call cadence</li>
             <li><span class="g" aria-hidden="true">&#9679;</span>Capacity and boundaries</li>
             <li><span class="g" aria-hidden="true">&#9679;</span>Launch timing</li>
-            <li><span class="g" aria-hidden="true">&#9679;</span>Founding pricing &mdash; pricing has not been finalized</li>
+            <li><span class="g" aria-hidden="true">&#9679;</span>Founding pricing: pricing has not been finalized</li>
           </ul>
         </div>
       </div>
@@ -366,9 +385,9 @@
         <div class="field"><label for="sts-name">Name <span class="opt">(required)</span></label><input id="sts-name" name="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="sts-email">Email address <span class="opt">(required)</span></label><input id="sts-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="sts-business">Business name <span class="opt">(optional)</span></label><input id="sts-business" name="business" type="text" autocomplete="organization"></div>
-        <div role="alert" data-error hidden tabindex="-1" class="s-err">Your request did not send. Your entries are still here &mdash; please try again.</div>
+        <div role="alert" data-error hidden tabindex="-1" class="s-err">Your request did not send. Your entries are still here. Please try again.</div>
         <button type="submit" data-submit class="button button--primary">Join the Founding Member List <span aria-hidden="true">&#8594;</span></button>
-        <p class="consent">You&rsquo;ll be among the first to hear final membership details, launch timing, and founding pricing. No obligation to join &mdash; we&rsquo;ll only email you about Shoulder to Shoulder, and you can unsubscribe anytime.</p>
+        <p class="consent">You&rsquo;ll be among the first to hear final membership details, launch timing, and founding pricing. No obligation to join. We&rsquo;ll only email you about Shoulder to Shoulder, and you can unsubscribe anytime.</p>
       </form>
     </div>
   </section>

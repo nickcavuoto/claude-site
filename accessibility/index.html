@@ -13,6 +13,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -121,18 +122,36 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <div class="shell">
+  <section class="cine-hero cine-hero--quiet" style="--mast-size: clamp(28px, 6.2vw, 92px);">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
+        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="shell">
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Accessibility</div>
+        <h1 class="cine-h1 in-2">This website should be usable <span class="lift">by as many people as possible.</span></h1>
+        <p class="cine-lede in-3">Nick Cavuoto and CavuotoX, Inc. are committed to making this website usable by as many people as possible, including people who rely on assistive technology.</p>
+        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="#doc" class="button button--primary">Read the statement <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="shell" id="doc">
     <div class="leg">
       <p class="eyebrow">Legal</p>
-      <h1>Accessibility Statement</h1>
       <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
-      <p class="lede">Nick Cavuoto and CavuotoX, Inc. are committed to making this website usable by as many people as possible, including people who rely on assistive technology.</p>
       <h2>Our standard</h2>
       <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA. This includes semantic heading structure, keyboard-navigable menus and forms, visible focus states, sufficient color contrast, descriptive link text, and labeled form fields.</p>
       <h2>Reduced motion</h2>
       <p>Scroll-triggered reveal animations and other motion on this site respect your operating system&rsquo;s &ldquo;reduce motion&rdquo; setting. When enabled, animations are minimized or removed.</p>
       <h2>Ongoing work</h2>
-      <p>Accessibility is an ongoing effort rather than a one-time fix. As pages are added &mdash; articles, podcast episodes, case studies &mdash; we review them against the same standard.</p>
+      <p>Accessibility is an ongoing effort rather than a one-time fix. As pages are added (articles, podcast episodes, case studies), we review them against the same standard.</p>
       <h2>Let us know</h2>
       <p>If you encounter a barrier using this site, please tell us through the <a href="/contact/">contact page</a>. Include the page and, if possible, the assistive technology you were using, so we can address it directly.</p>
     </div>

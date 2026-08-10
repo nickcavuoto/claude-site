@@ -25,6 +25,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Service","name":"Nick Cavuoto Speaking","url":"https://nickcavuoto.com/speaking/","provider":{"@id":"https://nickcavuoto.com/#person"},"description":"Keynotes and executive conversations on leadership, business, AI, and human performance."},
 {"@type":"Person","@id":"https://nickcavuoto.com/#person","name":"Nick Cavuoto","url":"https://nickcavuoto.com/","jobTitle":"Strategic Business Advisor & Fractional Executive"},
@@ -73,26 +74,11 @@
   .rv-wait { opacity: 0; transform: translateY(20px); }
   .rv-in { opacity: 1; transform: none; transition: opacity .7s var(--ease-enter), transform .7s var(--ease-enter); }
 
-  /* speaking hero */
-  .spk-hero { padding: calc(var(--header-h) + var(--space-32)) 0 0; overflow: hidden; }
-  .spk-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
-  .spk-h1 { margin: clamp(14px, 2vw, 22px) 0 0; font: 300 clamp(2rem, calc(1.4rem + 2.4vw), 3.625rem)/1.08 var(--font-sans); letter-spacing: -.02em; color: var(--text-muted); max-width: 18ch; text-wrap: balance; }
-  .spk-h1 .lift { color: var(--text-primary); }
-  .spk-creds { margin: clamp(16px, 2vw, 24px) 0 0; font: 500 .8125rem/1.6 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); max-width: 52ch; }
-  .spk-ctas { margin-top: clamp(22px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
-  .spk-portrait { border-radius: var(--radius-card); overflow: hidden; width: 100%; max-width: 430px; justify-self: end; }
-  .spk-portrait img { display: block; width: 100%; height: auto; }
-  .spk-mast { margin: clamp(24px, 4vw, 48px) 0 0 -0.02em; font-family: var(--font-display); font-weight: 400; font-size: clamp(56px, 14.5vw, 260px); line-height: .82; letter-spacing: .004em; text-transform: uppercase; color: var(--text-primary); user-select: none; }
+  /* hero comes from /assets/css/cine-hero.css */
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .in-1 { animation: rise var(--motion-slow) var(--ease-enter) backwards; }
   .in-2 { animation: rise var(--motion-hero) var(--ease-enter) .035s backwards; }
   .in-3 { animation: rise var(--motion-slow) var(--ease-enter) .105s backwards; }
-  @media (max-width: 767px) {
-    .spk-grid { grid-template-columns: 1fr; }
-    .spk-portrait { order: 1; justify-self: stretch; max-width: none; }
-    .spk-mast { display: none; }
-    .spk-hero { padding-bottom: var(--space-32); }
-  }
 
   /* evidence ledger rows (What Nick brings) */
   .brings { margin-top: clamp(24px, 3vw, 36px); }
@@ -106,7 +92,7 @@
     .brings .row p { grid-column: 2; }
   }
 
-  /* signature keynotes — native exclusive accordion */
+  /* signature keynotes: native exclusive accordion */
   .talks { margin-top: clamp(24px, 3.4vw, 40px); border-top: 1px solid var(--border-subtle); }
   .talk { border-bottom: 1px solid var(--border-subtle); }
   .talk summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(52px, 84px) 1fr 34px; gap: clamp(16px, 3vw, 44px); align-items: baseline; padding: clamp(20px, 2.8vw, 32px) 0; }
@@ -243,27 +229,32 @@
 <main id="main-content" tabindex="-1">
 
   <!-- Hero -->
-  <section class="spk-hero">
+  <section class="cine-hero">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/speaking-960.avif 960w, /assets/img/hero/speaking-1440.avif 1440w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/speaking-960.webp 960w, /assets/img/hero/speaking-1440.webp 1440w" sizes="100vw">
+        <img src="/assets/img/hero/speaking-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="shell">
-      <div class="spk-grid">
-        <div>
-          <p class="eyebrow in-1">Speaking</p>
-          <h1 class="spk-h1 in-2">Your audience does not need more information. <span class="lift">They need to see something differently.</span></h1>
-          <p class="spk-creds in-3">4x Founder &amp; CEO &middot; Strategic Advisor &middot; Fractional Executive &middot; TEDx Speaker &middot; Host of Second to None</p>
-          <div class="spk-ctas in-3">
-            <a href="/speaking-inquiry/" class="button button--primary">Bring Nick to Your Event <span aria-hidden="true">&#8594;</span></a>
-            <a href="#keynotes" class="tertiary">See the signature keynotes <span class="arrow" aria-hidden="true">&#8595;</span></a>
-          </div>
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">Speaking</div>
+        <h1 class="cine-h1 in-2">Your audience does not need more information. <span class="lift">They need to see something differently.</span></h1>
+        <p class="cine-lede in-3">4x Founder &amp; CEO &middot; Strategic Advisor &middot; Fractional Executive &middot; TEDx Speaker &middot; Host of Second to None</p>
+        <div class="motif motif--rings in-3" aria-hidden="true"><i></i><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="/speaking-inquiry/" class="button button--primary">Bring Nick to Your Event <span aria-hidden="true">&#8594;</span></a>
+          <a href="#keynotes" class="button button--secondary">See the signature keynotes</a>
         </div>
-        <div class="spk-portrait in-3">
+        <div class="cine-mobile-media in-3">
           <picture>
-            <source type="image/avif" srcset="/assets/img/speaking-hero-480.avif 480w, /assets/img/speaking-hero-768.avif 768w, /assets/img/speaking-hero-1080.avif 1080w" sizes="(max-width: 767px) 100vw, 34vw">
-            <source type="image/webp" srcset="/assets/img/speaking-hero-480.webp 480w, /assets/img/speaking-hero-768.webp 768w, /assets/img/speaking-hero-1080.webp 1080w" sizes="(max-width: 767px) 100vw, 34vw">
-            <img src="/assets/img/speaking-hero-768.jpg" width="1080" height="1350" alt="Nick Cavuoto on stage at a marketing conference." fetchpriority="high" decoding="async">
+            <source type="image/avif" srcset="/assets/img/hero/speaking-card-480.avif 480w, /assets/img/hero/speaking-card-768.avif 768w" sizes="100vw">
+            <source type="image/webp" srcset="/assets/img/hero/speaking-card-480.webp 480w, /assets/img/hero/speaking-card-768.webp 768w" sizes="100vw">
+            <img src="/assets/img/hero/speaking-card-768.jpg" width="768" height="432" alt="Nick Cavuoto speaking on stage with a microphone." loading="lazy" decoding="async">
           </picture>
         </div>
       </div>
-      <div class="spk-mast in-3" aria-hidden="true">Speaking</div>
     </div>
   </section>
 
@@ -308,7 +299,7 @@
               <dl><dt>The idea</dt><dd>A company eventually reflects the clarity of the people leading it. Nick shows how a leader&rsquo;s priorities, language, and decisions spread through the company, and how one clear move can release momentum across an entire system.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Leadership conferences, executive retreats, and management teams.</dd></dl>
-                <dl><dt>Format</dt><dd>Keynote &mdash; adaptable as a workshop or executive session.</dd></dl>
+                <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
             </div>
             <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
@@ -326,7 +317,7 @@
               <dl><dt>The idea</dt><dd>The strongest person in the business often becomes the most overloaded. This keynote explores the hidden cost of constant rescue and how leaders can transfer outcomes and capability without removing what makes them valuable.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Business-owner events, franchise organizations, and family businesses.</dd></dl>
-                <dl><dt>Format</dt><dd>Keynote &mdash; adaptable as a workshop or executive session.</dd></dl>
+                <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
             </div>
             <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
@@ -344,7 +335,7 @@
               <dl><dt>The idea</dt><dd>AI is making information cheaper and execution faster. Nick helps audiences understand where AI creates practical leverage and why human judgment, trust, and courage remain the executive advantage.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Corporate events, executive teams, and technology audiences.</dd></dl>
-                <dl><dt>Format</dt><dd>Keynote &mdash; adaptable as a workshop or executive session.</dd></dl>
+                <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
             </div>
             <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
@@ -362,7 +353,7 @@
               <dl><dt>The idea</dt><dd>A company can grow while the owner&rsquo;s life becomes smaller. Nick challenges the incomplete definition of business success and helps leaders connect profit, capacity, family, and long-term sustainability.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Entrepreneurial events, leadership retreats, and executive wellness events.</dd></dl>
-                <dl><dt>Format</dt><dd>Keynote &mdash; adaptable as a workshop or executive session.</dd></dl>
+                <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
             </div>
             <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>

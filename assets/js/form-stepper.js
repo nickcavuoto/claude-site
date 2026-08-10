@@ -61,8 +61,8 @@
       if (focusHeading) {
         var h = steps[current].querySelector('legend, h2, h3');
         if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+        window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 120, behavior: 'auto' });
       }
-      window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 120, behavior: 'auto' });
     }
 
     function stepValid(i) {

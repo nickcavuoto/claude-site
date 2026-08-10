@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Nick Cavuoto | Founder, Advisor, Speaker, and Father</title>
-<meta name="description" content="Nick Cavuoto's story: four-time founder and CEO, strategic business advisor, fractional executive, TEDx speaker, and host of Second to None — shaped by ministry, company-building, and real life.">
+<meta name="description" content="Nick Cavuoto's story: four-time founder and CEO, strategic business advisor, fractional executive, TEDx speaker, and host of Second to None, shaped by ministry, company-building, and real life.">
 <link rel="canonical" href="https://nickcavuoto.com/about/">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://nickcavuoto.com/about/">
@@ -25,6 +25,7 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"ProfilePage","@id":"https://nickcavuoto.com/about/#webpage","url":"https://nickcavuoto.com/about/","name":"About Nick Cavuoto","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"mainEntity":{"@id":"https://nickcavuoto.com/#person"}},
 {"@type":"Person","@id":"https://nickcavuoto.com/#person","name":"Nick Cavuoto","url":"https://nickcavuoto.com/","jobTitle":"Strategic Business Advisor & Fractional Executive","worksFor":{"@id":"https://nickcavuoto.com/#organization"},"sameAs":["https://www.linkedin.com/in/nickcavuoto","https://x.com/nickcavuoto","https://www.instagram.com/nickcavuoto","https://www.youtube.com/@nick.cavuoto","https://www.facebook.com/realnickcavuoto"]},
@@ -70,23 +71,7 @@
   .prose { margin: var(--space-16) 0 0; font: 400 1rem/1.65 var(--font-sans); color: var(--text-muted); max-width: 62ch; }
   .prose strong { color: var(--text-secondary); font-weight: 500; }
 
-  /* about hero */
-  .abt-hero { padding: calc(var(--header-h) + var(--space-32)) 0 clamp(36px, 5vw, 64px); }
-  .abt-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
-  .abt-h1 { margin: clamp(14px, 2vw, 22px) 0 0; font: 300 clamp(2.125rem, calc(1.5rem + 2.6vw), 4rem)/1.05 var(--font-sans); letter-spacing: -.025em; color: var(--text-primary); max-width: 15ch; text-wrap: balance; }
-  .abt-lede { margin: clamp(16px, 2vw, 24px) 0 0; font: 400 clamp(1.0125rem, calc(.95rem + .3vw), 1.125rem)/1.6 var(--font-sans); color: var(--text-secondary); max-width: 52ch; }
-  .abt-ctas { margin-top: clamp(22px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
-  .abt-portrait { border-radius: var(--radius-card); overflow: hidden; width: 100%; max-width: 440px; justify-self: end; }
-  .abt-portrait img { display: block; width: 100%; height: auto; }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .in-1 { animation: rise var(--motion-slow) var(--ease-enter) backwards; }
-  .in-2 { animation: rise var(--motion-hero) var(--ease-enter) .035s backwards; }
-  .in-3 { animation: rise var(--motion-slow) var(--ease-enter) .105s backwards; }
-  @media (max-width: 767px) {
-    .abt-grid { grid-template-columns: 1fr; }
-    .abt-portrait { order: 1; justify-self: stretch; max-width: none; }
-    .abt-lede { font-size: 1rem; }
-  }
+  /* hero comes from /assets/css/cine-hero.css */
 
   /* identity rail */
   .rail { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
@@ -103,7 +88,7 @@
   .path-ledger .t { font: 400 .9375rem/1.5 var(--font-sans); color: var(--text-secondary); }
   @media (max-width: 899px) { .open-grid { grid-template-columns: 1fr; } }
 
-  /* story — editorial chapter timeline */
+  /* story: editorial chapter timeline */
   .story-head { max-width: 60ch; }
   .chapters { margin-top: clamp(32px, 5vw, 64px); }
   .chapter { position: relative; display: grid; grid-template-columns: minmax(56px, 84px) minmax(0, 1fr) minmax(0, 42%); gap: clamp(20px, 3.4vw, 60px); padding: clamp(32px, 4.8vw, 68px) 0; border-top: 1px solid var(--border-subtle); }
@@ -119,7 +104,7 @@
   .ch-prose p { margin: 0 0 13px; } .ch-prose p:last-child { margin-bottom: 0; }
   .chapter .media { border-radius: var(--radius-card); overflow: hidden; align-self: center; max-width: 500px; justify-self: end; width: 100%; }
   .chapter .media img { display: block; width: 100%; height: auto; }
-  /* chapter reveal — JS adds .rv-wait before paint, IO swaps to .rv-in; no JS = fully visible */
+  /* chapter reveal: JS adds .rv-wait before paint, IO swaps to .rv-in; no JS = fully visible */
   .rv-wait { opacity: 0; transform: translateY(20px); }
   .rv-in { opacity: 1; transform: none; transition: opacity .7s var(--ease-enter), transform .7s var(--ease-enter); }
   .chapter .ch-line::after { transform-origin: top; }
@@ -149,7 +134,7 @@
   .split .media img { display: block; width: 100%; height: auto; }
   @media (max-width: 767px) { .split { grid-template-columns: 1fr; } .split .media { order: 1; } .split .copy { order: 0; } }
 
-  /* covenant — quiet by design */
+  /* covenant: quiet by design */
   .quiet { max-width: 66ch; margin-inline: auto; }
   .quiet h2 { margin: 0; font: 300 clamp(1.5rem, calc(1.15rem + 1.4vw), 2.375rem)/1.18 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); }
   .quiet .prose { max-width: none; }
@@ -166,14 +151,14 @@
   .genius .cell--goal .k { color: var(--signal-on-dark); }
   @media (max-width: 699px) { .genius { grid-template-columns: 1fr; } .genius .cell + .cell { border-left: none; border-top: 1px solid var(--border-subtle); } }
 
-  /* beliefs — numbered manifesto */
+  /* beliefs: numbered manifesto */
   .creed { list-style: none; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; }
   .creed li { display: grid; grid-template-columns: minmax(48px, 84px) 1fr; gap: clamp(16px, 2.6vw, 44px); align-items: baseline; padding: clamp(15px, 2.2vw, 24px) 0; border-top: 1px solid var(--border-subtle); }
   .creed li:last-child { border-bottom: 1px solid var(--border-subtle); }
   .creed .n { font-family: var(--font-display); font-size: clamp(15px, 1.5vw, 20px); letter-spacing: .04em; color: #7A8492; }
   .creed p { margin: 0; font: 300 clamp(1.1875rem, calc(.95rem + 1vw), 1.75rem)/1.32 var(--font-sans); letter-spacing: -.015em; color: var(--text-primary); max-width: 44ch; }
 
-  /* how i work — four-step rail */
+  /* how i work: four-step rail */
   .gift { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); }
   .gift .col { border-top: 1px solid var(--border-strong); padding-top: var(--space-20); }
   .gift .n { font-family: var(--font-display); font-size: 15px; color: #7A8492; letter-spacing: .04em; }
@@ -197,7 +182,7 @@
   .fit .col--no .g { color: #5A6472; }
   @media (max-width: 699px) { .fit { grid-template-columns: 1fr; } }
 
-  /* the work today — text index */
+  /* the work today: text index */
   .idx { margin-top: clamp(24px, 3.4vw, 40px); }
   .idx a { display: grid; grid-template-columns: minmax(200px, 300px) 1fr auto; gap: clamp(14px, 2.6vw, 40px); align-items: baseline; padding: clamp(16px, 2.4vw, 24px) 0; border-top: 1px solid var(--border-subtle); text-decoration: none; }
   .idx a:last-child { border-bottom: 1px solid var(--border-subtle); }
@@ -232,7 +217,7 @@
     .idx .d { grid-row: 2; }
   }
   @media (max-width: 479px) {
-    .abt-ctas .button, .final .acts .button { width: 100%; }
+    .final .acts .button { width: 100%; }
   }
 </style>
 </head>
@@ -287,23 +272,29 @@
 <main id="main-content" tabindex="-1">
 
   <!-- Hero -->
-  <section class="abt-hero">
+  <section class="cine-hero">
+    <div class="cine-bg" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero/about-960.avif 960w, /assets/img/hero/about-1440.avif 1023w" sizes="100vw">
+        <source type="image/webp" srcset="/assets/img/hero/about-960.webp 960w, /assets/img/hero/about-1440.webp 1023w" sizes="100vw">
+        <img src="/assets/img/hero/about-1440.jpg" alt="" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="shell">
-      <div class="abt-grid">
-        <div>
-          <p class="eyebrow in-1">About Nick</p>
-          <h1 class="abt-h1 in-2">I have never fit cleanly inside one title.</h1>
-          <p class="abt-lede in-3">I am an entrepreneur. An advisor. A fractional executive. A speaker. A host. A husband and father. A former pastor who still believes business is one of the most human things we will ever build. The titles explain the rooms I work in. They do not fully explain the work, which is seeing what other people miss, naming what other people avoid, and helping people move when the next step matters.</p>
-          <div class="abt-ctas in-3">
-            <a href="/work-with-nick/" class="button button--primary">Explore working with Nick <span aria-hidden="true">&#8594;</span></a>
-            <a href="/results/" class="tertiary">See the results <span class="arrow" aria-hidden="true">&#8594;</span></a>
-          </div>
+      <div class="cine-inner">
+        <div class="cine-mast in-1" aria-hidden="true">About</div>
+        <h1 class="cine-h1 in-2">I have never fit cleanly <span class="lift">inside one title.</span></h1>
+        <p class="cine-lede in-3">I am an entrepreneur. An advisor. A fractional executive. A speaker. A host. A husband and father. A former pastor who still believes business is one of the most human things we will ever build. The titles explain the rooms I work in. They do not fully explain the work, which is seeing what other people miss, naming what other people avoid, and helping people move when the next step matters.</p>
+        <div class="motif motif--ticks in-3" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="cine-ctas in-3">
+          <a href="/work-with-nick/" class="button button--primary">Explore working with Nick <span aria-hidden="true">&#8594;</span></a>
+          <a href="/results/" class="button button--secondary">See the results</a>
         </div>
-        <div class="abt-portrait in-3">
+        <div class="cine-mobile-media in-3">
           <picture>
-            <source type="image/avif" srcset="/assets/img/about-hero-480.avif 480w, /assets/img/about-hero-768.avif 768w, /assets/img/about-hero-1067.avif 1067w" sizes="(max-width: 767px) 100vw, 36vw">
-            <source type="image/webp" srcset="/assets/img/about-hero-480.webp 480w, /assets/img/about-hero-768.webp 768w, /assets/img/about-hero-1067.webp 1067w" sizes="(max-width: 767px) 100vw, 36vw">
-            <img src="/assets/img/about-hero-768.jpg" width="1067" height="1334" alt="Nick Cavuoto beside a whiteboard, working through a framework." fetchpriority="high" decoding="async">
+            <source type="image/avif" srcset="/assets/img/hero/about-card-480.avif 480w, /assets/img/hero/about-card-768.avif 768w" sizes="100vw">
+            <source type="image/webp" srcset="/assets/img/hero/about-card-480.webp 480w, /assets/img/hero/about-card-768.webp 768w" sizes="100vw">
+            <img src="/assets/img/hero/about-card-768.jpg" width="768" height="432" alt="Nick Cavuoto seated outdoors in a dark editorial portrait." loading="lazy" decoding="async">
           </picture>
         </div>
       </div>
@@ -336,7 +327,7 @@
             <p>My path has included companies built, companies changed, seasons of rapid growth, reinvention, financial risk, leadership, ministry, marketing, technology, public speaking, private loss, and moments that permanently changed how I define success.</p>
             <p>There are parts of my story I am proud of. There are parts I would handle differently today. There are seasons I would never choose to repeat, but would never erase because of what they taught me.</p>
             <p>Before I was an advisor, I was a builder. I have founded and led four companies. I know what it feels like to carry the vision before other people can see it. To sell before the system is ready. To make payroll. To wonder whether the opportunity is real or whether you are forcing it.</p>
-            <p>I have worked across brand, marketing, sales, revenue, media, technology, operations, leadership, and AI &mdash; advising small owner-led businesses and stepping into the complexity of larger companies with executive teams and high commercial stakes. The size of the company changes the scale of the variables. It does not change the central question: <strong>what is the thing affecting everything else?</strong></p>
+            <p>I have worked across brand, marketing, sales, revenue, media, technology, operations, leadership, and AI, advising small owner-led businesses and stepping into the complexity of larger companies with executive teams and high commercial stakes. The size of the company changes the scale of the variables. It does not change the central question: <strong>what is the thing affecting everything else?</strong></p>
             <p>That is the perspective I bring into a room. Not theory from a distance. Pattern recognition earned through proximity.</p>
           </div>
         </div>
@@ -356,7 +347,7 @@
     </div>
   </section>
 
-  <!-- Story — three chapters -->
+  <!-- Story: three chapters -->
   <section class="rule-top" style="background:var(--ink-900);">
     <div class="shell">
       <div class="story-head">
@@ -462,7 +453,7 @@
     </div>
   </section>
 
-  <!-- Covenant — quiet by design: no motion, no adjacent conversion -->
+  <!-- Covenant: quiet by design: no motion, no adjacent conversion -->
   <section class="rule-top">
     <div class="shell">
       <div class="quiet">
@@ -489,7 +480,7 @@
         <div class="cell">
           <p class="k"><span class="g" aria-hidden="true">&#10005;</span> The common advice</p>
           <h3>Remove the owner.</h3>
-          <p>Make yourself irrelevant &mdash; even when the company is exceptional because of your rare eye, instinct, voice, or relationships.</p>
+          <p>Make yourself irrelevant, even when the company is exceptional because of your rare eye, instinct, voice, or relationships.</p>
         </div>
         <div class="cell cell--goal">
           <p class="k"><span class="g" aria-hidden="true">&#10003;</span> The actual goal</p>
@@ -500,7 +491,7 @@
     </div>
   </section>
 
-  <!-- Beliefs — numbered manifesto -->
+  <!-- Beliefs: numbered manifesto -->
   <section class="rule-top">
     <div class="shell">
       <p class="eyebrow accent">What I believe</p>
@@ -558,7 +549,7 @@
           </ul>
         </div>
       </div>
-      <p class="prose" style="margin-top:clamp(28px,3.4vw,40px);">I am not the right advisor for everyone. That is intentional. The right work begins with recognition &mdash; you see something in the way I think, I see something in the situation you are carrying, and then we decide whether the work belongs to us.</p>
+      <p class="prose" style="margin-top:clamp(28px,3.4vw,40px);">I am not the right advisor for everyone. That is intentional. The right work begins with recognition: you see something in the way I think, I see something in the situation you are carrying, and then we decide whether the work belongs to us.</p>
     </div>
   </section>
 
