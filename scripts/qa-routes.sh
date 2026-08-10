@@ -64,6 +64,7 @@ done
 node scripts/qa-strategic-lens.mjs || fail=1
 
 note "== route-aware conversion dock =="
+node scripts/qa-global-shell.mjs || fail=1
 node scripts/qa-conversion-dock.mjs || fail=1
 
 note "== case-study contract + responsive images =="
