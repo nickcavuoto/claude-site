@@ -33,11 +33,9 @@
   .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: var(--layer-header); }
   .site-header .bar { max-width: var(--container-shell); margin: 0 auto; padding: clamp(16px, 2.2vw, 26px) var(--page-gutter); display: flex; align-items: center; justify-content: space-between; }
   .brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 19px); letter-spacing: .02em; }
-  .header-cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--text-primary); font: 500 11px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; padding: 15px 0; transition: color var(--motion-fast) var(--ease-standard); }
   .burger { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px; width: 44px; height: 44px; background: transparent; border: none; cursor: pointer; padding: 0; }
   .burger span { width: 26px; height: 1.5px; background: var(--text-primary); display: block; }
   .burger span:nth-child(2) { width: 19px; } .burger span:nth-child(3) { width: 12px; }
-  @media (hover:hover) and (pointer:fine) { .header-cta:hover { color: var(--text-muted); } }
 
   .menu-link { display: flex; align-items: baseline; gap: 18px; padding: clamp(12px, 1.6vw, 18px) 0; border-top: 1px solid var(--border-subtle); text-decoration: none; color: var(--text-primary); transition: color var(--motion-base) var(--ease-standard); }
   .menu-link .num { font-family: var(--font-display); font-size: clamp(12px, 1.15vw, 16px); letter-spacing: .04em; color: #7A8492; }
@@ -148,8 +146,7 @@
 <header class="site-header">
   <div class="bar">
     <a href="/" class="brand">NICK CAVUOTO</a>
-    <div style="display:flex; align-items:center; gap:clamp(14px,2vw,24px);">
-      <a href="https://calendly.com/nickcavuoto/15min" target="_blank" rel="noopener" class="header-cta">Book a call</a>
+    <div style="display:flex; align-items:center;">
       <button data-menu-toggle aria-expanded="false" aria-controls="nc-menu" aria-label="Menu" class="burger">
         <span></span><span></span><span></span>
       </button>
@@ -305,5 +302,6 @@
 <script type="application/json" id="cw-quotes">[{"q": "\u201cFour years of work in 49 minutes.\u201d", "c": "After the first working session"}, {"q": "\u201cThat post just made me $3,000. Two people just paid. 12.5x ROI and 10 leads in 24 hours.\u201d", "c": "Three weeks in, on a single marketing post"}, {"q": "\u201cI didn\u2019t have to do anything.\u201d", "c": "On the week his team ran a crisis without him"}, {"q": "\u201cMaking money is so easy. It\u2019s wild.\u201d", "c": "February 2026"}, {"q": "\u201cI told Trey all about you, Nick, and how much you have helped me with my businesses.\u201d", "c": "Referring Nick to his own network, unprompted"}, {"q": "\u201cIt\u2019s a yes for me. I already knew that before I even got on the call.\u201d", "c": "On the discovery call, day one"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
+<script src="/assets/js/conversion-dock.js" defer></script>
 </body>
 </html>

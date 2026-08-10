@@ -2,6 +2,32 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+const root = new URL('../', import.meta.url);
+
+function collectHtml(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === '.git' || entry.name === 'node_modules') return [];
+    const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, directory);
+    return entry.isDirectory() ? collectHtml(path) : entry.name.endsWith('.html') ? [path] : [];
+  });
+}
+
+const enhancedDocuments = collectHtml(root)
+  .filter((file) => fs.readFileSync(file, 'utf8').includes('/assets/js/enhance.js'));
+
+assert.equal(enhancedDocuments.length, 29, 'expected 29 enhanced production documents');
+for (const file of enhancedDocuments) {
+  const html = fs.readFileSync(file, 'utf8');
+  const relativeFile = file.pathname.replace(root.pathname, '');
+
+  assert.ok(html.includes('/assets/js/conversion-dock.js'), `${relativeFile} missing dock script`);
+  assert.ok(!html.includes('header-cta'), `${relativeFile} retains header CTA markup or orphaned CSS`);
+  assert.ok(!html.includes('data-sx-dock'), `${relativeFile} must not include static dock markup`);
+  if (!html.includes('class="mini-header"')) {
+    assert.equal((html.match(/<header class="site-header">/g) || []).length, 1, `${relativeFile} must contain exactly one site header`);
+  }
+}
+
 const source = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
 const engine = source.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1];
 

@@ -58,6 +58,9 @@ for f in accessibility/index.html privacy-policy/index.html terms/index.html dis
 done
 node scripts/qa-strategic-lens.mjs || fail=1
 
+note "== route-aware conversion dock =="
+node scripts/qa-conversion-dock.mjs || fail=1
+
 note "== visible form controls without name= =="
 python3 - <<'PY'
 import re, glob, sys
