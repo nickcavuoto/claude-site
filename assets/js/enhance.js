@@ -70,6 +70,9 @@
   function quickNavMenuMustRemainInert(menu) {
     return Boolean(menu && (menu.hidden || menu.getAttribute('aria-hidden') === 'true'));
   }
+  function quickNavPreserveMenuOwner(element, menu) {
+    return (element === menu && !quickNavMenuMustRemainInert(menu)) || Boolean(element.matches && element.matches('header, main, footer, .skip-link'));
+  }
   function quickNavRestoreWithClosedMenuBaseline(snapshot, menu, preserve) {
     quickNavRestoreIsolation(snapshot, preserve);
     if (quickNavMenuMustRemainInert(menu)) quickNavSetInert(menu, true);
@@ -118,7 +121,7 @@
     if (quickNavIsolationObserver) { quickNavIsolationObserver.disconnect(); quickNavIsolationObserver = null; }
     var closingMenu = document.getElementById('nc-menu');
     quickNavRestoreWithClosedMenuBaseline(quickNavIsolated, closingMenu, preserveMenuIsolation ? function (element) {
-      return element.matches && element.matches('header, main, footer, .skip-link');
+      return quickNavPreserveMenuOwner(element, closingMenu);
     } : null);
     quickNavIsolated = [];
   }

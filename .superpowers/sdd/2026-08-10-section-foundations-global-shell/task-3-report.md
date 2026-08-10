@@ -21,6 +21,33 @@
 - `scripts/qa-routes.sh 8263` - pass
 - `git diff --check` - pass
 
+## Fix Round 3: Menu Owner Handoff
+
+### Outcome
+
+- Added `quickNavPreserveMenuOwner`, used by the production release path. On `nc:menu-open`, it preserves the newly opened `#nc-menu` together with Menu-owned background isolation. When the Menu is closed, the existing hidden or aria-hidden baseline continues to reassert `inert=true`.
+
+### TDD and Integrated Coordination
+
+- RED: added an executable open-Menu-owner assertion. It failed until the production preservation predicate was introduced.
+- GREEN: replaced the earlier release stub with a stateful integration harness that evaluates the production Quick Navigation engine helpers, `quickNavReleaseBackground`, `closeK`, and the exact Menu/Lens listener registrations together.
+- Menu handoff assertion: a normally closed-menu snapshot is followed by the actual Menu-open state (`hidden=false`, `inert=false`, no `aria-hidden`; background inert). Dispatching the real `nc:menu-open` listener closes Quick Navigation while retaining the interactive Menu, all Menu-owned background inert states, a previously inert unrelated sibling, and restoration of a previously active unrelated sibling.
+- Lens handoff assertion: the real `nc:lens-open` listener closes Quick Navigation and releases its isolation before the actual `isolateLensBackground` function makes Lens the sole interactive overlay.
+
+### Browser Evidence and Limitation
+
+- Chrome Browser direct production flow at `1440x1000`: Home -> Menu -> Jump to a page -> wait 220 ms -> Escape leaves `#nc-menu` `hidden=true`, `inert=true`, and `aria-hidden=true`; focus is the visible header Menu; Quick Navigation is closed; there is no horizontal overflow and no site console warning or error.
+- The Browser evaluation sandbox exposes read-only DOM projections: `MouseEvent`, `Event`, and element `.click()` are unavailable. With Quick Navigation correctly modal, background Menu and Lens controls also cannot receive a user gesture. Therefore this Browser surface could not invoke the requested registered Menu/Lens owner paths or capture their owner-state screenshots.
+- The stateful integration contract above is the exact fallback required for that limitation. It executes the real production release function, `closeK`, Menu/Lens listener registrations, and Lens isolation function without a duplicated release-state model.
+
+### Fix Round 3 Verification
+
+- `node scripts/qa-global-shell.mjs` - pass
+- `node scripts/qa-strategic-lens.mjs` - pass
+- `node --check assets/js/enhance.js` - pass
+- `scripts/qa-routes.sh 8266` - pass
+- `git diff --check` - pass
+
 ## Browser Evidence
 
 - Browser path: connected in-app Browser, no fallback needed.

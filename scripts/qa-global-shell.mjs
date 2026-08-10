@@ -176,6 +176,7 @@ function quickNavNode(options = {}) {
   return {
     hidden: Boolean(options.hidden),
     inert: Boolean(options.inert),
+    nodeType: 1,
     isConnected: options.isConnected !== false,
     parentElement: options.parentElement || null,
     focused: false,
@@ -183,6 +184,7 @@ function quickNavNode(options = {}) {
     hasAttribute(name) { return attributes.has(name); },
     setAttribute(name, value) { attributes.set(name, String(value)); },
     removeAttribute(name) { attributes.delete(name); },
+    matches(selector) { return options.matches ? options.matches(selector) : false; },
     getClientRects() { return options.rendered === false ? [] : [{}]; },
     focus() { this.focused = true; }
   };
@@ -236,45 +238,89 @@ assert.equal(transitionMenu.inert, true, 'quick-navigation release must not rest
 assert.equal(transitionMenu.hasAttribute('inert'), true, 'quick-navigation release must preserve the closed menu inert attribute');
 assert.equal(transitionMenu.getAttribute('aria-hidden'), 'true', 'quick-navigation release preserves the closed menu aria-hidden state');
 
+const openMenuOwner = quickNavNode();
+assert.equal(quickNavContext.quickNavPreserveMenuOwner(openMenuOwner, openMenuOwner), true, 'an open Menu remains interactive during the Quick Navigation handoff');
+
 const closeKDefinition = enhance.match(/function closeK\(options\) \{[\s\S]*?\n  \}\n  function requestQuickNav/)?.[0].replace(/\n  function requestQuickNav$/, '');
+const releaseDefinition = enhance.match(/function quickNavReleaseBackground\(preserveMenuIsolation\) \{[\s\S]*?\n  \}\n  function buildKbar/)?.[0].replace(/\n  function buildKbar$/, '');
 const overlayBindings = enhance.match(/window\.addEventListener\('nc:menu-open', closeK\);\n  window\.addEventListener\('nc:lens-open', closeK\);/)?.[0];
-assert.ok(closeKDefinition && overlayBindings, 'quick-navigation external-overlay lifecycle is missing');
-const integrationKbar = {
-  attrs: new Map(),
-  classList: {
-    open: true,
-    contains(name) { return name === 'open' && this.open; },
-    remove(name) { if (name === 'open') this.open = false; }
-  },
-  setAttribute(name, value) { this.attrs.set(name, value); }
-};
-const integrationWindow = {
-  listeners: new Map(),
-  events: [],
-  addEventListener(type, listener) { this.listeners.set(type, listener); },
-  dispatchEvent(event) { this.events.push(event.type); const listener = this.listeners.get(event.type); if (listener) listener(event); }
-};
-const integrationReleases = [];
-const integrationContext = vm.createContext({
-  kbar: integrationKbar,
-  quickNavReleaseBackground: (preserveMenuIsolation) => integrationReleases.push(preserveMenuIsolation),
-  quickNavReturnFocus: null,
-  quickNavChooseReturnTarget: () => null,
-  document: { querySelector: () => null },
-  window: integrationWindow,
-  CustomEvent: function CustomEvent(type) { this.type = type; }
-});
-vm.runInContext(`${closeKDefinition}\n${overlayBindings}`, integrationContext);
-integrationWindow.dispatchEvent({ type: 'nc:menu-open' });
-assert.equal(integrationKbar.classList.open, false, 'the real menu-open listener closes Quick Navigation');
-assert.deepEqual(integrationReleases, [true], 'menu-open preserves the Menu owner while releasing Quick Navigation');
-assert.equal(integrationKbar.attrs.get('aria-hidden'), 'true', 'menu-open hides the Quick Navigation dialog');
-integrationKbar.classList.open = true;
-integrationKbar.attrs.delete('aria-hidden');
-integrationReleases.length = 0;
-integrationWindow.dispatchEvent({ type: 'nc:lens-open' });
-assert.equal(integrationKbar.classList.open, false, 'the real lens-open listener closes Quick Navigation');
-assert.deepEqual(integrationReleases, [false], 'lens-open releases Quick Navigation before Lens takes ownership');
+const lensIsolationDefinition = enhance.match(/function isolateLensBackground\(\) \{[\s\S]*?\n  \}\n\n  function restoreLensBackground/)?.[0].replace(/\n\n  function restoreLensBackground$/, '');
+assert.ok(closeKDefinition && releaseDefinition && overlayBindings && lensIsolationDefinition, 'quick-navigation external-overlay lifecycle is missing');
+
+function integratedQuickNavRuntime() {
+  const header = quickNavNode({ matches: (selector) => selector.includes('header') });
+  const main = quickNavNode({ matches: (selector) => selector.includes('main') });
+  const footer = quickNavNode({ matches: (selector) => selector.includes('footer') });
+  const skip = quickNavNode({ matches: (selector) => selector.includes('.skip-link') });
+  const menu = quickNavNode({ hidden: true, inert: true, attributes: { inert: '', 'aria-hidden': 'true' } });
+  const unrelatedInert = quickNavNode({ inert: true, attributes: { inert: '' } });
+  const unrelatedPlain = quickNavNode();
+  const kbar = quickNavNode();
+  kbar.classList = { open: true, contains(name) { return name === 'open' && this.open; }, remove(name) { if (name === 'open') this.open = false; } };
+  const lensDialog = quickNavNode();
+  const listeners = new Map();
+  const window = {
+    addEventListener(type, listener) { listeners.set(type, listener); },
+    dispatchEvent(event) { const listener = listeners.get(event.type); if (listener) listener(event); }
+  };
+  const document = {
+    body: { children: [header, main, footer, skip, menu, unrelatedInert, unrelatedPlain, kbar, lensDialog] },
+    contains: (node) => Boolean(node && node.isConnected !== false),
+    getElementById: (id) => id === 'nc-menu' ? menu : null,
+    querySelector: () => null
+  };
+  const context = vm.createContext({
+    document,
+    window,
+    kbar,
+    lensDialog,
+    lensState: { isolated: [] },
+    quickNavReturnFocus: null,
+    quickNavIsolated: [],
+    quickNavIsolationObserver: null,
+    CustomEvent: function CustomEvent(type) { this.type = type; }
+  });
+  vm.runInContext(`${quickNavEngine}\n${releaseDefinition}\n${closeKDefinition}\n${overlayBindings}\n${lensIsolationDefinition}`, context);
+  return { context, window, header, main, footer, skip, menu, unrelatedInert, unrelatedPlain, kbar, lensDialog };
+}
+
+const menuRuntime = integratedQuickNavRuntime();
+menuRuntime.context.quickNavIsolated = menuRuntime.context.quickNavSnapshotIsolation([
+  menuRuntime.header, menuRuntime.main, menuRuntime.footer, menuRuntime.skip,
+  menuRuntime.menu, menuRuntime.unrelatedInert, menuRuntime.unrelatedPlain
+]);
+[
+  menuRuntime.header, menuRuntime.main, menuRuntime.footer, menuRuntime.skip,
+  menuRuntime.menu, menuRuntime.unrelatedInert, menuRuntime.unrelatedPlain
+].forEach((node) => menuRuntime.context.quickNavSetInert(node, true));
+menuRuntime.menu.hidden = false;
+menuRuntime.context.quickNavSetInert(menuRuntime.menu, false);
+menuRuntime.menu.removeAttribute('aria-hidden');
+menuRuntime.window.dispatchEvent({ type: 'nc:menu-open' });
+assert.equal(menuRuntime.kbar.classList.open, false, 'the real menu-open listener closes Quick Navigation');
+assert.equal(menuRuntime.menu.hidden, false, 'the real release path keeps the opened Menu visible');
+assert.equal(menuRuntime.menu.inert, false, 'the real release path keeps the opened Menu interactive');
+assert.equal(menuRuntime.menu.hasAttribute('aria-hidden'), false, 'the real release path does not restore aria-hidden on an opened Menu');
+for (const node of [menuRuntime.header, menuRuntime.main, menuRuntime.footer, menuRuntime.skip]) assert.equal(node.inert, true, 'Menu-owned background isolation remains active');
+assert.equal(menuRuntime.unrelatedInert.inert, true, 'an unrelated previously inert sibling is not weakened');
+assert.equal(menuRuntime.unrelatedPlain.inert, false, 'an unrelated previously active sibling is restored after Quick Navigation releases');
+
+const lensRuntime = integratedQuickNavRuntime();
+lensRuntime.context.quickNavIsolated = lensRuntime.context.quickNavSnapshotIsolation([
+  lensRuntime.header, lensRuntime.main, lensRuntime.footer, lensRuntime.skip,
+  lensRuntime.menu, lensRuntime.unrelatedInert, lensRuntime.unrelatedPlain
+]);
+[
+  lensRuntime.header, lensRuntime.main, lensRuntime.footer, lensRuntime.skip,
+  lensRuntime.menu, lensRuntime.unrelatedInert, lensRuntime.unrelatedPlain
+].forEach((node) => lensRuntime.context.quickNavSetInert(node, true));
+lensRuntime.window.dispatchEvent({ type: 'nc:lens-open' });
+assert.equal(lensRuntime.kbar.classList.open, false, 'the real lens-open listener closes Quick Navigation');
+assert.equal(lensRuntime.header.inert, false, 'Quick Navigation releases background isolation before Lens takes ownership');
+assert.equal(lensRuntime.menu.inert, true, 'the closed menu baseline remains inert before Lens isolation');
+lensRuntime.context.isolateLensBackground();
+assert.equal(lensRuntime.header.inert, true, 'the actual Lens isolation function takes ownership after Quick Navigation releases');
+assert.equal(lensRuntime.lensDialog.inert, false, 'Lens remains the only interactive overlay after handoff');
 
 const minimalHeaderTaskRoutes = new Set([
   'private-advisory-application/index.html',
