@@ -38,6 +38,12 @@ for s in '\[Placeholder\]' 'Client Name' 'Episode details coming soon' 'Full cli
   [ -z "$hits" ] || bad "forbidden string '$s' in: $(echo $hits | tr '\n' ' ')"
 done
 
+note "== no em-dashes anywhere on site (owner rule, 2026-08-09) =="
+for s in '—' '&mdash;' '&#8212;'; do
+  hits=$(grep -rl "$s" --include='*.html' . 2>/dev/null | grep -v node_modules | grep -v '^\./design-system/elevated' | grep -v '^\./design-system/router' | grep -v '^\./design-system/elevation' || true)
+  [ -z "$hits" ] || bad "em-dash '$s' in: $(echo $hits | tr '\n' ' ')"
+done
+
 note "== generic social/platform roots =="
 for u in 'href="https://www.linkedin.com/"' 'href="https://linkedin.com/"' 'href="https://www.youtube.com/"' 'href="https://www.instagram.com/"' 'href="https://x.com/"' 'href="https://twitter.com/"' 'href="https://podcasts.apple.com/"' 'href="https://open.spotify.com/"' 'href="https://www.facebook.com/"'; do
   hits=$(grep -rl "$u" --include='*.html' . 2>/dev/null || true)
