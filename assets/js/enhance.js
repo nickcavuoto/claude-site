@@ -344,6 +344,7 @@
   }
 
   function lensFocusHeading() {
+    lensDialog.scrollTop = 0;
     window.requestAnimationFrame(function () {
       var heading = lensView && lensView.querySelector('#sx-lens-title');
       if (heading) heading.focus({ preventScroll: true });
