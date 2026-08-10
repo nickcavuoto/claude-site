@@ -138,3 +138,13 @@ Owner directives after the S2N review:
 3. NO em-dashes anywhere on the site. All 150+ instances rewritten; qa-routes.sh now fails on any literal or entity em-dash.
 4. Image sourcing widened: the Photos App folder "personal branding images" is the starting point, but ANY image in the entire Photos library may be used.
 Implementation: assets/css/cine-hero.css + assets/img/hero/ (16 image sets from owner's confirmed-Nick pools), rolled out to 22 routes (commits 471e554, 7cdd328, f384043). The 7 /results/* case pages were left with their protected client-led compositions (decision #20) pending owner's call on whether the template should override them.
+
+## Decision #26 (2026-08-09) — Case pages restored to original compositions; no cine-hero on case pages
+Owner: "all those awesome charts and graphs and interactive elements ... I like how they were before" and "the client case study pages dont need the new hero style". All 7 /results/* pages re-ported from the baseline (SHA 1713678) sections: stat bands, bar/line charts, funnel panels, portrait ledgers, plus vanilla-JS quote carousels, inventory accordions, and the West Bay AI-agent day selector (assets/js/case-widgets.js). Case pages keep the slim breadcrumb hero.
+
+## Decision #27 (2026-08-09) — Owner punch list rulings
+1. Covenant section on /about/ links the WSMV News 4 interview via a quiet grayscale image (owner-supplied URL).
+2. Every photo is used at most once across the site; imagery may come from the ENTIRE Photos library, not just the branding folder.
+3. Leadership chapter header changed ("I see businesses as living systems" did not fit leadership).
+4. Work With Nick orientation map rebuilt as linked quadrant cards (concept approved, first implementation rejected).
+5. Speaking keynotes get photo columns; root cause of the "aligned left" bug was the page .t-body class colliding with the foundations.css typography utility (max-width 68ch) — renamed .tk-body. Watch for utility-name collisions.
