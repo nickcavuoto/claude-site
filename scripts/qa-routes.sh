@@ -19,6 +19,11 @@ ROUTES=(/ /404.html /about/ /accessibility/ /contact/ /disclaimer/ /emergency-ro
 # assessment-results is intentionally absent post-retirement; baseline run adds it via ASSESSMENT=1
 [ "${ASSESSMENT:-0}" = "1" ] && ROUTES+=(/assessment-results/)
 
+# Scan tracked and non-ignored candidate pages only. This keeps local worktrees,
+# caches, and other ignored tooling from being mistaken for production routes.
+HTML_FILES=()
+while IFS= read -r f; do HTML_FILES+=("$f"); done < <(git ls-files -co --exclude-standard -- '*.html')
+
 fail=0
 note() { printf '%s\n' "$*"; }
 bad()  { printf 'FAIL %s\n' "$*"; fail=1; }
@@ -34,19 +39,19 @@ done
 
 note "== forbidden production strings =="
 for s in '\[Placeholder\]' 'Client Name' 'Episode details coming soon' 'Full clip coming soon' 'being finalized' 'Take the Assessment' 'Immediate results' 'Profitable Partnership' 'profitable-partnership'; do
-  hits=$(grep -rl "$s" --include='*.html' . 2>/dev/null | grep -v node_modules || true)
+  hits=$(grep -l "$s" "${HTML_FILES[@]}" 2>/dev/null || true)
   [ -z "$hits" ] || bad "forbidden string '$s' in: $(echo $hits | tr '\n' ' ')"
 done
 
 note "== no em-dashes anywhere on site (owner rule, 2026-08-09) =="
 for s in '—' '&mdash;' '&#8212;'; do
-  hits=$(grep -rl "$s" --include='*.html' . 2>/dev/null | grep -v node_modules | grep -v '^\./design-system/elevated' | grep -v '^\./design-system/router' | grep -v '^\./design-system/elevation' || true)
+  hits=$(grep -l "$s" "${HTML_FILES[@]}" 2>/dev/null | grep -v '^design-system/elevated' | grep -v '^design-system/router' | grep -v '^design-system/elevation' || true)
   [ -z "$hits" ] || bad "em-dash '$s' in: $(echo $hits | tr '\n' ' ')"
 done
 
 note "== generic social/platform roots =="
 for u in 'href="https://www.linkedin.com/"' 'href="https://linkedin.com/"' 'href="https://www.youtube.com/"' 'href="https://www.instagram.com/"' 'href="https://x.com/"' 'href="https://twitter.com/"' 'href="https://podcasts.apple.com/"' 'href="https://open.spotify.com/"' 'href="https://www.facebook.com/"'; do
-  hits=$(grep -rl "$u" --include='*.html' . 2>/dev/null || true)
+  hits=$(grep -l "$u" "${HTML_FILES[@]}" 2>/dev/null || true)
   [ -z "$hits" ] || bad "generic root $u in: $(echo $hits | tr '\n' ' ')"
 done
 
@@ -66,10 +71,10 @@ node scripts/qa-case-studies.mjs || fail=1
 node scripts/qa-case-images.mjs || fail=1
 
 note "== visible form controls without name= =="
-python3 - <<'PY'
-import re, glob, sys
+python3 - "${HTML_FILES[@]}" <<'PY'
+import re, sys
 bad = 0
-for f in glob.glob('**/*.html', recursive=True):
+for f in sys.argv[1:]:
     html = open(f, encoding='utf-8', errors='ignore').read()
     for m in re.finditer(r'<(input|textarea|select)\b[^>]*>', html):
         tag = m.group(0)
@@ -136,13 +141,13 @@ grep -q 'noindex' /tmp/qa-ds.html || bad "/design-system/ missing noindex"
 grep -q 'design-system' sitemap.xml && bad "design-system leaked into sitemap"
 
 note "== noindex pages present in sitemap =="
-for p in $(grep -rl 'noindex' --include='index.html' . | sed 's|^\./||;s|/index.html||'); do
+for p in $(grep -l 'noindex' "${HTML_FILES[@]}" | sed 's|/index.html||'); do
   grep -q "nickcavuoto.com/$p/" sitemap.xml && bad "noindex /$p/ is in sitemap.xml"
 done
 
 note "== unresolved-looking tokens outside x-dc templates: informational =="
 note "(x-dc runtime resolves {{ }} client-side; count tracked, not gated, until static rebuild)"
-note "pages with {{ }}: $(grep -rl '{{' --include='*.html' . | wc -l | tr -d ' ')"
+note "pages with {{ }}: $(grep -l '{{' "${HTML_FILES[@]}" | wc -l | tr -d ' ')"
 
 if [ $fail -eq 0 ]; then note "RESULT: PASS"; else note "RESULT: FAIL"; fi
 exit $fail
