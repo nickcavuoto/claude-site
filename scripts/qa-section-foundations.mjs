@@ -23,5 +23,11 @@ for (const token of [
   'var(--font-sans)', 'var(--border-subtle)', 'var(--signal-on-dark)'
 ]) assert.ok(`${sectionCss}\n${instrumentCss}`.includes(token), `missing ${token}`);
 
+assert.match(
+  sectionCss,
+  /\.nc-route-map\s*>\s*a\s*\{[^}]*min-height:\s*44px;/s,
+  'route-map links must provide a 44px minimum touch target'
+);
+
 assert.doesNotMatch(`${sectionCss}\n${instrumentCss}`, /font-family:\s*(?!var\(--font)/);
 console.log('Shared section foundation QA passed.');
