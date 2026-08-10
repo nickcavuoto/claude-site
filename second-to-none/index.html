@@ -80,14 +80,27 @@
   .stn-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
   .stn-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,18,28,.74) 0%, rgba(10,18,28,.68) 45%, rgba(10,18,28,.97) 96%); }
   .stn-inner { position: relative; z-index: var(--layer-content); max-width: 840px; margin: 0 auto; text-align: center; }
-  .stn-mast { font-family: var(--font-display); font-size: clamp(46px, 11vw, 150px); line-height: .84; letter-spacing: .004em; text-transform: uppercase; color: var(--text-primary); margin: 0 0 clamp(20px, 3vw, 36px); user-select: none; }
+  .stn-mast { font-family: var(--font-display); font-size: clamp(34px, 7.5vw, 112px); line-height: .92; letter-spacing: .004em; text-transform: uppercase; white-space: nowrap; color: var(--text-primary); margin: 0 0 clamp(20px, 3vw, 36px); user-select: none; }
   .stn-h1 { margin: 0; font: 300 clamp(1.625rem, calc(1.2rem + 2vw), 3.125rem)/1.16 var(--font-sans); letter-spacing: -.02em; color: var(--text-muted); }
   .stn-h1 .lift { color: var(--text-primary); }
   .stn-lede { margin: clamp(18px, 2.2vw, 26px) auto 0; font: 400 clamp(.9375rem, calc(.9rem + .25vw), 1.125rem)/1.65 var(--font-sans); color: var(--text-secondary); max-width: 58ch; }
-  /* static waveform motif — moves only during real playback (§8.15) */
+  /* soundwave motif with idle motion (owner decision #25; static under OS Reduce Motion) */
   .wave { margin: clamp(22px, 3vw, 34px) auto 0; display: flex; align-items: center; justify-content: center; gap: 3px; height: 34px; }
-  .wave span { width: 2px; background: rgba(234,238,245,.38); }
+  .wave span { width: 2px; background: rgba(234,238,245,.38); transform-origin: center; }
   .wave span.a { background: var(--signal-on-dark); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wave span { animation: wavepulse 1.5s ease-in-out infinite; }
+    .wave span:nth-child(1) { animation-delay: -.10s; animation-duration: 1.35s; }
+    .wave span:nth-child(2) { animation-delay: -.55s; animation-duration: 1.65s; }
+    .wave span:nth-child(3) { animation-delay: -.90s; animation-duration: 1.45s; }
+    .wave span:nth-child(4) { animation-delay: -.25s; animation-duration: 1.75s; }
+    .wave span:nth-child(5) { animation-delay: -.70s; animation-duration: 1.30s; }
+    .wave span:nth-child(6) { animation-delay: -1.15s; animation-duration: 1.60s; }
+    .wave span:nth-child(7) { animation-delay: -.40s; animation-duration: 1.40s; }
+    .wave span:nth-child(8) { animation-delay: -.85s; animation-duration: 1.70s; }
+    .wave span:nth-child(9) { animation-delay: -1.30s; animation-duration: 1.50s; }
+  }
+  @keyframes wavepulse { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
   .stn-ctas { margin-top: clamp(24px, 3vw, 34px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .in-1 { animation: rise var(--motion-slow) var(--ease-enter) backwards; }
@@ -222,7 +235,7 @@
     </div>
     <div class="shell">
       <div class="stn-inner">
-        <div class="stn-mast in-1" aria-hidden="true">Second<br>to None</div>
+        <div class="stn-mast in-1" aria-hidden="true">Second to None</div>
         <h1 class="stn-h1 in-2">What makes someone <span class="lift">second to none?</span></h1>
         <p class="stn-lede in-3">Talent is rarely the whole answer. Neither is luck. A long-form conversation show hosted by Nick Cavuoto about the decisions, disciplines, failures, and beliefs behind uncommon lives and exceptional work.</p>
         <div class="wave in-3" aria-hidden="true">
