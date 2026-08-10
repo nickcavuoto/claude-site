@@ -56,8 +56,14 @@ const routeCases = [
   ['/fractional-executive/', 'offer'],
   ['/owners-bottleneck-score/', 'offer'],
   ['/contact/', null],
+  ['/accessibility/', null],
   ['/privacy-policy/', null],
+  ['/terms/', null],
+  ['/disclaimer/', null],
+  ['/media-inquiries/', null],
+  ['/speaking-inquiry/', null],
   ['/fractional-executive-inquiry/', null],
+  ['/private-advisory-application/', null],
   ['/unknown-route/', null]
 ];
 

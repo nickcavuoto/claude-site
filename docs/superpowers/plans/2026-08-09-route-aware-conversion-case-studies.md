@@ -74,8 +74,14 @@ const routeCases = [
   ['/fractional-executive/', 'offer'],
   ['/owners-bottleneck-score/', 'offer'],
   ['/contact/', null],
+  ['/accessibility/', null],
   ['/privacy-policy/', null],
+  ['/terms/', null],
+  ['/disclaimer/', null],
+  ['/media-inquiries/', null],
+  ['/speaking-inquiry/', null],
   ['/fractional-executive-inquiry/', null],
+  ['/private-advisory-application/', null],
   ['/unknown-route/', null]
 ];
 
@@ -131,7 +137,7 @@ Create `assets/js/conversion-dock.js` with a guarded IIFE and this engine shape:
     }
   };
 
-  var DISCOVERY_ROUTES = ['/', '/about/', '/results/', '/insights/', '/speaking/', '/second-to-none/', '/media-inquiries/'];
+  var DISCOVERY_ROUTES = ['/', '/about/', '/results/', '/insights/', '/speaking/', '/second-to-none/'];
   var OFFER_ROUTES = ['/work-with-nick/', '/owners-bottleneck-score/', '/emergency-room/', '/private-advisory/', '/fractional-executive/', '/shoulder-to-shoulder/'];
   var CASE_ROUTES = ['/results/west-bay-pools/', '/results/bmi-imaging/', '/results/abundant-mines/', '/results/glass-therapy/', '/results/honey-rock/', '/results/lord-studio/', '/results/paychex/'];
 

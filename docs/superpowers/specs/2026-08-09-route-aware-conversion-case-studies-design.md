@@ -89,10 +89,10 @@ The dock uses an explicit path configuration. Unknown routes fail closed and do 
 
 | Mode | Routes | Expanded message | Primary action |
 | --- | --- | --- | --- |
-| Discovery | `/`, `/about/`, `/results/`, `/insights/`, `/speaking/`, `/second-to-none/`, `/media-inquiries/` | `Not sure where to start?` | `Find your next move`, opens Strategic Lens |
+| Discovery | `/`, `/about/`, `/results/`, `/insights/`, `/speaking/`, `/second-to-none/` | `Not sure where to start?` | `Find your next move`, opens Strategic Lens |
 | Case study | All seven `/results/*/` routes | `See what this could unlock for you` | `Talk with Nick`, opens the 15-minute Calendly destination |
 | Offer | `/work-with-nick/`, `/owners-bottleneck-score/`, `/emergency-room/`, `/private-advisory/`, `/fractional-executive/`, `/shoulder-to-shoulder/` | `Talk through whether this fits` | `Book 15 minutes`, opens the 15-minute Calendly destination |
-| Suppressed | `/contact/`, `/privacy-policy/`, `/terms/`, `/disclaimer/`, `/accessibility/` | None | No dock |
+| Suppressed | `/contact/`, `/privacy-policy/`, `/terms/`, `/disclaimer/`, `/accessibility/`, `/media-inquiries/` | None | No dock |
 
 The route configuration will be a small, isolated JavaScript unit so copy, destination, and thresholds can be changed without editing component behavior.
 
