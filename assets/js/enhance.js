@@ -67,6 +67,13 @@
       if (record.inertAttribute) record.element.setAttribute('inert', '');
     });
   }
+  function quickNavMenuMustRemainInert(menu) {
+    return Boolean(menu && (menu.hidden || menu.getAttribute('aria-hidden') === 'true'));
+  }
+  function quickNavRestoreWithClosedMenuBaseline(snapshot, menu, preserve) {
+    quickNavRestoreIsolation(snapshot, preserve);
+    if (quickNavMenuMustRemainInert(menu)) quickNavSetInert(menu, true);
+  }
   function quickNavWrapFocus(event, focusable, activeElement) {
     if (event.key !== 'Tab' || !focusable.length) return false;
     var first = focusable[0], last = focusable[focusable.length - 1];
@@ -109,11 +116,10 @@
   }
   function quickNavReleaseBackground(preserveMenuIsolation) {
     if (quickNavIsolationObserver) { quickNavIsolationObserver.disconnect(); quickNavIsolationObserver = null; }
-    quickNavRestoreIsolation(quickNavIsolated, preserveMenuIsolation ? function (element) {
+    var closingMenu = document.getElementById('nc-menu');
+    quickNavRestoreWithClosedMenuBaseline(quickNavIsolated, closingMenu, preserveMenuIsolation ? function (element) {
       return element.matches && element.matches('header, main, footer, .skip-link');
     } : null);
-    var closingMenu = document.getElementById('nc-menu');
-    if (closingMenu && !closingMenu.hidden && closingMenu.getAttribute('aria-hidden') === 'true') quickNavSetInert(closingMenu, true);
     quickNavIsolated = [];
   }
   function buildKbar() {

@@ -61,3 +61,31 @@
 - Chrome console output included MetaMask extension warnings only. No site warning or error was observed.
 - The recovered Chrome Browser correctly blocked synthetic background Menu and Lens clicks while Quick Navigation was open because those controls were inert. That prevents a direct UI simulation of externally initiated Menu or Lens opening during an active real modal. The explicit event lifecycle is covered by the focused contract and production listeners.
 - Screenshots outside the repository: `/tmp/nc-quicknav-immediate-escape.png`, `/tmp/nc-quicknav-modal-isolation.png`, and `/tmp/nc-quicknav-modal-mobile.png`.
+
+## Fix Round 2: Delayed Menu Close Baseline
+
+### Outcome
+
+- Moved the closed-menu safeguard into the production restoration path. `quickNavRestoreWithClosedMenuBaseline` restores every snapshot, then reasserts `inert` whenever `#nc-menu` is hidden or `aria-hidden=true`.
+- This prevents an old `inert=false` snapshot from weakening the menu after its 160 ms close timer has set the closed baseline.
+
+### TDD and Integrated Coordination
+
+- RED: added the delayed lifecycle sequence to the executable contract: snapshot the closing menu with `aria-hidden=true` and `inert=false`, simulate the menu timer setting `hidden=true` and `inert=true`, then execute the production restoration function. It failed until that function was added.
+- GREEN: the contract now invokes the same `quickNavRestoreWithClosedMenuBaseline` function used by `quickNavReleaseBackground` and verifies the final hidden, inert, and aria-hidden menu state.
+- The contract also evaluates the actual `closeK` function and the actual `nc:menu-open` and `nc:lens-open` listener registrations. It verifies that Menu closes Quick Navigation while preserving Menu isolation, and Lens closes Quick Navigation before taking ownership.
+
+### Browser Evidence
+
+- Chrome Browser at `1440x1000`: Home -> Menu -> Jump to a page -> wait 220 ms -> Escape left `#nc-menu` with `hidden=true`, `inert=true`, and `aria-hidden=true`; focus returned to the visible header Menu and Quick Navigation was closed.
+- A fresh Quick Navigation session verified prior inert state capture, Shift+Tab wrap to the final route, Tab wrap back to Search pages, immediate Escape focus restoration, and no site console errors.
+- Mobile `390x844`: no horizontal overflow and no framework overlay.
+- Screenshot outside the repository: `/tmp/nc-quicknav-delayed-escape.png`.
+
+### Fix Round 2 Verification
+
+- `node scripts/qa-global-shell.mjs` - pass
+- `node scripts/qa-strategic-lens.mjs` - pass
+- `node --check assets/js/enhance.js` - pass
+- `scripts/qa-routes.sh 8265` - pass
+- `git diff --check` - pass
