@@ -7,7 +7,10 @@ const cases = [
   { path: 'results/west-bay-pools/index.html', name: 'West Bay', slug: 'west-bay-pools', next: '/results/bmi-imaging/' },
   { path: 'results/bmi-imaging/index.html', name: 'BMI', slug: 'bmi-imaging', previous: '/results/west-bay-pools/', next: '/results/abundant-mines/' },
   { path: 'results/abundant-mines/index.html', name: 'Abundant Mines', slug: 'abundant-mines', previous: '/results/bmi-imaging/', next: '/results/glass-therapy/' },
-  { path: 'results/honey-rock/index.html', name: 'Honey Rock', slug: 'honey-rock', previous: '/results/glass-therapy/', next: '/results/lord-studio/' }
+  { path: 'results/glass-therapy/index.html', name: 'Glass Therapy', slug: 'glass-therapy', previous: '/results/abundant-mines/', next: '/results/honey-rock/' },
+  { path: 'results/honey-rock/index.html', name: 'Honey Rock', slug: 'honey-rock', previous: '/results/glass-therapy/', next: '/results/lord-studio/' },
+  { path: 'results/lord-studio/index.html', name: 'Lord Studio', slug: 'lord-studio', previous: '/results/honey-rock/', next: '/results/paychex/', editorial: true },
+  { path: 'results/paychex/index.html', name: 'Paychex', slug: 'paychex', previous: '/results/lord-studio/', next: '/results/west-bay-pools/' }
 ];
 
 for (const study of cases) {
@@ -17,9 +20,16 @@ for (const study of cases) {
     '/assets/css/case-study.css', 'class="case-page"', 'class="case-intro"',
     'class="case-deck"', 'class="case-meta"', 'class="case-stage"',
     'class="case-outcomes"', 'data-dock-trigger', 'class="case-context"',
-    'class="case-evidence"', 'class="case-quote"', 'class="case-next"',
+    'class="case-quote"', 'class="case-next"',
     `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next
   ]) assert.ok(html.includes(token), `${study.name} missing ${token}`);
+  if (study.editorial) {
+    for (const marker of ['Leibovitz', 'Donald Miller', 'The Daily Wire', '12+ years']) {
+      assert.ok(html.includes(marker), `${study.name} missing credibility marker ${marker}`);
+    }
+  } else {
+    assert.ok(html.includes('class="case-evidence"'), `${study.name} missing class="case-evidence"`);
+  }
   assert.match(html, /class="[^"]*\bcase-chapter\b[^"]*"/, `${study.name} missing case chapter`);
   if (study.previous) assert.ok(html.includes(study.previous), `${study.name} missing previous-case link`);
   assert.doesNotMatch(html, /(?:—|\\u2014|&mdash;|&#8212;)/, `${study.name} contains a forbidden em dash form`);
@@ -46,4 +56,4 @@ for (const study of cases) {
   }
 }
 
-console.log('PASS case-study semantic contract: four migrated cases');
+console.log('PASS case-study semantic contract: seven migrated cases');

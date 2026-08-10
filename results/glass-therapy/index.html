@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
+<link rel="stylesheet" href="/assets/css/case-study.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"WebPage","@id":"https://nickcavuoto.com/results/glass-therapy/#webpage","url":"https://nickcavuoto.com/results/glass-therapy/","name":"Glass Therapy & Sublimity \u2014 Case Study","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/#person"}},
+{"@type":"WebPage","@id":"https://nickcavuoto.com/results/glass-therapy/#webpage","url":"https://nickcavuoto.com/results/glass-therapy/","name":"Glass Therapy & Sublimity | Case Study","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/#person"}},
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nickcavuoto.com/"},{"@type":"ListItem","position":2,"name":"Results","item":"https://nickcavuoto.com/results/"},{"@type":"ListItem","position":3,"name":"Glass Therapy & Sublimity Advertising","item":"https://nickcavuoto.com/results/glass-therapy/"}]}]}</script>
 <style>
 
@@ -65,11 +66,6 @@
 
   
 
-  .case-hero { padding: calc(var(--header-h) + var(--space-16)) 0 0; }
-  .case-hero h1 { margin: 8px 0 0; font: 500 1rem/1.3 var(--font-sans); letter-spacing: .02em; color: var(--text-secondary); }
-  .case-meta { margin-top: var(--space-16); display: flex; flex-wrap: wrap; gap: 10px 24px; font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .06em; color: #7A8492; }
-  .case-body section { padding-block: 0; border: none; }
-  .case-body > section { padding-block: var(--section-y-compact); }
   .invlist details { border-top: 1px solid var(--border-subtle); }
   .invlist details:last-child { border-bottom: 1px solid var(--border-subtle); }
   .invlist summary { cursor: pointer; padding: 16px 0; font: 500 1rem/1.4 var(--font-sans); color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; gap: 16px; min-height: 44px; align-items: center; }
@@ -154,32 +150,44 @@
   </div>
 </header>
 
-<main id="main-content" tabindex="-1">
-  <div class="case-hero">
-    <div class="shell">
-      <p class="eyebrow accent"><a href="/results/" style="color:inherit; text-decoration:none;">Results</a> &middot; Case study</p>
-      <h1>Glass Therapy & Sublimity Advertising</h1>
-    </div>
-  </div>
-
-  <nav class="sx-casenav" aria-label="On this page"><div class="row"><a href="#overview">Overview</a><a href="#evidence">Evidence</a><a href="#words">In their words</a></div></nav>
-  <div class="case-body">
-<section data-screen-label="Featured Case Study" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
-
-      <!-- 1. Opener -->
-      <div data-reveal style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px;">
-        <span style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Featured case study</span>
-        <span style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Private 1:1 Advisory</span>
+<main id="main-content" class="case-page" data-case="glass-therapy" tabindex="-1">
+  <header class="case-intro" id="overview">
+    <div class="shell case-intro-grid">
+      <div>
+        <p class="eyebrow accent"><a href="/results/">Results</a> / Case study</p>
+        <h1>Glass Therapy &amp; Sublimity Advertising</h1>
+        <p class="case-deck">Everything routed through the owner. <strong>Six months later, his team handled a crisis without him while both companies set record months.</strong></p>
       </div>
-      <h2 id="overview" data-reveal data-delay="60" style="margin:clamp(20px,2.6vw,30px) 0 0; font-size:clamp(26px,3.6vw,48px); line-height:1.12; letter-spacing:-0.02em; font-weight:300; color:#8B95A3; max-width:30ch; text-wrap:pretty;">He left the first call saying &ldquo;four years of work in 49 minutes.&rdquo; <span style="color:#EAEEF5;">Six months later he hit an all-time record month, up 141% year over year.</span></h2>
+      <dl class="case-meta">
+        <div><dt>Engagement</dt><dd>Private 1:1 Advisory</dd></div>
+        <div><dt>Period</dt><dd>2025 to 2026</dd></div>
+        <div><dt>Location</dt><dd>Clarksville, Tennessee</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <nav class="sx-casenav" aria-label="On this page"><div class="row"><a href="#overview">Overview</a><a href="#record">The record</a><a href="#evidence">Evidence</a><a href="#words">In their words</a></div></nav>
+  <div class="case-body">
+<section class="case-stage" data-screen-label="Featured Case Study" style="background:#0A121C; border-top:1px solid rgba(234,238,245,0.14);">
+    <div class="case-stage-inner">
+
+      <!-- Transformation markers -->
+      <div class="case-outcomes" id="record" data-dock-trigger data-reveal>
+        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">+46%</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">First-half revenue year over year, Glass Therapy</div></div>
+        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">$51,384</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">All-time record month, June, +141% over prior year</div></div>
+        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">5.1x</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Sublimity&rsquo;s entire prior year, in six months</div></div>
+        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">$71,731</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Combined record month across both companies</div></div>
+      </div>
 
       <!-- 2. The person and the story -->
-      <div style="margin-top:clamp(36px,4.6vw,60px); display:flex; flex-wrap:wrap; gap:clamp(24px,3.4vw,48px); align-items:stretch;">
+      <section class="case-chapter case-chapter--flush" aria-label="Case evidence">
+      <div class="case-context">
         <div data-reveal style="flex:0 1 clamp(240px,32%,400px); min-width:240px; display:flex; flex-direction:column;">
-          <div style="border-radius:14px; overflow:hidden; flex:1; min-height:320px;">
-            <img src="/assets/dave-scribani.jpg" alt="Dave Scribani of Glass Therapy working a water-fed pole" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
-          </div>
+          <picture class="case-picture">
+            <source type="image/avif" srcset="/assets/img/cases/glass-therapy-480.avif 480w, /assets/img/cases/glass-therapy-960.avif 960w" sizes="(max-width: 760px) 100vw, 34vw">
+            <source type="image/webp" srcset="/assets/img/cases/glass-therapy-480.webp 480w, /assets/img/cases/glass-therapy-960.webp 960w" sizes="(max-width: 760px) 100vw, 34vw">
+            <img src="/assets/dave-scribani.jpg" alt="Dave Scribani of Glass Therapy working a water-fed pole" loading="lazy" decoding="async" width="1080" height="1080">
+          </picture>
           <div style="margin-top:14px;"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Dave Scribani</div><div style="margin-top:3px; font-size:12.5px; color:#7A8492;">CEO, Glass Therapy &amp; Sublimity Advertising &bull;</div><div style="margin-top:3px; font-size:12.5px; color:#7A8492;">Clarksville, TN</div></div>
         </div>
         <div style="flex:1 1 420px; min-width:min(100%,300px);">
@@ -195,16 +203,8 @@
         </div>
       </div>
 
-      <!-- 3. Numbers band -->
-      <div data-reveal style="margin-top:clamp(36px,4.6vw,60px); display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:clamp(16px,2.4vw,28px);">
-        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">+46%</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">First-half revenue year over year, Glass Therapy</div></div>
-        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">$51,384</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">All-time record month, June, +141% over prior year</div></div>
-        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">5.1x</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Sublimity&rsquo;s entire prior year, in six months</div></div>
-        <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">$71,731</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Combined record month across both companies</div></div>
-      </div>
-
       <!-- 4. Evidence -->
-      <div id="evidence" style="margin-top:clamp(24px,3vw,40px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:clamp(16px,2vw,24px); align-items:stretch;">
+      <div class="case-evidence" id="evidence">
         <div data-reveal="" style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 20px;">
               <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;">Glass Therapy monthly revenue, year over year</div>
@@ -245,9 +245,10 @@
             <div style="margin-top:16px; font-size:12px; color:#7A8492;">Cumulative 2026 sales passed Sublimity’s entire 2025 by mid-March and reached $90,972 by June, 5.1x the prior year, in a business that was dormant a year ago.</div>
           </div>
       </div>
+      </section>
 
       <!-- 5. Closing testimony -->
-      <div id="words" style="margin-top:clamp(44px,5.6vw,80px); max-width:880px; margin-left:auto; margin-right:auto; text-align:center;">
+      <div class="case-quote" id="words">
         <div data-reveal aria-hidden="true" style="font-family:'Anton',sans-serif; font-size:56px; line-height:0.6; color:var(--accent,#1F8A5B); user-select:none;">&ldquo;</div>
         <blockquote data-reveal data-delay="60" style="margin:clamp(18px,2.4vw,28px) 0 0; font-size:clamp(21px,2.6vw,34px); line-height:1.32; letter-spacing:-0.015em; font-weight:300; color:#EAEEF5; text-wrap:pretty;">Nick is a long-time friend, brother, and mentor of mine. He&rsquo;s had a major impact on my life both personally and professionally. If I paid him $20,000 a month, it still wouldn&rsquo;t match the value he brings.</blockquote>
         <div data-reveal data-delay="100" style="margin-top:16px; font-size:13px; color:#7A8492;">Dave Scribani, CEO, Glass Therapy &amp; Sublimity Advertising</div>
@@ -267,12 +268,14 @@
   </section>
   </div>
 
-  <section class="rule-top" style="padding-block: var(--section-y-compact);">
+  <section class="case-close rule-top">
     <div class="shell">
       <p class="src-note" style="margin-top:var(--space-32);">Figures are drawn from client dashboards, CRM exports, and recorded working sessions, shared with client permission; team, market, and product context contributed to every outcome. Periods are stated with each figure. See the <a href="/disclaimer/">disclaimer</a> for how results should be read.</p>
       <div style="margin-top:var(--space-24); display:flex; flex-wrap:wrap; gap:var(--space-12) var(--space-24);">
         <a class="button button--primary" href="/private-advisory/">Explore Private 1:1 Advisory</a>
+        <a class="tertiary" href="/results/abundant-mines/"><span class="arrow" aria-hidden="true">&#8592;</span> Previous case: Abundant Mines</a>
         <a class="tertiary" href="/results/"><span class="arrow" aria-hidden="true">&#8627;</span> All results</a>
+        <a class="case-next" href="/results/honey-rock/">Next case: Honey Rock Media <span aria-hidden="true">&#8594;</span></a>
       </div>
     </div>
   </section>
