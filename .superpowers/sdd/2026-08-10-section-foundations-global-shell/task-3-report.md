@@ -31,3 +31,33 @@
 ## Concerns
 
 - None. The Browser viewport override was used only for validation and should be reset after the browser session is finalized.
+
+## Fix Round 1: Modal Lifecycle and Menu Handoff
+
+### Outcome
+
+- Menu-originated Quick Navigation now waits for `nc:menu-close`, then opens after the menu's synchronous focus restoration is complete. Its return target is the visible header Menu control rather than the soon-to-be-hidden menu utility.
+- Quick Navigation now uses a real modal lifecycle: body siblings are isolated with `inert`, prior inert states are restored, late-added body siblings are captured during the modal session, and Tab and Shift+Tab wrap within the dialog.
+- Escape, backdrop click, route navigation, Menu open, and Lens open release Quick Navigation isolation. Menu-open handoff preserves Menu's newly established isolation instead of overwriting it.
+
+### TDD Record
+
+- RED: added executable `QUICK_NAV_ENGINE` contracts for return-target eligibility through an `aria-hidden` ancestor, return-target selection, focus wrapping, inert snapshot and restore, and Menu preservation. The global-shell contract initially failed on the missing `nc:menu-close` handoff. A second focused RED check failed until inert-attribute snapshots were implemented.
+- GREEN: added the scoped Quick Navigation engine and lifecycle helpers in `assets/js/enhance.js`; the global-shell contract and Strategic Lens contract pass.
+
+### Fix Round 1 Verification
+
+- `node scripts/qa-global-shell.mjs` - pass
+- `node scripts/qa-strategic-lens.mjs` - pass
+- `node --check assets/js/enhance.js` - pass
+- `scripts/qa-routes.sh 8264` - pass
+- `git diff --check` - pass
+
+### Browser Evidence and Limitation
+
+- The original in-app Browser session was released after the prior round and returned `Browser is not available` on reuse. Recovery documentation was followed; the available Browser-plugin connection was Chrome, so Chrome Browser validation was used without shell Playwright.
+- Desktop `1440x1000`: Menu -> Jump to a page -> immediate Escape focused the visible header Menu control, never the menu utility or an `aria-hidden` ancestor. Quick Navigation rendered with every non-dialog body sibling inert; Shift+Tab wrapped from Search pages to the final route, and Tab wrapped back to Search pages. Escape restored header and main inert states while retaining the already-inert closed menu.
+- Mobile `390x844`: the utility remained visible, its shortcut hint was hidden, and there was no horizontal overflow or framework overlay.
+- Chrome console output included MetaMask extension warnings only. No site warning or error was observed.
+- The recovered Chrome Browser correctly blocked synthetic background Menu and Lens clicks while Quick Navigation was open because those controls were inert. That prevents a direct UI simulation of externally initiated Menu or Lens opening during an active real modal. The explicit event lifecycle is covered by the focused contract and production listeners.
+- Screenshots outside the repository: `/tmp/nc-quicknav-immediate-escape.png`, `/tmp/nc-quicknav-modal-isolation.png`, and `/tmp/nc-quicknav-modal-mobile.png`.

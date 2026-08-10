@@ -37,7 +37,85 @@
     ['Honey Rock case', '/results/honey-rock/'], ['Lord Studio case', '/results/lord-studio/'],
     ['Paychex case', '/results/paychex/']
   ];
-  var kbar = null, kinput = null, klist = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null;
+  var kbar = null, kinput = null, klist = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null, quickNavIsolated = [], quickNavIsolationObserver = null;
+
+  /* QUICK_NAV_ENGINE_START */
+  function quickNavTargetIsUsable(target) {
+    if (!target || !document.contains(target) || !target.getClientRects || !target.getClientRects().length) return false;
+    for (var node = target; node && node !== document; node = node.parentElement) {
+      if (node.hidden || node.inert || (node.getAttribute && node.getAttribute('aria-hidden') === 'true')) return false;
+    }
+    return true;
+  }
+  function quickNavChooseReturnTarget(preferred, fallback) {
+    return quickNavTargetIsUsable(preferred) ? preferred : (quickNavTargetIsUsable(fallback) ? fallback : null);
+  }
+  function quickNavSnapshotIsolation(elements) {
+    return Array.prototype.map.call(elements, function (element) {
+      return { element: element, inert: Boolean(element.inert), inertAttribute: element.hasAttribute('inert') };
+    });
+  }
+  function quickNavSetInert(element, value) {
+    element.inert = value;
+    if (value) element.setAttribute('inert', '');
+    else element.removeAttribute('inert');
+  }
+  function quickNavRestoreIsolation(snapshot, preserve) {
+    snapshot.forEach(function (record) {
+      if (preserve && preserve(record.element)) return;
+      quickNavSetInert(record.element, record.inert);
+      if (record.inertAttribute) record.element.setAttribute('inert', '');
+    });
+  }
+  function quickNavWrapFocus(event, focusable, activeElement) {
+    if (event.key !== 'Tab' || !focusable.length) return false;
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && (activeElement === first || focusable.indexOf(activeElement) === -1)) {
+      event.preventDefault();
+      last.focus();
+      return true;
+    }
+    if (!event.shiftKey && (activeElement === last || focusable.indexOf(activeElement) === -1)) {
+      event.preventDefault();
+      first.focus();
+      return true;
+    }
+    return false;
+  }
+  /* QUICK_NAV_ENGINE_END */
+
+  function quickNavFocusable() {
+    return Array.prototype.filter.call(
+      kbar.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+      function (element) { return element.getClientRects().length > 0; }
+    );
+  }
+  function quickNavIsolateBackground() {
+    quickNavIsolated = quickNavSnapshotIsolation(Array.prototype.filter.call(document.body.children, function (element) {
+      return element !== kbar;
+    }));
+    quickNavIsolated.forEach(function (record) { quickNavSetInert(record.element, true); });
+    quickNavIsolationObserver = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes, function (element) {
+          if (element.nodeType !== 1 || element === kbar || quickNavIsolated.some(function (item) { return item.element === element; })) return;
+          var snapshot = quickNavSnapshotIsolation([element])[0];
+          quickNavIsolated.push(snapshot);
+          quickNavSetInert(element, true);
+        });
+      });
+    });
+    quickNavIsolationObserver.observe(document.body, { childList: true });
+  }
+  function quickNavReleaseBackground(preserveMenuIsolation) {
+    if (quickNavIsolationObserver) { quickNavIsolationObserver.disconnect(); quickNavIsolationObserver = null; }
+    quickNavRestoreIsolation(quickNavIsolated, preserveMenuIsolation ? function (element) {
+      return element.matches && element.matches('header, main, footer, .skip-link');
+    } : null);
+    var closingMenu = document.getElementById('nc-menu');
+    if (closingMenu && !closingMenu.hidden && closingMenu.getAttribute('aria-hidden') === 'true') quickNavSetInert(closingMenu, true);
+    quickNavIsolated = [];
+  }
   function buildKbar() {
     kbar = document.createElement('div');
     kbar.className = 'sx-kbar';
@@ -54,9 +132,13 @@
     kinput.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); kidx = Math.min(kidx + 1, kmatches.length - 1); renderK(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); kidx = Math.max(kidx - 1, 0); renderK(); }
-      else if (e.key === 'Enter' && kmatches[kidx]) { window.location.href = kmatches[kidx][1]; }
+      else if (e.key === 'Enter' && kmatches[kidx]) { closeK({ returnFocus: false }); window.location.href = kmatches[kidx][1]; }
     });
-    kbar.addEventListener('click', function (e) { if (e.target === kbar) closeK(); });
+    kbar.addEventListener('keydown', function (e) { quickNavWrapFocus(e, quickNavFocusable(), document.activeElement); });
+    kbar.addEventListener('click', function (e) {
+      if (e.target === kbar) { closeK(); return; }
+      if (e.target.closest && e.target.closest('a[href]')) closeK({ returnFocus: false });
+    });
     renderK();
   }
   function renderK() {
@@ -71,31 +153,37 @@
     quickNavReturnFocus = fromEl || document.activeElement;
     kbar.classList.add('open');
     kbar.removeAttribute('aria-hidden');
+    quickNavIsolateBackground();
     window.dispatchEvent(new CustomEvent('nc:quicknav-open'));
     kinput.value = '';
     kidx = 0;
     renderK();
     kinput.focus();
   }
-  function closeK() {
+  function closeK(options) {
     if (!kbar || !kbar.classList.contains('open')) return;
+    var preserveMenuIsolation = options && options.type === 'nc:menu-open';
+    var shouldRestoreFocus = !(options && (options.returnFocus === false || options.type === 'nc:menu-open' || options.type === 'nc:lens-open'));
     kbar.classList.remove('open');
     kbar.setAttribute('aria-hidden', 'true');
+    quickNavReleaseBackground(preserveMenuIsolation);
     window.dispatchEvent(new CustomEvent('nc:quicknav-close'));
-    if (quickNavReturnFocus && document.contains(quickNavReturnFocus) && quickNavReturnFocus.getClientRects().length && !quickNavReturnFocus.closest('[inert], [hidden]')) {
-      quickNavReturnFocus.focus();
-    } else {
-      var menuOpener = document.querySelector('[data-menu-toggle]');
-      if (menuOpener && document.contains(menuOpener)) menuOpener.focus();
-    }
+    if (!shouldRestoreFocus) return;
+    var menuOpener = document.querySelector('[data-menu-toggle]');
+    var returnTarget = quickNavChooseReturnTarget(quickNavReturnFocus, menuOpener);
+    if (returnTarget) returnTarget.focus();
   }
   function requestQuickNav(trigger) {
     var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
     var menuClose = document.querySelector('[data-menu-close]');
     if (menuToggle && menuClose) {
+      var returnTarget = quickNavChooseReturnTarget(menuToggle, trigger);
+      window.addEventListener('nc:menu-close', function openAfterMenuClose() {
+        // menu.js restores focus before completing its visual close; wait for
+        // that synchronous work before Quick Navigation takes focus/isolation.
+        window.setTimeout(function () { openK(returnTarget); }, 0);
+      }, { once: true });
       menuClose.click();
-      // menu.js restores focus and releases its inert background synchronously.
-      window.setTimeout(function () { openK(trigger); }, 0);
       return;
     }
     openK(trigger);
@@ -113,6 +201,7 @@
   });
 
   if (/Mac/.test(navigator.platform || '')) document.documentElement.classList.add('nc-macos');
+  window.addEventListener('pagehide', function () { closeK({ returnFocus: false }); });
   window.addEventListener('nc:menu-open', closeK);
   window.addEventListener('nc:lens-open', closeK);
 

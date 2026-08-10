@@ -162,9 +162,69 @@ for (const token of [
   "closest('[data-nc-quicknav-open]')",
   "new CustomEvent('nc:quicknav-open')",
   "new CustomEvent('nc:quicknav-close')",
+  "addEventListener('nc:menu-close'",
+  "addEventListener('pagehide'",
   "addEventListener('nc:menu-open', closeK)",
   "addEventListener('nc:lens-open', closeK)"
 ]) assert.ok(enhance.includes(token), `missing ${token}`);
+
+const quickNavEngine = enhance.match(/\/\* QUICK_NAV_ENGINE_START \*\/([\s\S]*?)\/\* QUICK_NAV_ENGINE_END \*\//)?.[1];
+assert.ok(quickNavEngine, 'quick-navigation engine markers missing');
+
+function quickNavNode(options = {}) {
+  const attributes = new Map(Object.entries(options.attributes || {}));
+  return {
+    hidden: Boolean(options.hidden),
+    inert: Boolean(options.inert),
+    isConnected: options.isConnected !== false,
+    parentElement: options.parentElement || null,
+    focused: false,
+    getAttribute(name) { return attributes.has(name) ? attributes.get(name) : null; },
+    hasAttribute(name) { return attributes.has(name); },
+    setAttribute(name, value) { attributes.set(name, String(value)); },
+    removeAttribute(name) { attributes.delete(name); },
+    getClientRects() { return options.rendered === false ? [] : [{}]; },
+    focus() { this.focused = true; }
+  };
+}
+
+const quickNavDocument = { contains: (node) => node && node.isConnected !== false };
+const quickNavContext = vm.createContext({ document: quickNavDocument });
+vm.runInContext(quickNavEngine, quickNavContext);
+
+const headerMenu = quickNavNode();
+const hiddenMenu = quickNavNode({ attributes: { 'aria-hidden': 'true' } });
+const hiddenMenuUtility = quickNavNode({ parentElement: hiddenMenu });
+assert.equal(quickNavContext.quickNavTargetIsUsable(hiddenMenuUtility), false, 'a target inside aria-hidden content is not a valid return focus target');
+assert.equal(quickNavContext.quickNavChooseReturnTarget(headerMenu, hiddenMenuUtility), headerMenu, 'menu-origin quick navigation must return to the visible header Menu control');
+
+const firstFocus = quickNavNode();
+const lastFocus = quickNavNode();
+const forwardTab = { key: 'Tab', shiftKey: false, prevented: false, preventDefault() { this.prevented = true; } };
+assert.equal(quickNavContext.quickNavWrapFocus(forwardTab, [firstFocus, lastFocus], lastFocus), true);
+assert.equal(forwardTab.prevented, true);
+assert.equal(firstFocus.focused, true, 'Tab from the last quick-navigation control wraps to the first');
+const backwardTab = { key: 'Tab', shiftKey: true, prevented: false, preventDefault() { this.prevented = true; } };
+assert.equal(quickNavContext.quickNavWrapFocus(backwardTab, [firstFocus, lastFocus], firstFocus), true);
+assert.equal(backwardTab.prevented, true);
+assert.equal(lastFocus.focused, true, 'Shift+Tab from the first quick-navigation control wraps to the last');
+
+const previouslyActive = quickNavNode();
+const previouslyInert = quickNavNode({ inert: true });
+const isolationSnapshot = quickNavContext.quickNavSnapshotIsolation([previouslyActive, previouslyInert]);
+previouslyActive.inert = true;
+previouslyInert.inert = true;
+quickNavContext.quickNavRestoreIsolation(isolationSnapshot);
+assert.equal(previouslyActive.inert, false, 'quick-navigation close restores a non-inert background sibling');
+assert.equal(previouslyInert.inert, true, 'quick-navigation close preserves a previously inert background sibling');
+previouslyActive.inert = true;
+quickNavContext.quickNavRestoreIsolation(isolationSnapshot, (node) => node === previouslyActive);
+assert.equal(previouslyActive.inert, true, 'menu handoff keeps the menu-owned background isolation intact');
+const attributeInert = quickNavNode({ attributes: { inert: '' } });
+const attributeSnapshot = quickNavContext.quickNavSnapshotIsolation([attributeInert]);
+assert.equal(attributeSnapshot[0].inertAttribute, true, 'quick-navigation isolation snapshots an existing inert attribute');
+quickNavContext.quickNavRestoreIsolation(attributeSnapshot);
+assert.equal(attributeInert.hasAttribute('inert'), true, 'quick-navigation close restores an existing inert attribute');
 
 const minimalHeaderTaskRoutes = new Set([
   'private-advisory-application/index.html',
