@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
+<link rel="stylesheet" href="/assets/css/case-study.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebPage","@id":"https://nickcavuoto.com/results/abundant-mines/#webpage","url":"https://nickcavuoto.com/results/abundant-mines/","name":"Abundant Mines \u2014 Case Study","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/#person"}},
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nickcavuoto.com/"},{"@type":"ListItem","position":2,"name":"Results","item":"https://nickcavuoto.com/results/"},{"@type":"ListItem","position":3,"name":"Abundant Mines","item":"https://nickcavuoto.com/results/abundant-mines/"}]}]}</script>
@@ -65,11 +66,6 @@
 
   
 
-  .case-hero { padding: calc(var(--header-h) + var(--space-16)) 0 0; }
-  .case-hero h1 { margin: 8px 0 0; font: 500 1rem/1.3 var(--font-sans); letter-spacing: .02em; color: var(--text-secondary); }
-  .case-meta { margin-top: var(--space-16); display: flex; flex-wrap: wrap; gap: 10px 24px; font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .06em; color: #7A8492; }
-  .case-body section { padding-block: 0; border: none; }
-  .case-body > section { padding-block: var(--section-y-compact); }
   .invlist details { border-top: 1px solid var(--border-subtle); }
   .invlist details:last-child { border-bottom: 1px solid var(--border-subtle); }
   .invlist summary { cursor: pointer; padding: 16px 0; font: 500 1rem/1.4 var(--font-sans); color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; gap: 16px; min-height: 44px; align-items: center; }
@@ -154,27 +150,29 @@
   </div>
 </header>
 
-<main id="main-content" tabindex="-1">
-  <div class="case-hero">
-    <div class="shell">
-      <p class="eyebrow accent"><a href="/results/" style="color:inherit; text-decoration:none;">Results</a> &middot; Case study</p>
-      <h1>Abundant Mines</h1>
+<main id="main-content" class="case-page" data-case="abundant-mines" tabindex="-1">
+  <header class="case-intro" id="overview">
+    <div class="shell case-intro-grid">
+      <div>
+        <p class="eyebrow accent"><a href="/results/">Results</a> / Case study</p>
+        <h1>Abundant Mines</h1>
+        <p class="case-deck">A startup with nine-figure ambition needed an executive to own demand, not another advisor. <strong>Four months later: $282K a month became $1.29M, across four consecutive record months.</strong></p>
+      </div>
+      <dl class="case-meta">
+        <div><dt>Engagement</dt><dd>Fractional CMO</dd></div>
+        <div><dt>Period</dt><dd>2025, four months</dd></div>
+        <div><dt>Location</dt><dd>Bend, Oregon</dd></div>
+      </dl>
     </div>
-  </div>
+  </header>
 
   <nav class="sx-casenav" aria-label="On this page"><div class="row"><a href="#overview">Overview</a><a href="#record">The record</a><a href="#evidence">Evidence</a><a href="#words">In their words</a></div></nav>
   <div class="case-body">
-<section data-screen-label="Abundant Mines Case Study" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
-    <div style="max-width:1440px; margin:0 auto; padding:clamp(56px,7vw,110px) clamp(20px,5vw,64px);">
-
-      <div data-reveal style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px;">
-        <span style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">Featured case study</span>
-        <span style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#7A8492; font-weight:600;">Fractional CMO</span>
-      </div>
-      <h2 id="overview" data-reveal data-delay="60" style="margin:clamp(20px,2.6vw,30px) 0 0; font-size:clamp(26px,3.6vw,48px); line-height:1.12; letter-spacing:-0.02em; font-weight:300; color:#8B95A3; max-width:32ch; text-wrap:pretty;">A startup with nine-figure ambition needed an executive to own demand, not another advisor. <span style="color:#EAEEF5;">Four months later: $282K a month became $1.29M, across four consecutive record months.</span></h2>
+<section class="case-stage" data-screen-label="Abundant Mines Case Study" style="background:#0E1826; border-top:1px solid rgba(234,238,245,0.14);">
+    <div class="case-stage-inner">
 
       <!-- Numbers band -->
-      <div id="record" data-reveal style="margin-top:clamp(28px,3.6vw,48px); display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:clamp(16px,2.4vw,28px);">
+      <div class="case-outcomes" id="record" data-dock-trigger data-reveal>
         <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">4.6x</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Monthly revenue in four months, $282K to $1.29M</div></div>
         <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">21x</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">ROAS: $144K in ad spend, $3,179,580 in revenue</div></div>
         <div style="border-top:1px solid rgba(234,238,245,0.14); padding-top:14px;"><div style="font-family:'Anton',sans-serif; font-size:clamp(26px,3vw,42px); line-height:1; color:#EAEEF5;">2.1x</div><div style="margin-top:8px; font-size:12.5px; line-height:1.45; color:#8B95A3;">Average order size, $15,680 to $33,419</div></div>
@@ -182,7 +180,7 @@
       </div>
 
       <!-- Story: ledger left, photo right -->
-      <div style="margin-top:clamp(36px,4.6vw,60px); display:flex; flex-wrap:wrap; gap:clamp(24px,3.4vw,48px); align-items:stretch;">
+      <div class="case-context">
         <div style="flex:1 1 400px; min-width:min(100%,300px); order:1;">
           <div data-reveal style="border-bottom:1px solid rgba(234,238,245,0.14); padding-bottom:clamp(18px,2.2vw,24px);">
             <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--accent,#1F8A5B); font-weight:600;">About Abundant Mines</div>
@@ -196,15 +194,17 @@
           <a href="/fractional-executive/" data-reveal data-delay="120" style="margin-top:clamp(24px,3vw,32px); display:inline-flex; align-items:center; gap:10px; background:#EAEEF5; color:#0A121C; font-size:15px; font-weight:500; letter-spacing:0.01em; padding:15px 28px; border-radius:100px; text-decoration:none;">Explore Fractional Executive <span aria-hidden="true">&#8594;</span></a>
         </div>
         <div data-reveal style="flex:0 1 clamp(240px,32%,400px); min-width:240px; display:flex; flex-direction:column; order:2;">
-          <div style="border-radius:14px; overflow:hidden; flex:1; min-height:320px;">
-            <img src="/assets/abundant-mines.png" alt="Beau Turner, CEO of Abundant Mines, at a mining facility substation" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;">
-          </div>
+          <picture class="case-picture">
+            <source type="image/avif" srcset="/assets/img/cases/abundant-mines-480.avif 480w, /assets/img/cases/abundant-mines-960.avif 960w" sizes="(max-width: 760px) 100vw, 34vw">
+            <source type="image/webp" srcset="/assets/img/cases/abundant-mines-480.webp 480w, /assets/img/cases/abundant-mines-960.webp 960w" sizes="(max-width: 760px) 100vw, 34vw">
+            <img src="/assets/abundant-mines.png" alt="Beau Turner, CEO of Abundant Mines, at a mining facility substation" loading="lazy" decoding="async" width="1537" height="1023">
+          </picture>
           <div style="margin-top:14px;"><div style="font-size:15px; font-weight:500; color:#EAEEF5;">Beau Turner</div><div style="margin-top:3px; font-size:12.5px; color:#7A8492;">CEO, Abundant Mines &bull;</div><div style="margin-top:3px; font-size:12.5px; color:#7A8492;">Bend, OR</div></div>
         </div>
       </div>
 
       <!-- Evidence -->
-      <div id="evidence" style="margin-top:clamp(24px,3vw,40px); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:clamp(16px,2vw,24px); align-items:stretch;">
+      <div class="case-evidence" id="evidence">
         <div data-reveal style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 20px;">
             <div style="font-size:13.5px; font-weight:500; color:#EAEEF5;">Monthly revenue, 2025</div>
@@ -244,7 +244,7 @@
       </div>
 
       <!-- Closing testimony -->
-      <div id="words" style="margin-top:clamp(44px,5.6vw,80px); max-width:880px; margin-left:auto; margin-right:auto; text-align:center;">
+      <div class="case-quote" id="words">
         <div data-reveal aria-hidden="true" style="font-family:'Anton',sans-serif; font-size:56px; line-height:0.6; color:var(--accent,#1F8A5B); user-select:none;">&ldquo;</div>
         <blockquote data-reveal data-delay="60" style="margin:clamp(18px,2.4vw,28px) 0 0; font-size:clamp(21px,2.6vw,34px); line-height:1.32; letter-spacing:-0.015em; font-weight:300; color:#EAEEF5; text-wrap:pretty;">You took the weight of uncertainty of how to chart the path for demand generation, and honestly building a nine-figure business, off our shoulders. Because we trust you so deeply, it allows us to focus on higher-order challenges, knowing this foundational thing is covered.</blockquote>
         <div data-reveal data-delay="100" style="margin-top:16px; font-size:13px; color:#7A8492;">Abundant Mines founders, in Nick's 90-day review</div>
@@ -263,12 +263,14 @@
   </section>
   </div>
 
-  <section class="rule-top" style="padding-block: var(--section-y-compact);">
+  <section class="case-close rule-top">
     <div class="shell">
       <p class="src-note" style="margin-top:var(--space-32);">Figures are drawn from client dashboards, CRM exports, and recorded working sessions, shared with client permission; team, market, and product context contributed to every outcome. Periods are stated with each figure. See the <a href="/disclaimer/">disclaimer</a> for how results should be read.</p>
       <div style="margin-top:var(--space-24); display:flex; flex-wrap:wrap; gap:var(--space-12) var(--space-24);">
         <a class="button button--primary" href="/fractional-executive/">Explore Fractional Executive</a>
+        <a class="tertiary" href="/results/bmi-imaging/"><span class="arrow" aria-hidden="true">&#8592;</span> Previous case: BMI Imaging Systems</a>
         <a class="tertiary" href="/results/"><span class="arrow" aria-hidden="true">&#8627;</span> All results</a>
+        <a class="case-next" href="/results/glass-therapy/">Next case: Glass Therapy and Sublimity Advertising <span aria-hidden="true">&#8594;</span></a>
       </div>
     </div>
   </section>

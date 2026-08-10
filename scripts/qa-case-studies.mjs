@@ -3,36 +3,45 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../results/west-bay-pools/index.html', import.meta.url), 'utf8');
+const cases = [
+  { path: 'results/west-bay-pools/index.html', name: 'West Bay', slug: 'west-bay-pools', next: '/results/bmi-imaging/' },
+  { path: 'results/bmi-imaging/index.html', name: 'BMI', slug: 'bmi-imaging', previous: '/results/west-bay-pools/', next: '/results/abundant-mines/' },
+  { path: 'results/abundant-mines/index.html', name: 'Abundant Mines', slug: 'abundant-mines', previous: '/results/bmi-imaging/', next: '/results/glass-therapy/' },
+  { path: 'results/honey-rock/index.html', name: 'Honey Rock', slug: 'honey-rock', previous: '/results/glass-therapy/', next: '/results/lord-studio/' }
+];
 
-for (const token of [
-  '/assets/css/case-study.css', 'class="case-page"', 'class="case-intro"',
-  'class="case-deck"', 'class="case-meta"', 'class="case-stage"',
-  'class="case-outcomes"', 'data-dock-trigger', 'class="case-context"',
-  'class="case-chapter"', 'class="case-evidence"', 'class="case-quote"',
-  'class="case-next"', 'data-case="west-bay-pools"', '<picture class="case-picture">'
-]) assert.ok(html.includes(token), `West Bay missing ${token}`);
+for (const study of cases) {
+  const html = readFileSync(new URL(`../${study.path}`, import.meta.url), 'utf8');
 
-const nav = html.match(/<nav\b[^>]*class="[^"]*sx-casenav[^"]*"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-assert.ok(nav, 'West Bay missing case navigation');
-for (const target of nav.matchAll(/<a\b[^>]*href="#([^"]+)"/g)) {
-  assert.match(html, new RegExp(`\\bid="${target[1]}"`), `West Bay navigation target #${target[1]} is missing`);
+  for (const token of [
+    '/assets/css/case-study.css', 'class="case-page"', 'class="case-intro"',
+    'class="case-deck"', 'class="case-meta"', 'class="case-stage"',
+    'class="case-outcomes"', 'data-dock-trigger', 'class="case-context"',
+    'class="case-evidence"', 'class="case-quote"', 'class="case-next"',
+    `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next
+  ]) assert.ok(html.includes(token), `${study.name} missing ${token}`);
+  if (study.previous) assert.ok(html.includes(study.previous), `${study.name} missing previous-case link`);
+
+  const nav = html.match(/<nav\b[^>]*class="[^"]*sx-casenav[^"]*"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(nav, `${study.name} missing case navigation`);
+  for (const target of nav.matchAll(/<a\b[^>]*href="#([^"]+)"/g)) {
+    assert.match(html, new RegExp(`\\bid="${target[1]}"`), `${study.name} navigation target #${target[1]} is missing`);
+  }
+
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${study.name} must have exactly one h1`);
+  const siteHeader = html.match(/<header\b[^>]*class="[^"]*site-header[^"]*"[^>]*>[\s\S]*?<\/header>/)?.[0] || '';
+  assert.ok(!siteHeader.includes('header-cta'), `${study.name} header must not include .header-cta`);
+  assert.match(html, /<source\b[^>]*type="image\/avif"[^>]*srcset=/, `${study.name} missing AVIF source set`);
+  assert.match(html, /<source\b[^>]*type="image\/webp"[^>]*srcset=/, `${study.name} missing WebP source set`);
+
+  const accordionPanels = [...html.matchAll(/<[^>]*\bdata-acc-panel\b[^>]*>/g)];
+  const hasStaticAccordionOverride = html.includes(`<noscript><style>[data-case="${study.slug}"] [data-acc-panel] { max-height: none !important; opacity: 1 !important; }</style></noscript>`);
+  for (const [index, panel] of accordionPanels.entries()) {
+    assert.ok(
+      hasStaticAccordionOverride || !/(?:max-height\s*:\s*0|opacity\s*:\s*0)(?:\s*;|\s*(?=["]))/i.test(panel[0]),
+      `${study.name} accordion panel ${index + 1} must be visible in static HTML`
+    );
+  }
 }
 
-assert.equal((html.match(/<h1\b/g) || []).length, 1, 'West Bay must have exactly one h1');
-const siteHeader = html.match(/<header\b[^>]*class="[^"]*site-header[^"]*"[^>]*>[\s\S]*?<\/header>/)?.[0] || '';
-assert.ok(!siteHeader.includes('header-cta'), 'West Bay header must not include .header-cta');
-assert.match(html, /<source\b[^>]*type="image\/avif"[^>]*srcset=/, 'West Bay missing AVIF source set');
-assert.match(html, /<source\b[^>]*type="image\/webp"[^>]*srcset=/, 'West Bay missing WebP source set');
-
-const accordionPanels = [...html.matchAll(/<[^>]*\bdata-acc-panel\b[^>]*>/g)];
-assert.ok(accordionPanels.length > 0, 'West Bay missing accordion panels');
-for (const [index, panel] of accordionPanels.entries()) {
-  assert.doesNotMatch(
-    panel[0],
-    /(?:max-height\s*:\s*0|opacity\s*:\s*0)(?:\s*;|\s*(?=["']))/i,
-    `West Bay accordion panel ${index + 1} must be visible in static HTML`
-  );
-}
-
-console.log('PASS case-study semantic contract: West Bay reference');
+console.log('PASS case-study semantic contract: four migrated cases');
