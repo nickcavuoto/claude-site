@@ -9,6 +9,8 @@
 <link rel="preload" href="/assets/fonts/ppneuemontreal-book.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/foundations.css">
+<link rel="stylesheet" href="/assets/css/section-patterns.css">
+<link rel="stylesheet" href="/assets/css/instruments.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -34,7 +36,7 @@
 <main id="main-content" tabindex="-1" class="shell">
   <p class="t-eyebrow" style="color: var(--signal-on-dark);">Design system fixture &middot; noindex &middot; visual-regression source</p>
   <h1 class="t-h1" style="margin: var(--space-16) 0 0;">Every role, token, and control state on one page.</h1>
-  <p class="t-lede" style="color: var(--text-muted); margin: var(--space-24) 0 0;">This fixture consumes only <code>foundations.css</code> and <code>fonts.css</code>. If a value here drifts from the live site, the contract: not the page: decides who is wrong.</p>
+  <p class="t-lede" style="color: var(--text-muted); margin: var(--space-24) 0 0;">This fixture consumes <code>foundations.css</code>, <code>section-patterns.css</code>, <code>instruments.css</code>, and <code>fonts.css</code>. If a value here drifts from the live site, the contract: not the page: decides who is wrong.</p>
 
   <section class="ds-section" aria-label="Color tokens">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Color tokens</h2>
@@ -114,6 +116,69 @@
       <div class="bar-row"><span style="width: 4ch;">96</span><div class="bar" style="width: 96px;"></div></div>
       <div class="bar-row"><span style="width: 4ch;">128</span><div class="bar" style="width: 128px;"></div></div>
       <div class="bar-row"><span style="width: 4ch;">160</span><div class="bar" style="width: 160px;"></div></div>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-label="Editorial section patterns">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Editorial section patterns</h2>
+
+    <section class="nc-chapter" aria-labelledby="fixture-chapter-title">
+      <p class="t-eyebrow" style="color: var(--signal-on-dark); margin: 0;">Chapter</p>
+      <h3 id="fixture-chapter-title" class="t-h3" style="margin: 0;">See what others miss. Move what matters.</h3>
+    </section>
+
+    <dl class="nc-ledger" style="margin: 0;">
+      <div><dt class="t-label">Constraint</dt><dd class="t-body-sm" style="margin: var(--space-8) 0 0;">The constraint is rarely where the noise is.</dd></div>
+      <div><dt class="t-label">Commitment</dt><dd class="t-body-sm" style="margin: var(--space-8) 0 0;">One accountable owner beats three advisors.</dd></div>
+    </dl>
+
+    <div class="nc-comparison">
+      <article><p class="t-eyebrow" style="color: var(--text-muted);">Noise</p><p class="t-body" style="margin: 0;">Motion without an accountable next move.</p></article>
+      <article><p class="t-eyebrow" style="color: var(--signal-on-dark);">Signal</p><p class="t-body" style="margin: 0;">Truth over reassurance, movement over motion.</p></article>
+    </div>
+
+    <aside class="nc-pause" aria-label="Pause pattern">
+      <p class="t-quote" style="margin: 0;">The right question changes the room before the answer does.</p>
+    </aside>
+
+    <nav class="nc-route-map" aria-label="Fixture route map">
+      <a class="t-card" href="#main-content" style="color: var(--text-primary);">Private advisory</a>
+      <a class="t-card" href="#main-content" style="color: var(--text-primary);">Fractional executive</a>
+    </nav>
+
+    <div class="nc-reading-desk">
+      <aside><p class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Reading desk</p></aside>
+      <article><p class="t-body" style="margin: 0;">A clear operating picture makes the next conversation more useful.</p></article>
+    </div>
+
+    <ol class="nc-sequence" style="margin: 0; padding-left: var(--space-24);">
+      <li class="t-body">Name the constraint.</li>
+      <li class="t-body">Choose the accountable next move.</li>
+    </ol>
+  </section>
+
+  <section class="ds-section" aria-label="Instrument states">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Instrument states</h2>
+    <div class="nc-instrument" aria-labelledby="fixture-instrument-title">
+      <div>
+        <h3 id="fixture-instrument-title" class="t-h3" style="margin: 0;">Choose the conversation that moves the work.</h3>
+        <p class="t-caption" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Default, selected, disabled, error, loading, success, and fallback states remain legible before enhancement.</p>
+      </div>
+      <div class="nc-instrument__controls" aria-label="Conversation options">
+        <button class="nc-instrument__option" type="button">Default</button>
+        <button class="nc-instrument__option" type="button">Hover documentation</button>
+        <button class="nc-instrument__option" type="button">Focusable</button>
+        <button class="nc-instrument__option" type="button" aria-pressed="true">Selected</button>
+        <button class="nc-instrument__option" type="button" disabled>Disabled</button>
+        <button class="nc-instrument__option" type="button" aria-invalid="true">Error</button>
+        <button class="nc-instrument__option" type="button" aria-busy="true">Loading</button>
+      </div>
+      <p class="t-caption" style="color: var(--text-muted); margin: 0;">Hover documentation: pointer hover strengthens the option border; keyboard focus keeps the signal outline.</p>
+      <div class="nc-instrument__stage" aria-live="polite">
+        <p class="t-body-sm" style="margin: 0;">Success: the next step is ready when you are.</p>
+      </div>
+      <p class="nc-instrument__fallback t-body-sm" style="margin: 0;">Fallback: if the instrument is unavailable, book a fit call and we will begin with the constraint in front of you.</p>
+      <p class="t-caption" style="color: var(--text-muted); margin: 0;">Reduced motion: state changes do not depend on animation and transitions resolve immediately.</p>
     </div>
   </section>
 </main>

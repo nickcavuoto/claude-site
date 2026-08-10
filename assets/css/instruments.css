@@ -1,0 +1,53 @@
+/* Shared instrument patterns for interactive, progressively enhanced content. */
+.nc-instrument {
+  border-block: 1px solid var(--border-subtle);
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-24);
+}
+
+.nc-instrument__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.nc-instrument__option {
+  min-height: 44px;
+  font-family:var(--font-sans);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  padding-inline: var(--space-16);
+}
+
+.nc-instrument__option[aria-pressed="true"],
+.nc-instrument__option[aria-selected="true"] {
+  border-color: var(--signal-on-dark);
+  color: var(--text-primary);
+}
+
+.nc-instrument__option:focus-visible {
+  outline: 2px solid var(--signal-hover);
+  outline-offset: 2px;
+}
+
+.nc-instrument__option[aria-invalid="true"] { border-color: var(--error); }
+.nc-instrument__option[aria-busy="true"] { color: var(--text-secondary); }
+.nc-instrument__option:disabled { color: var(--text-muted); }
+
+.nc-instrument__stage { min-width: 0; }
+.nc-instrument__fallback { color: var(--text-secondary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .nc-instrument__option:hover { border-color: var(--border-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-instrument *,
+  .nc-instrument *::before,
+  .nc-instrument *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+  }
+}

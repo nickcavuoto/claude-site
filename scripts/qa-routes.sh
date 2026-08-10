@@ -149,5 +149,7 @@ note "== unresolved-looking tokens outside x-dc templates: informational =="
 note "(x-dc runtime resolves {{ }} client-side; count tracked, not gated, until static rebuild)"
 note "pages with {{ }}: $(grep -l '{{' "${HTML_FILES[@]}" | wc -l | tr -d ' ')"
 
+node scripts/qa-section-foundations.mjs || fail=1
+
 if [ $fail -eq 0 ]; then note "RESULT: PASS"; else note "RESULT: FAIL"; fi
 exit $fail
