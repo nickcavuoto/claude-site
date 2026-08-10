@@ -5,27 +5,127 @@ import vm from 'node:vm';
 const source = fs.readFileSync(new URL('../assets/js/route-context.js', import.meta.url), 'utf8');
 const engine = source.match(/\/\* ROUTE_CONTEXT_ENGINE_START \*\/([\s\S]*?)\/\* ROUTE_CONTEXT_ENGINE_END \*\//)?.[1];
 assert.ok(engine, 'route context engine markers missing');
-const context = vm.createContext({ URLSearchParams });
-vm.runInContext(engine, context);
 
-assert.equal(Object.keys(context.ROUTES).length, 30);
-assert.equal(context.resolveRouteContext('/about/').dock.action, 'lens');
-assert.equal(context.resolveRouteContext('/private-advisory/').dock.href, '/private-advisory-application/');
-assert.equal(context.resolveRouteContext('/results/west-bay-pools/').dock.href, '/fractional-executive/');
-assert.equal(context.resolveRouteContext('/results/glass-therapy/').dock.href, '/private-advisory/');
-assert.equal(context.resolveRouteContext('/speaking/').dock.href, '/speaking-inquiry/');
-assert.equal(context.resolveRouteContext('/media-inquiries/').dock.href, '#angle-builder');
-assert.equal(context.resolveRouteContext('/contact/').dock, null);
-assert.equal(context.resolveRouteContext('/unknown/'), null);
+function route(family, progress, dock) {
+  return { family, progress, dock };
+}
+
+function dock(mode, eyebrow, message, label, href, action) {
+  return { mode, eyebrow, message, label, href, action };
+}
+
+function plain(value) {
+  return value == null ? value : JSON.parse(JSON.stringify(value));
+}
+
+const expectedRoutes = {
+  '/': route('discovery', true, dock('discovery', 'A clearer next step', 'See which kind of help fits', 'Find your next move', '/work-with-nick/', 'lens')),
+  '/about/': route('discovery', true, dock('discovery', 'A clearer next step', 'See which kind of help fits', 'Find your next move', '/work-with-nick/', 'lens')),
+  '/work-with-nick/': route('discovery', true, dock('discovery', 'Choose the useful path', 'Four ways to move the right thing', 'Use the Strategic Lens', '/work-with-nick/', 'lens')),
+  '/owners-bottleneck-score/': route('discovery', true, dock('owner-dependence', 'Owner dependence', 'See which path fits the constraint', 'Use the Strategic Lens', '/work-with-nick/', 'lens')),
+  '/emergency-room/': route('offer', true, dock('emergency', 'The Emergency Room', 'Bring the live problem into the room', 'Book the session', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session', 'link')),
+  '/private-advisory/': route('offer', true, dock('advisory', 'Private advisory', 'See whether this partnership fits', 'Start the application', '/private-advisory-application/', 'link')),
+  '/fractional-executive/': route('offer', true, dock('fractional', 'Fractional executive', 'Put one executive behind the outcome', 'Start the inquiry', '/fractional-executive-inquiry/', 'link')),
+  '/shoulder-to-shoulder/': route('offer', true, dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding-interest', 'anchor')),
+  '/results/': route('case', true, dock('results', 'Move from evidence to fit', 'Find the relevant way to work together', 'Explore the paths', '/work-with-nick/', 'link')),
+  '/results/west-bay-pools/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
+  '/results/bmi-imaging/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
+  '/results/abundant-mines/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
+  '/results/paychex/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
+  '/results/glass-therapy/': route('case', true, dock('advisory', 'Relevant service path', 'Explore the private advisory relationship', 'Explore Private Advisory', '/private-advisory/', 'link')),
+  '/results/honey-rock/': route('case', true, dock('advisory', 'Relevant service path', 'Explore the private advisory relationship', 'Explore Private Advisory', '/private-advisory/', 'link')),
+  '/results/lord-studio/': route('case', true, dock('advisory', 'Relevant service path', 'Explore the private advisory relationship', 'Explore Private Advisory', '/private-advisory/', 'link')),
+  '/speaking/': route('public', true, dock('speaking', 'Bring the idea into the room', 'Planning an event?', 'Start a speaking inquiry', '/speaking-inquiry/', 'link')),
+  '/second-to-none/': route('public', true, dock('show', 'Second to None', 'Follow the conversations from the beginning', 'Get launch updates', '#follow', 'anchor')),
+  '/insights/': route('public', true, dock('insights', 'Ideas worth carrying', 'Get the next essay directly', 'Join the editorial list', '#subscribe', 'anchor')),
+  '/media-inquiries/': route('public', true, dock('media', 'Press and media', 'Build an approved angle for the request', 'Build a media angle', '#angle-builder', 'anchor')),
+  '/contact/': route('task', false, null),
+  '/private-advisory-application/': route('task', false, null),
+  '/fractional-executive-inquiry/': route('task', false, null),
+  '/speaking-inquiry/': route('task', false, null),
+  '/privacy-policy/': route('utility', false, null),
+  '/terms/': route('utility', false, null),
+  '/disclaimer/': route('utility', false, null),
+  '/accessibility/': route('utility', false, null),
+  '/404.html': route('utility', false, null),
+  '/design-system/': route('utility', false, null)
+};
+
+const engineContext = vm.createContext({ URLSearchParams });
+vm.runInContext(engine, engineContext);
+assert.equal(Object.keys(engineContext.ROUTES).length, 30);
+for (const [pathname, expected] of Object.entries(expectedRoutes)) {
+  assert.deepEqual(plain(engineContext.resolveRouteContext(pathname)), { route: pathname, ...expected }, pathname);
+}
+assert.equal(engineContext.resolveRouteContext('/unknown/'), null);
+
+const browserContext = vm.createContext({ window: {}, URLSearchParams });
+vm.runInContext(source, browserContext);
+const api = browserContext.window.NCRouteContext;
+assert.ok(api, 'browser wrapper must publish NCRouteContext on window');
+assert.equal(browserContext.NCRouteContext, undefined, 'browser wrapper must not publish a global alias');
+assert.equal(Object.isFrozen(api), true, 'public API must be frozen');
+assert.deepEqual([...Object.keys(api)].sort(), ['readIntent', 'resolve'], 'public API must expose exactly resolve and readIntent');
+assert.equal(typeof api.resolve, 'function');
+assert.equal(typeof api.readIntent, 'function');
+for (const [pathname, expected] of Object.entries(expectedRoutes)) {
+  assert.deepEqual(plain(api.resolve(pathname)), { route: pathname, ...expected }, `browser resolve ${pathname}`);
+}
+assert.equal(api.resolve('/unknown/'), null);
+
+const mutated = api.resolve('/about/');
+mutated.family = 'corrupted';
+mutated.dock.action = 'corrupted';
+const resolvedAgain = api.resolve('/about/');
+assert.notEqual(resolvedAgain, mutated, 'every resolve result must be independent');
+assert.notEqual(resolvedAgain.dock, mutated.dock, 'every resolved dock must be independent');
+assert.deepEqual(plain(resolvedAgain), { route: '/about/', ...expectedRoutes['/about/'] }, 'mutating one resolve result must not corrupt later results');
+
+const allowedIntents = {
+  advisory: ['service', 'advisory'],
+  fractional: ['service', 'fractional'],
+  emergency: ['service', 'emergency'],
+  shoulder: ['service', 'shoulder'],
+  speaking: ['contact', 'speaking'],
+  media: ['contact', 'media'],
+  show: ['contact', 'show'],
+  general: ['contact', 'general']
+};
+for (const [intent, [kind, value]] of Object.entries(allowedIntents)) {
+  assert.deepEqual(plain(api.readIntent({ search: `?intent=${intent}`, referrer: '', lensResult: '' })), { kind, value, source: 'query' }, `query intent ${intent}`);
+  assert.deepEqual(plain(api.readIntent({ search: '', referrer: '', lensResult: intent })), { kind, value, source: 'lens' }, `lens intent ${intent}`);
+}
+
+const referrerIntents = {
+  '/private-advisory/': ['service', 'advisory'],
+  '/fractional-executive/': ['service', 'fractional'],
+  '/emergency-room/': ['service', 'emergency'],
+  '/shoulder-to-shoulder/': ['service', 'shoulder'],
+  '/speaking/': ['contact', 'speaking'],
+  '/media-inquiries/': ['contact', 'media'],
+  '/second-to-none/': ['contact', 'show']
+};
+for (const [pathname, [kind, value]] of Object.entries(referrerIntents)) {
+  assert.deepEqual(plain(api.readIntent({ search: '', referrer: `https://nickcavuoto.com${pathname}?source=test#fragment`, lensResult: '' })), { kind, value, source: 'referrer' }, `referrer intent ${pathname}`);
+}
+
 assert.deepEqual(
-  { ...context.readRouteIntent({ search: '?intent=speaking', referrer: '', lensResult: '' }) },
-  { kind: 'contact', value: 'speaking', source: 'query' }
+  plain(api.readIntent({ search: '?intent=media', referrer: 'https://nickcavuoto.com/speaking/', lensResult: 'advisory' })),
+  { kind: 'contact', value: 'media', source: 'query' },
+  'query takes precedence over lens and referrer'
 );
 assert.deepEqual(
-  { ...context.readRouteIntent({ search: '', referrer: 'https://nickcavuoto.com/media-inquiries/', lensResult: '' }) },
-  { kind: 'contact', value: 'media', source: 'referrer' }
+  plain(api.readIntent({ search: '', referrer: 'https://nickcavuoto.com/speaking/', lensResult: 'advisory' })),
+  { kind: 'service', value: 'advisory', source: 'lens' },
+  'lens takes precedence over referrer'
 );
-assert.equal(context.readRouteIntent({ search: '?intent=<script>', referrer: '', lensResult: '' }), null);
+for (const input of [
+  { search: '', referrer: '', lensResult: '' },
+  { search: '?intent=<script>', referrer: '', lensResult: '' },
+  { search: '?intent=unknown', referrer: '', lensResult: 'advisory' },
+  { search: '', referrer: 'https://nickcavuoto.com/speaking/', lensResult: 'unknown' },
+  { search: '', referrer: 'https://example.com/unknown/', lensResult: '' }
+]) assert.equal(api.readIntent(input), null, `invalid route intent ${JSON.stringify(input)}`);
 
 const root = new URL('../', import.meta.url);
 const productionDocuments = [

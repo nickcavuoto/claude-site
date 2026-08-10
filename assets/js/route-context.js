@@ -49,7 +49,9 @@
 
   function resolveRouteContext(pathname) {
     var config = ROUTES[pathname];
-    return config ? Object.assign({ route: pathname }, config) : null;
+    return config ? Object.assign({ route: pathname }, config, {
+      dock: config.dock ? Object.assign({}, config.dock) : null
+    }) : null;
   }
 
   function readRouteIntent(input) {
