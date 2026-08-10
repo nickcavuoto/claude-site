@@ -3,6 +3,31 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+const enhanceSource = readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
+const widgetSource = readFileSync(new URL('../assets/js/case-widgets.js', import.meta.url), 'utf8');
+const caseStudyCss = readFileSync(new URL('../assets/css/case-study.css', import.meta.url), 'utf8');
+const combinedSource = `${enhanceSource}\n${widgetSource}\n${caseStudyCss}`;
+
+for (const token of [
+  "event: 'case_chapter'", "event: 'case_evidence'",
+  "setAttribute('aria-current', 'location')",
+  "scrollIntoView({ block: 'nearest', inline: 'center'",
+  "setAttribute('aria-selected'",
+  "setAttribute('aria-controls'"
+]) assert.ok(combinedSource.includes(token), `missing ${token}`);
+
+assert.match(caseStudyCss, /\[data-ag-tab\][\s\S]{0,160}min-width:\s*44px/, 'agent tabs need a 44px minimum width');
+assert.match(caseStudyCss, /\.sx-casenav a[\s\S]{0,160}min-height:\s*44px/, 'chapter links need a 44px minimum height');
+
+for (const token of [
+  "setAttribute('role', 'tab')", "setAttribute('tabindex'",
+  "e.key === 'ArrowLeft'", "e.key === 'ArrowRight'",
+  "e.key === 'Home'", "e.key === 'End'",
+  "'quote_previous'", "'quote_next'", "'accordion_open'", "'agent_select'",
+  "setAttribute('aria-live', 'polite')", 'case-quote-output', ':focus-visible',
+  'min-width: 44px', 'min-height: 44px', 'prefers-reduced-motion: reduce'
+]) assert.ok(combinedSource.includes(token), `missing ${token}`);
+
 const cases = [
   { path: 'results/west-bay-pools/index.html', name: 'West Bay', slug: 'west-bay-pools', next: '/results/bmi-imaging/' },
   { path: 'results/bmi-imaging/index.html', name: 'BMI', slug: 'bmi-imaging', previous: '/results/west-bay-pools/', next: '/results/abundant-mines/' },
@@ -57,6 +82,21 @@ for (const study of cases) {
       hasStaticAccordionOverride || !/(?:max-height\s*:\s*0|opacity\s*:\s*0)(?:\s*;|\s*(?=["]))/i.test(panel[0]),
       `${study.name} accordion panel ${index + 1} must be visible in static HTML`
     );
+  }
+
+  for (const control of html.matchAll(/<button\b[^>]*\bdata-cq-(?:prev|next)\b[^>]*>/g)) {
+    assert.match(control[0], /\baria-label="[^"]+"/, `${study.name} quote control missing accessible name`);
+  }
+
+  const agentTabs = [...html.matchAll(/<button\b[^>]*\bdata-ag-tab\b[^>]*>/g)];
+  if (agentTabs.length) {
+    assert.ok(widgetSource.includes("setAttribute('role', 'tab')"), `${study.name} agent tabs missing runtime tab role`);
+    assert.equal((html.match(/\bdata-ag-tab\b/g) || []).length, agentTabs.length, `${study.name} agent tab markup is malformed`);
+  }
+
+  if (accordionPanels.length) {
+    assert.ok(widgetSource.includes("setAttribute('aria-controls'"), `${study.name} accordion buttons missing runtime panel references`);
+    assert.match(widgetSource, /panel\.id\s*=\s*panelId/, `${study.name} accordion panels missing runtime IDs`);
   }
 }
 

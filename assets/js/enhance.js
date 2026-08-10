@@ -82,11 +82,31 @@
       return { a: a, el: document.getElementById(a.getAttribute('href').slice(1)) };
     }).filter(function (t) { return t.el; });
   }
+  var activeSpyTarget = null;
   function spy() {
     var y = window.scrollY + 120;
-    var current = null;
+    var current = spyTargets.length ? spyTargets[0] : null;
     spyTargets.forEach(function (t) { if (t.el.offsetTop <= y) current = t; });
-    spyTargets.forEach(function (t) { t.a.classList.toggle('on', t === current); });
+    spyTargets.forEach(function (t) {
+      var active = t === current;
+      t.a.classList.toggle('on', active);
+      if (active) t.a.setAttribute('aria-current', 'location');
+      else t.a.removeAttribute('aria-current');
+    });
+    if (!current || current === activeSpyTarget) return;
+    activeSpyTarget = current;
+    var row = nav.querySelector('.row') || nav;
+    var rowBounds = row.getBoundingClientRect();
+    var linkBounds = current.a.getBoundingClientRect();
+    if (linkBounds.left < rowBounds.left || linkBounds.right > rowBounds.right) {
+      current.a.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
+      event: 'case_chapter',
+      route: window.location.pathname,
+      caseId: document.querySelector('.case-page')?.getAttribute('data-case') || '',
+      action: current.a.getAttribute('href').slice(1)
+    }}));
   }
 
   // ---- count-up stats (Anton numerals in case stat bands) ----
