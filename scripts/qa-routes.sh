@@ -50,6 +50,14 @@ for u in 'href="https://www.linkedin.com/"' 'href="https://linkedin.com/"' 'href
   [ -z "$hits" ] || bad "generic root $u in: $(echo $hits | tr '\n' ' ')"
 done
 
+note "== Strategic Lens entry points =="
+grep -q 'data-sx-lens-open' index.html || bad "homepage missing inline Strategic Lens entry point"
+grep -q 'data-sx-lens-open' work-with-nick/index.html || bad "Work With Nick missing inline Strategic Lens entry point"
+for f in accessibility/index.html privacy-policy/index.html terms/index.html disclaimer/index.html contact/index.html media-inquiries/index.html speaking-inquiry/index.html fractional-executive-inquiry/index.html private-advisory-application/index.html; do
+  grep -q 'data-sx-lens-open' "$f" && bad "$f must remain free of inline Strategic Lens entry points"
+done
+node scripts/qa-strategic-lens.mjs || fail=1
+
 note "== visible form controls without name= =="
 python3 - <<'PY'
 import re, glob, sys
@@ -97,7 +105,9 @@ for f in "${PAGES_ALL[@]}"; do
   grep -q '/assets/js/menu.js' "$f" || bad "$f missing menu.js"
   grep -q 'onClick="{{ toggleMenu }}"' "$f" && bad "$f residual x-dc menu binding"
 done
-grep -q 'ncMenuBound\|nc-odo\|nc_visited' motion.js && bad "motion.js still contains old menu/preloader code"
+if [ -f motion.js ]; then
+  grep -q 'ncMenuBound\|nc-odo\|nc_visited' motion.js && bad "motion.js still contains old menu/preloader code"
+fi
 
 note "== design contract parses; colors match foundations =="
 python3 - <<'PY' || fail=1
