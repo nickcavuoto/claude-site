@@ -114,10 +114,17 @@ function runWidgetRuntimeContract() {
   };
   const events = [];
   const windowListeners = new Map();
+  const animationFrames = new Map();
+  let nextAnimationFrame = 1;
   const window = {
     location: { pathname: '/results/runtime-case/' },
     addEventListener(type, listener) { windowListeners.set(type, listener); },
-    requestAnimationFrame(listener) { listener(); },
+    requestAnimationFrame(listener) {
+      const id = nextAnimationFrame++;
+      animationFrames.set(id, listener);
+      return id;
+    },
+    cancelAnimationFrame(id) { animationFrames.delete(id); },
     dispatchEvent(event) { events.push(event); }
   };
   class CustomEvent {
@@ -142,14 +149,24 @@ function runWidgetRuntimeContract() {
   assert.equal(semanticallyHidden(accordionRows[1].panel), false, 'new accordion panel becomes exposed');
   assert.equal(events[0]?.detail.action, 'accordion_open', 'opening another row emits one evidence event');
   assert.equal(events[0]?.detail.state, 'open', 'accordion evidence event carries coherent component state');
+  assert.deepEqual(Object.keys(events[0].detail).sort(), ['action', 'caseId', 'event', 'mode', 'route', 'state'], 'case evidence event exposes the complete local schema');
+  assert.equal(events[0]?.detail.mode, 'case', 'case evidence event identifies case mode');
   for (const listener of accordionRows[1].panel.listeners.get('transitionend') ?? []) listener({ propertyName: 'max-height' });
   assert.equal(accordionRows[1].panel.style.maxHeight, 'none', 'settled open accordion removes its fixed cap');
   accordionRows[1].panel.scrollHeight = 240;
   windowListeners.get('resize')();
   assert.equal(accordionRows[1].panel.style.maxHeight, 'none', 'settled open accordion remains naturally sized after responsive reflow');
   activate(accordionRows[0].button, 'click');
-  assert.equal(accordionRows[1].panel.style.maxHeight, '0px', 'settled panel restores a numeric cap before animated collapse');
+  assert.equal(accordionRows[1].panel.style.maxHeight, '240px', 'settled panel restores a numeric cap before the collapse frame');
   assert.equal(semanticallyHidden(accordionRows[1].panel), true, 'collapsed panel retains semantic hidden state');
+  activate(accordionRows[1].button, 'click');
+  for (const [id, listener] of [...animationFrames]) {
+    animationFrames.delete(id);
+    listener();
+  }
+  assert.equal(accordionRows[1].button.getAttribute('aria-expanded'), 'true', 'rapidly reopened panel remains the one open row');
+  assert.equal(semanticallyHidden(accordionRows[1].panel), false, 'rapidly reopened panel remains semantically exposed');
+  assert.notEqual(accordionRows[1].panel.style.maxHeight, '0px', 'stale collapse frame cannot close a reopened panel');
   for (const { button, panel } of accordionRows) {
     assert.ok(panel.id, 'accordion panel receives an ID');
     assert.equal(button.getAttribute('aria-controls'), panel.id, 'accordion control references its panel ID');
@@ -174,6 +191,11 @@ assert.match(caseStudyCss, /\.sx-casenav a[\s\S]{0,160}min-height:\s*44px/, 'cha
 assert.match(enhanceCss, /\.sx-casenav\s*\{[^}]*top:\s*var\(--case-header-h, var\(--header-h\)\)[^}]*z-index:\s*var\(--layer-sticky\)/s, 'chapter row must stick below the measured fixed global header');
 assert.match(caseStudyCss, /\.case-page \[id\]\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--case-header-h\)\s*\+\s*var\(--case-nav-h\)\s*\+\s*1rem\)/s, 'every case hash target must clear the combined header and chapter row');
 assert.match(enhanceSource, /state:\s*'current'/, 'chapter events need coherent current state');
+const chapterEvent = enhanceSource.match(/event:\s*'case_chapter'[\s\S]{0,360}?action:\s*current\.a\.getAttribute\('href'\)\.slice\(1\)/)?.[0] || '';
+for (const field of ['event:', 'route:', 'mode:', 'caseId:', 'state:', 'action:']) {
+  assert.ok(chapterEvent.includes(field), `case chapter event missing ${field}`);
+}
+assert.match(chapterEvent, /mode:\s*'case'/, 'case chapter event identifies case mode');
 assert.match(enhanceSource, /--case-nav-h/, 'scrollspy must measure the rendered chapter row');
 assert.match(enhanceSource, /--case-header-h/, 'sticky layering must measure the rendered global header');
 

@@ -37,6 +37,19 @@
     return Boolean(config && (state.markerReached || state.progress >= config.threshold));
   }
 
+  function reconcileDockFooter(state, bounds, viewportHeight) {
+    var intersecting = Boolean(bounds && bounds.bottom > 0 && bounds.top < viewportHeight);
+    updateDockLifecycle(state, 'suppress', { reason: 'footer', value: intersecting });
+    return intersecting;
+  }
+
+  function shouldRevealDockNow(config, state, position) {
+    return Boolean(!state.suppression.footer && position.top > 32 && shouldRevealDock(config, {
+      markerReached: state.markerReached,
+      progress: position.progress
+    }));
+  }
+
   var DOCK_SUPPRESSION_REASONS = ['menu', 'lens', 'footer', 'content'];
 
   function createDockLifecycleState() {
@@ -372,9 +385,11 @@
   var scrollCompaction = createScrollCompactionState();
   var directScrollIntent = createDockDirectIntentState();
   var dock = document.createElement('aside');
+  var footer = document.querySelector('.site-footer');
   var action = null;
   var scrollIdleTimer = null;
   var wheelIdleTimer = null;
+  var revealCheckTimer = null;
   var revealed = false;
   var lastDockSize = null;
   var activeScrollInputs = { touch: false, pointer: false, keyboard: false, wheel: false };
@@ -428,11 +443,15 @@
     dock.classList.toggle('is-compact', dockState.visible && dockState.compact);
   }
 
-  function applyDockLifecycle(event, detail) {
-    updateDockLifecycle(dockState, event, detail);
+  function commitDockLifecycle() {
     renderDockState();
     syncDockTimerForLifecycle(compactTimer, dockState, dockReadability);
     if (noteDockPresentation(dockState, dockPresentation)) onFirstDockVisibility();
+  }
+
+  function applyDockLifecycle(event, detail) {
+    updateDockLifecycle(dockState, event, detail);
+    commitDockLifecycle();
   }
 
   function emitDockEvent(event, actionName) {
@@ -444,6 +463,12 @@
 
   function setSuppression(reason, value) {
     applyDockLifecycle('suppress', { reason: reason, value: value });
+  }
+
+  function syncFooterSuppression() {
+    var bounds = footer ? footer.getBoundingClientRect() : null;
+    reconcileDockFooter(dockState, bounds, window.innerHeight);
+    commitDockLifecycle();
   }
 
   function protectedContentOverlapsDock() {
@@ -490,6 +515,10 @@
 
   function revealDock() {
     if (revealed || dockState.dismissed) return;
+    syncFooterSuppression();
+    if (dockState.suppression.footer) return;
+    if (revealCheckTimer) window.clearTimeout(revealCheckTimer);
+    revealCheckTimer = null;
     revealed = true;
     applyDockLifecycle('reveal');
     startDockTimerForLifecycle(compactTimer, dockState, dockReadability);
@@ -505,6 +534,22 @@
     var root = document.documentElement;
     var max = root.scrollHeight - root.clientHeight;
     return max > 0 ? root.scrollTop / max : 0;
+  }
+
+  function cancelDockRevealCheck() {
+    if (revealCheckTimer) window.clearTimeout(revealCheckTimer);
+    revealCheckTimer = null;
+  }
+
+  function scheduleDockRevealCheck() {
+    cancelDockRevealCheck();
+    revealCheckTimer = window.setTimeout(function () {
+      revealCheckTimer = null;
+      syncFooterSuppression();
+      setSuppression('content', protectedContentOverlapsDock());
+      var top = window.scrollY || document.documentElement.scrollTop || 0;
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) revealDock();
+    }, 180);
   }
 
   function scheduleScrollIdle() {
@@ -610,8 +655,12 @@
 
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
+    syncFooterSuppression();
     setSuppression('content', protectedContentOverlapsDock());
-    if (!revealed && top > 32 && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
+    if (!revealed) {
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) scheduleDockRevealCheck();
+      else cancelDockRevealCheck();
+    }
     if (isDockReadable(dockState, dockReadability) && noteDockScroll(scrollCompaction, top)) {
       compactDock('scroll');
     }
@@ -622,7 +671,12 @@
     var top = window.scrollY || document.documentElement.scrollTop || 0;
     scrollCompaction.lastTop = top;
     if (scrollCompaction.armed) scrollCompaction.anchor = top;
+    syncFooterSuppression();
     setSuppression('content', protectedContentOverlapsDock());
+    if (!revealed) {
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) scheduleDockRevealCheck();
+      else cancelDockRevealCheck();
+    }
   }
 
   try {
@@ -631,6 +685,7 @@
 
   dismiss.addEventListener('click', function () {
     if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    cancelDockRevealCheck();
     applyDockLifecycle('dismiss');
     compactTimer.cancel();
     try { window.sessionStorage.setItem('ncDockDismissed', '1'); } catch (error) {}
@@ -654,7 +709,6 @@
   window.addEventListener('nc:lens-close', function () { setSuppression('lens', false); });
 
   var marker = document.querySelector('[data-dock-trigger]');
-  var footer = document.querySelector('.site-footer');
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -673,10 +727,10 @@
 
   if (!marker || !('IntersectionObserver' in window)) {
     window.addEventListener('scroll', updateFromScroll, { passive: true });
-    updateFromScroll();
   } else {
     window.addEventListener('scroll', updateFromScroll, { passive: true });
   }
+  updateFromScroll();
   window.addEventListener('wheel', onWheel, { passive: true });
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true });
@@ -691,6 +745,7 @@
   window.addEventListener('resize', updateFromResize);
   function clearTransientTimers() {
     clearScrollCandidateTimers();
+    cancelDockRevealCheck();
     activeScrollInputs.touch = false;
     activeScrollInputs.pointer = false;
     activeScrollInputs.keyboard = false;

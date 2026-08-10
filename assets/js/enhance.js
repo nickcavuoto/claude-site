@@ -120,6 +120,7 @@
     window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
       event: 'case_chapter',
       route: window.location.pathname,
+      mode: 'case',
       caseId: document.querySelector('.case-page')?.getAttribute('data-case') || '',
       state: 'current',
       action: current.a.getAttribute('href').slice(1)

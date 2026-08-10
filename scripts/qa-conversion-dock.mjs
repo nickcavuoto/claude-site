@@ -47,6 +47,8 @@ for (const token of [
   "addEventListener('nc:menu-open'",
   "addEventListener('nc:lens-open'",
   "document.addEventListener('visibilitychange'",
+  'scheduleDockRevealCheck',
+  'syncFooterSuppression',
   "querySelector('.site-footer')",
   "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
   'prefers-reduced-motion'
@@ -122,6 +124,27 @@ const handled = context.requestStrategicLens({
 assert.equal(handled, true, 'cancelled Lens request acknowledges that the controller handled navigation');
 assert.equal(handledRequestEvents[0].cancelable, true, 'Lens request must be cancelable');
 assert.equal(context.requestStrategicLens({ dispatchEvent: () => true }, { id: 'action' }), false, 'missing Lens controller leaves fallback navigation unhandled');
+
+const footerJumpLifecycle = context.createDockLifecycleState();
+const footerJumpPresentation = context.createDockPresentationState();
+const caseConfig = context.resolveDockConfig('/results/west-bay-pools/');
+let footerJumpImpressions = 0;
+context.reconcileDockFooter(footerJumpLifecycle, { top: 5000, bottom: 5300 }, 844);
+assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 0, progress: 0 }), false, 'top position remains unrevealed before the direct footer jump');
+assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'top position does not spend the impression');
+context.reconcileDockFooter(footerJumpLifecycle, { top: 720, bottom: 980 }, 844);
+assert.equal(footerJumpLifecycle.suppression.footer, true, 'direct footer jump synchronously suppresses before observer delivery');
+assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 5000, progress: 0.9 }), false, 'footer-first jump cannot enter the reveal path');
+assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'footer-first jump cannot spend the impression');
+context.reconcileDockFooter(footerJumpLifecycle, { top: 1100, bottom: 1400 }, 844);
+assert.equal(footerJumpLifecycle.suppression.footer, false, 'safe content synchronously clears footer suppression');
+if (context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 3200, progress: 0.4 })) {
+  context.updateDockLifecycle(footerJumpLifecycle, 'reveal');
+  if (context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation)) footerJumpImpressions += 1;
+}
+assert.equal(context.dockComponentState(footerJumpLifecycle), 'expanded', 'first safe presentation after footer jump is expanded');
+assert.equal(footerJumpImpressions, 1, 'first safe presentation emits one impression');
+assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'later reconciliation cannot duplicate the impression');
 
 const routeCases = [
   ['/', 'discovery'],

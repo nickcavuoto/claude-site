@@ -16,6 +16,7 @@
     window.dispatchEvent(new CustomEvent('nc:experience', { detail: {
       event: 'case_evidence',
       route: window.location.pathname,
+      mode: 'case',
       caseId: document.querySelector('.case-page')?.getAttribute('data-case') || '',
       state: state,
       action: action
@@ -108,11 +109,20 @@
   var acc = document.querySelector('[data-accordion]');
   if (acc) {
     var rows = Array.prototype.slice.call(acc.querySelectorAll('[data-acc-row]'));
+    function cancelPanelCollapse(panel) {
+      if (!panel._caseCollapseFrame) return;
+      window.cancelAnimationFrame(panel._caseCollapseFrame);
+      panel._caseCollapseFrame = null;
+    }
     function closePanel(panel) {
+      cancelPanelCollapse(panel);
       if (panel.style.maxHeight === 'none') {
         panel.style.maxHeight = panel.scrollHeight + 'px';
         panel.offsetHeight;
-        window.requestAnimationFrame(function () { panel.style.maxHeight = '0px'; });
+        panel._caseCollapseFrame = window.requestAnimationFrame(function () {
+          panel._caseCollapseFrame = null;
+          if (panel.getAttribute('aria-hidden') === 'true') panel.style.maxHeight = '0px';
+        });
       } else {
         panel.style.maxHeight = '0px';
       }
@@ -124,6 +134,7 @@
         var panel = row.querySelector('[data-acc-panel]');
         var num = row.querySelector('[data-acc-num]');
         var chev = row.querySelector('[data-acc-chev]');
+        if (open) cancelPanelCollapse(panel);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (open) panel.style.maxHeight = panel.scrollHeight + 'px';
