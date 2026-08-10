@@ -74,7 +74,15 @@
 .sx-dock[hidden] { display: none; }
 .sx-dock.is-expanded,
 .sx-dock.is-compact { transform: none; opacity: 1; pointer-events: auto; }
-.sx-dock.is-compact { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+.sx-dock.is-compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+}
+.sx-dock.is-compact .sx-dock-copy { display: none; }
 .sx-dock-copy { min-width: 0; }
 .sx-dock-eyebrow { display: block; margin-bottom: 6px; color: var(--signal-on-dark); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
 .sx-dock-copy p { margin: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); }
@@ -84,7 +92,7 @@
   align-items: center;
   justify-content: center;
   width: fit-content;
-  min-height: 40px;
+  min-height: 45px;
   padding: 9px 14px;
   border: 1px solid var(--signal-on-dark);
   border-radius: var(--radius-pill);
@@ -97,7 +105,9 @@
   cursor: pointer;
   transition: background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
-.sx-dock-dismiss { align-self: start; display: grid; place-items: center; width: 28px; height: 28px; margin: -5px -5px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+.sx-dock.is-compact .sx-dock-action { grid-column: auto; white-space: nowrap; padding-inline: 16px; }
+.sx-dock-dismiss { align-self: start; display: grid; place-items: center; min-width: 45px; width: 45px; height: 45px; margin: -8px -8px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+.sx-dock.is-compact .sx-dock-dismiss { align-self: center; margin: 0; }
 .sx-dock-dismiss span { font-size: 1.25rem; line-height: 1; }
 @media (hover: hover) and (pointer: fine) {
   .sx-dock-action:hover { border-color: var(--signal-hover); background: var(--signal-hover); }
@@ -105,6 +115,7 @@
 }
 @media (max-width: 620px) {
   .sx-dock { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); }
+  .sx-dock.is-compact { left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sx-dock { transition-duration: 1ms; transform: none; }

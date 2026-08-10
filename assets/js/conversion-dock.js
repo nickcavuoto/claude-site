@@ -36,20 +36,98 @@
   function shouldRevealDock(config, state) {
     return Boolean(config && (state.markerReached || state.progress >= config.threshold));
   }
+
+  var DOCK_SUPPRESSION_REASONS = ['menu', 'lens', 'footer', 'content'];
+
+  function createDockLifecycleState() {
+    return {
+      visible: false, compact: false, dismissed: false, suppressed: false, markerReached: false,
+      suppression: { menu: false, lens: false, footer: false, content: false }
+    };
+  }
+
+  function updateDockLifecycle(state, event, detail) {
+    detail = detail || {};
+    if (event === 'reveal' && !state.dismissed) state.visible = true;
+    if (event === 'compact' && state.visible && !state.dismissed) state.compact = true;
+    if (event === 'dismiss') {
+      state.dismissed = true;
+      state.visible = false;
+    }
+    if (event === 'suppress' && DOCK_SUPPRESSION_REASONS.indexOf(detail.reason) !== -1) {
+      state.suppression[detail.reason] = Boolean(detail.value);
+    }
+    state.suppressed = DOCK_SUPPRESSION_REASONS.some(function (reason) {
+      return state.suppression[reason];
+    });
+    return state;
+  }
+
+  function isDockRenderable(state) {
+    return Boolean(state.visible && !state.suppressed && !state.dismissed);
+  }
+
+  function createScrollCompactionState() {
+    return { armed: false, inputActive: false, gestureActive: false, anchor: 0, lastTop: 0 };
+  }
+
+  function noteDockReveal(state, top) {
+    state.armed = false;
+    state.gestureActive = false;
+    state.anchor = top;
+    state.lastTop = top;
+  }
+
+  function beginDockScrollGesture(state) {
+    state.inputActive = true;
+    if (state.armed) state.gestureActive = true;
+  }
+
+  function endDockScrollGesture(state) {
+    state.inputActive = false;
+  }
+
+  function noteDockScroll(state, top) {
+    state.lastTop = top;
+    return Boolean(state.armed && state.gestureActive && Math.abs(top - state.anchor) > 32);
+  }
+
+  function armDockScrollCompaction(state) {
+    if (state.inputActive) return false;
+    state.armed = true;
+    state.gestureActive = false;
+    state.anchor = state.lastTop;
+    return true;
+  }
+
+  function dockBoundsForViewport(size, viewport) {
+    var mobile = viewport.width <= 620;
+    var inset = mobile ? 14 : 18;
+    var maxWidth = Math.max(0, mobile ? viewport.width - inset * 2 : Math.min(430, viewport.width - inset * 2));
+    var width = Math.min(size && size.width ? size.width : maxWidth, maxWidth);
+    var height = size && size.height ? size.height : 154;
+    var right = viewport.width - inset;
+    var bottom = viewport.height - inset;
+    return {
+      top: bottom - height, right: right, bottom: bottom, left: right - width,
+      width: width, height: height
+    };
+  }
   /* CONVERSION_DOCK_ENGINE_END */
 
   var config = resolveDockConfig(window.location.pathname);
   if (!config || !document.body) return;
 
-  var dockState = { visible: false, compact: false, suppressed: false, dismissed: false, markerReached: false };
+  var dockState = createDockLifecycleState();
+  var scrollCompaction = createScrollCompactionState();
   var dock = document.createElement('aside');
   var action = null;
   var revealTimer = null;
+  var scrollIdleTimer = null;
+  var wheelIdleTimer = null;
   var revealed = false;
-  var revealScrollTop = 0;
-  var revealTime = 0;
-  var suppression = { menu: false, lens: false, footer: false, content: false };
-  var lastDockBounds = null;
+  var lastDockSize = null;
+  var activeScrollInputs = { touch: false, pointer: false, keyboard: false, wheel: false };
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   dock.className = 'sx-dock';
@@ -83,11 +161,15 @@
   dock.appendChild(dismiss);
   document.body.appendChild(dock);
 
-  function setDockState(name, value) {
-    dockState[name] = value;
-    dock.hidden = !dockState.visible || dockState.suppressed || dockState.dismissed;
+  function renderDockState() {
+    dock.hidden = !isDockRenderable(dockState);
     dock.classList.toggle('is-expanded', dockState.visible && !dockState.compact);
     dock.classList.toggle('is-compact', dockState.visible && dockState.compact);
+  }
+
+  function applyDockLifecycle(event, detail) {
+    updateDockLifecycle(dockState, event, detail);
+    renderDockState();
   }
 
   function emitDockEvent(event, actionName) {
@@ -97,25 +179,16 @@
   }
 
   function setSuppression(reason, value) {
-    suppression[reason] = value;
-    setDockState('suppressed', suppression.menu || suppression.lens || suppression.footer || suppression.content);
+    applyDockLifecycle('suppress', { reason: reason, value: value });
   }
 
   function protectedContentOverlapsDock() {
     if (config.mode !== 'case') return false;
     var measuredBounds = dock.getBoundingClientRect();
     if (measuredBounds.width && measuredBounds.height) {
-      lastDockBounds = {
-        top: measuredBounds.top, right: measuredBounds.right,
-        bottom: measuredBounds.bottom, left: measuredBounds.left
-      };
+      lastDockSize = { width: measuredBounds.width, height: measuredBounds.height };
     }
-    var dockBounds = lastDockBounds || {
-      top: window.innerHeight - 168,
-      right: window.innerWidth - 14,
-      bottom: window.innerHeight - 14,
-      left: window.innerWidth > 620 ? window.innerWidth - 448 : 14
-    };
+    var dockBounds = dockBoundsForViewport(lastDockSize, { width: window.innerWidth, height: window.innerHeight });
     var protectedTargets = document.querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]');
     return Array.prototype.some.call(protectedTargets, function (target) {
       var bounds = target.getBoundingClientRect();
@@ -124,20 +197,20 @@
     });
   }
 
-  function compactDock() {
+  function compactDock(reason) {
     if (!dockState.visible || dockState.compact) return;
-    setDockState('compact', true);
-    emitDockEvent('dock-compact');
+    if (scrollIdleTimer) { window.clearTimeout(scrollIdleTimer); scrollIdleTimer = null; }
+    applyDockLifecycle('compact', { reason: reason || 'scroll' });
+    emitDockEvent('dock-compact', reason || 'scroll');
   }
 
   function revealDock() {
     if (revealed || dockState.dismissed) return;
     revealed = true;
-    revealScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    revealTime = Date.now();
-    setDockState('visible', true);
+    noteDockReveal(scrollCompaction, window.scrollY || document.documentElement.scrollTop || 0);
+    applyDockLifecycle('reveal');
     emitDockEvent('dock-reveal');
-    revealTimer = window.setTimeout(compactDock, 6000);
+    revealTimer = window.setTimeout(function () { compactDock('timer'); }, 6000);
   }
 
   function progress() {
@@ -146,23 +219,77 @@
     return max > 0 ? root.scrollTop / max : 0;
   }
 
+  function scheduleScrollIdle() {
+    if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = window.setTimeout(function () {
+      scrollIdleTimer = null;
+      if (!armDockScrollCompaction(scrollCompaction)) scheduleScrollIdle();
+    }, 220);
+  }
+
+  function syncScrollInputState() {
+    var active = activeScrollInputs.touch || activeScrollInputs.pointer || activeScrollInputs.keyboard || activeScrollInputs.wheel;
+    if (active) beginDockScrollGesture(scrollCompaction);
+    else {
+      endDockScrollGesture(scrollCompaction);
+      if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+    }
+  }
+
+  function setScrollInput(type, active) {
+    activeScrollInputs[type] = active;
+    syncScrollInputState();
+  }
+
+  function isPageScrollKey(event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return false;
+    var target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return false;
+    return ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'].indexOf(event.key) !== -1;
+  }
+
+  function onWheel() {
+    setScrollInput('wheel', true);
+    if (wheelIdleTimer) window.clearTimeout(wheelIdleTimer);
+    wheelIdleTimer = window.setTimeout(function () {
+      wheelIdleTimer = null;
+      setScrollInput('wheel', false);
+    }, 140);
+  }
+
+  function onTouchStart() { setScrollInput('touch', true); }
+  function onTouchEnd() { setScrollInput('touch', false); }
+  function onPointerDown() { setScrollInput('pointer', true); }
+  function onPointerUp() { setScrollInput('pointer', false); }
+  function onKeyDown(event) { if (isPageScrollKey(event)) setScrollInput('keyboard', true); }
+  function onKeyUp(event) { if (isPageScrollKey(event)) setScrollInput('keyboard', false); }
+
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
     if (!revealed && top > 32 && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
     setSuppression('content', protectedContentOverlapsDock());
-    if (revealed && Date.now() - revealTime > 300 && Math.abs(top - revealScrollTop) > 32) {
+    if (revealed && !dockState.dismissed && noteDockScroll(scrollCompaction, top)) {
       if (revealTimer) { window.clearTimeout(revealTimer); revealTimer = null; }
-      compactDock();
+      compactDock('scroll');
     }
+    if (revealed && !dockState.compact && !dockState.dismissed) scheduleScrollIdle();
+  }
+
+  function updateFromResize() {
+    var top = window.scrollY || document.documentElement.scrollTop || 0;
+    scrollCompaction.lastTop = top;
+    if (scrollCompaction.armed) scrollCompaction.anchor = top;
+    setSuppression('content', protectedContentOverlapsDock());
   }
 
   try {
-    if (window.sessionStorage.getItem('ncDockDismissed') === '1') setDockState('dismissed', true);
+    if (window.sessionStorage.getItem('ncDockDismissed') === '1') applyDockLifecycle('dismiss');
   } catch (error) {}
 
   dismiss.addEventListener('click', function () {
     if (revealTimer) window.clearTimeout(revealTimer);
-    setDockState('dismissed', true);
+    if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    applyDockLifecycle('dismiss');
     try { window.sessionStorage.setItem('ncDockDismissed', '1'); } catch (error) {}
     emitDockEvent('dock-dismiss');
   });
@@ -189,7 +316,7 @@
       entries.forEach(function (entry) {
         if (entry.target === marker) {
           if (entry.isIntersecting) {
-            setDockState('markerReached', true);
+            dockState.markerReached = true;
             updateFromScroll();
           }
         }
@@ -206,5 +333,19 @@
   } else {
     window.addEventListener('scroll', updateFromScroll, { passive: true });
   }
-  window.addEventListener('resize', updateFromScroll);
+  window.addEventListener('wheel', onWheel, { passive: true });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerUp, { passive: true });
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('resize', updateFromResize);
+  window.addEventListener('pagehide', function () {
+    if (revealTimer) window.clearTimeout(revealTimer);
+    if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+    if (wheelIdleTimer) window.clearTimeout(wheelIdleTimer);
+  }, { once: true });
 })();
