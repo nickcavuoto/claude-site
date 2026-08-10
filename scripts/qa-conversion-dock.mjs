@@ -29,6 +29,7 @@ for (const file of enhancedDocuments) {
 }
 
 const source = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
+const styles = fs.readFileSync(new URL('../assets/css/enhance.css', import.meta.url), 'utf8');
 const engine = source.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1];
 
 assert.ok(engine, 'conversion dock engine markers must be present');
@@ -41,8 +42,14 @@ for (const token of [
   "addEventListener('nc:menu-open'",
   "addEventListener('nc:lens-open'",
   "querySelector('.site-footer')",
+  "top > 32 && shouldRevealDock",
+  "Date.now() - revealTime > 300",
+  "setSuppression('footer', entry.isIntersecting)",
+  'var lastDockBounds = null',
+  "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
   'prefers-reduced-motion'
 ]) assert.ok(source.includes(token), `missing ${token}`);
+assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
 
 const context = vm.createContext({});
 vm.runInContext(engine, context);

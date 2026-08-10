@@ -47,6 +47,9 @@
   var revealTimer = null;
   var revealed = false;
   var revealScrollTop = 0;
+  var revealTime = 0;
+  var suppression = { menu: false, lens: false, footer: false, content: false };
+  var lastDockBounds = null;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   dock.className = 'sx-dock';
@@ -93,6 +96,34 @@
     }}));
   }
 
+  function setSuppression(reason, value) {
+    suppression[reason] = value;
+    setDockState('suppressed', suppression.menu || suppression.lens || suppression.footer || suppression.content);
+  }
+
+  function protectedContentOverlapsDock() {
+    if (config.mode !== 'case') return false;
+    var measuredBounds = dock.getBoundingClientRect();
+    if (measuredBounds.width && measuredBounds.height) {
+      lastDockBounds = {
+        top: measuredBounds.top, right: measuredBounds.right,
+        bottom: measuredBounds.bottom, left: measuredBounds.left
+      };
+    }
+    var dockBounds = lastDockBounds || {
+      top: window.innerHeight - 168,
+      right: window.innerWidth - 14,
+      bottom: window.innerHeight - 14,
+      left: window.innerWidth > 620 ? window.innerWidth - 448 : 14
+    };
+    var protectedTargets = document.querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]');
+    return Array.prototype.some.call(protectedTargets, function (target) {
+      var bounds = target.getBoundingClientRect();
+      return bounds.right > dockBounds.left && bounds.left < dockBounds.right &&
+        bounds.bottom > dockBounds.top && bounds.top < dockBounds.bottom;
+    });
+  }
+
   function compactDock() {
     if (!dockState.visible || dockState.compact) return;
     setDockState('compact', true);
@@ -103,6 +134,7 @@
     if (revealed || dockState.dismissed) return;
     revealed = true;
     revealScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    revealTime = Date.now();
     setDockState('visible', true);
     emitDockEvent('dock-reveal');
     revealTimer = window.setTimeout(compactDock, 6000);
@@ -116,8 +148,9 @@
 
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
-    if (!revealed && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
-    if (revealed && Math.abs(top - revealScrollTop) > 32) {
+    if (!revealed && top > 32 && shouldRevealDock(config, { markerReached: dockState.markerReached, progress: progress() })) revealDock();
+    setSuppression('content', protectedContentOverlapsDock());
+    if (revealed && Date.now() - revealTime > 300 && Math.abs(top - revealScrollTop) > 32) {
       if (revealTimer) { window.clearTimeout(revealTimer); revealTimer = null; }
       compactDock();
     }
@@ -144,22 +177,23 @@
     }
   });
 
-  window.addEventListener('nc:menu-open', function () { setDockState('suppressed', true); });
-  window.addEventListener('nc:menu-close', function () { setDockState('suppressed', false); });
-  window.addEventListener('nc:lens-open', function () { setDockState('suppressed', true); });
-  window.addEventListener('nc:lens-close', function () { setDockState('suppressed', false); });
+  window.addEventListener('nc:menu-open', function () { setSuppression('menu', true); });
+  window.addEventListener('nc:menu-close', function () { setSuppression('menu', false); });
+  window.addEventListener('nc:lens-open', function () { setSuppression('lens', true); });
+  window.addEventListener('nc:lens-close', function () { setSuppression('lens', false); });
 
   var marker = document.querySelector('[data-dock-trigger]');
   var footer = document.querySelector('.site-footer');
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
         if (entry.target === marker) {
-          setDockState('markerReached', true);
-          revealDock();
+          if (entry.isIntersecting) {
+            setDockState('markerReached', true);
+            updateFromScroll();
+          }
         }
-        if (entry.target === footer) compactDock();
+        if (entry.target === footer) setSuppression('footer', entry.isIntersecting);
       });
     }, { threshold: 0.15 });
     if (marker) observer.observe(marker);
@@ -170,8 +204,7 @@
     window.addEventListener('scroll', updateFromScroll, { passive: true });
     updateFromScroll();
   } else {
-    window.addEventListener('scroll', function () {
-      if (revealed) updateFromScroll();
-    }, { passive: true });
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
   }
+  window.addEventListener('resize', updateFromScroll);
 })();

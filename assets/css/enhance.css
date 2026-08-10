@@ -71,6 +71,7 @@
   pointer-events: none;
   transition: transform var(--motion-base) var(--ease-enter), opacity var(--motion-base) var(--ease-enter);
 }
+.sx-dock[hidden] { display: none; }
 .sx-dock.is-expanded,
 .sx-dock.is-compact { transform: none; opacity: 1; pointer-events: auto; }
 .sx-dock.is-compact { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
