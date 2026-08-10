@@ -61,6 +61,10 @@ node scripts/qa-strategic-lens.mjs || fail=1
 note "== route-aware conversion dock =="
 node scripts/qa-conversion-dock.mjs || fail=1
 
+note "== case-study contract + responsive images =="
+node scripts/qa-case-studies.mjs || fail=1
+node scripts/qa-case-images.mjs || fail=1
+
 note "== visible form controls without name= =="
 python3 - <<'PY'
 import re, glob, sys
