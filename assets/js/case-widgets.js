@@ -114,6 +114,7 @@
         var num = row.querySelector('[data-acc-num]');
         var chev = row.querySelector('[data-acc-chev]');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0px';
         panel.style.opacity = open ? '1' : '0';
         if (num) num.style.color = open ? 'var(--accent,#1F8A5B)' : '#7A8492';
@@ -128,8 +129,9 @@
       button.setAttribute('aria-controls', panelId);
       button.addEventListener('click', function () {
         var isOpen = button.getAttribute('aria-expanded') === 'true';
-        setOpen(isOpen ? -1 : i);
-        if (!isOpen) emitEvidence('accordion_open');
+        if (isOpen) return;
+        setOpen(i);
+        emitEvidence('accordion_open');
       });
     });
     setOpen(0);
@@ -141,6 +143,9 @@
     var wrap = document.querySelector('[data-agents]');
     var aIdx = 1 < agents.length ? 1 : 0;
     var agentTabs = wrap ? Array.prototype.slice.call(wrap.querySelectorAll('[data-ag-tab]')) : [];
+    var agentNameOutput = wrap && wrap.querySelector('[data-ag-name]');
+    var agentPanel = agentNameOutput && agentNameOutput.parentElement ? agentNameOutput.parentElement.parentElement : null;
+    var agentIdBase = 'case-' + (document.querySelector('.case-page')?.getAttribute('data-case') || 'study') + '-agent';
     function paintA() {
       var a = agents[aIdx];
       var set = function (sel, val) { var el = wrap.querySelector(sel); if (el) el.textContent = val; };
@@ -157,6 +162,7 @@
         var dot = tab.querySelector('[data-ag-dot]');
         if (dot) dot.style.background = on ? 'var(--accent,#1F8A5B)' : 'rgba(234,238,245,0.28)';
       });
+      if (agentPanel && agentTabs[aIdx]) agentPanel.setAttribute('aria-labelledby', agentTabs[aIdx].id);
     }
     function selectAgent(nextIdx, focusTab) {
       aIdx = (nextIdx + agents.length) % agents.length;
@@ -171,7 +177,9 @@
         agentTabs[0].parentElement.setAttribute('aria-label', 'AI agent schedule');
       }
       agentTabs.forEach(function (tab, i) {
+        tab.id = agentIdBase + '-tab-' + (i + 1);
         tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', agentIdBase + '-panel');
         tab.addEventListener('click', function () { selectAgent(i, false); });
         tab.addEventListener('keydown', function (e) {
           var nextIdx = aIdx;
@@ -184,6 +192,10 @@
           selectAgent(nextIdx, true);
         });
       });
+      if (agentPanel) {
+        agentPanel.id = agentIdBase + '-panel';
+        agentPanel.setAttribute('role', 'tabpanel');
+      }
       var ap = wrap.querySelector('[data-ag-prev]');
       var an = wrap.querySelector('[data-ag-next]');
       if (ap) ap.addEventListener('click', function () { selectAgent(aIdx - 1, false); });

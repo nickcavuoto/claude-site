@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const enhanceSource = readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
 const widgetSource = readFileSync(new URL('../assets/js/case-widgets.js', import.meta.url), 'utf8');
@@ -15,6 +16,145 @@ for (const token of [
   "setAttribute('aria-selected'",
   "setAttribute('aria-controls'"
 ]) assert.ok(combinedSource.includes(token), `missing ${token}`);
+
+class FakeElement {
+  constructor(attributes = {}) {
+    this.attributes = new Map(Object.entries(attributes));
+    this.style = {};
+    this.listeners = new Map();
+    this.one = new Map();
+    this.many = new Map();
+    this.classList = { add() {} };
+    this.hidden = false;
+    this.id = '';
+    this.parentElement = null;
+    this.scrollHeight = 120;
+    this.textContent = '';
+  }
+
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  removeAttribute(name) { this.attributes.delete(name); }
+  querySelector(selector) { return this.one.get(selector) ?? null; }
+  querySelectorAll(selector) { return this.many.get(selector) ?? []; }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  focus() { this.focused = true; }
+}
+
+function activate(element, type, key = '') {
+  let prevented = false;
+  for (const listener of element.listeners.get(type) ?? []) {
+    listener({ key, preventDefault() { prevented = true; } });
+  }
+  return prevented;
+}
+
+function makeAccordionRow(expanded) {
+  const button = new FakeElement({ 'aria-expanded': expanded ? 'true' : 'false' });
+  const panel = new FakeElement();
+  const row = new FakeElement();
+  row.one.set('button', button);
+  row.one.set('[data-acc-panel]', panel);
+  row.one.set('[data-acc-num]', new FakeElement());
+  row.one.set('[data-acc-chev]', new FakeElement());
+  return { row, button, panel };
+}
+
+function runWidgetRuntimeContract() {
+  const accordionRows = [makeAccordionRow(true), makeAccordionRow(false)];
+  const accordion = new FakeElement();
+  accordion.many.set('[data-acc-row]', accordionRows.map(({ row }) => row));
+
+  const agentData = [
+    { time: '7:00', kind: 'Daily', name: 'Guardian', desc: 'Checks drip stages', receipt: 'Clear pipeline' },
+    { time: '8:00', kind: 'Daily', name: 'Brief', desc: 'Builds the day', receipt: 'Clear plan' }
+  ];
+  const agentScript = new FakeElement();
+  agentScript.textContent = JSON.stringify(agentData);
+  const tabRow = new FakeElement();
+  const tabs = agentData.map(() => {
+    const tab = new FakeElement();
+    tab.parentElement = tabRow;
+    tab.one.set('[data-ag-dot]', new FakeElement());
+    return tab;
+  });
+  const agentPanel = new FakeElement();
+  const agentDetails = new FakeElement();
+  agentDetails.parentElement = agentPanel;
+  const agentName = new FakeElement();
+  agentName.parentElement = agentDetails;
+  const agentOutput = {
+    '[data-ag-time]': new FakeElement(),
+    '[data-ag-kind]': new FakeElement(),
+    '[data-ag-name]': agentName,
+    '[data-ag-desc]': new FakeElement(),
+    '[data-ag-receipt]': new FakeElement(),
+    '[data-ag-prev]': new FakeElement(),
+    '[data-ag-next]': new FakeElement()
+  };
+  const agents = new FakeElement();
+  agents.many.set('[data-ag-tab]', tabs);
+  for (const [selector, element] of Object.entries(agentOutput)) agents.one.set(selector, element);
+
+  const casePage = new FakeElement({ 'data-case': 'runtime-case' });
+  const document = {
+    fonts: null,
+    getElementById(id) { return id === 'cw-agents' ? agentScript : null; },
+    querySelector(selector) {
+      if (selector === '[data-accordion]') return accordion;
+      if (selector === '[data-agents]') return agents;
+      if (selector === '.case-page') return casePage;
+      return null;
+    },
+    querySelectorAll() { return []; }
+  };
+  const events = [];
+  const window = {
+    location: { pathname: '/results/runtime-case/' },
+    addEventListener() {},
+    dispatchEvent(event) { events.push(event); }
+  };
+  class CustomEvent {
+    constructor(type, init) { this.type = type; this.detail = init.detail; }
+  }
+
+  vm.runInNewContext(widgetSource, { window, document, CustomEvent }, { filename: 'assets/js/case-widgets.js' });
+
+  const openRows = () => accordionRows
+    .map(({ button }, index) => button.getAttribute('aria-expanded') === 'true' ? index : -1)
+    .filter(index => index !== -1);
+  const semanticallyHidden = panel => panel.hidden || panel.getAttribute('aria-hidden') === 'true';
+  assert.deepEqual(openRows(), [0], 'accordion initializes with exactly one open row');
+  activate(accordionRows[0].button, 'click');
+  assert.deepEqual(openRows(), [0], 'activating the open accordion row keeps it open');
+  assert.equal(events.length, 0, 'activating the open accordion row emits no open event');
+  assert.equal(semanticallyHidden(accordionRows[0].panel), false, 'open accordion panel remains exposed');
+  assert.equal(semanticallyHidden(accordionRows[1].panel), true, 'closed accordion panel is hidden from accessibility APIs');
+  activate(accordionRows[1].button, 'click');
+  assert.deepEqual(openRows(), [1], 'activating another accordion row keeps exactly one open');
+  assert.equal(semanticallyHidden(accordionRows[0].panel), true, 'previous accordion panel becomes hidden');
+  assert.equal(semanticallyHidden(accordionRows[1].panel), false, 'new accordion panel becomes exposed');
+  assert.equal(events[0]?.detail.action, 'accordion_open', 'opening another row emits one evidence event');
+  for (const { button, panel } of accordionRows) {
+    assert.ok(panel.id, 'accordion panel receives an ID');
+    assert.equal(button.getAttribute('aria-controls'), panel.id, 'accordion control references its panel ID');
+  }
+
+  assert.equal(agentPanel.getAttribute('role'), 'tabpanel', 'agent output uses tabpanel semantics');
+  assert.ok(agentPanel.id, 'agent tabpanel receives a stable ID');
+  for (const tab of tabs) assert.equal(tab.getAttribute('aria-controls'), agentPanel.id, 'agent tab references shared output');
+  assert.equal(agentPanel.getAttribute('aria-labelledby'), tabs[1].id, 'agent panel is labelled by the selected tab');
+  activate(tabs[0], 'click');
+  assert.equal(agentPanel.getAttribute('aria-labelledby'), tabs[0].id, 'click selection updates the tabpanel label');
+  assert.equal(tabs[0].getAttribute('aria-selected'), 'true', 'clicked agent tab becomes selected');
+  assert.equal(activate(tabs[0], 'keydown', 'End'), true, 'agent keyboard navigation prevents page scrolling');
+  assert.equal(agentPanel.getAttribute('aria-labelledby'), tabs[1].id, 'keyboard selection updates the tabpanel label');
+}
+
+runWidgetRuntimeContract();
 
 assert.match(caseStudyCss, /\[data-ag-tab\][\s\S]{0,160}min-width:\s*44px/, 'agent tabs need a 44px minimum width');
 assert.match(caseStudyCss, /\.sx-casenav a[\s\S]{0,160}min-height:\s*44px/, 'chapter links need a 44px minimum height');
