@@ -14,6 +14,10 @@ const engineMatch = source.match(/\/\* STRATEGIC_LENS_ENGINE_START \*\/([\s\S]*?
 
 assert.ok(engineMatch, 'Strategic Lens engine markers are missing from assets/js/enhance.js');
 
+for (const token of ["setAttribute('role', 'dialog')", "setAttribute('aria-modal', 'true')", 'data-sx-lens-option', 'data-sx-lens-next', 'prefers-reduced-motion']) {
+  assert.ok(source.includes(token), `missing ${token}`);
+}
+
 const context = vm.createContext({});
 vm.runInContext(engineMatch[1], context, { filename: sourcePath });
 

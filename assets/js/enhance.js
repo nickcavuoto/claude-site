@@ -67,9 +67,12 @@
   function openK() { if (!kbar) buildKbar(); kbar.classList.add('open'); kinput.value = ''; kidx = 0; renderK(); kinput.focus(); }
   function closeK() { if (kbar) kbar.classList.remove('open'); }
   document.addEventListener('keydown', function (e) {
+    if (document.documentElement.classList.contains('sx-lens-open')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); (kbar && kbar.classList.contains('open')) ? closeK() : openK(); }
     else if (e.key === 'Escape') closeK();
   });
+
+  document.addEventListener('nc:lens-open', closeK);
 
   // ---- case-study scrollspy nav (present only when markup exists) ----
   var nav = document.querySelector('.sx-casenav');
@@ -299,4 +302,248 @@
     return scored ? LENS_RESULTS[scored.id] : null;
   }
   /* STRATEGIC_LENS_ENGINE_END */
+
+  var LENS_EXCLUDED = /\/(?:accessibility|privacy-policy|terms|disclaimer|contact|media-inquiries|speaking-inquiry|fractional-executive-inquiry|private-advisory-application)\/?$/;
+  if (LENS_EXCLUDED.test(window.location.pathname) || /\/404\.html$/.test(window.location.pathname)) return;
+
+  var lensState = {
+    step: 0,
+    answers: [null, null, null],
+    lastFocus: null,
+    bodyOverflow: '',
+    isolated: []
+  };
+  var lensDialog = null;
+  var lensView = null;
+  var lensLive = null;
+
+  function lensFocusable() {
+    if (!lensDialog) return [];
+    return Array.prototype.filter.call(
+      lensDialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      function (element) { return element.getClientRects().length > 0; });
+  }
+
+  function lensPair(pair, fallback) {
+    if (!pair || pair.length !== 2 || typeof pair[1] !== 'string' || pair[1].charAt(0) !== '/') return fallback;
+    return pair;
+  }
+
+  function lensOptionLabel(questionIndex, value) {
+    var options = LENS_QUESTIONS[questionIndex].options;
+    for (var i = 0; i < options.length; i += 1) {
+      if (options[i][0] === value) return options[i][1];
+    }
+    return '';
+  }
+
+  function lensTitle(title) {
+    var words = title.split(' ');
+    if (words.length < 3) return title;
+    return '<span class="sx-lens-dim">' + words.slice(0, 2).join(' ') + '</span> ' + words.slice(2).join(' ');
+  }
+
+  function lensFocusHeading() {
+    window.requestAnimationFrame(function () {
+      var heading = lensView && lensView.querySelector('#sx-lens-title');
+      if (heading) heading.focus({ preventScroll: true });
+    });
+  }
+
+  function renderLensQuestion() {
+    if (!lensView || lensState.step < 0 || lensState.step >= LENS_QUESTIONS.length) {
+      lensState.step = 0;
+      lensState.answers = [null, null, null];
+    }
+    var question = LENS_QUESTIONS[lensState.step];
+    var answer = lensState.answers[lensState.step];
+    lensDialog.className = 'sx-lens sx-lens-step-' + (lensState.step + 1);
+    lensView.className = 'sx-lens-main';
+    lensView.innerHTML = '<div class="sx-lens-progress" aria-hidden="true"><strong>0' + (lensState.step + 1) + '</strong><span>/ 03</span><i style="--sx-progress:' + (((lensState.step + 1) / 3) * 100) + '%"></i></div>' +
+      '<h2 class="sx-lens-title" id="sx-lens-title" tabindex="-1">' + question.title + '</h2>' +
+      '<p class="sx-lens-help">' + question.help + '</p>' +
+      '<div class="sx-lens-options" role="group" aria-labelledby="sx-lens-title">' +
+      question.options.map(function (option) {
+        var selected = answer === option[0];
+        return '<button class="sx-lens-option" type="button" data-sx-lens-option="' + option[0] + '" aria-pressed="' + selected + '"><span>' + option[1] + '</span><span class="sx-lens-radio" aria-hidden="true"></span></button>';
+      }).join('') + '</div>' +
+      '<div class="sx-lens-actions"><button class="sx-lens-button" type="button" data-sx-lens-back ' + (lensState.step === 0 ? 'disabled' : '') + '>Back</button><button class="sx-lens-button sx-lens-button-primary" type="button" data-sx-lens-next ' + (answer ? '' : 'disabled') + '>Continue <span class="sx-lens-arrow" aria-hidden="true">&#8594;</span></button></div>' +
+      '<p class="sx-lens-reassurance">No form. No email. Just a clearer next step.</p>';
+    lensLive.textContent = 'Step ' + (lensState.step + 1) + ' of 3. ' + question.title;
+    lensFocusHeading();
+  }
+
+  function renderLensResult() {
+    var scored = scoreLens(lensState.answers);
+    var result = getLensResult(lensState.answers);
+    if (!scored || !result) {
+      lensState.step = 0;
+      lensState.answers = [null, null, null];
+      renderLensQuestion();
+      return;
+    }
+    var fallback = ['See every way to work together', '/work-with-nick/'];
+    var primary = lensPair(result.primary, fallback);
+    var alternative = lensPair(result.alternative, fallback);
+    var supporting = lensPair(result.supporting, ['Learn more about Nick', '/about/']);
+    var reasons = lensState.answers.map(function (answer) { return LENS_REASONS[answer]; }).filter(Boolean);
+
+    lensDialog.className = 'sx-lens sx-lens-result-state';
+    lensView.className = 'sx-lens-main sx-lens-main-result';
+    lensView.innerHTML = '<div class="sx-lens-result"><div class="sx-lens-result-copy"><div class="sx-lens-kicker">Your next move</div><h2 class="sx-lens-title" id="sx-lens-title" tabindex="-1">' + lensTitle(result.title) + '</h2><p class="sx-lens-copy">' + result.copy + '</p></div>' +
+      '<div class="sx-lens-readout"><div class="sx-lens-target" aria-hidden="true"><i></i></div><h3>Why this fits</h3>' + reasons.map(function (reason) { return '<div class="sx-lens-reason">' + reason + '</div>'; }).join('') + '</div>' +
+      '<div class="sx-lens-result-actions"><a class="sx-lens-button sx-lens-button-signal" href="' + primary[1] + '">' + primary[0] + ' <span class="sx-lens-arrow" aria-hidden="true">&#8594;</span></a><a class="sx-lens-button" href="' + alternative[1] + '">' + alternative[0] + ' <span class="sx-lens-arrow" aria-hidden="true">&#8594;</span></a><a class="sx-lens-supporting" href="' + supporting[1] + '">' + supporting[0] + ' <span aria-hidden="true">&#8599;</span></a><button class="sx-lens-restart" type="button" data-sx-lens-restart>Start over <span aria-hidden="true">&#8635;</span></button></div></div>' +
+      '<p class="sx-lens-reassurance">A recommendation, not a commitment.</p>';
+    lensLive.textContent = 'Your recommendation is ' + result.title.replace(/&rsquo;/g, '\u2019');
+    lensFocusHeading();
+    try {
+      window.dispatchEvent(new CustomEvent('nc:strategic-lens-result', { detail: {
+        pressure: lensOptionLabel(0, lensState.answers[0]),
+        horizon: lensOptionLabel(1, lensState.answers[1]),
+        support: lensOptionLabel(2, lensState.answers[2]),
+        recommendation: result.id,
+        ranked: scored.ranked.slice()
+      } }));
+    } catch (error) {}
+  }
+
+  function isolateLensBackground() {
+    lensState.isolated = [];
+    Array.prototype.forEach.call(document.body.children, function (element) {
+      if (element === lensDialog) return;
+      lensState.isolated.push({
+        element: element,
+        inert: Boolean(element.inert),
+        ariaHidden: element.getAttribute('aria-hidden')
+      });
+      element.inert = true;
+      element.setAttribute('aria-hidden', 'true');
+    });
+  }
+
+  function restoreLensBackground() {
+    lensState.isolated.forEach(function (record) {
+      record.element.inert = record.inert;
+      if (record.ariaHidden === null) record.element.removeAttribute('aria-hidden');
+      else record.element.setAttribute('aria-hidden', record.ariaHidden);
+    });
+    lensState.isolated = [];
+  }
+
+  function openLens(opener) {
+    if (!lensDialog || !lensDialog.hidden) return;
+    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
+    var menuClose = document.querySelector('[data-menu-close]');
+    if (menuToggle && menuClose) menuClose.click();
+    document.dispatchEvent(new CustomEvent('nc:lens-open'));
+    lensState.lastFocus = opener || document.activeElement;
+    lensState.step = 0;
+    lensState.answers = [null, null, null];
+    lensState.bodyOverflow = document.body.style.overflow;
+    lensDialog.hidden = false;
+    document.documentElement.classList.add('sx-lens-open');
+    isolateLensBackground();
+    document.body.style.overflow = 'hidden';
+    renderLensQuestion();
+  }
+
+  function closeLens() {
+    if (!lensDialog || lensDialog.hidden) return;
+    lensDialog.hidden = true;
+    document.documentElement.classList.remove('sx-lens-open');
+    restoreLensBackground();
+    document.body.style.overflow = lensState.bodyOverflow;
+    lensLive.textContent = '';
+    window.dispatchEvent(new CustomEvent('nc:lens-close'));
+    if (lensState.lastFocus && document.contains(lensState.lastFocus)) lensState.lastFocus.focus();
+  }
+
+  function onLensClick(event) {
+    var open = event.target.closest && event.target.closest('[data-sx-lens-open]');
+    if (open) {
+      event.preventDefault();
+      openLens(open);
+      return;
+    }
+    if (!lensDialog || lensDialog.hidden) return;
+    var option = event.target.closest && event.target.closest('[data-sx-lens-option]');
+    if (option) {
+      lensState.answers[lensState.step] = option.getAttribute('data-sx-lens-option');
+      Array.prototype.forEach.call(lensView.querySelectorAll('[data-sx-lens-option]'), function (button) {
+        button.setAttribute('aria-pressed', button === option ? 'true' : 'false');
+      });
+      var next = lensView.querySelector('[data-sx-lens-next]');
+      if (next) next.disabled = false;
+      return;
+    }
+    if (event.target.closest('[data-sx-lens-close]')) { closeLens(); return; }
+    if (event.target.closest('[data-sx-lens-back]')) {
+      lensState.step = Math.max(0, lensState.step - 1);
+      renderLensQuestion();
+      return;
+    }
+    if (event.target.closest('[data-sx-lens-next]')) {
+      if (!lensState.answers[lensState.step]) return;
+      lensState.step += 1;
+      if (lensState.step < LENS_QUESTIONS.length) renderLensQuestion();
+      else renderLensResult();
+      return;
+    }
+    if (event.target.closest('[data-sx-lens-restart]')) {
+      lensState.step = 0;
+      lensState.answers = [null, null, null];
+      renderLensQuestion();
+    }
+  }
+
+  function onLensKeydown(event) {
+    if (!lensDialog || lensDialog.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeLens();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var focusable = lensFocusable();
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !lensDialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !lensDialog.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function buildLens() {
+    var trigger = document.createElement('button');
+    trigger.className = 'sx-lens-launch';
+    trigger.type = 'button';
+    trigger.setAttribute('data-sx-lens-open', '');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', 'sx-strategic-lens');
+    trigger.innerHTML = '<span class="sx-lens-launch-mark" aria-hidden="true"><i></i></span><span class="sx-lens-launch-label">Find your next move</span>';
+
+    lensDialog = document.createElement('div');
+    lensDialog.id = 'sx-strategic-lens';
+    lensDialog.className = 'sx-lens';
+    lensDialog.hidden = true;
+    lensDialog.setAttribute('role', 'dialog');
+    lensDialog.setAttribute('aria-modal', 'true');
+    lensDialog.setAttribute('aria-labelledby', 'sx-lens-title');
+    lensDialog.innerHTML = '<div class="sx-lens-shell"><header class="sx-lens-head"><div class="sx-lens-brand">Nick Cavuoto</div><div class="sx-lens-utility">The Strategic Lens</div><button class="sx-lens-close" type="button" data-sx-lens-close><span>Close</span><span class="sx-lens-x" aria-hidden="true"></span></button></header><div class="sx-lens-main" data-sx-lens-view></div><div class="sx-lens-sr" aria-live="polite" aria-atomic="true"></div></div>';
+    document.body.appendChild(trigger);
+    document.body.appendChild(lensDialog);
+    lensView = lensDialog.querySelector('[data-sx-lens-view]');
+    lensLive = lensDialog.querySelector('.sx-lens-sr');
+
+    document.addEventListener('click', onLensClick);
+    document.addEventListener('keydown', onLensKeydown, true);
+    window.addEventListener('pageshow', function (event) { if (event.persisted) closeLens(); });
+  }
+
+  buildLens();
 })();
