@@ -104,10 +104,14 @@
   .talk .plus { width: 34px; height: 34px; border: 1px solid var(--border-strong); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 300; color: var(--text-primary); transition: transform var(--motion-base) var(--ease-standard); align-self: center; }
   .talk[open] .plus { transform: rotate(45deg); }
   @media (hover:hover) and (pointer:fine) { .talk summary:hover .t-title { color: var(--text-muted); } }
-  .talk .t-body { display: grid; grid-template-columns: minmax(52px, 84px) 1fr; gap: clamp(16px, 3vw, 44px); padding-bottom: clamp(26px, 3.4vw, 44px); }
-  .talk .t-inner { grid-column: 2; }
+  .talk .tk-body { display: grid; grid-template-columns: minmax(52px, 84px) minmax(0, 1fr) clamp(200px, 23vw, 300px); gap: clamp(16px, 3vw, 44px); align-items: start; padding-bottom: clamp(26px, 3.4vw, 44px); }
+  .talk .t-inner { display: contents; }
+  .talk .t-main { grid-column: 2; min-width: 0; }
+  .talk .t-photo { grid-column: 3; }
+  .talk .t-photo { margin: 0; border-radius: var(--radius-card); overflow: hidden; }
+  .talk .t-photo img { display: block; width: 100%; height: auto; }
   @keyframes talk-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .talk[open] .t-body { animation: talk-in .45s var(--ease-enter) backwards; }
+  .talk[open] .tk-body { animation: talk-in .45s var(--ease-enter) backwards; }
   .t-fields { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: clamp(20px, 3vw, 48px); }
   .t-fields dl { margin: 0; }
   .t-fields dt { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--signal-on-dark); }
@@ -117,8 +121,9 @@
   .talk .t-act { margin-top: clamp(18px, 2.4vw, 26px); }
   @media (max-width: 767px) {
     .talk summary { grid-template-columns: minmax(38px, 48px) 1fr 34px; }
-    .talk .t-body { grid-template-columns: 1fr; }
-    .talk .t-inner { grid-column: 1; }
+    .talk .tk-body { grid-template-columns: 1fr; }
+    .talk .t-main { grid-column: 1; }
+    .talk .t-photo { grid-column: 1; grid-row: 1; max-width: 380px; }
     .t-fields { grid-template-columns: 1fr; }
   }
 
@@ -294,16 +299,13 @@
             <span><span class="t-title">Clarity Is Contagious</span><span class="t-sub">How the leader&rsquo;s internal state becomes the organization&rsquo;s external reality.</span></span>
             <span class="plus" aria-hidden="true">+</span>
           </summary>
-          <div class="t-body"><div class="t-inner">
-            <div class="t-fields">
+          <div class="tk-body"><div class="t-inner"><div class="t-main"><div class="t-fields">
               <dl><dt>The idea</dt><dd>A company eventually reflects the clarity of the people leading it. Nick shows how a leader&rsquo;s priorities, language, and decisions spread through the company, and how one clear move can release momentum across an entire system.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Leadership conferences, executive retreats, and management teams.</dd></dl>
                 <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
-            </div>
-            <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
-          </div></div>
+            </div><div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div></div><figure class="t-photo"><picture><source type="image/avif" srcset="/assets/img/keynote-1-480.avif 480w, /assets/img/keynote-1-760.avif 760w" sizes="(max-width: 767px) 90vw, 23vw"><source type="image/webp" srcset="/assets/img/keynote-1-480.webp 480w, /assets/img/keynote-1-760.webp 760w" sizes="(max-width: 767px) 90vw, 23vw"><img src="/assets/img/keynote-1-760.jpg" width="760" height="950" alt="Nick Cavuoto teaching at a whiteboard." loading="lazy" decoding="async"></picture></figure></div></div>
         </details>
 
         <details class="talk" name="keynotes">
@@ -312,16 +314,13 @@
             <span><span class="t-title">When Everything Runs Through You</span><span class="t-sub">How capable owners and leaders become the bottleneck, and how to build strength around them.</span></span>
             <span class="plus" aria-hidden="true">+</span>
           </summary>
-          <div class="t-body"><div class="t-inner">
-            <div class="t-fields">
+          <div class="tk-body"><div class="t-inner"><div class="t-main"><div class="t-fields">
               <dl><dt>The idea</dt><dd>The strongest person in the business often becomes the most overloaded. This keynote explores the hidden cost of constant rescue and how leaders can transfer outcomes and capability without removing what makes them valuable.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Business-owner events, franchise organizations, and family businesses.</dd></dl>
                 <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
-            </div>
-            <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
-          </div></div>
+            </div><div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div></div><figure class="t-photo"><picture><source type="image/avif" srcset="/assets/img/keynote-2-480.avif 480w, /assets/img/keynote-2-760.avif 760w" sizes="(max-width: 767px) 90vw, 23vw"><source type="image/webp" srcset="/assets/img/keynote-2-480.webp 480w, /assets/img/keynote-2-760.webp 760w" sizes="(max-width: 767px) 90vw, 23vw"><img src="/assets/img/keynote-2-760.jpg" width="760" height="950" alt="Nick Cavuoto laughing with a client, in black and white." loading="lazy" decoding="async"></picture></figure></div></div>
         </details>
 
         <details class="talk" name="keynotes">
@@ -330,16 +329,13 @@
             <span><span class="t-title">Human Judgment in the Age of AI</span><span class="t-sub">Why better tools make discernment, trust, and leadership more valuable.</span></span>
             <span class="plus" aria-hidden="true">+</span>
           </summary>
-          <div class="t-body"><div class="t-inner">
-            <div class="t-fields">
+          <div class="tk-body"><div class="t-inner"><div class="t-main"><div class="t-fields">
               <dl><dt>The idea</dt><dd>AI is making information cheaper and execution faster. Nick helps audiences understand where AI creates practical leverage and why human judgment, trust, and courage remain the executive advantage.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Corporate events, executive teams, and technology audiences.</dd></dl>
                 <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
-            </div>
-            <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
-          </div></div>
+            </div><div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div></div><figure class="t-photo"><picture><source type="image/avif" srcset="/assets/img/keynote-3-480.avif 480w, /assets/img/keynote-3-760.avif 760w" sizes="(max-width: 767px) 90vw, 23vw"><source type="image/webp" srcset="/assets/img/keynote-3-480.webp 480w, /assets/img/keynote-3-760.webp 760w" sizes="(max-width: 767px) 90vw, 23vw"><img src="/assets/img/keynote-3-760.jpg" width="760" height="950" alt="Nick Cavuoto in conversation in the studio." loading="lazy" decoding="async"></picture></figure></div></div>
         </details>
 
         <details class="talk" name="keynotes">
@@ -348,16 +344,13 @@
             <span><span class="t-title">The Business Should Give Something Back</span><span class="t-sub">Building success that creates more than work.</span></span>
             <span class="plus" aria-hidden="true">+</span>
           </summary>
-          <div class="t-body"><div class="t-inner">
-            <div class="t-fields">
+          <div class="tk-body"><div class="t-inner"><div class="t-main"><div class="t-fields">
               <dl><dt>The idea</dt><dd>A company can grow while the owner&rsquo;s life becomes smaller. Nick challenges the incomplete definition of business success and helps leaders connect profit, capacity, family, and long-term sustainability.</dd></dl>
               <div class="t-side">
                 <dl><dt>Audience</dt><dd>Entrepreneurial events, leadership retreats, and executive wellness events.</dd></dl>
                 <dl><dt>Format</dt><dd>Keynote, adaptable as a workshop or executive session.</dd></dl>
               </div>
-            </div>
-            <div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div>
-          </div></div>
+            </div><div class="t-act"><a href="/speaking-inquiry/" class="tertiary">Request this keynote <span class="arrow" aria-hidden="true">&#8594;</span></a></div></div><figure class="t-photo"><picture><source type="image/avif" srcset="/assets/img/keynote-4-480.avif 480w, /assets/img/keynote-4-760.avif 760w" sizes="(max-width: 767px) 90vw, 23vw"><source type="image/webp" srcset="/assets/img/keynote-4-480.webp 480w, /assets/img/keynote-4-760.webp 760w" sizes="(max-width: 767px) 90vw, 23vw"><img src="/assets/img/keynote-4-760.jpg" width="760" height="950" alt="Nick Cavuoto seated in a wood-paneled room." loading="lazy" decoding="async"></picture></figure></div></div>
         </details>
 
       </div>

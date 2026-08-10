@@ -138,6 +138,13 @@
   .quiet { max-width: 66ch; margin-inline: auto; }
   .quiet h2 { margin: 0; font: 300 clamp(1.5rem, calc(1.15rem + 1.4vw), 2.375rem)/1.18 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); }
   .quiet .prose { max-width: none; }
+  .cov-link { display: block; margin-top: clamp(24px, 3.2vw, 36px); max-width: 420px; text-decoration: none; }
+  .cov-link img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); filter: grayscale(1) brightness(.92); transition: filter var(--motion-base) var(--ease-standard); }
+  .cov-link .cov-cap { display: block; margin-top: 10px; font: 400 .8125rem/1.55 var(--font-sans); color: #7A8492; }
+  @media (hover:hover) and (pointer:fine) {
+    .cov-link:hover img { filter: grayscale(.4) brightness(1); }
+    .cov-link:hover .cov-cap { color: var(--text-muted); }
+  }
 
   /* genius diagram */
   .genius { margin: clamp(28px, 4vw, 48px) 0 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); overflow: hidden; }
@@ -388,9 +395,9 @@
           </div>
           <div class="media">
             <picture>
-              <source type="image/avif" srcset="/assets/img/story-business-480.avif 480w, /assets/img/story-business-880.avif 880w" sizes="(max-width: 899px) 90vw, 38vw">
-              <source type="image/webp" srcset="/assets/img/story-business-480.webp 480w, /assets/img/story-business-880.webp 880w" sizes="(max-width: 899px) 90vw, 38vw">
-              <img src="/assets/img/story-business-880.jpg" width="880" height="1100" alt="A live production control room during a broadcast." loading="lazy" decoding="async">
+              <source type="image/avif" srcset="/assets/img/story-business2-480.avif 480w, /assets/img/story-business2-880.avif 880w" sizes="(max-width: 899px) 90vw, 38vw">
+              <source type="image/webp" srcset="/assets/img/story-business2-480.webp 480w, /assets/img/story-business2-880.webp 880w" sizes="(max-width: 899px) 90vw, 38vw">
+              <img src="/assets/img/story-business2-880.jpg" width="880" height="1100" alt="Nick Cavuoto in a working session with a business owner." loading="lazy" decoding="async">
             </picture>
           </div>
         </article>
@@ -399,7 +406,7 @@
           <div class="ch-rail" aria-hidden="true"><span class="ch-num">03</span><span class="ch-line"></span></div>
           <div class="ch-copy">
             <p class="ch-kicker"><span class="dot" aria-hidden="true"></span>Leadership <span class="dates">2023&ndash;Present</span></p>
-            <h3>I see businesses as living systems.</h3>
+            <h3>Leadership is knowing what deserves attention first.</h3>
             <div class="ch-prose">
               <p>Sales sees a lead problem. Marketing sees a message problem. Operations sees a process problem. Leadership sees an accountability problem. The owner sees all of it, and often cannot tell which part deserves attention first.</p>
               <p>I look at the relationship between the parts: the pricing decision affecting the sales conversation, the leadership behavior affecting team ownership, the owner&rsquo;s capacity affecting execution. I am not interested in adding another idea to the pile. I want to identify the leverage point. Then I want to move it.</p>
@@ -463,6 +470,14 @@
           <p>There is no clean way to turn an experience like that into a lesson. I do not want to use tragedy as branding. But I would be dishonest if I pretended it did not change the way I see time, work, family, fear, faith, and the illusion that we can postpone the life we say we are building.</p>
           <p>It sharpened something I already believed: the business should give something back to the person who built it. Not someday. Not after one more season. Now. The revenue matters. The profit matters. The company matters. And so do dinner, presence, health, family, faith, meaning, and the people whose lives are happening while we are busy building.</p>
         </div>
+        <a class="cov-link" href="https://www.wsmv.com/2023/10/26/im-lot-stronger-covenant-school-father-reflects-7-months-after-deadly-shooting/" target="_blank" rel="noopener">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/covenant-480.avif 480w, /assets/img/covenant-768.avif 768w" sizes="(max-width: 767px) 90vw, 420px">
+            <source type="image/webp" srcset="/assets/img/covenant-480.webp 480w, /assets/img/covenant-768.webp 768w" sizes="(max-width: 767px) 90vw, 420px">
+            <img src="/assets/img/covenant-768.jpg" width="768" height="512" alt="The Cavuoto family together in a field." loading="lazy" decoding="async">
+          </picture>
+          <span class="cov-cap">Nick shared part of this story with WSMV News 4 in Nashville. Read the interview <span aria-hidden="true">&#8599;</span></span>
+        </a>
       </div>
     </div>
   </section>
