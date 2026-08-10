@@ -52,11 +52,14 @@
 
 /* ---- adaptive conversion dock ---- */
 .sx-dock {
+  --sx-dock-inset-left: 18px;
+  --sx-dock-inset-right: max(18px, env(safe-area-inset-right));
+  --sx-dock-inset-bottom: max(18px, env(safe-area-inset-bottom));
   position: fixed;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  right: var(--sx-dock-inset-right);
+  bottom: var(--sx-dock-inset-bottom);
   z-index: 980;
-  max-width: min(430px, calc(100vw - 36px));
+  max-width: min(430px, calc(100vw - var(--sx-dock-inset-left) - var(--sx-dock-inset-right)));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px 22px;
@@ -71,7 +74,6 @@
   pointer-events: none;
   transition: transform var(--motion-base) var(--ease-enter), opacity var(--motion-base) var(--ease-enter);
 }
-.sx-dock[hidden] { display: none; }
 .sx-dock.is-expanded,
 .sx-dock.is-compact { transform: none; opacity: 1; pointer-events: auto; }
 .sx-dock.is-compact {
@@ -82,7 +84,11 @@
   padding: 4px;
   border-radius: var(--radius-pill);
 }
+.sx-dock[hidden],
+.sx-dock.is-expanded[hidden],
+.sx-dock.is-compact[hidden] { display: none; pointer-events: none; }
 .sx-dock.is-compact .sx-dock-copy { display: none; }
+.sx-dock-geometry { position: absolute; width: var(--sx-dock-inset-left); height: var(--sx-dock-inset-bottom); visibility: hidden; pointer-events: none; border-right: var(--sx-dock-inset-right) solid transparent; }
 .sx-dock-copy { min-width: 0; }
 .sx-dock-eyebrow { display: block; margin-bottom: 6px; color: var(--signal-on-dark); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
 .sx-dock-copy p { margin: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); }
@@ -114,8 +120,8 @@
   .sx-dock-dismiss:hover { background: rgba(234, 238, 245, .08); color: var(--text-primary); }
 }
 @media (max-width: 620px) {
-  .sx-dock { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); }
-  .sx-dock.is-compact { left: auto; }
+  .sx-dock { --sx-dock-inset-left: max(14px, env(safe-area-inset-left)); --sx-dock-inset-right: max(14px, env(safe-area-inset-right)); left: var(--sx-dock-inset-left); right: var(--sx-dock-inset-right); }
+  .sx-dock.is-compact { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sx-dock { transition-duration: 1ms; transform: none; }

@@ -45,8 +45,8 @@ for (const token of [
   "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
   'prefers-reduced-motion'
 ]) assert.ok(source.includes(token), `missing ${token}`);
-assert.ok(source.includes("window.setTimeout(function () { compactDock('timer'); }, 6000)"), 'dock must retain its six-second timer');
 assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
+assert.match(styles, /\.sx-dock\.is-compact\[hidden\][^{]*\{[^}]*display:\s*none/s, 'compact hidden dock must authoritatively resolve to display none');
 const actionTarget = Number(styles.match(/\.sx-dock-action\s*\{[^}]*min-height:\s*(\d+)px/s)?.[1]);
 const dismissTarget = styles.match(/\.sx-dock-dismiss\s*\{[^}]*min-width:\s*(\d+)px;[^}]*height:\s*(\d+)px/s)?.slice(1).map(Number);
 assert.ok(actionTarget >= 44, 'dock action must have at least a 44px target');
@@ -117,6 +117,16 @@ assert.equal(context.isDockRenderable(lifecycle), false, 'dismissal hides dock')
 context.updateDockLifecycle(lifecycle, 'reveal');
 assert.equal(context.isDockRenderable(lifecycle), false, 'dismissed dock cannot reveal again');
 
+const compactLifecycle = context.createDockLifecycleState();
+context.updateDockLifecycle(compactLifecycle, 'reveal');
+context.updateDockLifecycle(compactLifecycle, 'compact');
+for (const reason of ['menu', 'lens', 'footer', 'content']) {
+  context.updateDockLifecycle(compactLifecycle, 'suppress', { reason, value: true });
+  assert.equal(context.isDockRenderable(compactLifecycle), false, `compact dock must suppress for ${reason}`);
+  context.updateDockLifecycle(compactLifecycle, 'suppress', { reason, value: false });
+  assert.equal(context.isDockRenderable(compactLifecycle), true, `compact dock must restore after ${reason}`);
+}
+
 const scrollPolicy = context.createScrollCompactionState();
 context.beginDockScrollGesture(scrollPolicy);
 context.noteDockReveal(scrollPolicy, 100);
@@ -131,21 +141,184 @@ assert.equal(context.noteDockScroll(scrollPolicy, 378), true, 'subsequent meanin
 context.endDockScrollGesture(scrollPolicy);
 assert.equal(context.armDockScrollCompaction(scrollPolicy), true, 'later idle resets the anchor for another gesture');
 assert.equal(context.noteDockScroll(scrollPolicy, 500), false, 'scroll without a user gesture does not compact');
+assert.equal(context.isInteractiveInputTarget({ closest: () => ({}) }), true, 'interactive controls are recognized as click origins');
+assert.equal(context.isInteractiveInputTarget({ closest: () => null }), false, 'page surfaces remain eligible direct-scroll origins');
+assert.equal(context.isInteractiveInputTarget({ isContentEditable: true, closest: () => null }), true, 'editable surfaces are interactive origins');
 
-const initialBounds = context.dockBoundsForViewport({ width: 354, height: 121 }, { width: 390, height: 844 });
+const portraitInsets = context.resolveDockGeometry(
+  { width: '26px', borderRightWidth: '18px', height: '32px' },
+  { maxWidth: '346px' }
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(portraitInsets)),
+  { left: 26, right: 18, bottom: 32, maxWidth: 346 },
+  'resolved production CSS geometry retains independent side and bottom values'
+);
+const initialBounds = context.dockBoundsForViewport(
+  { width: 354, height: 121 },
+  { width: 390, height: 844 },
+  portraitInsets
+);
 assert.deepEqual(
   JSON.parse(JSON.stringify(initialBounds)),
-  { top: 709, right: 376, bottom: 830, left: 22, width: 354, height: 121 },
-  'portrait bounds anchor to current viewport'
+  { top: 691, right: 372, bottom: 812, left: 26, width: 346, height: 121 },
+  'portrait bounds honor independently resolved safe-area offsets'
 );
-const resizedBounds = context.dockBoundsForViewport({ width: 354, height: 121 }, { width: 844, height: 390 });
+const landscapeInsets = context.resolveDockGeometry(
+  { width: '34px', borderRightWidth: '20px', height: '28px' },
+  { maxWidth: '790px' }
+);
+const resizedBounds = context.dockBoundsForViewport(
+  { width: 354, height: 121 },
+  { width: 844, height: 390 },
+  landscapeInsets
+);
 assert.deepEqual(
   JSON.parse(JSON.stringify(resizedBounds)),
-  { top: 251, right: 826, bottom: 372, left: 472, width: 354, height: 121 },
-  'hidden bounds re-anchor after orientation change'
+  { top: 241, right: 824, bottom: 362, left: 470, width: 354, height: 121 },
+  'hidden bounds re-anchor with newly resolved orientation safe areas'
 );
-const narrowerBounds = context.dockBoundsForViewport({ width: 354, height: 121 }, { width: 320, height: 700 });
-assert.equal(narrowerBounds.width, 292, 'hidden bounds clamp to a narrower viewport');
-assert.equal(narrowerBounds.bottom, 686, 'hidden bounds follow mobile chrome height changes');
+const narrowInsets = context.resolveDockGeometry(
+  { width: '22px', borderRightWidth: '30px', height: '46px' },
+  { maxWidth: '268px' }
+);
+const narrowerBounds = context.dockBoundsForViewport(
+  { width: 354, height: 121 },
+  { width: 320, height: 700 },
+  narrowInsets
+);
+assert.equal(narrowerBounds.width, 268, 'hidden bounds clamp between independently resolved side insets');
+assert.equal(narrowerBounds.left, 22, 'hidden bounds retain the resolved left safe area');
+assert.equal(narrowerBounds.bottom, 654, 'hidden bounds follow the resolved mobile chrome bottom inset');
 
-console.log('Conversion dock route, lifecycle, geometry, and gesture contracts pass.');
+function createFakeClock() {
+  let now = 0;
+  let nextId = 1;
+  const tasks = new Map();
+  return {
+    now: () => now,
+    setTimeout(callback, delay) {
+      const id = nextId++;
+      tasks.set(id, { callback, due: now + delay });
+      return id;
+    },
+    clearTimeout(id) { tasks.delete(id); },
+    advance(milliseconds) {
+      const destination = now + milliseconds;
+      while (true) {
+        const due = [...tasks.entries()]
+          .filter(([, task]) => task.due <= destination)
+          .sort((a, b) => a[1].due - b[1].due)[0];
+        if (!due) break;
+        now = due[1].due;
+        tasks.delete(due[0]);
+        due[1].callback();
+      }
+      now = destination;
+    },
+    pending: () => tasks.size
+  };
+}
+
+const timerLifecycle = context.createDockLifecycleState();
+context.updateDockLifecycle(timerLifecycle, 'reveal');
+const timerClock = createFakeClock();
+let timerCompactions = 0;
+const visibleTimer = context.createDockCompactionTimer({
+  now: timerClock.now,
+  setTimeout: timerClock.setTimeout,
+  clearTimeout: timerClock.clearTimeout
+}, () => { timerCompactions += 1; });
+context.startDockTimerForLifecycle(visibleTimer, timerLifecycle);
+timerClock.advance(2500);
+context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'menu', value: true });
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+timerClock.advance(10000);
+assert.equal(timerCompactions, 0, 'suppressed time must not count toward the readable six seconds');
+assert.equal(visibleTimer.remaining(), 3500, 'timer retains only unread visible time');
+context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'lens', value: true });
+context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'menu', value: false });
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+timerClock.advance(5000);
+assert.equal(timerCompactions, 0, 'nested Lens suppression keeps the paused timer stopped');
+context.updateDockLifecycle(timerLifecycle, 'suppress', { reason: 'lens', value: false });
+context.syncDockTimerForLifecycle(visibleTimer, timerLifecycle);
+timerClock.advance(3499);
+assert.equal(timerCompactions, 0, 'restored timer waits for its full readable remainder');
+timerClock.advance(1);
+assert.equal(timerCompactions, 1, 'restored timer compacts after six readable seconds total');
+
+const initiallySuppressedClock = createFakeClock();
+let initiallySuppressedCompactions = 0;
+const initiallySuppressedLifecycle = context.createDockLifecycleState();
+context.updateDockLifecycle(initiallySuppressedLifecycle, 'suppress', { reason: 'menu', value: true });
+context.updateDockLifecycle(initiallySuppressedLifecycle, 'reveal');
+const initiallySuppressedTimer = context.createDockCompactionTimer({
+  now: initiallySuppressedClock.now,
+  setTimeout: initiallySuppressedClock.setTimeout,
+  clearTimeout: initiallySuppressedClock.clearTimeout
+}, () => { initiallySuppressedCompactions += 1; });
+context.startDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle);
+initiallySuppressedClock.advance(10000);
+assert.equal(initiallySuppressedCompactions, 0, 'a dock revealed under suppression starts paused');
+context.updateDockLifecycle(initiallySuppressedLifecycle, 'suppress', { reason: 'menu', value: false });
+context.syncDockTimerForLifecycle(initiallySuppressedTimer, initiallySuppressedLifecycle);
+initiallySuppressedClock.advance(5999);
+assert.equal(initiallySuppressedCompactions, 0, 'initial suppression preserves the full readable duration');
+initiallySuppressedClock.advance(1);
+assert.equal(initiallySuppressedCompactions, 1, 'initially suppressed timer completes after six restored seconds');
+
+const dismissClock = createFakeClock();
+let dismissedCompactions = 0;
+const dismissTimer = context.createDockCompactionTimer({
+  now: dismissClock.now,
+  setTimeout: dismissClock.setTimeout,
+  clearTimeout: dismissClock.clearTimeout
+}, () => { dismissedCompactions += 1; });
+dismissTimer.start();
+dismissClock.advance(1800);
+dismissTimer.cancel();
+dismissClock.advance(10000);
+dismissTimer.resume();
+dismissClock.advance(10000);
+assert.equal(dismissedCompactions, 0, 'dismissal permanently cancels pending and paused timing');
+assert.equal(dismissClock.pending(), 0, 'dismissal leaves no scheduled timer');
+
+const cacheClock = createFakeClock();
+let cacheCompactions = 0;
+const cacheLifecycle = context.createDockLifecycleState();
+context.updateDockLifecycle(cacheLifecycle, 'reveal');
+const cacheTimer = context.createDockCompactionTimer({
+  now: cacheClock.now,
+  setTimeout: cacheClock.setTimeout,
+  clearTimeout: cacheClock.clearTimeout
+}, () => { cacheCompactions += 1; });
+cacheTimer.start();
+cacheClock.advance(1500);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pagehide', true);
+cacheClock.advance(6000);
+assert.equal(cacheCompactions, 0, 'persisted pagehide pauses readable timing');
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pageshow', true);
+cacheClock.advance(1500);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pagehide', true);
+cacheClock.advance(6000);
+context.handleDockPageLifecycle(cacheTimer, cacheLifecycle, 'pageshow', true);
+cacheClock.advance(2999);
+assert.equal(cacheCompactions, 0, 'repeated BFCache cycles resume from the saved readable remainder');
+cacheClock.advance(1);
+assert.equal(cacheCompactions, 1, 'BFCache-restored timer completes once');
+
+const unloadClock = createFakeClock();
+let unloadCompactions = 0;
+const unloadTimer = context.createDockCompactionTimer({
+  now: unloadClock.now,
+  setTimeout: unloadClock.setTimeout,
+  clearTimeout: unloadClock.clearTimeout
+}, () => { unloadCompactions += 1; });
+unloadTimer.start();
+context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, 'pagehide', false);
+context.handleDockPageLifecycle(unloadTimer, cacheLifecycle, 'pageshow', true);
+unloadClock.advance(10000);
+assert.equal(unloadCompactions, 0, 'non-persisted unload cancellation cannot be revived');
+
+console.log('Conversion dock route, lifecycle, timer, geometry, and gesture contracts pass.');
