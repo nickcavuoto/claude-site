@@ -156,3 +156,29 @@ for (const relativeFile of productionDocuments) {
     `${relativeFile} must load route-context.js immediately before enhance.js`
   );
 }
+
+const enhance = fs.readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
+for (const token of [
+  "closest('[data-nc-quicknav-open]')",
+  "new CustomEvent('nc:quicknav-open')",
+  "new CustomEvent('nc:quicknav-close')",
+  "addEventListener('nc:menu-open', closeK)",
+  "addEventListener('nc:lens-open', closeK)"
+]) assert.ok(enhance.includes(token), `missing ${token}`);
+
+const minimalHeaderTaskRoutes = new Set([
+  'private-advisory-application/index.html',
+  'fractional-executive-inquiry/index.html',
+  'speaking-inquiry/index.html'
+]);
+for (const relativeFile of productionDocuments) {
+  const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
+  const quickNavTriggers = html.match(/\bdata-nc-quicknav-open\b/g) || [];
+  if (minimalHeaderTaskRoutes.has(relativeFile)) {
+    assert.equal(quickNavTriggers.length, 0, `${relativeFile} must not expose quick navigation`);
+  } else {
+    assert.equal(quickNavTriggers.length, 1, `${relativeFile} must expose one quick-navigation control`);
+  }
+}
+
+console.log('Global shell QA passed.');

@@ -37,11 +37,13 @@
     ['Honey Rock case', '/results/honey-rock/'], ['Lord Studio case', '/results/lord-studio/'],
     ['Paychex case', '/results/paychex/']
   ];
-  var kbar = null, kinput = null, klist = null, kidx = 0, kmatches = ROUTES;
+  var kbar = null, kinput = null, klist = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null;
   function buildKbar() {
     kbar = document.createElement('div');
     kbar.className = 'sx-kbar';
     kbar.setAttribute('role', 'dialog');
+    kbar.setAttribute('aria-modal', 'true');
+    kbar.setAttribute('aria-hidden', 'true');
     kbar.setAttribute('aria-label', 'Quick navigation');
     kbar.innerHTML = '<div class="panel"><input type="text" placeholder="Where to?" aria-label="Search pages"><ul></ul>' +
       '<div class="hint"><span><b>&#8593;&#8595;</b> navigate</span><span><b>&#8629;</b> open</span><span><b>esc</b> close</span></div></div>';
@@ -64,15 +66,55 @@
       return '<li class="' + (i === kidx ? 'on' : '') + '"><a href="' + r[1] + '"><span>' + r[0] + '</span><span class="k">' + r[1] + '</span></a></li>';
     }).join('');
   }
-  function openK() { if (!kbar) buildKbar(); kbar.classList.add('open'); kinput.value = ''; kidx = 0; renderK(); kinput.focus(); }
-  function closeK() { if (kbar) kbar.classList.remove('open'); }
+  function openK(fromEl) {
+    if (!kbar) buildKbar();
+    quickNavReturnFocus = fromEl || document.activeElement;
+    kbar.classList.add('open');
+    kbar.removeAttribute('aria-hidden');
+    window.dispatchEvent(new CustomEvent('nc:quicknav-open'));
+    kinput.value = '';
+    kidx = 0;
+    renderK();
+    kinput.focus();
+  }
+  function closeK() {
+    if (!kbar || !kbar.classList.contains('open')) return;
+    kbar.classList.remove('open');
+    kbar.setAttribute('aria-hidden', 'true');
+    window.dispatchEvent(new CustomEvent('nc:quicknav-close'));
+    if (quickNavReturnFocus && document.contains(quickNavReturnFocus) && quickNavReturnFocus.getClientRects().length && !quickNavReturnFocus.closest('[inert], [hidden]')) {
+      quickNavReturnFocus.focus();
+    } else {
+      var menuOpener = document.querySelector('[data-menu-toggle]');
+      if (menuOpener && document.contains(menuOpener)) menuOpener.focus();
+    }
+  }
+  function requestQuickNav(trigger) {
+    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
+    var menuClose = document.querySelector('[data-menu-close]');
+    if (menuToggle && menuClose) {
+      menuClose.click();
+      // menu.js restores focus and releases its inert background synchronously.
+      window.setTimeout(function () { openK(trigger); }, 0);
+      return;
+    }
+    openK(trigger);
+  }
+  document.addEventListener('click', function (event) {
+    var trigger = event.target.closest && event.target.closest('[data-nc-quicknav-open]');
+    if (!trigger) return;
+    event.preventDefault();
+    requestQuickNav(trigger);
+  });
   document.addEventListener('keydown', function (e) {
     if (document.documentElement.classList.contains('sx-lens-open')) return;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); (kbar && kbar.classList.contains('open')) ? closeK() : openK(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); (kbar && kbar.classList.contains('open')) ? closeK() : requestQuickNav(document.activeElement); }
     else if (e.key === 'Escape') closeK();
   });
 
-  document.addEventListener('nc:lens-open', closeK);
+  if (/Mac/.test(navigator.platform || '')) document.documentElement.classList.add('nc-macos');
+  window.addEventListener('nc:menu-open', closeK);
+  window.addEventListener('nc:lens-open', closeK);
 
   // ---- case-study scrollspy nav (present only when markup exists) ----
   var nav = document.querySelector('.sx-casenav');

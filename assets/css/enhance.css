@@ -24,6 +24,18 @@
 .sx-kbar .hint { padding: 10px 20px; border-top: 1px solid var(--border-subtle); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #7A8492; display: flex; gap: 18px; }
 .sx-kbar .hint b { font-weight: 500; color: var(--text-muted); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 2px 6px; }
 
+/* ---- visible quick-navigation menu utility ---- */
+.menu-utility { appearance: none; display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 44px; max-width: 100%; margin-top: clamp(20px, 3vw, 32px); padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); cursor: pointer; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.menu-utility > span:last-child { display: none; color: var(--text-muted); }
+.menu-utility:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  html.nc-macos .menu-utility > span:last-child { display: inline; }
+  .menu-utility:hover { border-color: var(--signal-on-dark); background: rgba(234,238,245,.06); color: var(--text-primary); }
+}
+@media (hover: none), (pointer: coarse), (max-width: 48rem) {
+  html.nc-macos .menu-utility > span:last-child { display: none; }
+}
+
 /* ---- case-study scrollspy chip nav ---- */
 .sx-casenav { position: sticky; top: var(--case-header-h, var(--header-h)); z-index: var(--layer-sticky); background: rgba(10,18,28,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-subtle); }
 .sx-casenav .row { max-width: var(--container-shell); margin: 0 auto; padding: 10px var(--page-gutter); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
