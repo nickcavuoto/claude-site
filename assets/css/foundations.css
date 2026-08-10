@@ -163,6 +163,7 @@ main[id]:focus { outline: none; }
 
 @supports (text-wrap: balance) {
   .t-h1, .t-h2, .t-h3, .t-card { text-wrap: balance; }
+  h1, h2, h3 { text-wrap: balance; } /* sitewide widow guard (owner polish pass, 2026-08-09) */
 }
 @supports (text-wrap: pretty) {
   .t-lede, .t-body-lg, .t-body { text-wrap: pretty; }
