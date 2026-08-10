@@ -25,4 +25,14 @@ assert.ok(!siteHeader.includes('header-cta'), 'West Bay header must not include 
 assert.match(html, /<source\b[^>]*type="image\/avif"[^>]*srcset=/, 'West Bay missing AVIF source set');
 assert.match(html, /<source\b[^>]*type="image\/webp"[^>]*srcset=/, 'West Bay missing WebP source set');
 
+const accordionPanels = [...html.matchAll(/<[^>]*\bdata-acc-panel\b[^>]*>/g)];
+assert.ok(accordionPanels.length > 0, 'West Bay missing accordion panels');
+for (const [index, panel] of accordionPanels.entries()) {
+  assert.doesNotMatch(
+    panel[0],
+    /(?:max-height\s*:\s*0|opacity\s*:\s*0)(?:\s*;|\s*(?=["']))/i,
+    `West Bay accordion panel ${index + 1} must be visible in static HTML`
+  );
+}
+
 console.log('PASS case-study semantic contract: West Bay reference');
