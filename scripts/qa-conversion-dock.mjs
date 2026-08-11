@@ -34,10 +34,13 @@ for (const file of enhancedDocuments) {
 }
 
 const source = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
+const routeContextSource = fs.readFileSync(new URL('../assets/js/route-context.js', import.meta.url), 'utf8');
 const styles = fs.readFileSync(new URL('../assets/css/enhance.css', import.meta.url), 'utf8');
 const engine = source.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1];
+const routeContextEngine = routeContextSource.match(/\/\* ROUTE_CONTEXT_ENGINE_START \*\/([\s\S]*?)\/\* ROUTE_CONTEXT_ENGINE_END \*\//)?.[1];
 
 assert.ok(engine, 'conversion dock engine markers must be present');
+assert.ok(routeContextEngine, 'route context engine markers must be present');
 
 for (const token of [
   'data-sx-dock', 'data-sx-dock-dismiss', 'data-sx-dock-action',
@@ -55,9 +58,14 @@ for (const token of [
 ]) assert.ok(source.includes(token), `missing ${token}`);
 assert.doesNotMatch(styles, /\.sx-lens-launch(?:-label)?\b/, 'retired Strategic Lens launcher CSS must not return');
 assert.doesNotMatch(source, /sx-lens-launch(?:-label)?/, 'retired Strategic Lens launcher DOM must not return');
+assert.doesNotMatch(source, /DOCK_CONFIGS|DISCOVERY_ROUTES|OFFER_ROUTES|CASE_ROUTES/, 'dock must not duplicate route-context configuration');
 assert.match(source, /action\s*=\s*document\.createElement\('a'\);\s*action\.href\s*=\s*config\.href/s, 'discovery action must remain a real fallback anchor');
+assert.match(source, /if \(config\.action === 'lens'\)[\s\S]{0,320}else if \(isExternalDockDestination\(config\.href\)\) \{\s*action\.target = '_blank';\s*action\.rel = 'noopener';/s, 'only external dock destinations may receive new-tab attributes');
 assert.match(source, /action\.setAttribute\('aria-haspopup', 'dialog'\)[\s\S]{0,180}action\.setAttribute\('aria-controls', lensController\.id\)/, 'available Lens controller must expose dialog trigger semantics');
 assert.match(source, /if \(requestStrategicLens\(window, action\)\) event\.preventDefault\(\)/, 'fallback navigation may only be prevented after controller acknowledgement');
+assert.doesNotMatch(source, /dock-action', 'calendly'/, 'internal dock actions must not be reported as Calendly');
+assert.equal((source.match(/document\.addEventListener\('focusin'/g) || []).length, 1, 'dock focus protection must use one capture listener');
+assert.match(source, /document\.addEventListener\('focusout'[\s\S]{0,260}requestAnimationFrame[\s\S]{0,260}document\.activeElement/s, 'focusout must reconcile protected focus on the next frame');
 assert.match(source, /state:\s*dockComponentState\(dockState\)/, 'dock measurement events must include component state');
 assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
 assert.match(styles, /\.sx-dock\.is-compact\[hidden\][^{]*\{[^}]*display:\s*none/s, 'compact hidden dock must authoritatively resolve to display none');
@@ -76,7 +84,12 @@ class FakeCustomEvent {
   }
   preventDefault() { if (this.cancelable) this.defaultPrevented = true; }
 }
-const context = vm.createContext({ CustomEvent: FakeCustomEvent });
+const routeContext = vm.createContext({ window: {}, URLSearchParams });
+vm.runInContext(routeContextEngine, routeContext);
+const context = vm.createContext({
+  CustomEvent: FakeCustomEvent,
+  window: { NCRouteContext: { resolve: routeContext.resolveRouteContext } }
+});
 vm.runInContext(engine, context);
 
 const bodyOrder = [{ id: 'skip' }, { id: 'header' }, { id: 'main' }, { id: 'footer' }];
@@ -130,15 +143,15 @@ const footerJumpPresentation = context.createDockPresentationState();
 const caseConfig = context.resolveDockConfig('/results/west-bay-pools/');
 let footerJumpImpressions = 0;
 context.reconcileDockFooter(footerJumpLifecycle, { top: 5000, bottom: 5300 }, 844);
-assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 0, progress: 0 }), false, 'top position remains unrevealed before the direct footer jump');
+assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 0, progress: 0 }, context.dockRevealThreshold('/results/west-bay-pools/')), false, 'top position remains unrevealed before the direct footer jump');
 assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'top position does not spend the impression');
 context.reconcileDockFooter(footerJumpLifecycle, { top: 720, bottom: 980 }, 844);
 assert.equal(footerJumpLifecycle.suppression.footer, true, 'direct footer jump synchronously suppresses before observer delivery');
-assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 5000, progress: 0.9 }), false, 'footer-first jump cannot enter the reveal path');
+assert.equal(context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 5000, progress: 0.9 }, context.dockRevealThreshold('/results/west-bay-pools/')), false, 'footer-first jump cannot enter the reveal path');
 assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'footer-first jump cannot spend the impression');
 context.reconcileDockFooter(footerJumpLifecycle, { top: 1100, bottom: 1400 }, 844);
 assert.equal(footerJumpLifecycle.suppression.footer, false, 'safe content synchronously clears footer suppression');
-if (context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 3200, progress: 0.4 })) {
+if (context.shouldRevealDockNow(caseConfig, footerJumpLifecycle, { top: 3200, progress: 0.4 }, context.dockRevealThreshold('/results/west-bay-pools/'))) {
   context.updateDockLifecycle(footerJumpLifecycle, 'reveal');
   if (context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation)) footerJumpImpressions += 1;
 }
@@ -146,29 +159,57 @@ assert.equal(context.dockComponentState(footerJumpLifecycle), 'expanded', 'first
 assert.equal(footerJumpImpressions, 1, 'first safe presentation emits one impression');
 assert.equal(context.noteDockPresentation(footerJumpLifecycle, footerJumpPresentation), false, 'later reconciliation cannot duplicate the impression');
 
-const routeCases = [
-  ['/', 'discovery'],
-  ['/about/', 'discovery'],
-  ['/results/', 'discovery'],
-  ['/results/west-bay-pools/', 'case'],
-  ['/results/paychex/', 'case'],
-  ['/fractional-executive/', 'offer'],
-  ['/owners-bottleneck-score/', 'offer'],
-  ['/contact/', null],
-  ['/accessibility/', null],
-  ['/privacy-policy/', null],
-  ['/terms/', null],
-  ['/disclaimer/', null],
-  ['/media-inquiries/', null],
-  ['/speaking-inquiry/', null],
-  ['/fractional-executive-inquiry/', null],
-  ['/private-advisory-application/', null],
-  ['/unknown-route/', null]
+const expected = [
+  ['/', 'lens', '/work-with-nick/'],
+  ['/about/', 'lens', '/work-with-nick/'],
+  ['/work-with-nick/', 'lens', '/work-with-nick/'],
+  ['/owners-bottleneck-score/', 'lens', '/work-with-nick/'],
+  ['/emergency-room/', 'link', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'],
+  ['/private-advisory/', 'link', '/private-advisory-application/'],
+  ['/fractional-executive/', 'link', '/fractional-executive-inquiry/'],
+  ['/shoulder-to-shoulder/', 'anchor', '#founding-interest'],
+  ['/results/', 'link', '/work-with-nick/'],
+  ['/results/west-bay-pools/', 'link', '/fractional-executive/'],
+  ['/results/bmi-imaging/', 'link', '/fractional-executive/'],
+  ['/results/abundant-mines/', 'link', '/fractional-executive/'],
+  ['/results/paychex/', 'link', '/fractional-executive/'],
+  ['/results/glass-therapy/', 'link', '/private-advisory/'],
+  ['/results/honey-rock/', 'link', '/private-advisory/'],
+  ['/results/lord-studio/', 'link', '/private-advisory/'],
+  ['/speaking/', 'link', '/speaking-inquiry/'],
+  ['/second-to-none/', 'anchor', '#follow'],
+  ['/insights/', 'anchor', '#subscribe'],
+  ['/media-inquiries/', 'anchor', '#angle-builder'],
+  ['/contact/', null, null],
+  ['/private-advisory-application/', null, null],
+  ['/fractional-executive-inquiry/', null, null],
+  ['/speaking-inquiry/', null, null],
+  ['/privacy-policy/', null, null],
+  ['/terms/', null, null],
+  ['/disclaimer/', null, null],
+  ['/accessibility/', null, null],
+  ['/404.html', null, null],
+  ['/design-system/', null, null]
 ];
 
-for (const [route, mode] of routeCases) {
-  assert.equal(context.resolveDockConfig(route)?.mode ?? null, mode, route);
+for (const [route, action, href] of expected) {
+  const config = context.resolveDockConfig(route);
+  assert.equal(config?.action ?? null, action, `${route} action`);
+  assert.equal(config?.href ?? null, href, `${route} href`);
 }
+
+assert.equal(context.isExternalDockDestination('https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'), true, 'external http destinations open separately');
+assert.equal(context.isExternalDockDestination('/private-advisory-application/'), false, 'internal routes stay in the current tab');
+assert.equal(context.isExternalDockDestination('#founding-interest'), false, 'anchor routes stay in the current tab');
+assert.equal(context.isExternalDockDestination('/work-with-nick/'), false, 'Lens fallbacks stay in the current tab');
+
+const contentSuppression = context.createDockContentSuppressionState();
+assert.equal(context.setDockContentSuppression(contentSuppression, 'geometry', true), true, 'geometric overlap suppresses the dock');
+assert.equal(context.setDockContentSuppression(contentSuppression, 'focus', true), true, 'protected focus composes with overlap suppression');
+assert.equal(context.setDockContentSuppression(contentSuppression, 'focus', false), true, 'leaving protected focus cannot clear active overlap suppression');
+assert.equal(context.setDockContentSuppression(contentSuppression, 'geometry', false), false, 'clearing the final suppression source restores the dock');
+assert.equal(context.isDockFocusProtectedTarget({ closest: (selector) => selector === 'form, [data-dock-protect]' ? {} : null }), true, 'form and protected-content focus suppresses the dock');
+assert.equal(context.isDockFocusProtectedTarget({ closest: () => null }), false, 'ordinary focus leaves dock visibility to geometry');
 
 assert.equal(context.shouldRevealDock(
   context.resolveDockConfig('/results/west-bay-pools/'),
@@ -180,7 +221,8 @@ assert.equal(context.shouldRevealDock(
 ), true);
 assert.equal(context.shouldRevealDock(
   context.resolveDockConfig('/fractional-executive/'),
-  { progress: 0.24, markerReached: false }
+  { progress: 0.24, markerReached: false },
+  context.dockRevealThreshold('/fractional-executive/')
 ), true);
 
 const lifecycle = context.createDockLifecycleState();

@@ -4,37 +4,19 @@
   window.__ncConversionDock = true;
 
   /* CONVERSION_DOCK_ENGINE_START */
-  var DOCK_CONFIGS = {
-    discovery: {
-      mode: 'discovery', threshold: 0.30,
-      eyebrow: 'A clearer next step', message: 'Not sure where to start?',
-      label: 'Find your next move', href: '/work-with-nick/'
-    },
-    case: {
-      mode: 'case', threshold: 0.28,
-      eyebrow: 'After this case', message: 'See what this could unlock for you',
-      label: 'Talk with Nick', href: 'https://calendly.com/nickcavuoto/15min'
-    },
-    offer: {
-      mode: 'offer', threshold: 0.24,
-      eyebrow: 'A direct conversation', message: 'Talk through whether this fits',
-      label: 'Book 15 minutes', href: 'https://calendly.com/nickcavuoto/15min'
-    }
-  };
-
-  var DISCOVERY_ROUTES = ['/', '/about/', '/results/', '/insights/', '/speaking/', '/second-to-none/'];
-  var OFFER_ROUTES = ['/work-with-nick/', '/owners-bottleneck-score/', '/emergency-room/', '/private-advisory/', '/fractional-executive/', '/shoulder-to-shoulder/'];
-  var CASE_ROUTES = ['/results/west-bay-pools/', '/results/bmi-imaging/', '/results/abundant-mines/', '/results/glass-therapy/', '/results/honey-rock/', '/results/lord-studio/', '/results/paychex/'];
-
   function resolveDockConfig(pathname) {
-    if (CASE_ROUTES.indexOf(pathname) !== -1) return DOCK_CONFIGS.case;
-    if (OFFER_ROUTES.indexOf(pathname) !== -1) return DOCK_CONFIGS.offer;
-    if (DISCOVERY_ROUTES.indexOf(pathname) !== -1) return DOCK_CONFIGS.discovery;
-    return null;
+    var context = window.NCRouteContext && window.NCRouteContext.resolve(pathname);
+    return context ? context.dock : null;
   }
 
-  function shouldRevealDock(config, state) {
-    return Boolean(config && (state.markerReached || state.progress >= config.threshold));
+  function dockRevealThreshold(pathname) {
+    var context = window.NCRouteContext && window.NCRouteContext.resolve(pathname);
+    var thresholds = { discovery: 0.30, offer: 0.24, case: 0.28, public: 0.30 };
+    return context && thresholds[context.family] !== undefined ? thresholds[context.family] : 0.30;
+  }
+
+  function shouldRevealDock(config, state, threshold) {
+    return Boolean(config && (state.markerReached || state.progress >= (threshold === undefined ? 0.30 : threshold)));
   }
 
   function reconcileDockFooter(state, bounds, viewportHeight) {
@@ -43,11 +25,28 @@
     return intersecting;
   }
 
-  function shouldRevealDockNow(config, state, position) {
+  function shouldRevealDockNow(config, state, position, threshold) {
     return Boolean(!state.suppression.footer && position.top > 32 && shouldRevealDock(config, {
       markerReached: state.markerReached,
       progress: position.progress
-    }));
+    }, threshold));
+  }
+
+  function isExternalDockDestination(href) {
+    return /^https?:\/\//i.test(href || '');
+  }
+
+  function createDockContentSuppressionState() {
+    return { geometry: false, focus: false };
+  }
+
+  function setDockContentSuppression(state, source, value) {
+    if (source === 'geometry' || source === 'focus') state[source] = Boolean(value);
+    return Boolean(state.geometry || state.focus);
+  }
+
+  function isDockFocusProtectedTarget(target) {
+    return Boolean(target && target.closest && target.closest('form, [data-dock-protect]'));
   }
 
   var DOCK_SUPPRESSION_REASONS = ['menu', 'lens', 'footer', 'content'];
@@ -382,6 +381,7 @@
   var dockState = createDockLifecycleState();
   var dockReadability = createDockReadabilityState(!document.hidden);
   var dockPresentation = createDockPresentationState();
+  var contentSuppression = createDockContentSuppressionState();
   var scrollCompaction = createScrollCompactionState();
   var directScrollIntent = createDockDirectIntentState();
   var dock = document.createElement('aside');
@@ -393,6 +393,7 @@
   var revealed = false;
   var lastDockSize = null;
   var activeScrollInputs = { touch: false, pointer: false, keyboard: false, wheel: false };
+  var revealThreshold = dockRevealThreshold(window.location.pathname);
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var compactTimer = createDockCompactionTimer({
     now: function () { return Date.now(); },
@@ -413,13 +414,13 @@
 
   action = document.createElement('a');
   action.href = config.href;
-  if (config.mode === 'discovery') {
+  if (config.action === 'lens') {
     var lensController = document.getElementById('sx-strategic-lens');
     if (lensController && lensController.getAttribute('role') === 'dialog') {
       action.setAttribute('aria-haspopup', 'dialog');
       action.setAttribute('aria-controls', lensController.id);
     }
-  } else {
+  } else if (isExternalDockDestination(config.href)) {
     action.target = '_blank';
     action.rel = 'noopener';
   }
@@ -463,6 +464,15 @@
 
   function setSuppression(reason, value) {
     applyDockLifecycle('suppress', { reason: reason, value: value });
+  }
+
+  function syncContentSuppression() {
+    setSuppression('content', Boolean(contentSuppression.geometry || contentSuppression.focus));
+  }
+
+  function syncGeometricContentSuppression() {
+    setDockContentSuppression(contentSuppression, 'geometry', protectedContentOverlapsDock());
+    syncContentSuppression();
   }
 
   function syncFooterSuppression() {
@@ -546,9 +556,9 @@
     revealCheckTimer = window.setTimeout(function () {
       revealCheckTimer = null;
       syncFooterSuppression();
-      setSuppression('content', protectedContentOverlapsDock());
+      syncGeometricContentSuppression();
       var top = window.scrollY || document.documentElement.scrollTop || 0;
-      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) revealDock();
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() }, revealThreshold)) revealDock();
     }, 180);
   }
 
@@ -656,9 +666,9 @@
   function updateFromScroll() {
     var top = window.scrollY || document.documentElement.scrollTop || 0;
     syncFooterSuppression();
-    setSuppression('content', protectedContentOverlapsDock());
+    syncGeometricContentSuppression();
     if (!revealed) {
-      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) scheduleDockRevealCheck();
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() }, revealThreshold)) scheduleDockRevealCheck();
       else cancelDockRevealCheck();
     }
     if (isDockReadable(dockState, dockReadability) && noteDockScroll(scrollCompaction, top)) {
@@ -672,9 +682,9 @@
     scrollCompaction.lastTop = top;
     if (scrollCompaction.armed) scrollCompaction.anchor = top;
     syncFooterSuppression();
-    setSuppression('content', protectedContentOverlapsDock());
+    syncGeometricContentSuppression();
     if (!revealed) {
-      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() })) scheduleDockRevealCheck();
+      if (shouldRevealDockNow(config, dockState, { top: top, progress: progress() }, revealThreshold)) scheduleDockRevealCheck();
       else cancelDockRevealCheck();
     }
   }
@@ -695,11 +705,11 @@
   });
 
   action.addEventListener('click', function (event) {
-    if (config.mode === 'discovery') {
+    if (config.action === 'lens') {
       emitDockEvent('dock-action', 'strategic-lens');
       if (requestStrategicLens(window, action)) event.preventDefault();
     } else {
-      emitDockEvent('dock-action', 'calendly');
+      emitDockEvent('dock-action', config.action);
     }
   });
 
@@ -707,6 +717,17 @@
   window.addEventListener('nc:menu-close', function () { setSuppression('menu', false); });
   window.addEventListener('nc:lens-open', function () { setSuppression('lens', true); });
   window.addEventListener('nc:lens-close', function () { setSuppression('lens', false); });
+
+  document.addEventListener('focusin', function (event) {
+    setDockContentSuppression(contentSuppression, 'focus', isDockFocusProtectedTarget(event.target));
+    syncContentSuppression();
+  }, true);
+  document.addEventListener('focusout', function () {
+    window.requestAnimationFrame(function () {
+      setDockContentSuppression(contentSuppression, 'focus', isDockFocusProtectedTarget(document.activeElement));
+      syncContentSuppression();
+    });
+  });
 
   var marker = document.querySelector('[data-dock-trigger]');
   if ('IntersectionObserver' in window) {
