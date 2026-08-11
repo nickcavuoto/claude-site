@@ -41,7 +41,8 @@ Audit every production page section by section, preserve the established typogra
 - Core Decision Journey Home completed and independently approved through commit `7a7f846`; evidence cleanup completed at `13f0717`.
 - Work With Nick decision field completed and independently approved through commit `e3d9ef7`, including truthful path orientation, stable shared detail stage, responsive order, and dock-safe closing sections.
 - Owner's Bottleneck operating map completed and independently approved through commit `81510b9`, including the six-area relationship field, no-score safeguards, grouped recognition ledger, Lens handoff, and dock-safe close.
-- Current implementation wave: Contact, followed by the complete Core Decision Journey gate.
+- Contact routing experience completed and independently approved through commit `229e2fb`, including the six-route switchboard, safe context suggestions, explicit General disclosure, failure-preserving retry, and permanent no-dock behavior.
+- Current implementation wave: complete Core Decision Journey gate and cross-page rendered acceptance.
 
 ### Specification
 
