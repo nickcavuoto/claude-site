@@ -10,11 +10,13 @@ Task authority: `.superpowers/sdd/2026-08-11-offers-conversion-flows/task-2-brie
 
 Implementation commit: `261a9d7`
 
+Review Fix Round 1 implementation commit: `68cf548`
+
 ## Status
 
-The scoped implementation is complete and all required static, executable, syntax, and route gates pass. Primary in-app Browser acceptance covers the final page at all five required viewports, all redesigned section surfaces, all five mandate states, chart geometry, responsive geometry, application-origin console output, and the final stable mandate footprint.
+The scoped implementation and Review Fix Round 1 are complete, and all required static, executable, syntax, and route gates pass. Primary in-app Browser acceptance covers the final page at all five required viewports, all redesigned section surfaces, all five mandate states, chart geometry, responsive geometry, application-origin console output, and the final stable mandate footprint. Review Fix Round 1 adds valid rendered table-row semantics and a completed ten-row, at-most-8px expanded-and-compact adaptive-dock sweep.
 
-The task is not represented as fully closed under the authoritative brief because the required bounded expanded-and-compact adaptive-dock scroll sweep did not complete. Two approved local Playwright attempts produced no claimable sweep artifact. The exact limitation and the live behaviors that remain unclaimed are recorded below. Independent review should treat that as a residual verification gap rather than infer a passing dock sweep from static contracts.
+The sweep is clean at every required viewport. Four separate live interaction flows remain unclaimed: menu coordination, Strategic Lens coordination, explicit footer suppression/restoration, and dock-action navigation. The exact boundary is recorded below. Static contracts are not substituted for those incomplete live checks.
 
 ## Section-by-section design and preservation audit
 
@@ -62,6 +64,14 @@ Three rendered defects were reproduced with retained test-only REDs before their
 1. The chart track was an inline `span`, so its rendered width collapsed and the proportional fill could not be measured. `.delta-bar__track` now establishes a block width.
 2. Long mandate values produced field-row drift below desktop. Base fields reserve 136px and stacked fields reserve 168px, matching the measured responsive boundaries.
 3. AI and Leadership titles wrapped to two lines at 390px while short titles used one line, adding 26.875px to the full stage. The narrow title now reserves two lines. The focused gate returned GREEN, and the final IAB footprint matrix records 0px full-stage drift for every state at every required viewport.
+
+Review Fix Round 1 followed a separate strict RED to GREEN cycle:
+
+1. The comparison exposed `role="table"` with direct header and cell children but no semantic rows. The test-only RED kept all 31 inherited offer categories green and failed only the new row contract. GREEN adds exactly six `role="row"` wrappers, with four column headers in the first row and one row header plus three cells in each of the five body rows. `display: contents` preserves the approved visual grid and source order.
+2. Rendered accessibility inspection at 1440x900 and 390x844 confirms one named table, six row nodes, four column headers, five row headers, and 15 cells in Chrome's accessibility tree. The DOM and accessibility structures agree. Evidence is retained in `/tmp/offers-task2-review-r1-qa/decision-table-ax.json` and the two `decision-table-*.png` captures.
+3. The first required 320x568 expanded sweep reproduced a real route-local overlap over hero copy and actions. A second test-only RED kept all 32 inherited categories green and failed only the new hero-protection contract. GREEN protects the H1, lede, CTA group, metadata, and mobile media while keeping the section, shell, and inner layout wrappers dock-eligible. No shared dock code or layout styling changed.
+
+The focused gate now passes 33 categories: 17 inherited Advisory categories and 16 Fractional categories.
 
 ## Chart contract
 
@@ -176,7 +186,7 @@ Repeat selections are silent. The module uses no storage, network, cookies, scor
 
 ## Primary in-app Browser matrix
 
-The in-app Browser remained the primary rendered surface. The final pass covered 14 surfaces at each required viewport, for 70 current viewport-only captures:
+The in-app Browser remained the primary rendered surface. The final pass covered these 14 surfaces at each required viewport:
 
 1. hero;
 2. proof;
@@ -193,7 +203,7 @@ The in-app Browser remained the primary rendered surface. The final pass covered
 13. FAQ; and
 14. close.
 
-All capture targets intersected the viewport, and the scroll position was stable before and after each final capture. Original-resolution inspection covered the desktop proof, mobile map, 320px close, and landscape comparison, followed by a final mobile-map inspection after the title-height fix.
+All capture targets intersected the viewport, and the scroll position was stable before and after each final capture. Review Fix Round 1 reopened a representative 14-image set at original resolution, covering every section and all five viewports. Every retained representative was stable, correctly rendered, and free of malformed or mid-transition content.
 
 | Viewport | Body overflow | Minimum mandate control | Console warn/error | Full-stage heights across five states | Drift |
 | --- | ---: | ---: | ---: | --- | ---: |
@@ -217,11 +227,11 @@ Final retained capture pattern:
 /tmp/offers-task2-iab-qa/iab-<viewport>-<surface>.jpg
 ```
 
-All 70 retained `iab-*.jpg` files are actual JFIF JPEGs at their exact named dimensions. The in-app capture API returned JPEG bytes, so the final evidence uses `.jpg` rather than a misleading `.png` extension.
+An independent file audit found 70 retained `iab-*.jpg` files, all actual JFIF JPEGs at their exact filename-declared dimensions, with zero encoding or dimension mismatches. The in-app capture API returned JPEG bytes, so misleading `.png`-named candidates were excluded.
 
 ## Approved specialized fallback surface
 
-The in-app Browser could focus the native buttons but did not dispatch Enter or Space activation through its supported locator/CUA keyboard surface. The controller approved local Playwright 1.62 with installed Chrome 151 only for keyboard, controlled fallback/no-JavaScript, reduced motion, an automated matrix, and the bounded dock sweep. The completed local evidence is limited to the first three categories below. Nothing else is inferred from that surface.
+The in-app Browser could focus the native buttons but did not dispatch Enter or Space activation through its supported locator/CUA keyboard surface. The controller approved local Playwright 1.62 with installed Chrome 151 only for keyboard, controlled fallback/no-JavaScript, reduced motion, the automated matrix, and the bounded dock sweep. In Review Fix Round 1, a fresh in-app Browser recovery attempt was unavailable, so the same approved fallback was used only for the sweep and attempted live interactions described below. Nothing beyond the observed evidence is inferred from that surface.
 
 ### Keyboard
 
@@ -263,30 +273,43 @@ All six retained specialized screenshots are actual 390x844 non-interlaced RGB P
 
 The fallback top captures were recaptured until the first Revenue record was visible below the fixed header; earlier middle-of-list and header-contact candidates are excluded.
 
-## Adaptive-dock sweep limitation
+## Adaptive-dock sweep
 
-No bounded expanded-or-compact dock sweep result is claimed for Task 2.
+Review Fix Round 1 completed the required settled at-most-8px sweep with fresh browser contexts for every viewport and mode. Expanded mode was sampled after natural reveal; compact mode was sampled after the production timer settled. Each row used the visible dock as its geometry prototype, sampled visible copy independently from protected/footer intersections, and recorded mode drift and application-origin logs.
 
-The first approved local attempt bundled planning and both dock modes. It ran without a bounded intermediate result and was terminated at the controller's direction. It produced no row JSON or screenshot.
+| Viewport and mode | Positions | Honest restore | Protected | Footer visible |
+| --- | ---: | ---: | ---: | ---: |
+| 1440x1000 expanded | 1,412 | 228 | 1,098 | 86 |
+| 1440x1000 compact | 1,412 | 457 | 869 | 86 |
+| 768x1024 expanded | 1,472 | 77 | 1,255 | 140 |
+| 768x1024 compact | 1,472 | 239 | 1,093 | 140 |
+| 390x844 expanded | 1,919 | 28 | 1,756 | 135 |
+| 390x844 compact | 1,919 | 176 | 1,608 | 135 |
+| 320x568 expanded | 2,111 | 1 | 1,974 | 136 |
+| 320x568 compact | 2,111 | 161 | 1,814 | 136 |
+| 844x390 expanded | 1,517 | 99 | 1,337 | 81 |
+| 844x390 compact | 1,517 | 270 | 1,166 | 81 |
 
-A later controller-approved small 1440x1000 planning/expanded command tried to derive an honest transition analytically. Its computed `safeY=2715` excluded visible text rectangles but still intersected empty padding inside a protected container. Production correctly kept the dock suppressed with class `sx-dock is-expanded`. The command failed before writing a row artifact and the category was stopped. This is a harness safe-transition limitation, not evidence of a production defect.
+Across 16,862 positions, the final matrix records zero visible-copy collisions, protection leaks, unexpected hiding, mode drift, or application-origin logs. Every row records `/fractional-executive-inquiry/` as the dock href. Aggregate and row JSON plus 30 representative PNGs are retained under `/tmp/offers-task2-review-r1-qa/dock-sweep/`.
 
-Therefore this report does not claim live rendered proof for:
+The harness initially counted layout rectangles for descendants of closed FAQ disclosures as visible copy. The browser reported those descendants' layout boxes while `details.open` was false. The visibility filter was corrected to exclude non-summary descendants of closed disclosures, and the affected row was rerun. This was a harness false positive, not a production patch.
 
-- the required at-most-8px expanded and compact sweep;
-- zero dock intersections across every heading/copy interval;
-- expanded or compact restoration in honest Fractional Executive transition space;
-- dock flicker or mode-drift absence under that sweep;
-- route-native dock action activation;
-- footer suppression;
-- menu or Strategic Lens coordination on this route; or
-- rendered application and Results destination navigation.
+The 30 sweep images are actual RGB PNGs at their exact filename-declared dimensions, with zero encoding or dimension mismatches. Fourteen representative sweep captures were reopened at original resolution, covering all five viewports, both modes, and restore, protected, and footer states. Combined with the 14 primary representatives above, 28 retained captures were independently inspected and found stable and correctly rendered.
 
-Static markup and executable shared-dock contracts for those behaviors pass, and route-local protected surfaces are present without protected section roots or layout wrappers. Those are code-level results only and are not substituted for the missing live sweep.
+## Live interaction boundary
+
+No pass is claimed for the following four separately requested live flows:
+
+- Menu: an independent attempt opened the menu, suppressed the dock, focused Close, and returned focus to the menu toggle on close. Its precondition did not settle a visible dock, scroll changed from the prepared deep position, and the dock did not restore in that run, so the flow is unclaimable and its invalid screenshots were excluded.
+- Strategic Lens: an independent attempt began with a visible expanded dock and confirmed suppression while the menu was open. The bounded sample caught the handoff before Lens opened, then recorded menu closure and scroll drift. `/tmp/offers-task2-review-r1-qa/interactions/lens.json` is retained as failure evidence only; no Lens pass is inferred.
+- Footer suppression and restoration: not run after the controller stopped further browser commands.
+- Dock action activation and destination navigation: not run after the controller stopped further browser commands. The href is verified in every sweep row and by static gates, but live navigation is not claimed.
+
+Shared executable contracts pass for these behaviors, but they do not replace the missing route-specific live evidence.
 
 ## Evidence exclusions
 
-Only the final `iab-*.jpg` set and the six named specialized PNGs are retained. The following are excluded from broad screenshot claims:
+Only the final `iab-*.jpg` set, the six named specialized PNGs, the two semantic-table PNGs, and the final sweep artifacts are retained for review. The following are excluded from broad screenshot claims and moved to `/tmp/offers-task2-superseded-evidence/`:
 
 - early `.png`-named in-app captures whose bytes were JPEG;
 - smooth-scroll mid-transition captures;
@@ -294,13 +317,14 @@ Only the final `iab-*.jpg` set and the six named specialized PNGs are retained. 
 - calibration and `*-inspect-copy` files;
 - the initial fallback image that centered the oversized list instead of its first record;
 - the fallback image with fixed-header contact; and
-- both failed dock-sweep attempts, which produced no claimable row artifact.
+- the wrong-size 1440x900 sweep row; and
+- invalid menu and Lens interaction screenshots.
 
 No external message, form submission, deployment, or other external side effect occurred.
 
 ## Required final gates
 
-All required gates passed after the final geometry fix:
+All required gates passed fresh after Review Fix Round 1:
 
 ```text
 PASS node scripts/qa-offers-forms.mjs
@@ -312,10 +336,10 @@ PASS node scripts/qa-core-journey.mjs
 PASS node scripts/qa-strategic-lens.mjs
 PASS node scripts/qa-conversion-dock.mjs
 PASS git diff --check
-PASS scripts/qa-routes.sh 8467
+PASS scripts/qa-routes.sh 8493
 ```
 
-The fresh-port route harness passed all 29 production routes, forbidden-string checks, Strategic Lens, Core journey, the 31-category offer gate, global shell, conversion dock, case studies, forms, foundations, semantic shell, menu state machine, design contract, design-system fixture, and sitemap checks. The offer-family gate remains invoked exactly once.
+The fresh-port route harness passed all 29 production routes, forbidden-string checks, Strategic Lens, Core journey, the 33-category offer gate, global shell, conversion dock, case studies, forms, foundations, semantic shell, menu state machine, design contract, design-system fixture, and sitemap checks. The offer-family gate remains invoked exactly once.
 
 ## Changed-file ownership
 
@@ -325,10 +349,15 @@ Implementation commit `261a9d7` changes only:
 - `assets/js/fractional-mandate-map.js`
 - `scripts/qa-offers-forms.mjs`
 
+Review Fix Round 1 commit `68cf548` changes only:
+
+- `fractional-executive/index.html`
+- `scripts/qa-offers-forms.mjs`
+
 This report and `progress.md` are the only SDD ledger changes. `scripts/qa-routes.sh` did not require modification. Shared foundations, typography, weights, tokens, route context, shell, menu, Lens, adaptive dock, other routes, and inquiry form remain untouched.
 
 ## Residual risk and review handoff
 
-The production implementation and all code gates are green. Current rendered evidence establishes final section composition, responsive geometry, chart proportionality, five mandate states, full-stage stability, pointer behavior, keyboard behavior, progressive fallback, reduced motion, zero body overflow, and zero application-origin console errors within the surfaces stated above.
+The production implementation and all code gates are green. Current rendered evidence establishes final section composition, responsive geometry, chart proportionality, five mandate states, full-stage stability, pointer behavior, keyboard behavior, progressive fallback, reduced motion, valid comparison-table accessibility semantics, zero body overflow, and a clean five-viewport expanded-and-compact at-most-8px dock sweep within the surfaces stated above.
 
-The residual risk is narrowly defined but material to the task brief: Fractional Executive still needs an independently completed five-viewport expanded-and-compact at-most-8px dock sweep, including honest restoration, footer, menu/Lens coordination, and destination activation. Until that evidence exists, this report should not be used to claim complete rendered acceptance or final READY status for Task 2.
+The residual verification gap is limited to route-specific live menu and Lens coordination, explicit footer restoration, and dock-action navigation. The sweep itself is complete and clean. Independent review should use the retained failure boundary rather than infer those four live passes from shared contracts or static href checks.
