@@ -170,6 +170,14 @@ function countText(haystack, needle) {
   return haystack.split(needle).length - 1;
 }
 
+function paragraphSentenceMultiset(fragment) {
+  return [...fragment.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
+    .flatMap((paragraph) => textOf(paragraph[1]).match(/[^.!?…]+(?:[.!?…]+|$)/g) || [])
+    .map((sentence) => sentence.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .sort();
+}
+
 function extractSectionByAttribute(html, attribute) {
   const pattern = new RegExp(`<section\\b[^>]*\\b${attribute}(?:=(?:"[^"]*"|'[^']*'))?[^>]*>[\\s\\S]*?<\\/section>`);
   return html.match(pattern)?.[0] || '';
@@ -326,6 +334,14 @@ check('Owner-load ledger preserves every situation sentence exactly once across 
   assert.deepEqual([...section.matchAll(/\bdata-owner-load-lens="([^"]+)"/g)].map((match) => match[1]), ['performance', 'team-ownership', 'profit', 'owner-cost']);
   const text = textOf(section);
   for (const sentence of ownerLoadSentences) assert.equal(countText(text, sentence), 1, `owner-load sentence must appear once: ${sentence}`);
+  const narrativeStart = section.search(/<div\b[^>]*\bclass="[^"]*\bowner-load\b[^"]*"[^>]*>/);
+  assert.notEqual(narrativeStart, -1, 'owner-load narrative block is missing');
+  const narrative = section.slice(narrativeStart);
+  assert.deepEqual(
+    paragraphSentenceMultiset(narrative),
+    [...ownerLoadSentences].sort(),
+    'owner-load narrative may contain only the approved source sentences; section and lens labels are structural'
+  );
   assert.match(section, /\bnc-ledger\b/);
 });
 
@@ -367,6 +383,33 @@ check('Method, timeline, and outcome ledgers preserve every approved statement a
   }
   assert.match(textOf(outcomes), /The goal is not growth at any cost\. The goal is a stronger business: one that makes more money, keeps more of what it creates, develops better people, and gives something back to the person who built it\./);
   assert.doesNotMatch(advisoryHtml, /data-owner-load[^>]*class="[^"]*area\b|data-advisory-method[^>]*class="[^"]*area\b|data-advisory-timeline[^>]*class="[^"]*area\b/);
+});
+
+check('Dense advisory copy surfaces are dock-protected without suppressing section transitions', () => {
+  const sections = [
+    extractSectionByAttribute(advisoryHtml, 'data-owner-load'),
+    extractSectionByAttribute(advisoryHtml, 'data-partnership-comparison'),
+    extractSectionByAttribute(advisoryHtml, 'data-advisory-method'),
+    extractSectionByAttribute(advisoryHtml, 'data-advisory-timeline'),
+    extractSectionByAttribute(advisoryHtml, 'data-advisory-outcomes')
+  ];
+  for (const section of sections) {
+    assert.ok(section, 'protected editorial section is missing');
+    assert.doesNotMatch(section.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, 'whole editorial sections must remain dock-eligible at their transitions');
+    assert.doesNotMatch(section.match(/<div\b[^>]*\bclass="[^"]*\bsection-head\b[^"]*"[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, 'section headers must remain dock-eligible transition space');
+  }
+
+  const requiredSurfaces = [
+    ['owner-load content', /<div\b(?=[^>]*\bclass="[^"]*\bowner-load\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['partnership sheet', /<div\b(?=[^>]*\bclass="[^"]*\bpartnership-sheet\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['partnership quote', /<blockquote\b(?=[^>]*\bclass="[^"]*\bpartnership-quote\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['method movement', /<div\b(?=[^>]*\bclass="[^"]*\bmethod-movement\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['timeline grid', /<div\b(?=[^>]*\bclass="[^"]*\btimeline-grid\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['timeline uncertainty note', /<p\b(?=[^>]*\bclass="[^"]*\btimeline-note\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['outcome ledger', /<div\b(?=[^>]*\bclass="[^"]*\boutcome-ledger\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/],
+    ['outcome conclusion', /<p\b(?=[^>]*\bclass="[^"]*\boutcome-conclusion\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/]
+  ];
+  for (const [label, pattern] of requiredSurfaces) assert.match(advisoryHtml, pattern, `${label} must be protected from dock overlap`);
 });
 
 check('Fit and Glass Therapy evidence remain complete, source-aware, and non-causal', () => {
