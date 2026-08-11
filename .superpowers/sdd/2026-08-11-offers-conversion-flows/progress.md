@@ -18,8 +18,8 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 ## Task status
 
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
-2. Fractional Executive delegated mandate map: implemented at `261a9d7`; Review Fix Round 1 implemented at `68cf548`; the required ten-row adaptive-dock sweep is clean; four route-specific live interaction checks and independent re-review remain pending.
-3. Emergency Room bounded decision triage: pending.
+2. Fractional Executive delegated mandate map: independently approved through `009d4ad` after Review Fix Round 1 at `68cf548`.
+3. Emergency Room bounded decision triage: authoritative brief independently approved; implementation pending.
 4. Shoulder to Shoulder founding-room experience: pending.
 5. Private Advisory and Fractional Executive form system: pending.
 6. Offer-family integration, static reference, and rendered closeout: pending.
@@ -73,3 +73,5 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Encoding and dimension checks pass for every retained primary and sweep capture. A 28-image original-resolution representative set covers every section, viewport, dock mode, and restore/protected/footer state; malformed, wrong-size, superseded, and invalid interaction candidates were quarantined.
 - Route-specific live menu and Lens coordination remain unclaimed because their independent bounded attempts did not complete valid end-to-end flows. Explicit footer restoration and dock-action navigation were not run after the controller stopped further browser commands. Static/shared contracts pass but are not substituted for those four live checks.
 - Fresh Review Fix Round 1 completion: the 33-category offer gate, both module syntax checks, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8493` all pass. The offer gate remains invoked exactly once.
+- Independent Task 2 re-review returned READY with no Critical or Important findings. The semantic six-row comparison, narrow hero protection, ten-row dock sweep, evidence encodings, report truth, fresh shared gates, and clean worktree were independently verified through `009d4ad`.
+- Emergency Room Task 3 planning review returned READY after correcting the closing-copy preservation rule, limiting the prohibition to newly added guarantees, scoping configuration/panel/fallback repetition, making fallback corruption fail safely without an impossible runtime promise, requiring neutral plus three selected states, and distinguishing the preserved `A pricing decision` symptom from prohibited price disclosure. The approved authority is `task-3-brief.md`.
