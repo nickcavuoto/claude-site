@@ -103,6 +103,8 @@
 
   /* evidence rail */
   .rail { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--ink-950); }
+  .nc-home-proof-rail { position: relative; }
+  .nc-home-proof-rail::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--signal-on-dark); }
   .rail-inner { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); align-items: baseline; padding: var(--space-20) 0; }
   .rail-item { font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
   .rail-label { font: 500 .6875rem/1.4 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; }
@@ -124,31 +126,56 @@
     .trust-marquee { -webkit-mask-image: none; mask-image: none; }
   }
 
-  /* differentiator + leverage flow */
-  .diagram { margin-top: clamp(30px, 4.4vw, 52px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
-  .diagram::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, rgba(234,238,245,.14) 0%, rgba(234,238,245,.14) 48%, var(--signal-on-dark) 52%, rgba(234,238,245,.14) 78%); }
-  .stage { padding: var(--space-24) var(--space-24) var(--space-24) 0; border-right: 1px solid var(--border-subtle); position: relative; }
-  .stage:last-child { border-right: none; }
-  .stage .k { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: #7A8492; }
-  .stage[data-leverage] .k { color: var(--signal-on-dark); }
-  .stage[data-leverage]::before { content: ""; position: absolute; top: -5px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--signal-on-dark); box-shadow: 0 0 16px rgba(31,138,91,.8); }
-  .stage p { margin: var(--space-12) 0 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-secondary); }
-  .diagram-src { margin-top: var(--space-16); font: 400 .8125rem/1.5 var(--font-sans); color: #7A8492; }
-  @media (max-width: 1023px) { .diagram { grid-template-columns: 1fr 1fr; } .stage { border-bottom: 1px solid var(--border-subtle); } }
-  @media (max-width: 599px) { .diagram { grid-template-columns: 1fr; } .stage { padding-right: 0; border-right: none; } }
+  /* signature constraint map */
+  .nc-home-constraint { margin-top: clamp(32px, 4.8vw, 60px); padding: clamp(22px, 3.2vw, 40px); border-inline: 1px solid var(--border-subtle); background: linear-gradient(145deg, rgba(20,33,50,.64), rgba(10,18,28,.18) 62%); }
+  .nc-home-constraint-layout { display: grid; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); gap: clamp(28px, 4vw, 64px); align-items: stretch; }
+  .nc-home-constraint-controls { display: grid; align-content: start; gap: 0; counter-reset: nc-constraint; }
+  .nc-home-constraint-controls .nc-instrument__option { counter-increment: nc-constraint; width: 100%; min-height: 56px; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-width: 0 0 1px; color: var(--text-secondary); text-align: left; line-height: 1.4; cursor: pointer; }
+  .nc-home-constraint-controls .nc-instrument__option:first-child { border-top-width: 1px; }
+  .nc-home-constraint-controls .nc-instrument__option::after { content: counter(nc-constraint, decimal-leading-zero); grid-column: 1; grid-row: 1; color: #7A8492; font: 400 .75rem/1 var(--font-display); letter-spacing: .05em; }
+  .nc-home-constraint-controls .nc-instrument__option::before { grid-column: 1; grid-row: 1; margin: 0; color: var(--signal-on-dark); transform: translateX(1.45rem); }
+  .nc-home-constraint-controls .nc-instrument__option[aria-pressed="true"] { color: var(--text-primary); border-color: var(--signal-on-dark); }
+  .nc-home-constraint-controls .nc-instrument__option > span { grid-column: 2; grid-row: 1; }
+  .nc-home-constraint-stage { min-height: 100%; display: grid; align-content: center; gap: 0; padding: clamp(24px, 4vw, 52px); border-left: 1px solid var(--signal-on-dark); background: rgba(8,13,21,.48); }
+  .nc-home-constraint-field { padding-block: var(--space-20); border-bottom: 1px solid var(--border-subtle); }
+  .nc-home-constraint-field:first-child { border-top: 1px solid var(--border-subtle); }
+  .nc-home-constraint-field .k { display: block; color: #7A8492; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; }
+  .nc-home-constraint-field:nth-child(2) .k { color: var(--signal-on-dark); }
+  .nc-home-constraint-field p { margin: var(--space-12) 0 0; color: var(--text-secondary); font: 400 clamp(.9375rem, 1.15vw, 1.0625rem)/1.6 var(--font-sans); }
+  .nc-home-constraint-source, .nc-home-constraint-fallback .record-source { margin: var(--space-16) 0 0; color: #7A8492; font: 400 .8125rem/1.55 var(--font-sans); }
+  .nc-home-constraint-source a, .nc-home-constraint-fallback a { color: var(--text-muted); }
+  .nc-home-constraint-fallback { margin: var(--space-32) 0 0; padding: 0; list-style: none; counter-reset: nc-fallback; }
+  .nc-home-constraint-fallback > li { counter-increment: nc-fallback; display: grid; grid-template-columns: minmax(44px, 72px) minmax(0, 1fr); gap: var(--space-16); padding-block: var(--space-24); border-bottom: 1px solid var(--border-subtle); }
+  .nc-home-constraint-fallback > li::before { content: counter(nc-fallback, decimal-leading-zero); color: var(--signal-on-dark); font: 400 1rem/1 var(--font-display); }
+  .nc-home-constraint-fallback h3 { margin: 0; color: var(--text-primary); font: 400 1.0625rem/1.4 var(--font-sans); }
+  .nc-home-constraint-fallback dl { margin: var(--space-16) 0 0; display: grid; grid-template-columns: minmax(110px, .3fr) minmax(0, 1fr); gap: var(--space-12) var(--space-24); }
+  .nc-home-constraint-fallback dt { color: #7A8492; font: 500 .6875rem/1.4 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+  .nc-home-constraint-fallback dd { margin: 0; color: var(--text-secondary); font: 400 .9375rem/1.55 var(--font-sans); }
+  .nc-home-constraint-fallback ul { margin: 0; padding-left: 1.1rem; }
+  .nc-home-constraint.is-enhanced .nc-home-constraint-fallback { display: none; }
+  @media (max-width: 63.99rem) { .nc-home-constraint-layout { grid-template-columns: 1fr; } .nc-home-constraint-stage { border-left: 0; border-top: 1px solid var(--signal-on-dark); } }
+  @media (max-width: 37.5rem) { .nc-home-constraint { padding-inline: var(--space-16); } .nc-home-constraint-stage { padding: var(--space-20); } .nc-home-constraint-fallback > li { grid-template-columns: 1fr; } .nc-home-constraint-fallback dl { grid-template-columns: 1fr; gap: var(--space-8); } }
 
-  /* one gift */
-  .gift { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); }
-  .gift .col { border-top: 1px solid var(--border-strong); padding-top: var(--space-20); transition: transform .4s var(--ease-standard); }
-  .gift .n { font-family: var(--font-display); font-size: 16px; color: var(--signal-on-dark); letter-spacing: .04em; }
-  .gift h3 { margin: var(--space-12) 0 0; font: 500 1.0625rem/1.35 var(--font-sans); color: var(--text-primary); }
-  .gift p { margin: var(--space-12) 0 0; font: 400 .906rem/1.6 var(--font-sans); color: var(--text-muted); }
-  @media (hover:hover) { .gift .col:hover { transform: translateY(-4px); } }
-  @media (max-width: 1023px) { .gift { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 599px) { .gift { grid-template-columns: 1fr; } }
+  /* one gift, shared spine */
+  .nc-home-gift-spine { margin-top: clamp(32px, 4.8vw, 60px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .72fr) minmax(0, 1fr); grid-template-areas: "owner center ceo" "stage center show"; gap: 0 clamp(24px, 4vw, 56px); }
+  .nc-home-gift-role { padding-block: clamp(24px, 3vw, 36px); border-top: 1px solid var(--border-strong); }
+  .nc-home-gift-role[data-room="stage"], .nc-home-gift-role[data-room="show"] { border-bottom: 1px solid var(--border-subtle); }
+  .nc-home-gift-role[data-room="owner"] { grid-area: owner; }
+  .nc-home-gift-role[data-room="ceo"] { grid-area: ceo; }
+  .nc-home-gift-role[data-room="stage"] { grid-area: stage; }
+  .nc-home-gift-role[data-room="show"] { grid-area: show; }
+  .nc-home-gift-center { grid-area: center; display: grid; align-content: center; min-height: 100%; padding: clamp(28px, 4vw, 48px); border-inline: 1px solid var(--signal-on-dark); text-align: center; background: rgba(8,13,21,.4); }
+  .nc-home-gift-center .n { color: var(--signal-on-dark); }
+  .nc-home-gift-center p { margin: var(--space-12) 0 0; color: var(--text-primary); font: 500 clamp(1.5rem, 2.3vw, 2.25rem)/1.2 var(--font-sans); letter-spacing: -.02em; }
+  .nc-home-gift-role .n { color: var(--signal-on-dark); font-family: var(--font-display); font-size: 16px; letter-spacing: .04em; }
+  .nc-home-gift-role h3 { margin: var(--space-12) 0 0; color: var(--text-primary); font: 500 1.0625rem/1.35 var(--font-sans); }
+  .nc-home-gift-role p { margin: var(--space-12) 0 0; color: var(--text-muted); font: 400 .906rem/1.6 var(--font-sans); }
+  @media (max-width: 63.99rem) { .nc-home-gift-spine { grid-template-columns: 1fr 1fr; grid-template-areas: "center center" "owner ceo" "stage show"; } .nc-home-gift-center { min-height: 220px; border-inline: 0; border-block: 1px solid var(--signal-on-dark); } }
+  @media (max-width: 37.5rem) { .nc-home-gift-spine { grid-template-columns: 1fr; grid-template-areas: "center" "owner" "ceo" "stage" "show"; } .nc-home-gift-role { border-bottom: 1px solid var(--border-subtle); } }
 
   /* elevated router */
   .router { margin-top: clamp(24px, 3.4vw, 40px); display: flex; flex-direction: column; }
+  .nc-home-route-map { grid-template-columns: 1fr; gap: 0; padding-block: 0; border-top: 0; }
   .route { position: relative; display: grid; grid-template-columns: minmax(48px, 84px) 1fr; gap: clamp(16px, 2.6vw, 40px); padding: clamp(26px, 3.6vw, 44px) clamp(8px, 1.2vw, 18px); border-top: 1px solid var(--border-subtle); overflow: hidden; transition: padding-left .45s cubic-bezier(.22,1,.36,1); }
   .route:last-child { border-bottom: 1px solid var(--border-subtle); }
   .route::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(31,138,91,.09), transparent 58%); transform: translateX(-101%); transition: transform .5s cubic-bezier(.22,1,.36,1); pointer-events: none; }
@@ -162,33 +189,35 @@
     .route:hover .n { color: var(--signal-on-dark); }
   }
 
-  /* ways matrix: elevated cards */
-  .matrix { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 2.4vw, 30px); }
-  .path { border: 1px solid rgba(234,238,245,.12); border-radius: 18px; padding: clamp(26px, 3.4vw, 44px); background: linear-gradient(160deg, #101B2A 0%, #0B1420 72%); display: flex; flex-direction: column; transition: transform .45s var(--ease-standard), border-color .3s; }
-  @media (hover:hover) { .path:hover { transform: translateY(-6px); border-color: rgba(31,138,91,.5); } }
-  .path .tag { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--signal-on-dark); }
-  .path h3 { margin: var(--space-12) 0 0; font: 300 clamp(1.375rem, 2vw, 1.875rem)/1.15 var(--font-sans); letter-spacing: -.015em; color: var(--text-primary); }
-  .path dl { margin: var(--space-16) 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; font-size: .875rem; line-height: 1.55; flex: 1; align-content: start; }
-  .path dt { color: #7A8492; font-weight: 500; }
-  .path dd { margin: 0; color: var(--text-secondary); }
-  .path .acts { margin-top: var(--space-20); }
-  @media (max-width: 899px) { .matrix { grid-template-columns: 1fr; } }
+  /* ways to work decision ledger */
+  .nc-home-work-comparison { margin-top: clamp(32px, 4.8vw, 60px); grid-template-columns: 1fr; gap: 0; padding-block: 0; }
+  .nc-home-work-path { display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 1.55fr) minmax(210px, .75fr); gap: clamp(20px, 3vw, 48px); align-items: start; padding-block: clamp(26px, 3.5vw, 42px); border-bottom: 1px solid var(--border-subtle); }
+  .nc-home-work-path:first-child { border-top: 1px solid var(--border-strong); }
+  .nc-home-work-path .tag { display: block; color: var(--signal-on-dark); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
+  .nc-home-work-path h3 { margin: var(--space-12) 0 0; color: var(--text-primary); font: 300 clamp(1.375rem, 2vw, 1.875rem)/1.15 var(--font-sans); letter-spacing: -.015em; }
+  .nc-home-path-ledger { grid-template-columns: minmax(94px, .28fr) minmax(0, 1fr); align-content: start; padding-block: 0; border-top: 0; }
+  .nc-home-path-ledger dt, .nc-home-path-ledger dd { padding-block: var(--space-8); border-bottom: 1px solid rgba(234,238,245,.07); font-size: .875rem; line-height: 1.55; }
+  .nc-home-path-ledger dt { color: #7A8492; font-weight: 500; }
+  .nc-home-path-ledger dd { margin: 0; color: var(--text-secondary); }
+  .nc-home-next-action { align-self: center; }
+  .nc-home-next-action .k { display: block; margin-bottom: var(--space-8); color: #7A8492; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
+  @media (max-width: 63.99rem) { .nc-home-work-path { grid-template-columns: minmax(170px, .7fr) minmax(0, 1.3fr); } .nc-home-next-action { grid-column: 2; } }
+  @media (max-width: 42rem) { .nc-home-work-path { grid-template-columns: 1fr; } .nc-home-next-action { grid-column: 1; } }
 
-  /* light-ledger proof */
-  .ledger-x { margin-top: clamp(28px, 4vw, 48px); }
-  .ll-row { display: grid; grid-template-columns: minmax(120px, 240px) 1fr minmax(150px, auto); gap: clamp(16px, 3vw, 44px); align-items: center; padding: clamp(20px, 2.6vw, 30px) 0; border-bottom: 1px solid rgba(234,238,245,.07); }
-  .ll-row:first-child { border-top: 1px solid rgba(234,238,245,.07); }
+  /* aggregate evidence ledger */
+  .nc-home-evidence-ledger { margin-top: clamp(32px, 4.8vw, 60px); grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-strong); }
+  .nc-home-evidence-row { min-height: 150px; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-24); padding: clamp(24px, 3vw, 36px); border-right: 1px solid var(--border-subtle); }
+  .nc-home-evidence-row:nth-child(2n) { border-right: 0; }
   .ll-num { font: 300 clamp(2.25rem, 4.4vw, 4rem)/1 var(--font-sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-primary); }
   .ll-num .sig { color: var(--signal-on-dark); }
-  .ll-beam { position: relative; height: 2px; background: rgba(234,238,245,.07); border-radius: 1px; }
-  .ll-beam i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 1px; background: linear-gradient(90deg, rgba(31,138,91,.15), var(--signal-on-dark) 82%, #9FE8C6); box-shadow: 0 0 18px rgba(31,138,91,.5), 0 0 44px rgba(31,138,91,.22); transform-origin: left; }
   .ll-label { font: 400 .9375rem/1.5 var(--font-sans); color: var(--text-muted); text-align: right; }
   .ledger-note { margin-top: var(--space-24); font: 400 .8125rem/1.6 var(--font-sans); color: #7A8492; max-width: 70ch; }
   .ledger-note a { color: var(--text-muted); }
-  @media (max-width: 699px) { .ll-row { grid-template-columns: 1fr auto; } .ll-beam { display: none; } }
+  @media (max-width: 43.75rem) { .nc-home-evidence-ledger { grid-template-columns: 1fr; } .nc-home-evidence-row { min-height: 120px; padding-inline: 0; border-right: 0; } }
 
   /* serif manifesto (give back) */
   .manifesto { text-align: center; position: relative; overflow: hidden; padding-block: clamp(72px, 10vw, 140px); }
+  .manifesto.nc-pause { min-height: min(82vh, 58rem); }
   .manifesto .halo { position: absolute; inset: -40% -20%; background: radial-gradient(50% 45% at 50% 55%, rgba(31,138,91,.08) 0%, transparent 70%); pointer-events: none; }
   .m-line { position: relative; margin: clamp(18px, 2.4vw, 28px) auto 0; font: 300 clamp(1.875rem, calc(1.2rem + 2.8vw), 3.625rem)/1.14 var(--font-sans); letter-spacing: -.02em; max-width: 24ch; color: var(--text-primary); }
   .m-line em { font-style: normal; color: var(--signal-on-dark); }
@@ -199,6 +228,20 @@
   .split .media { border-radius: var(--radius-card); overflow: hidden; position: relative; }
   .split .media img { display: block; width: 100%; height: auto; }
   @media (max-width: 767px) { .split { grid-template-columns: 1fr; } .split .media { order: 1; } .split .copy { order: 0; } }
+
+  /* distinct editorial scenes */
+  .nc-home-scene--portrait .split { grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); }
+  .nc-home-scene--portrait .media { border-radius: 0; border-bottom: 1px solid var(--signal-on-dark); }
+  .nc-home-scene--conversation .split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: end; }
+  .nc-home-scene--conversation .media { grid-column: 1 / -1; grid-row: 1; border-radius: 0; }
+  .nc-home-scene--conversation .media img { aspect-ratio: 16 / 5; object-fit: cover; object-position: center 48%; filter: grayscale(1) contrast(1.08); }
+  .nc-home-scene--conversation .copy { grid-column: 2; grid-row: 2; margin-top: calc(-1 * clamp(40px, 6vw, 84px)); padding: clamp(24px, 4vw, 52px); background: var(--ink-900); border-top: 1px solid var(--signal-on-dark); }
+  .nc-home-scene--stage .split { grid-template-columns: minmax(220px, .58fr) minmax(0, 1.42fr); }
+  .nc-home-scene--stage .media { max-width: 360px; justify-self: center; border-radius: 0; border: 1px solid var(--border-strong); box-shadow: 28px 28px 0 rgba(42,174,112,.08); }
+  .nc-home-scene--stage .media img { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
+  .nc-home-insights .shell { display: grid; grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .nc-home-insights .nc-home-insights-copy { border-top: 1px solid var(--border-strong); padding-top: var(--space-24); }
+  @media (max-width: 47.99rem) { .nc-home-scene--portrait .split, .nc-home-scene--conversation .split, .nc-home-scene--stage .split, .nc-home-insights .shell { grid-template-columns: 1fr; } .nc-home-scene--conversation .media, .nc-home-scene--conversation .copy { grid-column: 1; grid-row: auto; } .nc-home-scene--conversation .copy { margin-top: 0; padding-inline: 0; } }
 
   /* arena split with ghost wordmark */
   .arena { position: relative; overflow: hidden; }
@@ -312,7 +355,7 @@
   </section>
 
   <!-- EVIDENCE RAIL -->
-  <div class="rail" aria-label="Credentials and press">
+  <div class="rail nc-home-proof-rail" aria-label="Credentials and press">
     <div class="shell">
       <div class="rail-inner" style="padding-bottom:6px;">
         <span class="rail-label">Featured in &amp; worked with</span>
@@ -358,28 +401,97 @@
   <section aria-label="The differentiator">
     <div class="shell" data-reveal>
       <p class="eyebrow accent">The differentiator</p>
-      <h2 class="sec-h2">The visible problem <span class="serif-i" style="color:var(--text-muted);">is rarely the whole problem.</span></h2>
+      <h2 class="sec-h2" id="constraint-map-title">The visible problem <span class="serif-i" style="color:var(--text-muted);">is rarely the whole problem.</span></h2>
       <p class="prose">A company can have smart people, a strong product, active marketing, and more opportunity than it can absorb, and still feel stuck. The owner thinks the problem is hiring. The CEO thinks it is execution. Marketing thinks it needs more budget. Sales thinks it needs better leads. A lead-generation problem can actually be an offer problem. A sales problem can actually be a trust problem. A team problem can actually be an ownership problem. This is why narrow advice so often disappoints.</p>
       <p class="prose">Most of the time, each person is seeing a true part of the problem. Very few people are seeing the relationship between them. That is where Nick does his best work: he enters the whole situation: the numbers, the people, the priorities, the message, the market, the decisions nobody has made. Then he finds the leverage point. Not another idea. Not another slide deck. The move that changes what happens next.</p>
-      <div class="diagram" role="list" aria-label="How the leverage point works, in one real engagement">
-        <div class="stage" role="listitem">
-          <span class="k">Visible symptom</span>
-          <p>A pool company booked out for the season, and still stuck at $2.2M, with every week feeling heavier than the last.</p>
+      <section class="nc-instrument nc-home-constraint" data-nc-instrument="home-constraint-map" data-constraint-map aria-labelledby="constraint-map-title" data-dock-protect>
+        <div class="nc-home-constraint-layout">
+          <div class="nc-instrument__controls nc-home-constraint-controls" role="group" aria-label="Choose a visible problem">
+            <button class="nc-instrument__option" type="button" data-constraint-option="hiring" aria-pressed="true"><span>The owner thinks the problem is hiring.</span></button>
+            <button class="nc-instrument__option" type="button" data-constraint-option="lead-generation" aria-pressed="false"><span>Sales thinks it needs better leads.</span></button>
+            <button class="nc-instrument__option" type="button" data-constraint-option="sales" aria-pressed="false"><span>A sales problem.</span></button>
+            <button class="nc-instrument__option" type="button" data-constraint-option="team" aria-pressed="false"><span>A team problem.</span></button>
+            <button class="nc-instrument__option" type="button" data-constraint-option="owner-dependence" aria-pressed="false"><span>A pool company booked out for the season, and still stuck at $2.2M, with every week feeling heavier than the last.</span></button>
+          </div>
+          <div class="nc-instrument__stage nc-home-constraint-stage" data-constraint-stage role="status" aria-live="polite" aria-atomic="true" aria-labelledby="constraint-map-title">
+            <div class="nc-home-constraint-field">
+              <span class="k">Hidden relationship</span>
+              <p data-constraint-relationships>The numbers The people The priorities The message The market The decisions nobody has made</p>
+            </div>
+            <div class="nc-home-constraint-field">
+              <span class="k">Leverage point</span>
+              <p data-constraint-leverage>Then he finds the leverage point.</p>
+            </div>
+            <div class="nc-home-constraint-field">
+              <span class="k">Measurable move</span>
+              <p data-constraint-move>The move that changes what happens next.</p>
+            </div>
+            <p class="nc-home-constraint-source" data-constraint-source hidden>From a client engagement that began May 2025; team and market context contributed. Full record on the <a href="/results/">Results page</a>.</p>
+          </div>
         </div>
-        <div class="stage" role="listitem">
-          <span class="k">Hidden relationship</span>
-          <p>Sales, scheduling, and every real decision still routed through one person: the owner. The constraint was not demand. It was dependence.</p>
-        </div>
-        <div class="stage" role="listitem" data-leverage>
-          <span class="k">Leverage point</span>
-          <p>Move sales out of the owner&rsquo;s head and into a system the team could run without rescue.</p>
-        </div>
-        <div class="stage" role="listitem">
-          <span class="k">Measurable move</span>
-          <p>2025 closed roughly 60% above the prior year, the biggest year in company history.</p>
-        </div>
-      </div>
-      <p class="diagram-src">From a client engagement that began May 2025; team and market context contributed. Full record on the <a href="/results/" style="color:var(--text-muted);">Results page</a>.</p>
+        <ol class="nc-instrument__fallback nc-home-constraint-fallback" aria-label="Complete constraint map">
+          <li data-constraint-fallback-record="hiring">
+            <div>
+              <h3>The owner thinks the problem is hiring.</h3>
+              <dl>
+                <dt>Hidden relationship</dt><dd>The numbers. The people. The priorities. The message. The market. The decisions nobody has made.</dd>
+                <dt>Leverage point</dt><dd>Then he finds the leverage point.</dd>
+                <dt>Measurable move</dt><dd>The move that changes what happens next.</dd>
+              </dl>
+            </div>
+          </li>
+          <li data-constraint-fallback-record="lead-generation">
+            <div>
+              <h3>Sales thinks it needs better leads.</h3>
+              <dl>
+                <dt>Hidden relationship</dt><dd>A lead-generation problem can actually be an offer problem.</dd>
+                <dt>Leverage point</dt><dd>Then he finds the leverage point.</dd>
+                <dt>Measurable move</dt><dd>The move that changes what happens next.</dd>
+              </dl>
+            </div>
+          </li>
+          <li data-constraint-fallback-record="sales">
+            <div>
+              <h3>A sales problem.</h3>
+              <dl>
+                <dt>Hidden relationship</dt><dd>A sales problem can actually be a trust problem.</dd>
+                <dt>Leverage point</dt><dd>Then he finds the leverage point.</dd>
+                <dt>Measurable move</dt><dd>The move that changes what happens next.</dd>
+              </dl>
+            </div>
+          </li>
+          <li data-constraint-fallback-record="team">
+            <div>
+              <h3>A team problem.</h3>
+              <dl>
+                <dt>Hidden relationship</dt><dd>A team problem can actually be an ownership problem.</dd>
+                <dt>Leverage point</dt><dd>Then he finds the leverage point.</dd>
+                <dt>Measurable move</dt><dd>The move that changes what happens next.</dd>
+              </dl>
+            </div>
+          </li>
+          <li data-constraint-fallback-record="owner-dependence">
+            <div>
+              <h3>A pool company booked out for the season, and still stuck at $2.2M, with every week feeling heavier than the last.</h3>
+              <dl>
+                <dt>Hidden relationship</dt><dd>Sales, scheduling, and every real decision still routed through one person: the owner. The constraint was not demand. It was dependence.</dd>
+                <dt>Leverage point</dt><dd>Move sales out of the owner&rsquo;s head and into a system the team could run without rescue.</dd>
+                <dt>Measurable move</dt><dd>2025 closed roughly 60% above the prior year, the biggest year in company history.</dd>
+              </dl>
+              <p class="record-source">From a client engagement that began May 2025; team and market context contributed. Full record on the <a href="/results/">Results page</a>.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <script type="application/json" id="home-constraint-data">
+[
+  {"id":"hiring","symptom":"The owner thinks the problem is hiring.","relationships":["The numbers","The people","The priorities","The message","The market","The decisions nobody has made"],"leverage":"Then he finds the leverage point.","move":"The move that changes what happens next."},
+  {"id":"lead-generation","symptom":"Sales thinks it needs better leads.","relationships":["A lead-generation problem can actually be an offer problem."],"leverage":"Then he finds the leverage point.","move":"The move that changes what happens next."},
+  {"id":"sales","symptom":"A sales problem.","relationships":["A sales problem can actually be a trust problem."],"leverage":"Then he finds the leverage point.","move":"The move that changes what happens next."},
+  {"id":"team","symptom":"A team problem.","relationships":["A team problem can actually be an ownership problem."],"leverage":"Then he finds the leverage point.","move":"The move that changes what happens next."},
+  {"id":"owner-dependence","symptom":"A pool company booked out for the season, and still stuck at $2.2M, with every week feeling heavier than the last.","relationships":["Sales, scheduling, and every real decision still routed through one person: the owner.","The constraint was not demand. It was dependence."],"leverage":"Move sales out of the owner's head and into a system the team could run without rescue.","move":"2025 closed roughly 60% above the prior year, the biggest year in company history."}
+]
+      </script>
     </div>
   </section>
 
@@ -388,13 +500,13 @@
     <div class="shell" data-reveal>
       <p class="eyebrow">One gift, different rooms</p>
       <h2 class="sec-h2">One person. Different rooms. <span class="serif-i" style="color:var(--text-muted);">The same gift.</span></h2>
-      <div class="gift">
-        <div class="col"><span class="n">01</span><h3>With an owner</h3><p>It may mean identifying why everything still runs through them, and building a more profitable company that can move without constant rescue.</p></div>
-        <div class="col"><span class="n">02</span><h3>With a CEO</h3><p>It may mean aligning sales, marketing, leadership, and execution around one commercial outcome, and owning the space between strategy and implementation.</p></div>
-        <div class="col"><span class="n">03</span><h3>On stage</h3><p>It means helping an audience recognize the hidden pattern shaping their decisions, leadership, and results.</p></div>
-        <div class="col"><span class="n">04</span><h3>On Second to None</h3><p>It means sitting across from remarkable people and asking the questions that reveal how they became who they are.</p></div>
+      <div class="nc-home-gift-spine">
+        <article class="nc-home-gift-role" data-room="owner"><span class="n">01</span><h3>With an owner</h3><p>It may mean identifying why everything still runs through them, and building a more profitable company that can move without constant rescue.</p></article>
+        <article class="nc-home-gift-role" data-room="ceo"><span class="n">02</span><h3>With a CEO</h3><p>It may mean aligning sales, marketing, leadership, and execution around one commercial outcome, and owning the space between strategy and implementation.</p></article>
+        <div class="nc-home-gift-center"><span class="n">The same gift.</span><p>The context changes. The work does not.</p></div>
+        <article class="nc-home-gift-role" data-room="stage"><span class="n">03</span><h3>On stage</h3><p>It means helping an audience recognize the hidden pattern shaping their decisions, leadership, and results.</p></article>
+        <article class="nc-home-gift-role" data-room="show"><span class="n">04</span><h3>On Second to None</h3><p>It means sitting across from remarkable people and asking the questions that reveal how they became who they are.</p></article>
       </div>
-      <p class="prose" style="margin-top:var(--space-32);"><strong>The context changes. The work does not.</strong></p>
     </div>
   </section>
 
@@ -403,8 +515,8 @@
     <div class="shell" data-reveal>
       <p class="eyebrow accent">Find your path</p>
       <h2 class="sec-h2">Why are you <span class="serif-i" style="color:var(--text-muted);">here?</span></h2>
-      <div class="router">
-        <div class="route">
+      <div class="router nc-route-map nc-home-route-map">
+        <article class="route">
           <span class="n">01</span>
           <div>
             <h3>I own a business.</h3>
@@ -414,8 +526,8 @@
               <a class="tertiary" href="/owners-bottleneck-score/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore the Bottleneck framework</a>
             </div>
           </div>
-        </div>
-        <div class="route">
+        </article>
+        <article class="route">
           <span class="n">02</span>
           <div>
             <h3>I lead an established company.</h3>
@@ -424,8 +536,8 @@
               <a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Fractional Executive</a>
             </div>
           </div>
-        </div>
-        <div class="route">
+        </article>
+        <article class="route">
           <span class="n">03</span>
           <div>
             <h3>I am here for the ideas.</h3>
@@ -435,8 +547,8 @@
               <a class="tertiary" href="/insights/"><span class="arrow" aria-hidden="true">&#8627;</span> Read the latest insights</a>
             </div>
           </div>
-        </div>
-        <div class="route">
+        </article>
+        <article class="route">
           <span class="n">04</span>
           <div>
             <h3>I want to bring Nick into the room.</h3>
@@ -446,7 +558,7 @@
               <a class="tertiary" href="/media-inquiries/"><span class="arrow" aria-hidden="true">&#8627;</span> Media inquiries</a>
             </div>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </section>
@@ -459,47 +571,43 @@
       <div style="margin-top:var(--space-24);">
         <a class="button button--secondary" href="/work-with-nick/" data-sx-lens-open>Find your next move <span aria-hidden="true">&#8594;</span></a>
       </div>
-      <div class="matrix">
-        <div class="path">
-          <span class="tag">One session</span>
-          <h3>The Emergency Room</h3>
-          <dl>
+      <div class="nc-comparison nc-home-work-comparison">
+        <article class="nc-home-work-path">
+          <header><span class="tag">One session</span><h3>The Emergency Room</h3></header>
+          <dl class="nc-ledger nc-home-path-ledger">
             <dt>Situation</dt><dd>One urgent problem or decision you cannot stop thinking about</dd>
-            <dt>Format</dt><dd>A focused 60-minute session, direct with Nick</dd>
+            <dt>Ownership</dt><dd>A focused 60-minute session, direct with Nick</dd>
             <dt>Horizon</dt><dd>Immediate</dd>
           </dl>
-          <div class="acts"><a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a></div>
-        </div>
-        <div class="path">
-          <span class="tag">Ongoing advisory</span>
-          <h3>Private 1:1 Advisory</h3>
-          <dl>
+          <div class="nc-home-next-action"><span class="k">Next action</span><a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a></div>
+        </article>
+        <article class="nc-home-work-path">
+          <header><span class="tag">Ongoing advisory</span><h3>Private 1:1 Advisory</h3></header>
+          <dl class="nc-ledger nc-home-path-ledger">
             <dt>Situation</dt><dd>Connected constraints an owner should not untangle alone</dd>
-            <dt>Format</dt><dd>Ongoing private advisory, a strategic partner beside you</dd>
+            <dt>Ownership</dt><dd>Ongoing private advisory, a strategic partner beside you</dd>
             <dt>Horizon</dt><dd>Ongoing</dd>
           </dl>
-          <div class="acts"><a class="tertiary" href="/private-advisory/"><span class="arrow" aria-hidden="true">&#8627;</span> Apply for Private 1:1 Advisory</a></div>
-        </div>
-        <div class="path">
-          <span class="tag">Executive leadership</span>
-          <h3>Fractional Executive</h3>
-          <dl>
+          <div class="nc-home-next-action"><span class="k">Next action</span><a class="tertiary" href="/private-advisory/"><span class="arrow" aria-hidden="true">&#8627;</span> Apply for Private 1:1 Advisory</a></div>
+        </article>
+        <article class="nc-home-work-path">
+          <header><span class="tag">Executive leadership</span><h3>Fractional Executive</h3></header>
+          <dl class="nc-ledger nc-home-path-ledger">
             <dt>Situation</dt><dd>A cross-functional initiative that needs an accountable executive owner</dd>
-            <dt>Format</dt><dd>Executive-level leadership across revenue, marketing, and AI</dd>
+            <dt>Ownership</dt><dd>Executive-level leadership across revenue, marketing, and AI</dd>
             <dt>Horizon</dt><dd>12&ndash;18 months</dd>
           </dl>
-          <div class="acts"><a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Start an executive conversation</a></div>
-        </div>
-        <div class="path">
-          <span class="tag">Founding members</span>
-          <h3>Shoulder to Shoulder</h3>
-          <dl>
+          <div class="nc-home-next-action"><span class="k">Next action</span><a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Start an executive conversation</a></div>
+        </article>
+        <article class="nc-home-work-path">
+          <header><span class="tag">Founding members</span><h3>Shoulder to Shoulder</h3></header>
+          <dl class="nc-ledger nc-home-path-ledger">
             <dt>Situation</dt><dd>Wanting honest perspective, accountability, and a room where the weight makes sense</dd>
-            <dt>Format</dt><dd>A private community for owners, currently forming</dd>
+            <dt>Ownership</dt><dd>A private community for owners, currently forming</dd>
             <dt>Horizon</dt><dd>Prelaunch</dd>
           </dl>
-          <div class="acts"><a class="tertiary" href="/shoulder-to-shoulder/"><span class="arrow" aria-hidden="true">&#8627;</span> Join the founding list</a></div>
-        </div>
+          <div class="nc-home-next-action"><span class="k">Next action</span><a class="tertiary" href="/shoulder-to-shoulder/"><span class="arrow" aria-hidden="true">&#8627;</span> Join the founding list</a></div>
+        </article>
       </div>
     </div>
   </section>
@@ -509,11 +617,11 @@
     <div class="shell" data-reveal>
       <p class="eyebrow accent">The numbers have to move</p>
       <h2 class="sec-h2">Insight is not the finish line. <span class="serif-i" style="color:var(--text-muted);">The work has to show up in the numbers.</span></h2>
-      <div class="ledger-x">
-        <div class="ll-row"><span class="ll-num">$<span data-count="2.4" data-dec="1">2.4</span><span class="sig">B</span></span><span class="ll-beam"><i data-beam="0.96"></i></span><span class="ll-label">in client results</span></div>
-        <div class="ll-row"><span class="ll-num">$<span data-count="600">600</span><span class="sig">M+</span></span><span class="ll-beam"><i data-beam="0.72"></i></span><span class="ll-label">client revenue generated</span></div>
-        <div class="ll-row"><span class="ll-num"><span data-count="215">215</span><span class="sig">+</span></span><span class="ll-beam"><i data-beam="0.5"></i></span><span class="ll-label">CEOs advised</span></div>
-        <div class="ll-row"><span class="ll-num"><span data-count="17">17</span><span class="sig">+</span></span><span class="ll-beam"><i data-beam="0.3"></i></span><span class="ll-label">years leading revenue</span></div>
+      <div class="nc-ledger nc-home-evidence-ledger">
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$2.4<span class="sig">B</span></span><span class="ll-label">in client results</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$600<span class="sig">M+</span></span><span class="ll-label">client revenue generated</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>215<span class="sig">+</span></span><span class="ll-label">CEOs advised</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>17<span class="sig">+</span></span><span class="ll-label">years leading revenue</span></div>
       </div>
       <p class="ledger-note">Aggregates span Nick&rsquo;s client engagements across 17+ years, attested by Nick as of August 2026. Named, dated case records, with baselines, timeframes, and source notes, live on the <a href="/results/">Results page</a>.</p>
       <div style="margin-top:var(--space-24);"><a class="tertiary" href="/results/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore all results</a></div>
@@ -521,7 +629,7 @@
   </section>
 
   <!-- GIVE BACK: SERIF MANIFESTO -->
-  <section class="rule-top manifesto" style="background:var(--ink-900);" aria-label="What the business is for">
+  <section class="rule-top manifesto nc-pause" style="background:var(--ink-900);" aria-label="What the business is for">
     <div class="halo" aria-hidden="true"></div>
     <div class="shell" data-reveal>
       <p class="eyebrow">What it&rsquo;s for</p>
@@ -531,7 +639,7 @@
   </section>
 
   <!-- ARENA / ABOUT -->
-  <section class="rule-top arena" aria-label="About Nick">
+  <section class="rule-top arena nc-home-scene nc-home-scene--portrait" aria-label="About Nick">
     <div class="arena-ghost" aria-hidden="true">CAVUOTO</div>
     <div class="shell" data-reveal>
       <div class="split">
@@ -553,7 +661,7 @@
   </section>
 
   <!-- SECOND TO NONE -->
-  <section class="rule-top" style="background:var(--ink-900);" aria-label="Second to None">
+  <section class="rule-top nc-home-scene nc-home-scene--conversation" style="background:var(--ink-900);" aria-label="Second to None">
     <div class="shell" data-reveal>
       <div class="split">
         <div class="copy">
@@ -578,10 +686,10 @@
   </section>
 
   <!-- SPEAKING -->
-  <section class="rule-top" aria-label="Speaking">
+  <section class="rule-top nc-home-scene nc-home-scene--stage" aria-label="Speaking">
     <div class="shell" data-reveal>
       <div class="split">
-        <div class="media" style="max-width:420px;">
+        <div class="media">
           <picture>
             <source type="image/avif" srcset="/assets/img/stage-480.avif 480w, /assets/img/stage-800.avif 800w" sizes="(max-width: 767px) 100vw, 35vw">
             <source type="image/webp" srcset="/assets/img/stage-480.webp 480w, /assets/img/stage-800.webp 800w" sizes="(max-width: 767px) 100vw, 35vw">
@@ -602,12 +710,16 @@
   </section>
 
   <!-- INSIGHTS -->
-  <section class="rule-top" style="background:var(--ink-900);" aria-label="Insights">
+  <section class="rule-top nc-home-insights" style="background:var(--ink-900);" aria-label="Insights">
     <div class="shell" data-reveal>
-      <p class="eyebrow">Insights</p>
-      <h2 class="sec-h2">Ideas for people <span class="serif-i" style="color:var(--text-muted);">carrying real responsibility.</span></h2>
-      <p class="prose">Essays, conversations, frameworks, and observations on business ownership, leadership, revenue, marketing, AI, and the life behind the work. The journal is being prepared now. Join the list and the first essays land in your inbox.</p>
-      <div style="margin-top:var(--space-24);"><a class="tertiary" href="/insights/"><span class="arrow" aria-hidden="true">&#8627;</span> Visit Insights &amp; join the list</a></div>
+      <div>
+        <p class="eyebrow">Insights</p>
+        <h2 class="sec-h2">Ideas for people <span class="serif-i" style="color:var(--text-muted);">carrying real responsibility.</span></h2>
+      </div>
+      <div class="nc-home-insights-copy">
+        <p class="prose" style="margin-top:0;">Essays, conversations, frameworks, and observations on business ownership, leadership, revenue, marketing, AI, and the life behind the work. The journal is being prepared now. Join the list and the first essays land in your inbox.</p>
+        <div style="margin-top:var(--space-24);"><a class="tertiary" href="/insights/"><span class="arrow" aria-hidden="true">&#8627;</span> Visit Insights &amp; join the list</a></div>
+      </div>
     </div>
   </section>
 
@@ -662,47 +774,10 @@
 </footer>
 
 <script src="/assets/js/menu.js" defer></script>
+<script src="/assets/js/constraint-map.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
-<script>
-(function () {
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* beams draw + counters roll on view */
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      var b = e.target.querySelector('[data-beam]');
-      if (b && !reduce) {
-        b.style.transform = 'scaleX(0)';
-        b.style.transition = 'transform 1.3s cubic-bezier(.22,1,.36,1) .1s';
-        requestAnimationFrame(function () { requestAnimationFrame(function () {
-          b.style.transform = 'scaleX(' + b.getAttribute('data-beam') + ')';
-        }); });
-      } else if (b) {
-        b.style.transform = 'scaleX(' + b.getAttribute('data-beam') + ')';
-      }
-      var c = e.target.querySelector('[data-count]');
-      if (c && !reduce) {
-        var target = parseFloat(c.getAttribute('data-count')), dec = +(c.getAttribute('data-dec') || 0), start = null;
-        (function tick(ts) {
-          if (!start) start = ts || performance.now();
-          var p = Math.min(1, ((ts || performance.now()) - start) / 1300);
-          p = 1 - Math.pow(1 - p, 3);
-          c.textContent = (target * p).toFixed(dec);
-          if (p < 1) requestAnimationFrame(tick);
-        })();
-      }
-    });
-  }, { threshold: .55 });
-  document.querySelectorAll('.ll-row').forEach(function (r) { io.observe(r); });
-  document.querySelectorAll('[data-beam]').forEach(function (b) {
-    if (!b.style.transform) b.style.transform = 'scaleX(' + b.getAttribute('data-beam') + ')';
-  });
-})();
-</script>
 </body>
 </html>

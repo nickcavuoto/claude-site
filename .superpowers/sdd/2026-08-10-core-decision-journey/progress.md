@@ -1,0 +1,6 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-08-10-core-decision-journey.md
+
+Plan pre-flight: clean. The completed foundation is available at `bcae4ce`; shared section/instrument styles are loaded on all production routes, global Menu/Quick Navigation/Lens/dock contracts are approved, and the worktree is clean.
+Baseline: `scripts/qa-routes.sh 8470` passed all 29 production routes at `bcae4ce`.
+Pre-flight ruling: preserve the Home hero composition and every claim; use exact current Home/Work With Nick language only; emit selection experience events only after explicit visitor action; keep a complete semantic fallback visible when enhancement does not initialize; add no numeric assessment, fake dashboard, invented data, new font, or weight change.
+Task 1: complete — Home now uses the approved proof rail, interactive constraint map with semantic fallback, shared-spine gift composition, route index, decision ledger, evidence ledger, expressive pause, and distinct About/show/speaking scenes. Focused core QA, syntax, foundation/global-shell/Lens/dock gates, fresh-port full route QA, five-viewport Browser review, ownership, and typography audits passed. Evidence and limitations are recorded in `task-1-report.md`.
