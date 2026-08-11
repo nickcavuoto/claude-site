@@ -29,6 +29,43 @@
   .bar-row { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-8); font-size: .8125rem; color: var(--text-muted); }
   .field-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
   .surface-demo { padding: var(--space-24); border-radius: var(--radius-card); font-size: .875rem; }
+  /* CORE_DECISION_JOURNEY_DOCS_START */
+  .ds-core-intro { max-width: 68ch; margin: var(--space-16) 0 0; color: var(--text-muted); }
+  .ds-core-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); margin-top: var(--space-24); }
+  .ds-core-example { min-width: 0; display: grid; align-content: start; gap: var(--space-24); padding: clamp(18px, 2.6vw, 28px); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); }
+  .ds-core-example-head { min-width: 0; display: grid; gap: var(--space-8); }
+  .ds-core-example-head h3 { margin: 0; }
+  .ds-core-static { justify-self: start; display: inline-flex; align-items: center; min-height: 28px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-muted); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+  .ds-core-options { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+  .ds-core-choice,
+  .ds-core-route { min-width: 0; min-height: 44px; display: grid; align-content: center; gap: var(--space-8); padding: 11px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--ink-950); color: var(--text-primary); font: 500 .875rem/1.35 var(--font-sans); text-align: left; text-decoration: none; overflow-wrap: anywhere; }
+  .ds-core-choice[data-ds-core-state="selected"],
+  .ds-core-route[data-ds-core-state="selected"] { border-width: 2px; border-color: var(--text-secondary); background: var(--surface-2); }
+  .ds-core-choice[data-ds-core-state="related"] { border-style: dashed; border-color: var(--signal-on-dark); }
+  .ds-core-route[data-ds-core-state="suggested"] { border-top-width: 3px; border-top-color: var(--signal-on-dark); }
+  .ds-core-cue { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--text-secondary); font: 500 .625rem/1.25 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; }
+  .ds-core-cue::before { content: ""; inline-size: 8px; block-size: 8px; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 50%; }
+  [data-ds-core-state="selected"] .ds-core-cue::before { border-radius: 2px; background: var(--text-secondary); }
+  [data-ds-core-state="related"] .ds-core-cue::before { border-style: dashed; }
+  [data-ds-core-state="suggested"] .ds-core-cue::before { inline-size: 12px; block-size: 4px; border-color: var(--signal-on-dark); border-radius: 0; background: var(--signal-on-dark); }
+  .ds-core-stage { min-width: 0; display: grid; gap: var(--space-12); margin: 0; padding-top: var(--space-16); border-top: 1px solid var(--border-subtle); }
+  .ds-core-stage--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-core-field { min-width: 0; margin: 0; padding: var(--space-12); border-left: 2px solid var(--border-strong); background: var(--ink-950); overflow-wrap: anywhere; }
+  .ds-core-field[data-ds-core-state="selected"] { border-left-color: var(--signal-on-dark); }
+  .ds-core-label { display: block; margin-bottom: var(--space-8); color: var(--text-muted); font: 500 .6875rem/1.25 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+  .ds-core-field dd,
+  .ds-core-field p { margin: 0; color: var(--text-secondary); font: 400 .875rem/1.55 var(--font-sans); }
+  .ds-core-field strong { display: block; margin-bottom: var(--space-8); color: var(--text-primary); font: 500 1rem/1.35 var(--font-sans); }
+  .ds-core-fallback { margin: 0; color: var(--text-muted); font: 400 .8125rem/1.5 var(--font-sans); }
+  @media (max-width: 48rem) {
+    .ds-core-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 30rem) {
+    .ds-core-options { grid-template-columns: minmax(0, 1fr); }
+    .ds-core-stage--split { grid-template-columns: minmax(0, 1fr); }
+    .ds-core-example { padding: var(--space-16); }
+  }
+  /* CORE_DECISION_JOURNEY_DOCS_END */
   .global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
   .global-shell-doc .ds-shell-menu { appearance: none; display: inline-flex; align-items: center; gap: 20px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
   .global-shell-doc .ds-shell-menu:focus-visible,
@@ -217,6 +254,103 @@
       <p class="nc-instrument__fallback t-body-sm" style="margin: 0;">Answer three quick questions and get a clearer next move. No form, no email, and no commitment.</p>
       <p class="t-caption" style="color: var(--text-muted); margin: 0;">Reduced motion: state changes do not depend on animation and transitions resolve immediately.</p>
     </section>
+  </section>
+
+  <section class="ds-section" aria-label="Core decision journey instruments">
+    <h2 id="ds-core-title" class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Core decision journey instruments</h2>
+    <p class="ds-core-intro t-body-sm">Static documentation: the states below are shown in place and do not change on this script-free fixture.</p>
+
+    <div class="ds-core-grid" aria-labelledby="ds-core-title">
+      <article class="ds-core-example" data-ds-core-instrument="recognition" aria-labelledby="ds-core-recognition-title">
+        <div class="ds-core-example-head">
+          <span class="ds-core-static">Static documentation</span>
+          <h3 id="ds-core-recognition-title" class="t-h3">Home constraint recognition</h3>
+        </div>
+        <div class="ds-core-options" role="group" aria-label="Visible symptom example">
+          <button class="ds-core-choice" type="button" data-ds-core-option="hiring" data-ds-core-state="selected" aria-pressed="true">
+            <span>The owner thinks the problem is hiring.</span>
+            <span class="ds-core-cue" data-ds-core-cue>Selected</span>
+          </button>
+        </div>
+        <dl class="ds-core-stage" aria-label="Recognition detail stage">
+          <div class="ds-core-field">
+            <dt class="ds-core-label">Relationships</dt>
+            <dd>The numbers. The people. The priorities. The message. The market. The decisions nobody has made.</dd>
+          </div>
+          <div class="ds-core-field">
+            <dt class="ds-core-label">Leverage</dt>
+            <dd>Then he finds the leverage point.</dd>
+          </div>
+          <div class="ds-core-field" data-ds-core-state="selected">
+            <dt class="ds-core-label">Move</dt>
+            <dd>The move that changes what happens next.</dd>
+          </div>
+        </dl>
+        <p class="ds-core-fallback"><strong>Authored fallback</strong> &middot; Complete constraint map.</p>
+      </article>
+
+      <article class="ds-core-example" data-ds-core-instrument="orientation" aria-labelledby="ds-core-orientation-title">
+        <div class="ds-core-example-head">
+          <span class="ds-core-static">Static documentation</span>
+          <h3 id="ds-core-orientation-title" class="t-h3">Work With Nick path orientation</h3>
+        </div>
+        <div class="ds-core-options" role="group" aria-label="Four equal paths">
+          <button class="ds-core-choice" type="button" data-ds-core-option="emergency" data-ds-core-state="selected" aria-pressed="true"><span>Emergency</span><span class="ds-core-cue" data-ds-core-cue>Selected</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="advisory" data-ds-core-state="available" aria-pressed="false"><span>Advisory</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="fractional" data-ds-core-state="available" aria-pressed="false"><span>Fractional</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="shoulder" data-ds-core-state="available" aria-pressed="false"><span>Shoulder</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+        </div>
+        <div class="ds-core-stage ds-core-stage--split" aria-label="Shared detail treatment">
+          <div class="ds-core-field" data-ds-core-state="neutral">
+            <span class="ds-core-label">Neutral</span>
+            <strong>No path selected</strong>
+            <p>Choose a path above to bring its complete Situation, Ownership, Horizon, and Outcome into focus. Every route remains available in the summaries.</p>
+          </div>
+          <div class="ds-core-field" data-ds-core-state="selected">
+            <span class="ds-core-label">Selected</span>
+            <strong>The Emergency Room</strong>
+            <p>Bring the problem. Leave with the move.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="ds-core-example" data-ds-core-instrument="diagnosis" aria-labelledby="ds-core-diagnosis-title">
+        <div class="ds-core-example-head">
+          <span class="ds-core-static">Static documentation</span>
+          <h3 id="ds-core-diagnosis-title" class="t-h3">Bottleneck relationship inspection</h3>
+        </div>
+        <div class="ds-core-options" role="group" aria-label="Six operating areas">
+          <button class="ds-core-choice" type="button" data-ds-core-option="direction" data-ds-core-state="selected" aria-pressed="true"><span>Direction</span><span class="ds-core-cue" data-ds-core-cue>Selected</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="demand" data-ds-core-state="related" aria-pressed="false"><span>Demand</span><span class="ds-core-cue" data-ds-core-cue>Related</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="decisions" data-ds-core-state="related" aria-pressed="false"><span>Decision-Making</span><span class="ds-core-cue" data-ds-core-cue>Related</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="delivery" data-ds-core-state="available" aria-pressed="false"><span>Delivery</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="dollars" data-ds-core-state="available" aria-pressed="false"><span>Dollars</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+          <button class="ds-core-choice" type="button" data-ds-core-option="dependence" data-ds-core-state="available" aria-pressed="false"><span>Dependence</span><span class="ds-core-cue" data-ds-core-cue>Available</span></button>
+        </div>
+        <div class="ds-core-stage">
+          <div class="ds-core-field" data-ds-core-state="selected">
+            <span class="ds-core-label">Core question</span>
+            <p>Does the company know what it is trying to accomplish now, or is everything competing for attention?</p>
+          </div>
+          <p class="ds-core-fallback"><strong>Related neighbors</strong> &middot; Demand &middot; Decision-Making</p>
+        </div>
+      </article>
+
+      <article class="ds-core-example" data-ds-core-instrument="routing" aria-labelledby="ds-core-routing-title">
+        <div class="ds-core-example-head">
+          <span class="ds-core-static">Static documentation</span>
+          <h3 id="ds-core-routing-title" class="t-h3">Contact route selection</h3>
+        </div>
+        <nav class="ds-core-options" aria-label="Six Contact routes">
+          <a class="ds-core-route" data-ds-core-route="business" data-ds-core-state="suggested" href="/work-with-nick/"><span>Business and advisory</span><span class="ds-core-cue" data-ds-core-cue>Suggested route</span></a>
+          <a class="ds-core-route" data-ds-core-route="executive" data-ds-core-state="available" href="/fractional-executive-inquiry/"><span>Fractional executive leadership</span><span class="ds-core-cue" data-ds-core-cue>Available</span></a>
+          <a class="ds-core-route" data-ds-core-route="speaking" data-ds-core-state="available" href="/speaking-inquiry/"><span>Speaking</span><span class="ds-core-cue" data-ds-core-cue>Available</span></a>
+          <a class="ds-core-route" data-ds-core-route="media" data-ds-core-state="available" href="/media-inquiries/"><span>Media and interviews</span><span class="ds-core-cue" data-ds-core-cue>Available</span></a>
+          <a class="ds-core-route" data-ds-core-route="show" data-ds-core-state="available" href="/second-to-none/"><span>Second to None</span><span class="ds-core-cue" data-ds-core-cue>Available</span></a>
+          <a class="ds-core-route" data-ds-core-route="general" data-ds-core-state="selected" href="/contact/#general-inquiry"><span>General inquiry</span><span class="ds-core-cue" data-ds-core-cue>Selected route</span></a>
+        </nav>
+      </article>
+    </div>
   </section>
 
   <section class="ds-section" aria-label="Global shell documentation">

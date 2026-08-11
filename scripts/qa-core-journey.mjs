@@ -18,6 +18,8 @@ const contactHtml = fs.readFileSync(new URL('../contact/index.html', import.meta
 const contactModuleUrl = new URL('../assets/js/contact-router.js', import.meta.url);
 const contactSource = fs.existsSync(contactModuleUrl) ? fs.readFileSync(contactModuleUrl, 'utf8') : '';
 const routeContextSource = fs.readFileSync(new URL('../assets/js/route-context.js', import.meta.url), 'utf8');
+const fixtureHtml = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
+const routeGateSource = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta.url), 'utf8');
 
 const approvedContactRoutes = [
   { id: 'business', label: 'Business and advisory', href: '/work-with-nick/' },
@@ -242,6 +244,41 @@ function extractOperatingDataIsland(html) {
   const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="operating-map-data")[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(match, 'Bottleneck route must publish the operating-map JSON island');
   return JSON.parse(match[1]);
+}
+
+function extractScriptSources(html) {
+  return [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)].map((match) => match[1]);
+}
+
+function extractAnchors(html) {
+  return [...html.matchAll(/<a\b([^>]*)>/g)].map((match) => {
+    const attributes = match[1];
+    return {
+      attributes,
+      href: decodeHtml(attributes.match(/\bhref="([^"]+)"/)?.[1] || '')
+    };
+  }).filter((anchor) => anchor.href);
+}
+
+function idsIn(html) {
+  return [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+}
+
+function extractFixtureCoreSection(html) {
+  const opening = '<section class="ds-section" aria-label="Core decision journey instruments">';
+  const start = html.indexOf(opening);
+  if (start === -1) return '';
+  const end = html.indexOf('\n  <section class="ds-section"', start + opening.length);
+  return html.slice(start, end === -1 ? html.length : end);
+}
+
+function extractFixtureCoreExample(section, instrument) {
+  const pattern = new RegExp(`<article\\b(?=[^>]*\\bdata-ds-core-instrument="${instrument}")[^>]*>[\\s\\S]*?<\\/article>`);
+  return section.match(pattern)?.[0] || '';
+}
+
+function extractFixtureCoreStyles(html) {
+  return html.match(/\/\* CORE_DECISION_JOURNEY_DOCS_START \*\/([\s\S]*?)\/\* CORE_DECISION_JOURNEY_DOCS_END \*\//)?.[1] || '';
 }
 
 const engineSource = homeSource.match(/\/\* HOME_CONSTRAINT_ENGINE_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_ENGINE_END \*\//)?.[1] || '';
@@ -2191,6 +2228,218 @@ await checkAsync('Contact form encodes safely, preserves entries on failure, and
   assert.equal(runtime.document.activeElement, runtime.status);
   assert.equal(runtime.status.focusCalls, 1);
   assert.equal(contactAnalytics(runtime).length, 0, 'form lifecycle must not emit experience events');
+});
+
+const coreRouteManifests = [
+  {
+    name: 'Home',
+    pathname: '/',
+    html: homeHtml,
+    moduleSource: homeSource,
+    modulePath: '/assets/js/constraint-map.js',
+    rootToken: 'data-constraint-map',
+    fallbackToken: 'data-constraint-fallback-record=',
+    fallbackCount: 5,
+    nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-constraint-option=/,
+    targetPattern: /\.nc-instrument__option\s*\{[^}]*min-height:\s*44px/s,
+    reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.nc-instrument \*/,
+    eventName: 'constraint_select',
+    scripts: ['/assets/js/menu.js', '/assets/js/constraint-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/reveal.js']
+  },
+  {
+    name: 'Work With Nick',
+    pathname: '/work-with-nick/',
+    html: workHtml,
+    moduleSource: workSource,
+    modulePath: '/assets/js/decision-field.js',
+    rootToken: 'data-work-field',
+    fallbackToken: 'data-work-dossier=',
+    fallbackCount: 4,
+    nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-work-path=/,
+    targetPattern: /\.work-path-control\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.work-path-control[\s\S]*?transition:\s*none/s,
+    eventName: 'work_path_select',
+    scripts: ['/assets/js/menu.js', '/assets/js/decision-field.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
+  },
+  {
+    name: "Owner's Bottleneck",
+    pathname: '/owners-bottleneck-score/',
+    html: scoreHtml,
+    moduleSource: scoreSource,
+    modulePath: '/assets/js/operating-map.js',
+    rootToken: 'data-operating-map',
+    fallbackToken: 'data-operating-fallback-record=',
+    fallbackCount: 6,
+    nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-operating-area=/,
+    targetPattern: /\.obs-operating-control\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.obs-operating-control[\s\S]*?transition:\s*none/s,
+    eventName: 'operating_area_select',
+    scripts: ['/assets/js/menu.js', '/assets/js/reveal.js', '/assets/js/operating-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
+  },
+  {
+    name: 'Contact',
+    pathname: '/contact/',
+    html: contactHtml,
+    moduleSource: contactSource,
+    modulePath: '/assets/js/contact-router.js',
+    rootToken: 'data-contact-router',
+    fallbackToken: 'data-general-inquiry',
+    fallbackCount: 1,
+    nativePattern: /<a\b[^>]*\bdata-contact-route="business"[^>]*\bhref="\/work-with-nick\/"/,
+    targetPattern: /\.contact-route\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.contact-route[\s\S]*?transition:\s*none/s,
+    eventName: 'contact_route_select',
+    scripts: ['/assets/js/menu.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/contact-router.js']
+  }
+];
+
+check('Core route manifest joins the exact four roots, modules, fallbacks, scripts, targets, motion branches, and events', () => {
+  assert.equal(coreRouteManifests.length, 4);
+  for (const contract of coreRouteManifests) {
+    assert.equal((contract.html.match(new RegExp(`\\b${contract.rootToken}(?=\\s|=|>)`, 'g')) || []).length, 1, `${contract.name} must expose exactly one route root`);
+    assert.equal((contract.html.match(new RegExp(contract.fallbackToken, 'g')) || []).length, contract.fallbackCount, `${contract.name} author fallback is incomplete`);
+    assert.equal((contract.html.match(new RegExp(`src="${contract.modulePath.replaceAll('/', '\\/')}"`, 'g')) || []).length, 1, `${contract.name} must load its route module once`);
+    assert.deepEqual(extractScriptSources(contract.html), contract.scripts, `${contract.name} script count or order drifted`);
+    assert.equal((contract.html.match(/<h1\b/g) || []).length, 1, `${contract.name} must retain exactly one H1`);
+    const ids = idsIn(contract.html);
+    assert.equal(new Set(ids).size, ids.length, `${contract.name} contains duplicate IDs`);
+    assert.match(contract.html, contract.nativePattern, `${contract.name} needs its native authored controls or links`);
+    assert.match(contract.name === 'Home' ? instrumentCss : contract.html, contract.targetPattern, `${contract.name} needs at least 44px target geometry`);
+    assert.match(contract.name === 'Home' ? instrumentCss : contract.html, contract.reducedPattern, `${contract.name} needs its reduced-motion contract`);
+    assert.ok(contract.moduleSource.includes(`event: '${contract.eventName}'`), `${contract.name} experience event name drifted`);
+    assert.match(contract.moduleSource, /new CustomEvent\('nc:experience'/, `${contract.name} must emit through nc:experience`);
+    assert.doesNotMatch(contract.moduleSource, /\.innerHTML\s*=|insertAdjacentHTML/, `${contract.name} may not construct authored content as HTML`);
+  }
+});
+
+check('every internal Core route anchor resolves to a repository document and owning fragment', () => {
+  for (const contract of coreRouteManifests) {
+    for (const anchor of extractAnchors(contract.html)) {
+      if (anchor.href.startsWith('#')) {
+        assert.ok(idsIn(contract.html).includes(anchor.href.slice(1)), `${contract.name} fragment ${anchor.href} is missing`);
+        continue;
+      }
+      const destination = new URL(anchor.href, `https://nickcavuoto.com${contract.pathname}`);
+      const isInternal = destination.protocol === 'https:' && ['nickcavuoto.com', 'www.nickcavuoto.com'].includes(destination.hostname);
+      if (!isInternal) {
+        if (/\btarget="_blank"/.test(anchor.attributes)) {
+          assert.match(anchor.attributes, /\brel="[^"]*\bnoopener\b[^"]*"/, `${contract.name} new-tab destination must protect its opener`);
+        }
+        continue;
+      }
+      const routePath = decodeURIComponent(destination.pathname);
+      const relativePath = routePath.endsWith('/') ? `.${routePath}index.html` : `.${routePath}`;
+      const destinationUrl = new URL(relativePath, root);
+      assert.equal(fs.existsSync(destinationUrl), true, `${contract.name} destination ${destination.pathname} is absent from the repository`);
+      if (destination.hash) {
+        const destinationHtml = fs.readFileSync(destinationUrl, 'utf8');
+        assert.ok(idsIn(destinationHtml).includes(decodeURIComponent(destination.hash.slice(1))), `${contract.name} destination ${destination.pathname}${destination.hash} has no owning fragment`);
+      }
+    }
+  }
+});
+
+check('the cross-route journey retains Lens continuity, no-score truthfulness, Contact no-dock policy, and one gate', () => {
+  assert.equal((homeHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Home must retain both Lens entries');
+  assert.equal((workHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Work must retain both Lens entries');
+  assert.equal((scoreHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Bottleneck must retain menu and body Lens entries');
+  assert.doesNotMatch(scoreSource, /localStorage|sessionStorage|\b(?:score|scoring|percentage|completion|result|diagnosis)\b|\d+\s*%|\/100/i, 'Bottleneck may not become an assessment or persistence surface');
+  assert.doesNotMatch(contactHtml, /\bdata-dock-protect\b|\bdata-sx-dock\b/, 'Contact must remain a permanent no-dock route');
+  assert.equal(dockContext.resolveDockConfig('/contact/'), null, 'conversion-dock source of truth must keep Contact ineligible');
+  assert.equal((routeGateSource.match(/node\s+scripts\/qa-core-journey\.mjs/g) || []).length, 1, 'qa-routes.sh must invoke the Core gate exactly once');
+});
+
+check('the design-system fixture adds exactly one Core section and four composed examples', () => {
+  const opening = '<section class="ds-section" aria-label="Core decision journey instruments">';
+  assert.equal((fixtureHtml.match(new RegExp(opening, 'g')) || []).length, 1, 'Core fixture section is missing or duplicated');
+  const section = extractFixtureCoreSection(fixtureHtml);
+  assert.deepEqual(
+    [...section.matchAll(/\bdata-ds-core-instrument="([^"]+)"/g)].map((match) => match[1]),
+    ['recognition', 'orientation', 'diagnosis', 'routing']
+  );
+  assert.equal((section.match(/<article\b/g) || []).length, 4, 'Core fixture needs exactly four clearly labeled examples');
+  for (const instrument of ['recognition', 'orientation', 'diagnosis', 'routing']) {
+    const example = extractFixtureCoreExample(section, instrument);
+    assert.ok(example, `${instrument} fixture example is missing`);
+    const headingId = example.match(/<h3\b[^>]*\bid="([^"]+)"/)?.[1];
+    assert.ok(headingId && example.match(/<article\b[^>]*\baria-labelledby="([^"]+)"/)?.[1] === headingId, `${instrument} needs an authored label`);
+  }
+  assert.equal((fixtureHtml.match(/data-nc-instrument="talk-selector"/g) || []).length, 1, 'generic Instrument states must remain intact');
+});
+
+check('Core fixture examples preserve approved copy, canonical order, truthful states, and real routes', () => {
+  const section = extractFixtureCoreSection(fixtureHtml);
+  assert.ok(section, 'Core fixture section is missing');
+  const recognition = extractFixtureCoreExample(section, 'recognition');
+  assert.match(recognition, /<button\b(?=[^>]*\btype="button")(?=[^>]*\bdata-ds-core-option="hiring")(?=[^>]*\baria-pressed="true")[^>]*>/);
+  for (const copy of [approvedRecords[0].symptom, ...approvedRecords[0].relationships, approvedRecords[0].leverage, approvedRecords[0].move, 'Relationships', 'Leverage', 'Move', 'Authored fallback']) {
+    assert.ok(textOf(recognition).includes(copy), `recognition example omits ${copy}`);
+  }
+
+  const orientation = extractFixtureCoreExample(section, 'orientation');
+  const orientationOptions = [...orientation.matchAll(/<button\b([^>]*\bdata-ds-core-option="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)];
+  assert.deepEqual(orientationOptions.map((option) => option[2]), ['emergency', 'advisory', 'fractional', 'shoulder']);
+  assert.deepEqual(orientationOptions.map((option) => textOf(option[3]).replace(/\s+(?:Selected|Available)$/, '')), ['Emergency', 'Advisory', 'Fractional', 'Shoulder']);
+  assert.equal(orientationOptions.filter((option) => /\baria-pressed="true"/.test(option[1])).length, 1);
+  assert.ok(textOf(orientation).includes('No path selected'));
+  assert.ok(textOf(orientation).includes('Choose a path above to bring its complete Situation, Ownership, Horizon, and Outcome into focus. Every route remains available in the summaries.'));
+  assert.ok(textOf(orientation).includes('The Emergency Room'));
+  assert.ok(textOf(orientation).includes('Bring the problem. Leave with the move.'));
+  assert.match(textOf(orientation), /Neutral[\s\S]*Selected/);
+
+  const diagnosis = extractFixtureCoreExample(section, 'diagnosis');
+  const diagnosisOptions = [...diagnosis.matchAll(/<button\b([^>]*\bdata-ds-core-option="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)];
+  assert.deepEqual(diagnosisOptions.map((option) => option[2]), approvedOperatingAreas.map((area) => area.id));
+  assert.deepEqual(diagnosisOptions.map((option) => textOf(option[3]).replace(/\s+(?:Selected|Related|Available)$/, '')), approvedOperatingAreas.map((area) => area.name));
+  assert.deepEqual(diagnosisOptions.filter((option) => /data-ds-core-state="selected"/.test(option[1])).map((option) => option[2]), ['direction']);
+  assert.deepEqual(diagnosisOptions.filter((option) => /data-ds-core-state="related"/.test(option[1])).map((option) => option[2]), ['demand', 'decisions']);
+  assert.ok(textOf(diagnosis).includes(approvedOperatingAreas[0].question));
+  assert.doesNotMatch(textOf(diagnosis), /\b(?:score|result|progress|diagnosis|percentage)\b|\d+\s*%|\/100/i);
+
+  const routing = extractFixtureCoreExample(section, 'routing');
+  const routingAnchors = [...routing.matchAll(/<a\b([^>]*\bdata-ds-core-route="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(routingAnchors.map((anchor) => anchor[2]), approvedContactRoutes.map((route) => route.id));
+  assert.deepEqual(routingAnchors.map((anchor) => textOf(anchor[3]).replace(/\s+(?:Suggested route|Selected route|Available)$/, '')), approvedContactRoutes.map((route) => route.label));
+  assert.deepEqual(routingAnchors.map((anchor) => anchor[1].match(/\bhref="([^"]+)"/)?.[1]), ['/work-with-nick/', '/fractional-executive-inquiry/', '/speaking-inquiry/', '/media-inquiries/', '/second-to-none/', '/contact/#general-inquiry']);
+  assert.equal((textOf(routing).match(/Suggested route/g) || []).length, 1);
+  assert.deepEqual(routingAnchors.filter((anchor) => /data-ds-core-state="suggested"/.test(anchor[1])).map((anchor) => anchor[2]), ['business']);
+  assert.deepEqual(routingAnchors.filter((anchor) => /data-ds-core-state="selected"/.test(anchor[1])).map((anchor) => anchor[2]), ['general']);
+
+  for (const button of section.match(/<button\b[^>]*>/g) || []) assert.match(button, /\btype="button"/);
+});
+
+check('Core fixture remains noindex, script-free, runtime-hook-free, local, tokenized, and ID-unique', () => {
+  const section = extractFixtureCoreSection(fixtureHtml);
+  const styles = extractFixtureCoreStyles(fixtureHtml);
+  assert.ok(section, 'Core fixture section is missing');
+  assert.ok(styles, 'fixture-local Core styles are missing');
+  assert.match(fixtureHtml, /<meta name="robots" content="noindex, nofollow">/);
+  assert.equal((fixtureHtml.match(/<script\b/g) || []).length, 0, 'design-system fixture must remain script-free');
+  assert.deepEqual([...fixtureHtml.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]), ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css']);
+  const dataNames = [...section.matchAll(/\b(data-[a-z0-9-]+)(?:=|\s|>)/g)].map((match) => match[1]);
+  assert.ok(dataNames.length > 0 && dataNames.every((name) => name.startsWith('data-ds-')), 'Core examples may use only data-ds-* documentation hooks');
+  assert.doesNotMatch(section, /data-(?:constraint|work|operating|contact|sx|dock|menu|quick-nav)-|innerHTML|<script\b/i);
+  assert.doesNotMatch(styles, /position\s*:\s*(?:fixed|sticky)|\bz-index\s*:|backdrop-filter|\btransition(?:-[a-z]+)?\s*:|\banimation(?:-[a-z]+)?\s*:|@keyframes|#[0-9a-f]{3,8}|(?:^|[;{])\s*width\s*:\s*\d+(?:\.\d+)?px/im);
+  assert.doesNotMatch(section, /#[0-9a-f]{3,8}|\bautoplay\b/i);
+  assert.match(styles, /\.ds-core-choice[\s\S]*?min-height:\s*44px/);
+  assert.match(styles, /\.ds-core-route[\s\S]*?min-height:\s*44px/);
+  assert.match(styles, /data-ds-core-state="selected"[^}]*border-width:\s*2px/s);
+  assert.match(styles, /data-ds-core-state="related"[^}]*border-style:\s*dashed/s);
+  assert.match(styles, /data-ds-core-state="suggested"[^}]*border-top-width:\s*3px/s);
+  const fixtureIds = idsIn(fixtureHtml);
+  assert.equal(new Set(fixtureIds).size, fixtureIds.length, 'design-system fixture contains duplicate IDs');
+});
+
+check('Core fixture layout uses intrinsic grids and narrow single-column fallbacks without overflow-prone widths', () => {
+  const section = extractFixtureCoreSection(fixtureHtml);
+  const styles = extractFixtureCoreStyles(fixtureHtml);
+  assert.ok(section && styles, 'Core fixture section and local styles are required');
+  assert.match(styles, /\.ds-core-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(styles, /@media \(max-width:\s*48rem\)[\s\S]*?\.ds-core-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  assert.match(styles, /@media \(max-width:\s*30rem\)[\s\S]*?\.ds-core-options\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  assert.match(styles, /\.ds-core-example\s*\{[^}]*min-width:\s*0/s);
+  assert.match(styles, /\.ds-core-(?:choice|route)[^}]*overflow-wrap:\s*anywhere/s);
+  assert.doesNotMatch(styles, /(?:^|[;{])\s*(?:min-)?width\s*:\s*\d+(?:\.\d+)?px|white-space\s*:\s*nowrap/im);
 });
 
 if (failures.length) {
