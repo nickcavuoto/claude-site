@@ -211,7 +211,7 @@ const progressBootstrap = enhance.match(/\(function \(\) \{[\s\S]*?\n  \/\/ ----
   .replace(/\n  \/\/ ---- command palette ----$/, '\n})();');
 assert.ok(progressBootstrap, 'progress bootstrap is missing');
 
-function runProgressBootstrap(pathname) {
+function runProgressBootstrap(pathname, options = {}) {
   const created = [];
   const listeners = new Map();
   const headerClasses = { scrolled: null, toggle(name, value) { if (name === 'sx-scrolled') this.scrolled = value; } };
@@ -232,10 +232,10 @@ function runProgressBootstrap(pathname) {
   };
   const window = {
     location: { pathname },
-    NCRouteContext: { resolve(resolvedPath) { return api.resolve(resolvedPath); } },
     matchMedia() { return { matches: false }; },
     addEventListener(type, listener) { listeners.set(type, listener); }
   };
+  if (!options.withoutRouteContext) window.NCRouteContext = { resolve(resolvedPath) { return api.resolve(resolvedPath); } };
   vm.runInContext(progressBootstrap, vm.createContext({ window, document, nav: null, requestAnimationFrame(callback) { callback(); } }));
   listeners.get('scroll')();
   return { created, headerClasses };
@@ -253,14 +253,29 @@ for (const [pathname, context] of Object.entries(expectedRoutes)) {
   assert.equal(result.headerClasses.scrolled, true, `${pathname} scroll painting remains header-safe`);
 }
 assert.equal(runProgressBootstrap('/unknown/').created.length, 0, 'unknown routes must not create a progress hairline');
+const noContextProgress = runProgressBootstrap('/', { withoutRouteContext: true });
+assert.equal(noContextProgress.created.length, 0, 'missing route context must not create a progress hairline');
+assert.equal(noContextProgress.headerClasses.scrolled, true, 'missing route context must keep real scroll header painting safe');
 
 const fixture = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
 assert.match(fixture, /<meta name="robots" content="noindex, nofollow">/, 'fixture must remain noindex, nofollow');
+assert.deepEqual(
+  [...fixture.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]),
+  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css'],
+  'fixture must load only its safe static stylesheets'
+);
 assert.equal((fixture.match(/<script\b/gi) || []).length, 0, 'fixture must not load or run behavior scripts');
-for (const forbiddenScript of ['conversion-dock.js', 'cine-hero.js', 'enhance.js', 'menu.js']) {
+for (const forbiddenScript of ['conversion-dock.js', 'cine-hero.js', 'enhance.js', 'menu.js', 'enhance.css']) {
   assert.equal(fixture.includes(forbiddenScript), false, `fixture must not load ${forbiddenScript}`);
 }
 assert.doesNotMatch(fixture, /cine-hero\.css/i, 'fixture must not load cinematic CSS');
+assert.doesNotMatch(fixture, /\.sx-lens|@keyframes|animation\s*:/i, 'fixture must not contain cinematic animation CSS');
+assert.doesNotMatch(fixture, /\bsx-/i, 'fixture must not reuse runtime enhancement hooks');
+assert.doesNotMatch(fixture, /position\s*:\s*(?:fixed|sticky)|backdrop-filter|z-index\s*:/i, 'fixture-local shell samples must remain in flow');
+assert.doesNotMatch(fixture, /transition\s*:/i, 'fixture-local shell samples must not animate');
+for (const selector of ['.global-shell-doc .ds-shell-menu', '.global-shell-doc .ds-shell-dock', '.global-shell-doc .ds-shell-progress', '.global-shell-doc .ds-shell-footer']) {
+  assert.ok(fixture.includes(selector), `fixture-local shell CSS missing ${selector}`);
+}
 assert.doesNotMatch(fixture, /\bdata-(?:sx-dock|sx-lens|nc-quicknav-open|menu-toggle)\b/i, 'fixture examples must not create global behavior');
 assert.doesNotMatch(fixture, /<button\b(?![^>]*\btype=)/i, 'fixture controls must declare a safe button type');
 for (const state of ['Menu', 'is-expanded', 'is-compact', 'Start here', 'Public work', 'Connect', 'Progress eligible', 'Progress not eligible', 'Quick Navigation', 'Strategic Lens']) {

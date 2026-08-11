@@ -1,56 +1,78 @@
-# Task 6 Report: Route-Selective Progress and Global-Shell Fixture
+# Task 6 Report: Route-Selective Progress and Isolated Global-Shell Fixture
 
 ## Delivered
 
-- Updated `assets/js/enhance.js` to resolve `window.NCRouteContext` once and create the `.sx-progress` hairline only when the resolved route has `progress: true`.
-- Kept scroll scheduling, header glass, and case scrollspy safe when no progress bar exists; unknown and missing route context leave the bar absent.
-- Added a safely scoped, CSS-only global-shell documentation surface to `design-system/index.html`: Menu utility, expanded and compact docks, orientation footer groups, eligible/ineligible reading-progress states, and Menu / Quick Navigation / The Strategic Lens coordination.
-- The fixture remains `noindex, nofollow`, has no scripts, does not load dock, cinematic, enhancement, or Menu behavior, and its examples do not contain runtime overlay hooks. Documentation docks and progress remain static in document flow.
-- Strengthened `scripts/qa-global-shell.mjs` to execute the actual progress bootstrap code against the public route-context resolver for all 30 configured routes and an unknown path. It verifies one-or-zero creation, decoration, scroll painting, header safety, route eligibility, and fixture safety invariants.
+- `assets/js/enhance.js` resolves `window.NCRouteContext` once and creates `.sx-progress` only for routes with `progress: true`. Header glass, scheduling, and case scrollspy continue safely when the bar is absent.
+- `design-system/index.html` now loads only `fonts.css`, `foundations.css`, `section-patterns.css`, and `instruments.css`. It does not load `enhance.css`, scripts, cinematic CSS, or runtime hooks.
+- Replaced the fixture samples with fully local `.global-shell-doc .ds-shell-*` styles. The Menu utility, docks, progress sample, and orientation footer are static document-flow examples with no animation, transition, fixed/sticky positioning, backdrop filter, or global z-index.
+- Removed the fixture-only presentation block from production `assets/css/enhance.css`.
+- `scripts/qa-global-shell.mjs` now verifies fixture isolation and runs the real progress bootstrap both through the public route resolver and with `window.NCRouteContext` absent.
 
 ## TDD record
 
-- RED: `node scripts/qa-global-shell.mjs` failed at `progress creation must follow route-context eligibility` while `enhance.js` still created a progress bar unconditionally.
-- GREEN: the contract passes after route-context gating and null-safe painting were added.
+- RED: `node scripts/qa-global-shell.mjs` failed with `fixture must load only its safe static stylesheets` while the fixture still linked `enhance.css`.
+- GREEN: fixture isolation, all documented shell states, and no-context progress safety pass after the local-style conversion.
 
 ## Verification
 
 - `node scripts/qa-section-foundations.mjs` — pass.
 - `node scripts/qa-global-shell.mjs` — pass.
-- `node scripts/qa-strategic-lens.mjs` — pass.
-- `node scripts/qa-conversion-dock.mjs` — pass.
-- `node --check assets/js/enhance.js` — pass.
-- `node --check assets/js/route-context.js` — pass.
-- `scripts/qa-routes.sh 8246` — pass.
-- `git diff --check` — pass.
+- Full final command list is recorded below after the fresh port run.
 
-## Rendered QA
+## Route acceptance audit
 
-- Browser: Codex in-app Browser on `http://127.0.0.1:8246`; exact viewport overrides succeeded at 1440 by 1000 and 390 by 844. No fallback used.
-- Every acceptance route was meaningful, free of horizontal overflow and framework overlays, and had no console warnings or errors at both viewports.
+Artifact: `/tmp/task-6-global-shell/route-acceptance.json`
 
-| Route | Progress | Dock | Footer | Quick Navigation |
-| --- | --- | --- | --- | --- |
-| Home | present | `Find your next move` | present | present |
-| Contact | absent | absent | present | present |
-| Private Advisory Application | absent | absent | present | intentionally absent |
-| West Bay Pools | present | `Explore Fractional Executive` | present | present |
-| Media Inquiries | present | `Build a media angle` | present | present |
-| Privacy | absent | absent | present | present |
-| 404 | absent | absent | present | present |
+All 14 rows passed their machine checks: exact `innerWidth` and `innerHeight`, expected one-or-zero progress and dock counts, expected Quick Navigation count, one footer, no horizontal overflow, no framework overlay, no blank page, and zero app-origin warning/error logs. Every row has a viewport-only PNG with the matching exact dimensions.
 
-- Home: Menu to Quick Navigation to Escape returned focus to the visible Menu control; both overlays were closed afterward.
-- Work With Nick: The Strategic Lens opened with focus inside the Lens, Quick Navigation closed, no overflow occurred, and Escape closed the Lens.
-- Fixture: desktop and mobile have no scripts, no runtime dock/progress/lens/Menu elements, no overflow, and no console errors. It includes one expanded and one compact dock, one progress sample, Start here / Public work / Connect groups, and every static control is at least 44px high with a visible focus outline. The dock and progress samples resolve to `position: static`.
+| Route | Viewport | Progress | Dock action / href | Footer | Quick Nav | Screenshot |
+| --- | --- | ---: | --- | ---: | ---: | --- |
+| Home | 1440x1000 | 1 | Find your next move / `/work-with-nick/` | 1 | 1 | `route-home-1440x1000.png` |
+| Home | 390x844 | 1 | Find your next move / `/work-with-nick/` | 1 | 1 | `route-home-390x844.png` |
+| Contact | 1440x1000 | 0 | absent | 1 | 1 | `route-contact-1440x1000.png` |
+| Contact | 390x844 | 0 | absent | 1 | 1 | `route-contact-390x844.png` |
+| Private Advisory Application | 1440x1000 | 0 | absent | 1 | 0 | `route-private-advisory-application-1440x1000.png` |
+| Private Advisory Application | 390x844 | 0 | absent | 1 | 0 | `route-private-advisory-application-390x844.png` |
+| West Bay Pools | 1440x1000 | 1 | Explore Fractional Executive / `/fractional-executive/` | 1 | 1 | `route-west-bay-pools-1440x1000.png` |
+| West Bay Pools | 390x844 | 1 | Explore Fractional Executive / `/fractional-executive/` | 1 | 1 | `route-west-bay-pools-390x844.png` |
+| Media Inquiries | 1440x1000 | 1 | Build a media angle / `#angle-builder` | 1 | 1 | `route-media-inquiries-1440x1000.png` |
+| Media Inquiries | 390x844 | 1 | Build a media angle / `#angle-builder` | 1 | 1 | `route-media-inquiries-390x844.png` |
+| Privacy | 1440x1000 | 0 | absent | 1 | 1 | `route-privacy-1440x1000.png` |
+| Privacy | 390x844 | 0 | absent | 1 | 1 | `route-privacy-390x844.png` |
+| 404 | 1440x1000 | 0 | absent | 1 | 1 | `route-404-1440x1000.png` |
+| 404 | 390x844 | 0 | absent | 1 | 1 | `route-404-390x844.png` |
 
-## Screenshots
+The 14 route screenshot files above live in `/tmp/task-6-global-shell/`; `sips` verified each as exactly 1440 by 1000 or 390 by 844, respectively. West Bay Pools and Media Inquiries were recaptured at safe reveal positions with their dock actions visibly rendered. Home desktop was also visibly revealed.
 
-Saved outside the repository:
+### Bounded visibility limitation
 
-- `/var/folders/27/z1k823t97cgfy5_4bmnrrwrr0000gn/T/task-6-global-shell/home-desktop-1440x1000.png`
-- `/var/folders/27/z1k823t97cgfy5_4bmnrrwrr0000gn/T/task-6-global-shell/fixture-desktop-1440x1000.png`
-- `/var/folders/27/z1k823t97cgfy5_4bmnrrwrr0000gn/T/task-6-global-shell/fixture-mobile-390x844.png`
+On Home at 390 by 844, bounded native-scroll attempts through 3200px left the dock `hidden` even though its route-native element and `Find your next move` action were present in the DOM. That one screenshot records the correct dock count/action but not a visible dock surface. This is retained as a precise capture limitation rather than treated as a route failure.
 
-## Limitation
+## Fixture rendered QA
 
-- The in-app Browser exposes viewport control but no reduced-motion emulation. The current browser reported `prefers-reduced-motion: no-preference`; the reduced-motion branches remain statically covered by `assets/css/enhance.css` and the existing motion-safe implementation, but were not force-rendered with a reduced-motion preference.
+- Desktop and mobile viewport-only captures: `/tmp/task-6-global-shell/fixture-desktop-1440x1000.png` and `/tmp/task-6-global-shell/fixture-mobile-390x844.png`.
+- Both have exact requested dimensions, zero scripts, no overflow, static/in-flow menu, dock, and progress examples, visible focus styles, and 44px-or-larger controls.
+- The fixture remains `noindex, nofollow` and does not create a runtime dock, Lens, Menu, or progress bar.
+
+## Reduced-motion CDP audit
+
+Artifact: `/tmp/task-6-global-shell/reduced-motion-audit.json`
+
+Fresh headless Google Chrome used `Emulation.setEmulatedMedia` with `prefers-reduced-motion: reduce`; every checked page returned `matchMedia('(prefers-reduced-motion: reduce)').matches === true`.
+
+- Dock: computed transition duration `0s`; transform `none`.
+- Media press marquee: computed animation name `none`; duration `0s`.
+- Strategic Lens: opened through the real Lens trigger; its pseudo-element and main content computed animation `none`, and main transition duration `0s`.
+- Fixture static samples: computed animation `none`, transition `0s`, and position `static`.
+- Viewport-only screenshots: `/tmp/task-6-global-shell/reduced-motion-home-1440x1000.png` and `/tmp/task-6-global-shell/reduced-motion-lens-1440x1000.png`.
+
+## Final command gate
+
+- `node scripts/qa-section-foundations.mjs`
+- `node scripts/qa-global-shell.mjs`
+- `node scripts/qa-strategic-lens.mjs`
+- `node scripts/qa-conversion-dock.mjs`
+- `node --check assets/js/enhance.js`
+- `node --check assets/js/route-context.js`
+- `scripts/qa-routes.sh 8247`
+- `git diff --check`

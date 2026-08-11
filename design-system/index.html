@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
-<link rel="stylesheet" href="/assets/css/enhance.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -30,6 +29,43 @@
   .bar-row { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-8); font-size: .8125rem; color: var(--text-muted); }
   .field-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
   .surface-demo { padding: var(--space-24); border-radius: var(--radius-card); font-size: .875rem; }
+  .global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
+  .global-shell-doc .ds-shell-menu { appearance: none; display: inline-flex; align-items: center; gap: 20px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
+  .global-shell-doc .ds-shell-menu:focus-visible,
+  .global-shell-doc .ds-shell-action:focus-visible,
+  .global-shell-doc .ds-shell-dismiss:focus-visible,
+  .global-shell-doc .ds-shell-foot-link:focus-visible,
+  .global-shell-doc .ds-shell-legal button:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
+  .global-shell-doc .ds-shell-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 22px; padding: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--ink-950); }
+  .global-shell-doc .ds-shell-dock.is-compact { display: flex; align-items: center; gap: 4px; justify-self: start; width: max-content; padding: 4px; border-radius: var(--radius-pill); }
+  .global-shell-doc .ds-shell-dock-copy { min-width: 0; }
+  .global-shell-doc .ds-shell-dock-eyebrow { display: block; margin-bottom: 6px; color: var(--signal-on-dark); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
+  .global-shell-doc .ds-shell-dock-copy p { margin: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); }
+  .global-shell-doc .ds-shell-action { grid-column: 1; display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 45px; padding: 9px 14px; border: 1px solid var(--signal-on-dark); border-radius: var(--radius-pill); background: var(--signal-on-dark); color: var(--action-text); font: 500 .6875rem/1 var(--font-sans); letter-spacing: .09em; text-transform: uppercase; }
+  .global-shell-doc .is-compact .ds-shell-action { white-space: nowrap; padding-inline: 16px; }
+  .global-shell-doc .ds-shell-dismiss { align-self: start; display: grid; place-items: center; min-width: 45px; width: 45px; height: 45px; margin: -8px -8px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); }
+  .global-shell-doc .is-compact .ds-shell-dismiss { align-self: center; margin: 0; }
+  .global-shell-doc .ds-shell-progress { height: 2px; width: 100%; background: linear-gradient(90deg, var(--signal-on-dark), rgba(42,174,112,.35)); pointer-events: none; }
+  .global-shell-doc .ds-shell-footer { border-top: 1px solid var(--border-subtle); overflow: hidden; }
+  .global-shell-doc .ds-shell-foot-shell { width: min(100%, var(--container-shell)); margin-inline: auto; padding-inline: var(--page-gutter); }
+  .global-shell-doc .ds-shell-foot-grid { display: grid; grid-template-areas: "identity start public connect"; grid-template-columns: minmax(13rem, 1.35fr) repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); padding: clamp(56px, 7vw, 96px) 0 clamp(30px, 4vw, 48px); border-bottom: 1px solid var(--border-subtle); }
+  .global-shell-doc .ds-shell-foot-identity { grid-area: identity; min-width: 0; }
+  .global-shell-doc .ds-shell-foot-col { display: flex; flex-direction: column; min-width: 0; }
+  .global-shell-doc .ds-shell-foot-col[aria-label="Start here"] { grid-area: start; }
+  .global-shell-doc .ds-shell-foot-col[aria-label="Public work"] { grid-area: public; }
+  .global-shell-doc .ds-shell-foot-col[aria-label="Connect"] { grid-area: connect; }
+  .global-shell-doc .ds-shell-foot-k { margin-bottom: 14px; color: var(--text-muted); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; }
+  .global-shell-doc .ds-shell-foot-identity p { max-width: 30ch; margin: 0; color: var(--text-muted); font: 400 .90625rem/1.6 var(--font-sans); }
+  .global-shell-doc .ds-shell-foot-link { display: inline-flex; align-items: center; min-height: 44px; width: 100%; border: 0; background: transparent; padding: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); text-align: left; }
+  .global-shell-doc .ds-shell-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 24px 0; color: var(--text-muted); font: 400 .71875rem/1.6 var(--font-sans); letter-spacing: .04em; }
+  .global-shell-doc .ds-shell-legal nav { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  .global-shell-doc .ds-shell-legal button { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0 6px; color: var(--text-muted); font: inherit; }
+  .global-shell-doc .ds-shell-foot-mast { max-width: 100%; padding-bottom: var(--space-8); overflow: hidden; color: transparent; font-family: var(--font-display); font-size: clamp(58px, 19vw, 180px); line-height: .78; text-align: center; white-space: nowrap; user-select: none; pointer-events: none; -webkit-text-stroke: 1px rgba(234,238,245,.08); }
+  @media (max-width: 48rem) {
+    .global-shell-doc .ds-shell-foot-grid { grid-template-areas: "identity" "start" "public" "connect"; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .global-shell-doc .ds-shell-foot-col { padding-top: 28px; border-top: 1px solid var(--border-subtle); }
+    .global-shell-doc .ds-shell-legal { align-items: flex-start; flex-direction: column; }
+  }
 </style>
 </head>
 <body>
@@ -188,29 +224,29 @@
     <div class="global-shell-doc">
       <div>
         <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Menu utility</p>
-        <button class="menu-utility" type="button" aria-label="Quick Navigation"><span>Quick Navigation</span><span>⌘K</span></button>
+        <button class="ds-shell-menu" type="button" aria-label="Quick Navigation"><span>Quick Navigation</span><span>⌘K</span></button>
       </div>
 
       <div>
         <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Expanded dock</p>
-        <aside class="sx-dock is-expanded" aria-label="A clearer next step">
-          <div class="sx-dock-copy"><span class="sx-dock-eyebrow">A clearer next step</span><p>See which kind of help fits</p></div>
-          <button class="sx-dock-action" type="button">Find your next move</button>
-          <button class="sx-dock-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
+        <aside class="ds-shell-dock is-expanded" aria-label="A clearer next step">
+          <div class="ds-shell-dock-copy"><span class="ds-shell-dock-eyebrow">A clearer next step</span><p>See which kind of help fits</p></div>
+          <button class="ds-shell-action" type="button">Find your next move</button>
+          <button class="ds-shell-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
         </aside>
       </div>
 
       <div>
         <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Compact dock</p>
-        <aside class="sx-dock is-compact" aria-label="Private advisory">
-          <button class="sx-dock-action" type="button">Start the application</button>
-          <button class="sx-dock-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
+        <aside class="ds-shell-dock is-compact" aria-label="Private advisory">
+          <button class="ds-shell-action" type="button">Start the application</button>
+          <button class="ds-shell-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
         </aside>
       </div>
 
       <div>
         <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Reading progress</p>
-        <div class="sx-progress" aria-hidden="true" title="Progress eligible"></div>
+        <div class="ds-shell-progress" aria-hidden="true" title="Progress eligible"></div>
         <p class="t-body-sm" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Progress eligible: Results, Private advisory, Media Inquiries.</p>
         <p class="t-body-sm" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Progress not eligible: Contact, Privacy, Private Advisory Application.</p>
       </div>
@@ -220,40 +256,40 @@
         <p class="t-body-sm" style="color: var(--text-muted); margin: 0;">Menu · Quick Navigation · The Strategic Lens</p>
       </div>
 
-      <footer class="site-footer" aria-label="Orientation footer">
-        <div class="shell">
-          <div class="foot-grid">
-            <div class="foot-identity">
-              <div class="foot-k">Nick Cavuoto</div>
+      <footer class="ds-shell-footer" aria-label="Orientation footer">
+        <div class="ds-shell-foot-shell">
+          <div class="ds-shell-foot-grid">
+            <div class="ds-shell-foot-identity">
+              <div class="ds-shell-foot-k">Nick Cavuoto</div>
               <p>4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
             </div>
-            <nav class="foot-col" aria-label="Start here">
-              <div class="foot-k">Start here</div>
-              <button class="foot-link" type="button">Work With Nick</button>
-              <button class="foot-link" type="button">Results</button>
-              <button class="foot-link" type="button">About</button>
+            <nav class="ds-shell-foot-col" aria-label="Start here">
+              <div class="ds-shell-foot-k">Start here</div>
+              <button class="ds-shell-foot-link" type="button">Work With Nick</button>
+              <button class="ds-shell-foot-link" type="button">Results</button>
+              <button class="ds-shell-foot-link" type="button">About</button>
             </nav>
-            <nav class="foot-col" aria-label="Public work">
-              <div class="foot-k">Public work</div>
-              <button class="foot-link" type="button">Speaking</button>
-              <button class="foot-link" type="button">Second to None</button>
-              <button class="foot-link" type="button">Insights</button>
+            <nav class="ds-shell-foot-col" aria-label="Public work">
+              <div class="ds-shell-foot-k">Public work</div>
+              <button class="ds-shell-foot-link" type="button">Speaking</button>
+              <button class="ds-shell-foot-link" type="button">Second to None</button>
+              <button class="ds-shell-foot-link" type="button">Insights</button>
             </nav>
-            <nav class="foot-col" aria-label="Connect">
-              <div class="foot-k">Connect</div>
-              <button class="foot-link" type="button">Contact</button>
-              <button class="foot-link" type="button">Media Inquiries</button>
-              <button class="foot-link" type="button">LinkedIn</button>
-              <button class="foot-link" type="button">X</button>
+            <nav class="ds-shell-foot-col" aria-label="Connect">
+              <div class="ds-shell-foot-k">Connect</div>
+              <button class="ds-shell-foot-link" type="button">Contact</button>
+              <button class="ds-shell-foot-link" type="button">Media Inquiries</button>
+              <button class="ds-shell-foot-link" type="button">LinkedIn</button>
+              <button class="ds-shell-foot-link" type="button">X</button>
             </nav>
           </div>
-          <div class="foot-legal">
+          <div class="ds-shell-legal">
             <span>© 2026 CavuotoX, Inc. All rights reserved.</span>
             <nav aria-label="Legal"><button type="button">Privacy</button><button type="button">Terms</button><button type="button">Disclaimer</button><button type="button">Accessibility</button></nav>
             <span>See what others miss. Move what matters.</span>
           </div>
         </div>
-        <div class="foot-mast" aria-hidden="true">CAVUOTO</div>
+        <div class="ds-shell-foot-mast" aria-hidden="true">CAVUOTO</div>
       </footer>
     </div>
   </section>

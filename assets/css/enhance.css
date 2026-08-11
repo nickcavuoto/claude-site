@@ -258,39 +258,6 @@
   .site-footer .foot-legal a { min-height: 44px; }
 }
 
-/* ---- static global-shell documentation fixture ---- */
-.global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
-.global-shell-doc .menu-utility { margin-top: 0; }
-.global-shell-doc .sx-dock,
-.global-shell-doc .sx-progress {
-  position: static;
-  inset: auto;
-  z-index: auto;
-  max-width: none;
-  width: auto;
-  margin: 0;
-  transform: none;
-  opacity: 1;
-  pointer-events: auto;
-}
-.global-shell-doc .sx-progress { display: block; }
-.global-shell-doc .sx-dock.is-compact { justify-self: start; }
-.global-shell-doc .foot-link,
-.global-shell-doc .foot-legal button {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  text-align: left;
-}
-.global-shell-doc .foot-link { width: 100%; }
-.global-shell-doc .foot-legal button { min-height: 44px; padding-inline: 6px; color: #7A8492; }
-.global-shell-doc .foot-link:focus-visible,
-.global-shell-doc .foot-legal button:focus-visible {
-  outline: 2px solid var(--signal-hover);
-  outline-offset: 3px;
-}
-
 /* ---- Strategic Lens 2.0 ---- */
 html.sx-lens-open { overflow: hidden; }
 .sx-lens[hidden] { display: none; }
