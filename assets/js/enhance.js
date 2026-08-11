@@ -7,16 +7,22 @@
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- scroll progress hairline ----
-  var bar = document.createElement('div');
-  bar.className = 'sx-progress';
-  bar.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(bar);
+  var routeContext = window.NCRouteContext && window.NCRouteContext.resolve(window.location.pathname);
+  var bar = null;
+  if (routeContext && routeContext.progress) {
+    bar = document.createElement('div');
+    bar.className = 'sx-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+  }
   var ticking = false;
   function paintScroll() {
     ticking = false;
     var h = document.documentElement;
-    var max = h.scrollHeight - h.clientHeight;
-    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
+    if (bar) {
+      var max = h.scrollHeight - h.clientHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
+    }
     var header = document.querySelector('.site-header');
     if (header) header.classList.toggle('sx-scrolled', h.scrollTop > 8);
     if (nav) { syncCaseNavMetrics(); spy(); }

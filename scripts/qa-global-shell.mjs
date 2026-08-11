@@ -205,6 +205,69 @@ for (const token of [
 ]) assert.ok(footerCss.includes(token), `footer CSS missing ${token}`);
 
 const enhance = fs.readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
+assert.match(enhance, /routeContext[\s\S]*?progress[\s\S]*?createElement\('div'\)/, 'progress creation must follow route-context eligibility');
+
+const progressBootstrap = enhance.match(/\(function \(\) \{[\s\S]*?\n  \/\/ ---- command palette ----/)?.[0]
+  .replace(/\n  \/\/ ---- command palette ----$/, '\n})();');
+assert.ok(progressBootstrap, 'progress bootstrap is missing');
+
+function runProgressBootstrap(pathname) {
+  const created = [];
+  const listeners = new Map();
+  const headerClasses = { scrolled: null, toggle(name, value) { if (name === 'sx-scrolled') this.scrolled = value; } };
+  const document = {
+    body: { appendChild(element) { created.push(element); } },
+    documentElement: { scrollHeight: 2000, clientHeight: 1000, scrollTop: 250 },
+    createElement(tagName) {
+      const attributes = new Map();
+      return {
+        tagName,
+        className: '',
+        style: {},
+        setAttribute(name, value) { attributes.set(name, String(value)); },
+        getAttribute(name) { return attributes.get(name) || null; }
+      };
+    },
+    querySelector(selector) { return selector === '.site-header' ? { classList: headerClasses } : null; }
+  };
+  const window = {
+    location: { pathname },
+    NCRouteContext: { resolve(resolvedPath) { return api.resolve(resolvedPath); } },
+    matchMedia() { return { matches: false }; },
+    addEventListener(type, listener) { listeners.set(type, listener); }
+  };
+  vm.runInContext(progressBootstrap, vm.createContext({ window, document, nav: null, requestAnimationFrame(callback) { callback(); } }));
+  listeners.get('scroll')();
+  return { created, headerClasses };
+}
+
+for (const [pathname, context] of Object.entries(expectedRoutes)) {
+  const result = runProgressBootstrap(pathname);
+  const progress = context.progress;
+  assert.equal(result.created.length, progress ? 1 : 0, `${pathname} must create ${progress ? 'one' : 'zero'} progress hairline`);
+  if (progress) {
+    assert.equal(result.created[0].className, 'sx-progress', `${pathname} progress hairline class`);
+    assert.equal(result.created[0].getAttribute('aria-hidden'), 'true', `${pathname} progress hairline is decorative`);
+    assert.equal(result.created[0].style.transform, 'scaleX(0.25)', `${pathname} scroll progress paints from the real scroll listener`);
+  }
+  assert.equal(result.headerClasses.scrolled, true, `${pathname} scroll painting remains header-safe`);
+}
+assert.equal(runProgressBootstrap('/unknown/').created.length, 0, 'unknown routes must not create a progress hairline');
+
+const fixture = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
+assert.match(fixture, /<meta name="robots" content="noindex, nofollow">/, 'fixture must remain noindex, nofollow');
+assert.equal((fixture.match(/<script\b/gi) || []).length, 0, 'fixture must not load or run behavior scripts');
+for (const forbiddenScript of ['conversion-dock.js', 'cine-hero.js', 'enhance.js', 'menu.js']) {
+  assert.equal(fixture.includes(forbiddenScript), false, `fixture must not load ${forbiddenScript}`);
+}
+assert.doesNotMatch(fixture, /cine-hero\.css/i, 'fixture must not load cinematic CSS');
+assert.doesNotMatch(fixture, /\bdata-(?:sx-dock|sx-lens|nc-quicknav-open|menu-toggle)\b/i, 'fixture examples must not create global behavior');
+assert.doesNotMatch(fixture, /<button\b(?![^>]*\btype=)/i, 'fixture controls must declare a safe button type');
+for (const state of ['Menu', 'is-expanded', 'is-compact', 'Start here', 'Public work', 'Connect', 'Progress eligible', 'Progress not eligible', 'Quick Navigation', 'Strategic Lens']) {
+  assert.ok(fixture.includes(state), `fixture must document ${state}`);
+}
+assert.doesNotMatch(fixture, /specimen|lorem ipsum|book a (?:call|consultation|meeting)/i, 'fixture must not introduce filler or a generic booking CTA');
+
 for (const token of [
   "closest('[data-nc-quicknav-open]')",
   "new CustomEvent('nc:quicknav-open')",

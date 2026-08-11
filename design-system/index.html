@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/enhance.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -179,6 +180,81 @@
       </div>
       <p class="nc-instrument__fallback t-body-sm" style="margin: 0;">Answer three quick questions and get a clearer next move. No form, no email, and no commitment.</p>
       <p class="t-caption" style="color: var(--text-muted); margin: 0;">Reduced motion: state changes do not depend on animation and transitions resolve immediately.</p>
+    </div>
+  </section>
+
+  <section class="ds-section" aria-label="Global shell documentation">
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Global shell</h2>
+    <div class="global-shell-doc">
+      <div>
+        <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Menu utility</p>
+        <button class="menu-utility" type="button" aria-label="Quick Navigation"><span>Quick Navigation</span><span>⌘K</span></button>
+      </div>
+
+      <div>
+        <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Expanded dock</p>
+        <aside class="sx-dock is-expanded" aria-label="A clearer next step">
+          <div class="sx-dock-copy"><span class="sx-dock-eyebrow">A clearer next step</span><p>See which kind of help fits</p></div>
+          <button class="sx-dock-action" type="button">Find your next move</button>
+          <button class="sx-dock-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
+        </aside>
+      </div>
+
+      <div>
+        <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Compact dock</p>
+        <aside class="sx-dock is-compact" aria-label="Private advisory">
+          <button class="sx-dock-action" type="button">Start the application</button>
+          <button class="sx-dock-dismiss" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
+        </aside>
+      </div>
+
+      <div>
+        <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Reading progress</p>
+        <div class="sx-progress" aria-hidden="true" title="Progress eligible"></div>
+        <p class="t-body-sm" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Progress eligible: Results, Private advisory, Media Inquiries.</p>
+        <p class="t-body-sm" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Progress not eligible: Contact, Privacy, Private Advisory Application.</p>
+      </div>
+
+      <div>
+        <p class="t-eyebrow" style="color: var(--text-muted); margin: 0 0 var(--space-8);">Overlay coordination</p>
+        <p class="t-body-sm" style="color: var(--text-muted); margin: 0;">Menu · Quick Navigation · The Strategic Lens</p>
+      </div>
+
+      <footer class="site-footer" aria-label="Orientation footer">
+        <div class="shell">
+          <div class="foot-grid">
+            <div class="foot-identity">
+              <div class="foot-k">Nick Cavuoto</div>
+              <p>4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
+            </div>
+            <nav class="foot-col" aria-label="Start here">
+              <div class="foot-k">Start here</div>
+              <button class="foot-link" type="button">Work With Nick</button>
+              <button class="foot-link" type="button">Results</button>
+              <button class="foot-link" type="button">About</button>
+            </nav>
+            <nav class="foot-col" aria-label="Public work">
+              <div class="foot-k">Public work</div>
+              <button class="foot-link" type="button">Speaking</button>
+              <button class="foot-link" type="button">Second to None</button>
+              <button class="foot-link" type="button">Insights</button>
+            </nav>
+            <nav class="foot-col" aria-label="Connect">
+              <div class="foot-k">Connect</div>
+              <button class="foot-link" type="button">Contact</button>
+              <button class="foot-link" type="button">Media Inquiries</button>
+              <button class="foot-link" type="button">LinkedIn</button>
+              <button class="foot-link" type="button">X</button>
+            </nav>
+          </div>
+          <div class="foot-legal">
+            <span>© 2026 CavuotoX, Inc. All rights reserved.</span>
+            <nav aria-label="Legal"><button type="button">Privacy</button><button type="button">Terms</button><button type="button">Disclaimer</button><button type="button">Accessibility</button></nav>
+            <span>See what others miss. Move what matters.</span>
+          </div>
+        </div>
+        <div class="foot-mast" aria-hidden="true">CAVUOTO</div>
+      </footer>
     </div>
   </section>
 </main>
