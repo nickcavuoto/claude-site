@@ -386,17 +386,27 @@ check('Method, timeline, and outcome ledgers preserve every approved statement a
 });
 
 check('Dense advisory copy surfaces are dock-protected without suppressing section transitions', () => {
-  const sections = [
-    extractSectionByAttribute(advisoryHtml, 'data-owner-load'),
-    extractSectionByAttribute(advisoryHtml, 'data-partnership-comparison'),
-    extractSectionByAttribute(advisoryHtml, 'data-advisory-method'),
-    extractSectionByAttribute(advisoryHtml, 'data-advisory-timeline'),
-    extractSectionByAttribute(advisoryHtml, 'data-advisory-outcomes')
+  const protectedHeadings = [
+    ['data-owner-load', 'Owner load', 'The business is working. It should be working better.', true],
+    ['data-partnership-comparison', 'Program versus partnership', 'This is not a coaching program.', false],
+    ['data-advisory-method', 'The method', 'Diagnose. Decide. Move. Transfer.', true],
+    ['data-advisory-timeline', 'A typical working sequence', 'What the early months tend to look like.', true],
+    ['data-advisory-outcomes', 'What success looks like', 'A stronger business, and a stronger position for the person who built it.', true]
   ];
-  for (const section of sections) {
+  for (const [attribute, eyebrowText, headingText, hasDimOverhang] of protectedHeadings) {
+    const section = extractSectionByAttribute(advisoryHtml, attribute);
     assert.ok(section, 'protected editorial section is missing');
     assert.doesNotMatch(section.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, 'whole editorial sections must remain dock-eligible at their transitions');
-    assert.doesNotMatch(section.match(/<div\b[^>]*\bclass="[^"]*\bsection-head\b[^"]*"[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, 'section headers must remain dock-eligible transition space');
+    const sectionHead = section.match(/<div\b[^>]*\bclass="[^"]*\bsection-head\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    assert.ok(sectionHead, `${attribute} section head is missing`);
+    assert.doesNotMatch(sectionHead[0].match(/^<div\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, 'section-head wrappers must remain unprotected');
+    const protectedTextNodes = [...sectionHead[1].matchAll(/<(p|h2)\b(?=[^>]*\bdata-dock-protect\b)[^>]*>([\s\S]*?)<\/\1>/g)];
+    assert.equal(protectedTextNodes.length, 2, `${attribute} must protect exactly its visible eyebrow and H2 text nodes`);
+    assert.deepEqual(protectedTextNodes.map((node) => node[1]), ['p', 'h2'], `${attribute} must protect the eyebrow and H2 in reading order`);
+    assert.deepEqual(protectedTextNodes.map((node) => textOf(node[2])), [eyebrowText, headingText], `${attribute} must protect the exact visible heading text`);
+    const protectedDimOverhangs = [...sectionHead[1].matchAll(/<span\b(?=[^>]*\bclass="[^"]*\bdim\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/g)];
+    assert.equal(protectedDimOverhangs.length, hasDimOverhang ? 1 : 0, `${attribute} must protect each inline dim span whose glyph box can overhang the H2 box`);
+    assert.equal((sectionHead[1].match(/\bdata-dock-protect\b/g) || []).length, hasDimOverhang ? 3 : 2, `${attribute} section head must contain only its two primary heading protections and any required dim overhang protection`);
   }
 
   const requiredSurfaces = [

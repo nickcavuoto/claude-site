@@ -17,7 +17,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 
 ## Task status
 
-1. Private 1:1 Advisory connected constraint system: implementation complete at `27b8a90`; Review Fix Round 1 complete at `e24bd5b`; focused and rendered gates pass; awaiting independent read-only re-review.
+1. Private 1:1 Advisory connected constraint system: implementation complete at `27b8a90`; Review Fix Round 1 complete at `e24bd5b`; Review Fix Round 2 complete in the final review-fix commit; focused and rendered gates pass; ready for independent read-only re-review.
 2. Fractional Executive delegated mandate map: pending.
 3. Emergency Room bounded decision triage: pending.
 4. Shoulder to Shoulder founding-room experience: pending.
@@ -48,3 +48,9 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Browser-controlled Chrome was used with approval after the required in-app Browser recovery attempt failed. All five viewports prove expanded and compact restoration with zero visible-copy intersections, plus nine-sample hiding over each of five dense editorial areas. The exact 390x844 Responsibility case is recorded in `task-1-report.md`.
 - The invalid `1440x1000-owner-v2.jpg` is excluded. The enumerated `review-r1` replacement set was reopened at original resolution; malformed, timer-compacted, one-pixel-contact, and heading-overlap candidates were discarded or overwritten.
 - Fresh completion: the 17-category focused offer gate, module syntax, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8379` all pass.
+- Review Fix Round 2 confirmed a real production heading-overlap defect at 390x844, not an evidence artifact. A strict test-only RED proved the five section-head eyebrows and H2s were unprotected. GREEN protects exactly those ten direct nodes while keeping all five roots and `.section-head` wrappers unprotected.
+- The bounded final sweep found and fixed a second route-local typography boundary: four muted inline spans could overhang their protected H2 boxes by less than 2px. A second strict RED added the regression; the four nested spans now carry their own protection without any layout, font, weight, or shared-dock change.
+- Final exact-markup evidence covers 1,713 frames and 1,409 direct heading-band intersections across expanded and compact geometry at 1440x1000, 768x1024, 390x844, 320x568, and 844x390. Maximum step was 8px; every reachable heading hit suppressed, every honest Outcomes transition restored, and visible-copy collisions, heading leaks, mode drift, overflow, overlays, and application console errors were zero.
+- The exact 390x844 Outcomes failure and fix are retained at the same requested interval. The prior Responsibility case at scroll Y 2332 again stayed suppressed for nine compact samples. All six map states, fail-closed fallback, menu lifecycle, FAQ, and both CTA routes passed rendered smoke.
+- Round 2 began in the in-app Browser; after that browser disconnected and its recovery check exposed only the approved Chrome fallback, the dense animation-frame sweep used the known local Playwright runtime with installed Chrome. Exact tooling boundaries and original-resolution evidence are recorded in `task-1-report.md`.
+- Fresh Review Fix Round 2 completion: the 17-category focused offer gate, module syntax, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8398` all pass.

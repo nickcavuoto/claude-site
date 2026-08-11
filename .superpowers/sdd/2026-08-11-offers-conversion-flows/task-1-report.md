@@ -12,9 +12,11 @@ Implementation commit: `27b8a90`
 
 Review Fix Round 1 commit: `e24bd5b`
 
+Review Fix Round 2 commit: recorded by the final review-fix commit
+
 ## Outcome
 
-Task 1 implementation and Review Fix Round 1 are complete and ready for independent read-only re-review. Private 1:1 Advisory now reads as a page-specific editorial system rather than a repeated card page. The preserved cinematic hero leads into a four-lens owner-load ledger, a fair program-versus-partnership contrast sheet, an interactive six-pressure field, a four-chapter method movement, a measured 90-day timeline, a three-layer outcome ledger, a two-sided fit boundary, a source-aware Glass Therapy evidence receipt, the native FAQ, and the quiet application close.
+Task 1 implementation, Review Fix Round 1, and Review Fix Round 2 are complete and ready for independent read-only re-review. Private 1:1 Advisory now reads as a page-specific editorial system rather than a repeated card page. The preserved cinematic hero leads into a four-lens owner-load ledger, a fair program-versus-partnership contrast sheet, an interactive six-pressure field, a four-chapter method movement, a measured 90-day timeline, a three-layer outcome ledger, a two-sided fit boundary, a source-aware Glass Therapy evidence receipt, the native FAQ, and the quiet application close.
 
 The interactive field is an orientation surface only. It does not score, rank, diagnose, infer, personalize, persist, navigate, or define engagement scope. Every explicit choice shows one selected pressure and two non-exclusive `Inspect next` paths from the approved symmetric graph. JavaScript absence or any malformed initialization leaves the complete authored fallback visible and dead controls hidden.
 
@@ -75,6 +77,24 @@ The independent review identified two valid production findings and one invalid 
 3. Evidence correction: `1440x1000-owner-v2.jpg` is invalid and is excluded from all evidence and all broad screenshot claims. It is replaced by `1440x1000-owner-review-r1.jpg`, rendered after the prose and protection fix and inspected at original resolution.
 
 The focused gate now passes 17 categories. Review Fix Round 1 changed only `private-advisory/index.html` and `scripts/qa-offers-forms.mjs` in production and test scope.
+
+## Review Fix Round 2
+
+The second independent review found a real production defect, not an evidence artifact. At 390x844 around scroll Y 6956.5, ordinary scrolling could render the expanded dock across the Outcomes eyebrow and H2. The dock engine correctly suppresses only the rectangles explicitly marked with `data-dock-protect`; Review Fix Round 1 protected the dense editorial bodies but left the visible section-heading nodes unprotected.
+
+Round 2 used a strict test-only RED before production changed. Sixteen inherited focused categories passed, and only the dense advisory protection category failed because Owner load had zero protected heading nodes instead of two. GREEN added direct protection to exactly ten primary heading nodes: the eyebrow and H2 in Owner load, Program versus partnership, Method, Timeline, and Outcomes. The five section roots and five `.section-head` wrappers remain unprotected, so the dock can still restore in genuine whitespace. No shared dock code changed.
+
+The bounded rendered sweep then found a second route-local boundary issue. At desktop width, an inline muted `.dim` glyph box could overhang its protected H2 box by roughly 0.7 to 2 CSS pixels. This produced one expanded Timeline boundary frame and two compact Owner boundary frames where the dock rendered over the child span even though the parent H2 itself no longer intersected the band. A second strict RED left the same sixteen inherited categories green and failed only the new overhang contract. GREEN added protection to the four muted spans nested in the protected Owner, Method, Timeline, and Outcomes H2s. This is a suppression-only markup change with no layout, typography, font, weight, or shared-module change.
+
+The final focused contract proves:
+
+- exactly two direct protected heading nodes in each of the five section heads, for ten primary nodes total;
+- the exact approved eyebrow and H2 text in reading order;
+- one nested muted-span protection only where a protected H2 contains that typography;
+- no protection on any of the five section roots or `.section-head` wrappers; and
+- all eight dense Review Fix Round 1 surfaces remain protected.
+
+The focused gate passes all 17 categories after both RED to GREEN cycles.
 
 ## Connected pressure graph
 
@@ -143,6 +163,38 @@ For each viewport, the dock was first revealed and timed into compact state in t
 | 844x390 | `[256, 320, 812, 375]` | `[249, 320, 812, 387]` | `[197, 320, 812, 361]` | `[404, 320, 812, 369]` | `[137, 320, 812, 457]` |
 
 The exact requested 390x844 Responsibility reproduction used scroll Y 2332. Its paragraph was `[20, 774, 370, 879]`; predicted expanded and compact dock bounds were `[14, 688, 376, 826]` and `[135, 771, 376, 826]`. The paragraph intersected both predictions, the real dock stayed hidden for all nine samples, and no visible overlap frame occurred.
+
+## Review Fix Round 2 rendered heading sweep
+
+The in-app Browser was used first and captured the exact 390x844 production failure and post-fix result. After an interruption, that browser disconnected; the documented recovery check exposed only the already approved Chrome fallback. The connected Chrome evaluation sandbox did not expose `requestAnimationFrame`, so the final bounded frame sweep used the known local Playwright runtime with installed Chrome on the same normal localhost route. It did not use hand-picked safe coordinates or coordinate-convergence loops.
+
+For each viewport and dock mode, the harness loaded fonts and images, derived the live Outcomes whitespace from the protected timeline-note bottom and protected Outcomes-eyebrow top, measured the actual dock bounds, and derived only the scroll Y interval where each primary heading node could enter that band. It stepped each reachable interval by no more than 8 CSS pixels, waited one animation frame after every `scrollTo`, and compared the dock with every visible `h1`, `h2`, `h3`, `p`, `li`, `blockquote`, `dt`, `dd`, `cite`, `summary`, `a`, `button`, `strong`, and `span` box. The final exact markup produced 1,713 measured frames and 1,409 direct heading-band intersections.
+
+| Viewport | Honest scroll Y | Expanded dock | Compact dock | Frames expanded / compact | Heading hits expanded / compact | Final result |
+| --- | ---: | --- | --- | ---: | ---: | --- |
+| 1440x1000 | 5232 | `[1110, 844.22, 1422, 982]` | `[1180.77, 927, 1422, 982]` | 211 / 111 | 110 / 60 | zero leaks, copy collisions, or mode drift |
+| 768x1024 | 5528 | `[438, 868.22, 750, 1006]` | `[508.77, 951, 750, 1006]` | 181 / 97 | 165 / 81 | zero leaks, copy collisions, or mode drift |
+| 390x844 | 6869 | `[14, 688.22, 376, 826]` | `[134.77, 771, 376, 826]` | 235 / 130 | 215 / 110 | zero leaks, copy collisions, or mode drift |
+| 320x568 | 7624 | `[14, 390.63, 306, 550]` | `[64.77, 495, 306, 550]` | 264 / 134 | 244 / 114 | zero leaks, copy collisions, or mode drift |
+| 844x390 | 6218 | `[514, 234.22, 826, 372]` | `[584.77, 317, 826, 372]` | 225 / 125 | 205 / 105 | zero leaks, copy collisions, or mode drift |
+
+Every reachable direct heading intersection suppressed the dock. At 768x1024, the Owner-load eyebrow and H2 sit above the bottom dock band even at scroll Y 0, so no physical intersection interval exists. At desktop width, several short left-column eyebrows do not overlap the right-aligned dock horizontally. Those geometrically impossible cases are recorded as empty intervals, not claimed as sampled suppression. The static contract still proves all ten primary nodes and four muted overhang spans are protected.
+
+Every row restored both expanded and compact dock states only in the derived honest whitespace, with no visible-copy intersection. The 320x568 expanded restoration window is only 1.425 CSS pixels wide and still restored at scroll Y 7624 without contact. At all five viewports, maximum within-interval step was 8 pixels, the mode never drifted during a sweep, the normal route and body focus remained stable, horizontal overflow was zero, exactly one H1 remained, framework overlays were absent, and application warn/error output was empty.
+
+### Exact prior cases
+
+The retained pre-fix 390x844 capture at scroll Y 6956.5 shows the real expanded dock `[14, 688.21, 376, 826]` over the Outcomes eyebrow `[20, 750.59, 370, 763.79]` and H2 `[20, 787.79, 370, 881.91]`. In the matching post-fix capture at the same position and geometry, the dock is hidden and both headings are unobstructed. The final bounded rerun rounded the requested half pixel to browser scroll Y 6957, measured the eyebrow at `[20, 749.75, 370, 762.94]` and H2 at `[20, 786.94, 370, 881.06]`, and kept the dock hidden in expanded state for all nine 30ms samples.
+
+The prior Responsibility case was rerun at exact scroll Y 2332. Its paragraph was `[20, 773.78, 370, 878.67]`, intersected both the predicted expanded and compact bands, and kept the compact dock hidden for all nine 30ms samples. URL and body focus remained stable in both exact cases.
+
+### Rendered interaction and fallback smoke
+
+All six pressure controls were exercised again. Each state rendered exactly one selected control, two related controls, the exact title and two approved neighbors, retained focus on the chosen native button, preserved the normal route, and kept the dock suppressed over the protected map.
+
+The fixed-header menu lifecycle began with the expanded dock visible at scroll Y 5232, suppressed it while the menu was open, restored focus to the opener, and returned to scroll Y 5232 with the dock visible for nine settled samples. The first FAQ disclosure opened and closed natively while keeping focus on its 780px by 64px summary. The application and question-first actions remained 52px high with exact `/private-advisory-application/` and `/contact/` destinations.
+
+A controlled 390x844 failed-init page aborted only `assets/js/advisory-constraint-map.js`. Controls stayed hidden, the root stayed unenhanced, all six canonical fallback records remained visible, horizontal overflow and framework overlays remained zero, and the only console error was the intended blocked script request.
 
 ## Six rendered interaction states
 
@@ -224,7 +276,29 @@ Controlled fallback:
 
 Excluded evidence is explicit. `1440x1000-owner-v2.jpg` is invalid and is not cited. The first desktop transition attempt compacted before capture, one desktop candidate remained suppressed, one tablet candidate touched an eyebrow by one pixel, and initial tablet/390 transition placements overlapped an unprotected H2 when inspected at original resolution. Those candidates were discarded or overwritten. The final five expanded and five compact transition files above use the stricter full-copy geometry and have zero intersections.
 
+### Review Fix Round 2 evidence
+
+Round 2 evidence is under `/tmp/offers-task1-review-r2-qa/`. All retained PNGs were confirmed at their named pixel dimensions and reopened at original resolution. The five final expanded/compact pairs are:
+
+- `1440x1000-transition-expanded-review-r2.png` and `1440x1000-transition-compact-review-r2.png`
+- `768x1024-transition-expanded-review-r2.png` and `768x1024-transition-compact-review-r2.png`
+- `390x844-transition-expanded-review-r2.png` and `390x844-transition-compact-review-r2.png`
+- `320x568-transition-expanded-review-r2.png` and `320x568-transition-compact-review-r2.png`
+- `844x390-transition-expanded-review-r2.png` and `844x390-transition-compact-review-r2.png`
+
+The exact defect and protected-case captures are:
+
+- `390x844-outcomes-overlap-before.png`
+- `390x844-outcomes-suppressed-after.png`
+- `390x844-responsibility-protected-review-r2.png`
+- `390x844-fallback-review-r2.png`
+
+Machine-readable frame evidence is retained beside the screenshots as one `*-sweep.json` file per viewport, plus `390x844-prior-cases-review-r2.json`, `interaction-smoke-review-r2.json`, and `menu-lifecycle-review-r2.json`.
+
 ## Evidence limitations and residual risk
+
+- Round 2 began in the required in-app Browser and used it for the exact before/after Outcomes proof. That browser disconnected after an interruption and remained unavailable after the documented recovery check. The already approved Chrome fallback was connected, but its evaluation sandbox did not expose animation-frame callbacks. The final dense sweep therefore used the known local Playwright runtime and installed Chrome on the same localhost route. This is a disclosed tooling substitution, not inferred in-app Browser evidence.
+- The frame harness intentionally measured only physically reachable heading-band intervals. It did not manufacture negative scroll positions or claim suppression for short desktop eyebrow text that never overlaps the right-aligned dock. Exact protection for those nodes remains executable-contract evidence.
 
 - The required in-app Browser could not be recovered during Review Fix Round 1. Browser-controlled Chrome was used only after parent approval, with exact viewport overrides and the same normal localhost route. This is a tooling substitution, not inferred in-app Browser evidence.
 - The Browser evaluation surface did not expose live `history.length` or a mutable event-observer surface. Live focus, scroll, URL, stage geometry, state, and copy were verified. No-history mutation and the exact changed-only event payload remain covered by the executable module gate.
@@ -238,7 +312,7 @@ No known production defect remains from Task 1.
 
 ## Fresh completion gates
 
-All commands were rerun after Review Fix Round 1 and the final rendered evidence corrections:
+All commands were rerun after Review Fix Round 2 and the final rendered evidence corrections:
 
 - `node scripts/qa-offers-forms.mjs` - pass, 17 categories.
 - `node --check assets/js/advisory-constraint-map.js` - pass.
@@ -247,7 +321,7 @@ All commands were rerun after Review Fix Round 1 and the final rendered evidence
 - `node scripts/qa-core-journey.mjs` - pass, 55 contracts.
 - `node scripts/qa-strategic-lens.mjs` - pass, 6 outcomes.
 - `node scripts/qa-conversion-dock.mjs` - pass.
-- `scripts/qa-routes.sh 8379` - `RESULT: PASS`, all 29 production routes.
+- `scripts/qa-routes.sh 8398` - `RESULT: PASS`, all 29 production routes.
 - `git diff --check` - pass.
 
 ## Ownership and closeout
@@ -267,3 +341,5 @@ Task 1 SDD records only:
 No other route, shared stylesheet, shared module, offer form, design-system fixture, or unrelated working-tree file was changed.
 
 Review Fix Round 1 production/test ownership was narrower: only `private-advisory/index.html` and `scripts/qa-offers-forms.mjs` changed at `e24bd5b`. `assets/js/advisory-constraint-map.js` and `scripts/qa-routes.sh` were verified but not modified.
+
+Review Fix Round 2 ownership is equally narrow: only `private-advisory/index.html`, `scripts/qa-offers-forms.mjs`, this report, and `progress.md` changed. Shared dock code, the advisory module, the route harness, every other route, and all foundation files were verified but not modified.
