@@ -19,8 +19,8 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
 2. Fractional Executive delegated mandate map: independently approved through `009d4ad` after Review Fix Round 1 at `68cf548`.
-3. Emergency Room bounded decision triage: implementation complete at `24d8cdc`; Review Fix Round 1 evidence correction complete; independent re-review pending.
-4. Shoulder to Shoulder founding-room experience: pending.
+3. Emergency Room bounded decision triage: independently approved through evidence correction `51b5557` after implementation `24d8cdc`.
+4. Shoulder to Shoulder founding-room experience: implementation pending; authoritative brief independently reviewed and READY.
 5. Private Advisory and Fractional Executive form system: pending.
 6. Offer-family integration, static reference, and rendered closeout: pending.
 
@@ -75,6 +75,7 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Fresh Review Fix Round 1 completion: the 33-category offer gate, both module syntax checks, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8493` all pass. The offer gate remains invoked exactly once.
 - Independent Task 2 re-review returned READY with no Critical or Important findings. The semantic six-row comparison, narrow hero protection, ten-row dock sweep, evidence encodings, report truth, fresh shared gates, and clean worktree were independently verified through `009d4ad`.
 - Emergency Room Task 3 planning review returned READY after correcting the closing-copy preservation rule, limiting the prohibition to newly added guarantees, scoping configuration/panel/fallback repetition, making fallback corruption fail safely without an impossible runtime promise, requiring neutral plus three selected states, and distinguishing the preserved `A pricing decision` symptom from prohibited price disclosure. The approved authority is `task-3-brief.md`.
+- Shoulder to Shoulder Task 4 planning review returned READY after separating Netlify authored-source markers from durable served-runtime validation, pinning the sole enhanced request to an exact same-origin URL-encoded POST, constraining fair-comparison connective language to existing claims, preserving the submit arrow through a dedicated text hook, clearing editable PII only after confirmed success, and requiring per-category approval for any browser fallback. The approved authority is `task-4-brief.md`.
 
 ## Task 3 implementation evidence
 

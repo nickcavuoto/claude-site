@@ -45,7 +45,8 @@ Audit every production page section by section, preserve the established typogra
 - Core Decision Journey integration and design-reference closeout completed and independently approved through commit `b8723e9`, including 55 executable contracts, a full desktop/mobile production journey, five-viewport static reference coverage, and strict 44px target-boundary enforcement.
 - Private 1:1 Advisory completed and independently approved through commit `7db0c63`, with evidence-label cleanup at `3f79a07`; the route now has a connected constraint field, distinct editorial sections, complete fallback, and five-viewport dock-occlusion coverage.
 - Fractional Executive completed and independently approved through commit `009d4ad`; the route now has a truthful proportional proof, delegated mandate map, semantic comparison, complete fallback, and a clean 16,862-position dock sweep.
-- Current implementation wave: recompose The Emergency Room around one bounded decision, a clear 60-minute sequence, and safe routing between the session, a larger mandate, and licensed advice.
+- The Emergency Room completed and independently approved through commit `51b5557`; the route now has one bounded decision journey, a clear 60-minute sequence, truthful session/mandate/licensed routing, complete fallback, and a clean 8,416-position dock sweep.
+- Current implementation wave: recompose Shoulder to Shoulder as an honest prelaunch founding room with explicit Confirmed/Open status, a fair advisory comparison, and a hardened native-first interest form without fabricated member activity.
 
 ### Specification
 
