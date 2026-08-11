@@ -131,53 +131,95 @@
     return text(value).replace(/\s*\((?:required|optional)\)\s*/gi, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  function generatedNodeContract(task5) {
+    var specs = [
+      ['p', task5 ? ['setAttribute'] : [], ['textContent'], ['add']],
+      ['section', ['appendChild'], [], ['add']],
+      ['h3', [], ['textContent'], []],
+      ['button', ['setAttribute', 'addEventListener'], task5 ? ['textContent', 'disabled'] : ['textContent'], ['add']],
+      ['div', ['appendChild'], [], ['add']],
+      ['dl', ['appendChild'], [], []],
+      ['dt', [], ['textContent'], []],
+      ['dd', [], ['textContent'], []]
+    ];
+    if (task5) {
+      specs.push(['h2', ['setAttribute'], ['textContent'], []]);
+      specs.push(['ul', ['appendChild'], [], []]);
+      specs.push(['li', ['appendChild'], [], []]);
+      specs.push(['a', ['setAttribute', 'addEventListener'], ['textContent'], []]);
+    }
+    try {
+      for (var i = 0; i < specs.length; i += 1) {
+        var node = document.createElement(specs[i][0]);
+        if (!hasMethods(node, specs[i][1]) || !hasProperties(node, specs[i][2])) return false;
+        if (specs[i][3].length && (!node.classList || !hasMethods(node.classList, specs[i][3]))) return false;
+      }
+    } catch (error) {
+      return false;
+    }
+    return true;
+  }
+
   function capabilityContract(form, refs, task5) {
-    var formMethods = ['requestSubmit', 'addEventListener', 'removeEventListener', 'querySelector', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute'];
+    var formMethods = ['requestSubmit', 'addEventListener', 'removeEventListener', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute'];
     if (task5) formMethods.push('reset');
     if (!hasMethods(form, formMethods) || !hasProperties(form, ['elements', 'hidden']) || typeof form.elements.length !== 'number') return false;
-    if (!isFunction(document.createElement) || !isFunction(window.scrollTo)) return false;
+    if (!isFunction(document.createElement) || !isFunction(window.scrollTo) || !generatedNodeContract(task5)) return false;
     if (typeof window.location.pathname !== 'string') return false;
     if (typeof fetch !== 'function' || typeof FormData !== 'function' || typeof URLSearchParams !== 'function') return false;
-    if (task5 && (typeof CustomEvent !== 'function' || !isFunction(window.dispatchEvent))) return false;
+    if (task5) {
+      if (typeof CustomEvent !== 'function' || !isFunction(window.dispatchEvent)) return false;
+      try { new CustomEvent('nc:experience', { detail: {} }); } catch (error) { return false; }
+    }
 
     if (!hasProperties(refs.nav, ['hidden']) || !hasProperties(refs.counter, ['hidden', 'textContent'])) return false;
     if (!hasMethods(refs.back, ['addEventListener', 'removeEventListener']) || !hasProperties(refs.back, ['hidden', 'disabled'])) return false;
     if (!hasMethods(refs.next, ['addEventListener', 'removeEventListener']) || !hasProperties(refs.next, ['type', 'disabled', 'textContent'])) return false;
-    if (!hasMethods(refs.reviewList, ['querySelector', 'querySelectorAll', 'appendChild', 'removeChild', 'replaceChildren']) || !hasProperties(refs.reviewList, ['textContent', 'children'])) return false;
+    if (!hasMethods(refs.reviewList, ['replaceChildren']) || (task5 && !hasProperties(refs.reviewList, ['children']))) return false;
     if (!hasMethods(refs.errorReceipt, ['focus']) || !hasProperties(refs.errorReceipt, ['hidden'])) return false;
     if (!hasMethods(refs.success, task5 ? ['focus'] : ['setAttribute', 'focus']) || !hasProperties(refs.success, ['hidden'])) return false;
     if (!hasMethods(refs.identity, ['getAttribute']) || !hasProperties(refs.identity, ['value', 'name', 'disabled'])) return false;
     if (!hasMethods(refs.honeypot, ['getAttribute']) || !hasProperties(refs.honeypot, ['value', 'name', 'disabled'])) return false;
 
     for (var s = 0; s < refs.steps.length; s += 1) {
-      if (!hasMethods(refs.steps[s], ['querySelector', 'querySelectorAll', 'getAttribute', 'hasAttribute']) || !hasProperties(refs.steps[s], ['hidden'])) return false;
+      var stepMethods = ['querySelector', 'hasAttribute'];
+      if (task5) stepMethods.push('getAttribute');
+      if (!hasMethods(refs.steps[s], stepMethods) || !hasProperties(refs.steps[s], ['hidden'])) return false;
       if (!hasMethods(refs.headings[s], ['setAttribute', 'focus', 'getBoundingClientRect']) || !hasProperties(refs.headings[s], ['textContent'])) return false;
     }
+    for (var g = 0; g < refs.groups.length; g += 1) if (!hasMethods(refs.groups[g], ['querySelector'])) return false;
+    for (var l = 0; l < refs.legends.length; l += 1) if (!hasProperties(refs.legends[l], ['textContent'])) return false;
+    for (var a = 0; a < refs.labels.length; a += 1) if (!hasProperties(refs.labels[a], ['textContent'])) return false;
+    for (var u = 0; u < refs.outputs.length; u += 1) if (!hasProperties(refs.outputs[u], ['textContent'])) return false;
+
     for (var c = 0; c < refs.controls.length; c += 1) {
       var control = refs.controls[c];
-      var controlMethods = ['closest', 'getAttribute', 'setAttribute', 'hasAttribute', 'checkValidity', 'focus', 'getBoundingClientRect'];
-      if (task5) controlMethods.push('removeAttribute');
+      var controlMethods = ['closest', 'getAttribute', 'checkValidity'];
+      if (task5) controlMethods.push('setAttribute', 'removeAttribute', 'focus', 'getBoundingClientRect');
       else controlMethods.push('reportValidity');
-      if (!hasMethods(control, controlMethods) || !hasProperties(control, ['value', 'name', 'type', 'required', 'disabled', 'parentNode'])) return false;
+      var controlProperties = ['value', 'name', 'type', 'required', 'disabled'];
+      if (task5) controlProperties.push('parentNode', 'validity');
+      if (!hasMethods(control, controlMethods) || !hasProperties(control, controlProperties)) return false;
       if ((control.type === 'radio' || control.type === 'checkbox') && typeof control.checked === 'undefined') return false;
       if (task5 && !hasMethods(control.parentNode, ['appendChild', 'removeChild'])) return false;
       if (control.type === 'select-one') {
         if (!control.options || typeof control.options.length !== 'number') return false;
         for (var o = 0; o < control.options.length; o += 1) {
-          if (!hasProperties(control.options[o], ['value', 'text', 'textContent'])) return false;
+          var optionProperties = ['value', 'text', 'textContent'];
+          if (task5) optionProperties.push('selected');
+          if (!hasProperties(control.options[o], optionProperties)) return false;
         }
       }
     }
 
     if (task5) {
-      if (!hasMethods(form.classList, ['add', 'remove'])) return false;
+      if (!form.classList || !hasMethods(form.classList, ['add', 'remove'])) return false;
       if (!hasMethods(refs.progress, ['getAttribute']) || !hasProperties(refs.progress, ['hidden'])) return false;
-      if (!hasProperties(refs.currentName, ['textContent'])) return false;
-      if (!hasMethods(refs.progressList, ['querySelector', 'querySelectorAll'])) return false;
+      if (!hasProperties(refs.currentName, ['textContent']) || !hasProperties(refs.progressList, ['children'])) return false;
       for (var p = 0; p < refs.progressItems.length; p += 1) {
         if (!hasMethods(refs.progressItems[p], ['getAttribute', 'setAttribute', 'removeAttribute']) || !hasProperties(refs.progressItems[p], ['textContent'])) return false;
       }
-      if (!hasMethods(refs.errorSummary, ['replaceChildren', 'appendChild', 'focus', 'getBoundingClientRect']) || !hasProperties(refs.errorSummary, ['hidden'])) return false;
+      if (!hasMethods(refs.errorSummary, ['replaceChildren', 'focus', 'getBoundingClientRect']) || !hasProperties(refs.errorSummary, ['hidden', 'children'])) return false;
       if (!hasProperties(refs.nextLabel, ['textContent'])) return false;
     }
     return true;
@@ -190,6 +232,23 @@
       return control.getAttribute('name') !== 'form-name' && control.getAttribute('name') !== 'bot-field';
     });
     refs.headings = refs.steps.map(function (step) { return step.querySelector('legend, h2, h3'); });
+    refs.groups = list(form, 'fieldset').filter(function (group) { return refs.steps.indexOf(group) < 0; });
+    refs.legends = list(form, 'legend');
+    refs.labels = list(form, 'label');
+    refs.outputs = list(form, 'output');
+    refs.meta = refs.controls.map(function (control) {
+      var id = control.getAttribute('id');
+      var owner = control.closest('[data-step]');
+      var group = control.type === 'radio' || control.type === 'checkbox' ? control.closest('fieldset') : null;
+      return {
+        owner: owner,
+        group: group && refs.steps.indexOf(group) < 0 ? group : null,
+        legend: group && refs.steps.indexOf(group) < 0 ? group.querySelector('legend') : null,
+        label: id ? one(form, 'label[for="' + id + '"]') : null,
+        output: control.type === 'range' && id ? one(form, 'output[for="' + id + '"]') : null,
+        question: '', option: '', options: [], stepIndex: -1
+      };
+    });
     refs.nav = one(form, '[data-fnav]');
     refs.back = one(form, '[data-back]');
     refs.next = one(form, '[data-next]');
@@ -241,9 +300,22 @@
     for (var c = 0; c < config.controls.length; c += 1) {
       var expected = config.controls[c];
       var control = refs.controls[c];
-      var owner = control.closest('[data-step]');
+      var meta = refs.meta[c];
+      var owner = meta.owner;
       if (!owner || owner !== refs.steps[expected[4]]) return false;
       if (control.getAttribute('id') !== expected[0] || control.name !== expected[1] || control.type !== expected[2] || Boolean(control.required) !== Boolean(expected[3])) return false;
+      if (!meta.label) return false;
+      if ((control.type === 'radio' || control.type === 'checkbox') && (!meta.group || !meta.legend)) return false;
+      if (task5 && control.type === 'range' && !meta.output) return false;
+      meta.stepIndex = expected[4];
+      meta.question = stripAnnotation(typeof control.questionLabel === 'string' ? control.questionLabel : meta.legend ? meta.legend.textContent : meta.label.textContent);
+      meta.option = text(typeof control.optionLabel === 'string' ? control.optionLabel : meta.label.textContent);
+      if (!meta.question || !meta.option) return false;
+      if (control.type === 'select-one') {
+        for (var o = 0; o < control.options.length; o += 1) {
+          meta.options.push({ value: String(control.options[o].value), text: text(control.options[o].textContent || control.options[o].text) });
+        }
+      }
     }
     return true;
   }
@@ -255,6 +327,7 @@
     var errors = [];
     var authoredAria = [];
     var listeners = [];
+    var reviewEdits = [];
     var persistInSession = form.getAttribute('data-persist') === 'session';
     if (persistInSession) return false;
 
@@ -264,9 +337,14 @@
     }
 
     function emit(state, action) {
-      window.dispatchEvent(new CustomEvent('nc:experience', {
-        detail: { event: 'private_form_flow', route: config.route, mode: config.mode, state: state, action: action }
-      }));
+      try {
+        window.dispatchEvent(new CustomEvent('nc:experience', {
+          detail: { event: 'private_form_flow', route: config.route, mode: config.mode, state: state, action: action }
+        }));
+      } catch (error) {
+        return false;
+      }
+      return true;
     }
 
     function headingFor(index) {
@@ -280,9 +358,8 @@
 
     function updateRange(target) {
       if (!target || target.type !== 'range') return;
-      var id = target.getAttribute('id');
-      var output = id ? form.querySelector('output[for="' + id + '"]') : null;
-      if (output) output.textContent = target.value;
+      var meta = metaFor(target);
+      if (meta && meta.output) meta.output.textContent = target.value;
     }
 
     function setNextLabel(value) {
@@ -306,19 +383,63 @@
       }
     }
 
-    function show(index, focusHeading) {
-      current = Math.max(0, Math.min(index, refs.steps.length - 1));
-      for (var i = 0; i < refs.steps.length; i += 1) refs.steps[i].hidden = i !== current;
-      refs.back.hidden = current === 0;
-      setNextLabel(current === refs.steps.length - 1 ? config.submitLabel : 'Continue');
-      updateProgress(current);
-      if (refs.steps[current].hasAttribute('data-review')) buildReview();
-      if (focusHeading) {
-        var heading = headingFor(current);
-        heading.setAttribute('tabindex', '-1');
-        heading.focus();
-        scrollToTarget(heading);
+    function navigationSnapshot() {
+      return {
+        current: current,
+        stepHidden: refs.steps.map(function (step) { return step.hidden; }),
+        backHidden: refs.back.hidden,
+        nextLabel: refs.nextLabel.textContent,
+        currentName: refs.currentName.textContent,
+        counter: refs.counter.textContent,
+        progress: refs.progressItems.map(function (item) {
+          return { state: item.getAttribute('data-state'), current: item.getAttribute('aria-current') };
+        }),
+        reviewChildren: Array.prototype.slice.call(refs.reviewList.children),
+        reviewEdits: reviewEdits.slice()
+      };
+    }
+
+    function restoreNavigation(snapshot) {
+      current = snapshot.current;
+      for (var i = 0; i < refs.steps.length; i += 1) safely(function (index) { return function () { refs.steps[index].hidden = snapshot.stepHidden[index]; }; }(i));
+      safely(function () { refs.back.hidden = snapshot.backHidden; });
+      safely(function () { refs.nextLabel.textContent = snapshot.nextLabel; });
+      safely(function () { refs.currentName.textContent = snapshot.currentName; });
+      safely(function () { refs.counter.textContent = snapshot.counter; });
+      for (var p = 0; p < refs.progressItems.length; p += 1) {
+        restoreAttribute(refs.progressItems[p], 'data-state', snapshot.progress[p].state);
+        restoreAttribute(refs.progressItems[p], 'aria-current', snapshot.progress[p].current);
       }
+      safely(function () { refs.reviewList.replaceChildren.apply(refs.reviewList, snapshot.reviewChildren); });
+      reviewEdits = snapshot.reviewEdits;
+    }
+
+    function show(index, focusHeading) {
+      var target = Math.max(0, Math.min(index, refs.steps.length - 1));
+      var review = null;
+      var snapshot = navigationSnapshot();
+      try {
+        if (refs.steps[target].hasAttribute('data-review')) review = createReview();
+        current = target;
+        for (var i = 0; i < refs.steps.length; i += 1) refs.steps[i].hidden = i !== current;
+        refs.back.hidden = current === 0;
+        setNextLabel(current === refs.steps.length - 1 ? config.submitLabel : 'Continue');
+        updateProgress(current);
+        if (review) {
+          refs.reviewList.replaceChildren.apply(refs.reviewList, review.nodes);
+          reviewEdits = review.edits;
+        }
+        if (focusHeading) {
+          var heading = headingFor(current);
+          heading.setAttribute('tabindex', '-1');
+          heading.focus();
+          scrollToTarget(heading);
+        }
+      } catch (error) {
+        restoreNavigation(snapshot);
+        return false;
+      }
+      return true;
     }
 
     function controllerRecord(control) {
@@ -332,23 +453,19 @@
       return record;
     }
 
+    function metaFor(control) {
+      var index = refs.controls.indexOf(control);
+      return index < 0 ? null : refs.meta[index];
+    }
+
     function labelFor(control) {
-      if (typeof control.questionLabel === 'string') return stripAnnotation(control.questionLabel);
-      if (control.type === 'radio' || control.type === 'checkbox') {
-        var group = control.closest('fieldset');
-        var legend = group ? group.querySelector('legend') : null;
-        if (legend) return stripAnnotation(legend.textContent);
-      }
-      var id = control.getAttribute('id');
-      var label = id ? form.querySelector('label[for="' + id + '"]') : null;
-      return label ? stripAnnotation(label.textContent) : text(control.name);
+      var meta = metaFor(control);
+      return meta ? meta.question : text(control.name);
     }
 
     function optionLabel(control) {
-      if (typeof control.optionLabel === 'string') return text(control.optionLabel);
-      var id = control.getAttribute('id');
-      var label = id ? form.querySelector('label[for="' + id + '"]') : null;
-      return label ? text(label.textContent) : text(control.value);
+      var meta = metaFor(control);
+      return meta ? meta.option : text(control.value);
     }
 
     function errorMessage(control) {
@@ -399,21 +516,21 @@
     }
 
     function stepIndexFor(control) {
-      var owner = control.closest('[data-step]');
-      return refs.steps.indexOf(owner);
+      var meta = metaFor(control);
+      return meta ? meta.stepIndex : -1;
     }
 
     function revealAndFocus(control) {
-      show(stepIndexFor(control), false);
+      if (!show(stepIndexFor(control), false)) return;
       control.focus();
       scrollToTarget(control);
     }
 
     function rebuildSummary(focusSummary) {
-      refs.errorSummary.replaceChildren();
       if (!errors.length) {
+        refs.errorSummary.replaceChildren();
         refs.errorSummary.hidden = true;
-        return;
+        return true;
       }
       var title = document.createElement('h2');
       title.setAttribute('id', config.name + '-error-title');
@@ -437,34 +554,74 @@
           items.appendChild(item);
         }(errors[i]));
       }
-      refs.errorSummary.appendChild(title);
-      refs.errorSummary.appendChild(intro);
-      refs.errorSummary.appendChild(items);
+      refs.errorSummary.replaceChildren(title, intro, items);
       refs.errorSummary.hidden = false;
       if (focusSummary) {
         refs.errorSummary.focus();
         scrollToTarget(refs.errorSummary);
       }
+      return true;
+    }
+
+    function validationSnapshot() {
+      return {
+        errors: errors.slice(),
+        errorState: errors.map(function (entry) { return { entry: entry, parent: entry.node.parentNode, text: entry.node.textContent }; }),
+        authoredAria: authoredAria.slice(),
+        controls: refs.controls.map(function (control) {
+          return { invalid: control.getAttribute('aria-invalid'), describedBy: control.getAttribute('aria-describedby') };
+        }),
+        summaryChildren: Array.prototype.slice.call(refs.errorSummary.children),
+        summaryHidden: refs.errorSummary.hidden
+      };
+    }
+
+    function restoreValidation(snapshot) {
+      for (var i = 0; i < errors.length; i += 1) {
+        if (snapshot.errors.indexOf(errors[i]) < 0 && errors[i].node.parentNode) safely(function (entry) { return function () { entry.node.parentNode.removeChild(entry.node); }; }(errors[i]));
+      }
+      for (var e = 0; e < snapshot.errorState.length; e += 1) {
+        (function (state) {
+          safely(function () { state.entry.node.textContent = state.text; });
+          if (!state.entry.node.parentNode && state.parent) safely(function () { state.parent.appendChild(state.entry.node); });
+        }(snapshot.errorState[e]));
+      }
+      errors = snapshot.errors.slice();
+      authoredAria = snapshot.authoredAria.slice();
+      for (var c = 0; c < refs.controls.length; c += 1) {
+        restoreAttribute(refs.controls[c], 'aria-invalid', snapshot.controls[c].invalid);
+        restoreAttribute(refs.controls[c], 'aria-describedby', snapshot.controls[c].describedBy);
+      }
+      safely(function () { refs.errorSummary.replaceChildren.apply(refs.errorSummary, snapshot.summaryChildren); });
+      safely(function () { refs.errorSummary.hidden = snapshot.summaryHidden; });
     }
 
     function validateControls(controls, focusSummary) {
-      for (var i = 0; i < controls.length; i += 1) {
-        if (controls[i].checkValidity()) removeFieldError(controls[i]);
-        else addFieldError(controls[i]);
+      var snapshot = validationSnapshot();
+      var valid = true;
+      try {
+        for (var i = 0; i < controls.length; i += 1) {
+          if (controls[i].checkValidity()) removeFieldError(controls[i]);
+          else { valid = false; addFieldError(controls[i]); }
+        }
+        rebuildSummary(focusSummary);
+      } catch (error) {
+        restoreValidation(snapshot);
+        return false;
       }
-      rebuildSummary(focusSummary);
-      return controls.every(function (control) { return control.checkValidity(); });
+      return valid;
     }
 
     function controlsForStep(index) {
-      return refs.controls.filter(function (control) { return stepIndexFor(control) === index; });
+      return refs.controls.filter(function (control, controlIndex) { return refs.meta[controlIndex].stepIndex === index; });
     }
 
     function selectedText(control) {
       if (control.type === 'select-one') {
         if (!String(control.value).trim()) return '';
-        for (var i = 0; i < control.options.length; i += 1) {
-          if (String(control.options[i].value) === String(control.value)) return text(control.options[i].textContent || control.options[i].text);
+        var meta = metaFor(control);
+        for (var i = 0; meta && i < meta.options.length; i += 1) {
+          if (meta.options[i].value === String(control.value)) return meta.options[i].text;
         }
       }
       return String(control.value == null ? '' : control.value);
@@ -479,7 +636,7 @@
         if (control.type === 'radio') {
           if (seenRadio[control.name]) continue;
           seenRadio[control.name] = true;
-          var selected = list(form, '[name="' + control.name + '"]:checked');
+          var selected = refs.controls.filter(function (candidate) { return candidate.name === control.name && candidate.checked; });
           if (selected.length) rows.push([labelFor(control), selected.map(optionLabel).join(', ')]);
         } else if (control.type === 'checkbox') {
           if (control.checked) rows.push([labelFor(control), optionLabel(control)]);
@@ -491,8 +648,9 @@
       return rows;
     }
 
-    function buildReview() {
-      refs.reviewList.replaceChildren();
+    function createReview() {
+      var nodes = [];
+      var edits = [];
       for (var i = 0; i < refs.steps.length - 1; i += 1) {
         (function (index) {
           var group = document.createElement('section');
@@ -504,6 +662,7 @@
           edit.classList.add('rev-edit');
           edit.textContent = 'Edit ' + config.steps[index][1];
           edit.addEventListener('click', function () { show(index, true); });
+          edits.push(edit);
           var head = document.createElement('div');
           head.classList.add('rev-actions');
           head.appendChild(heading);
@@ -527,14 +686,29 @@
             }
             group.appendChild(definitions);
           }
-          refs.reviewList.appendChild(group);
+          nodes.push(group);
         }(i));
       }
+      return { nodes: nodes, edits: edits };
+    }
+
+    function refreshReview() {
+      var oldChildren = Array.prototype.slice.call(refs.reviewList.children);
+      var oldEdits = reviewEdits.slice();
+      try {
+        var review = createReview();
+        refs.reviewList.replaceChildren.apply(refs.reviewList, review.nodes);
+        reviewEdits = review.edits;
+      } catch (error) {
+        safely(function () { refs.reviewList.replaceChildren.apply(refs.reviewList, oldChildren); });
+        reviewEdits = oldEdits;
+        return false;
+      }
+      return true;
     }
 
     function setReviewEditsDisabled(disabled) {
-      var edits = list(refs.reviewList, '.rev-edit');
-      for (var i = 0; i < edits.length; i += 1) edits[i].disabled = disabled;
+      for (var i = 0; i < reviewEdits.length; i += 1) reviewEdits[i].disabled = disabled;
     }
 
     function setBusy(busy) {
@@ -549,9 +723,16 @@
 
     function fail() {
       submitting = false;
-      setBusy(false);
-      refs.errorReceipt.hidden = false;
-      refs.errorReceipt.focus();
+      safely(function () { form.hidden = false; });
+      safely(function () { refs.success.hidden = true; });
+      safely(function () { form.setAttribute('aria-busy', 'false'); });
+      safely(function () { form.classList.remove('nc-form-busy'); });
+      safely(function () { refs.next.disabled = false; });
+      safely(function () { refs.back.disabled = false; });
+      for (var i = 0; i < reviewEdits.length; i += 1) safely(function (edit) { return function () { edit.disabled = false; }; }(reviewEdits[i]));
+      safely(function () { setNextLabel(config.submitLabel); });
+      safely(function () { refs.errorReceipt.hidden = false; });
+      safely(function () { refs.errorReceipt.focus(); });
       emit('failed', 'submit');
     }
 
@@ -561,19 +742,78 @@
       refs.errorSummary.hidden = true;
     }
 
+    function successSnapshot() {
+      var elements = [refs.identity, refs.honeypot].concat(refs.controls);
+      return {
+        elements: elements.map(function (element) {
+          var options = element.options && typeof element.options.length === 'number' ? Array.prototype.slice.call(element.options) : [];
+          return {
+            element: element,
+            value: element.value,
+            hasChecked: typeof element.checked !== 'undefined',
+            checked: element.checked,
+            options: options.map(function (option) { return { option: option, selected: option.selected }; })
+          };
+        }),
+        outputs: refs.outputs.map(function (output) { return { output: output, text: output.textContent }; }),
+        validation: validationSnapshot(),
+        navigation: navigationSnapshot(),
+        completed: Object.assign({}, completed),
+        formHidden: form.hidden,
+        successHidden: refs.success.hidden,
+        errorHidden: refs.errorReceipt.hidden,
+        formClass: form.getAttribute('class'),
+        busy: form.getAttribute('aria-busy'),
+        nextDisabled: refs.next.disabled,
+        backDisabled: refs.back.disabled,
+        editDisabled: reviewEdits.map(function (edit) { return edit.disabled; })
+      };
+    }
+
+    function restoreSuccess(snapshot) {
+      for (var i = 0; i < snapshot.elements.length; i += 1) {
+        (function (state) {
+          safely(function () { state.element.value = state.value; });
+          if (state.hasChecked) safely(function () { state.element.checked = state.checked; });
+          for (var o = 0; o < state.options.length; o += 1) safely(function (optionState) { return function () { optionState.option.selected = optionState.selected; }; }(state.options[o]));
+        }(snapshot.elements[i]));
+      }
+      for (var u = 0; u < snapshot.outputs.length; u += 1) safely(function (state) { return function () { state.output.textContent = state.text; }; }(snapshot.outputs[u]));
+      restoreValidation(snapshot.validation);
+      restoreNavigation(snapshot.navigation);
+      completed = Object.assign({}, snapshot.completed);
+      safely(function () { form.hidden = snapshot.formHidden; });
+      safely(function () { refs.success.hidden = snapshot.successHidden; });
+      safely(function () { refs.errorReceipt.hidden = snapshot.errorHidden; });
+      restoreAttribute(form, 'class', snapshot.formClass);
+      restoreAttribute(form, 'aria-busy', snapshot.busy);
+      safely(function () { refs.next.disabled = snapshot.nextDisabled; });
+      safely(function () { refs.back.disabled = snapshot.backDisabled; });
+      for (var e = 0; e < reviewEdits.length; e += 1) safely(function (index) { return function () { reviewEdits[index].disabled = snapshot.editDisabled[index]; }; }(e));
+    }
+
     function succeed() {
-      form.reset();
-      for (var i = 0; i < refs.controls.length; i += 1) updateRange(refs.controls[i]);
-      clearAllErrors();
-      refs.reviewList.replaceChildren();
-      refs.errorReceipt.hidden = true;
-      submitting = false;
-      setBusy(false);
-      completed = {};
-      show(0, false);
-      form.hidden = true;
-      refs.success.hidden = false;
-      refs.success.focus();
+      var snapshot;
+      try {
+        snapshot = successSnapshot();
+        form.reset();
+        for (var i = 0; i < refs.controls.length; i += 1) updateRange(refs.controls[i]);
+        clearAllErrors();
+        refs.reviewList.replaceChildren();
+        reviewEdits = [];
+        refs.errorReceipt.hidden = true;
+        submitting = false;
+        setBusy(false);
+        completed = {};
+        if (!show(0, false)) throw new Error('Unable to reset form navigation');
+        form.hidden = true;
+        refs.success.hidden = false;
+        refs.success.focus();
+      } catch (error) {
+        if (snapshot) restoreSuccess(snapshot);
+        fail();
+        return;
+      }
       emit('succeeded', 'submit');
     }
 
@@ -581,9 +821,9 @@
       event.preventDefault();
       if (submitting) return;
       if (!validateControls(refs.controls, false)) {
-        var first = errors[0].control;
-        show(stepIndexFor(first), false);
-        rebuildSummary(true);
+        var first = errors.length ? errors[0].control : null;
+        if (first) show(stepIndexFor(first), false);
+        if (!refs.errorSummary.hidden) safely(function () { refs.errorSummary.focus(); scrollToTarget(refs.errorSummary); });
         emit('validation_failed', 'full-form');
         return;
       }
@@ -616,6 +856,13 @@
       event.preventDefault();
       if (submitting) return;
       if (current === refs.steps.length - 1) {
+        if (!validateControls(refs.controls, false)) {
+          var first = errors.length ? errors[0].control : null;
+          if (first) show(stepIndexFor(first), false);
+          if (!refs.errorSummary.hidden) safely(function () { refs.errorSummary.focus(); scrollToTarget(refs.errorSummary); });
+          emit('validation_failed', 'full-form');
+          return;
+        }
         form.requestSubmit();
         return;
       }
@@ -625,7 +872,7 @@
         return;
       }
       var action = config.steps[current][0];
-      show(current + 1, true);
+      if (!show(current + 1, true)) return;
       if (!completed[action]) {
         completed[action] = true;
         emit('step_completed', action);
@@ -638,14 +885,11 @@
     }
 
     function update(event) {
-      var control = event.target && event.target.closest ? event.target.closest('input, select, textarea') : null;
+      var control = event.target || null;
       if (!control || refs.controls.indexOf(control) < 0) return;
-      updateRange(control);
-      if (control.checkValidity()) {
-        removeFieldError(control);
-        rebuildSummary(false);
-      }
-      if (current === refs.steps.length - 1) buildReview();
+      safely(function () { updateRange(control); });
+      if (control.checkValidity()) safely(function () { removeFieldError(control); rebuildSummary(false); });
+      if (current === refs.steps.length - 1) refreshReview();
     }
 
     var authored = {
@@ -688,7 +932,7 @@
       refs.counter.hidden = false;
       refs.progress.hidden = false;
       form.setAttribute('data-stepper-ready', 'true');
-      show(0, false);
+      if (!show(0, false)) throw new Error('Unable to initialize form');
       for (var r = 0; r < refs.controls.length; r += 1) updateRange(refs.controls[r]);
       return true;
     } catch (error) {
@@ -734,26 +978,27 @@
       window.scrollTo({ top: rect.top + window.scrollY - 120, behavior: 'auto' });
     }
 
+    function metaFor(control) {
+      var index = refs.controls.indexOf(control);
+      return index < 0 ? null : refs.meta[index];
+    }
+
     function labelFor(control) {
-      if (typeof control.questionLabel === 'string') return stripAnnotation(control.questionLabel);
-      var id = control.getAttribute('id');
-      var label = id ? form.querySelector('label[for="' + id + '"]') : null;
-      return label ? stripAnnotation(label.textContent) : text(control.name);
+      var meta = metaFor(control);
+      return meta ? meta.question : text(control.name);
     }
 
     function optionLabel(control) {
-      if (typeof control.optionLabel === 'string') return text(control.optionLabel);
-      var id = control.getAttribute('id');
-      var label = id ? form.querySelector('label[for="' + id + '"]') : null;
-      return label ? text(label.textContent) : text(control.value);
+      var meta = metaFor(control);
+      return meta ? meta.option : text(control.value);
     }
 
     function controlsForStep(index) {
-      return refs.controls.filter(function (control) { return control.closest('[data-step]') === refs.steps[index]; });
+      return refs.controls.filter(function (control, controlIndex) { return refs.meta[controlIndex].stepIndex === index; });
     }
 
-    function buildReview() {
-      refs.reviewList.replaceChildren();
+    function createReview() {
+      var nodes = [];
       for (var i = 0; i < refs.steps.length - 1; i += 1) {
         (function (index) {
           var rows = [];
@@ -789,29 +1034,38 @@
             definitions.appendChild(description);
           }
           group.appendChild(definitions);
-          refs.reviewList.appendChild(group);
+          nodes.push(group);
         }(i));
       }
-      if (!refs.reviewList.children.length) {
+      if (!nodes.length) {
         var empty = document.createElement('p');
         empty.classList.add('rev-empty');
         empty.textContent = 'Nothing entered yet.';
-        refs.reviewList.appendChild(empty);
+        nodes.push(empty);
       }
+      return nodes;
     }
 
     function show(index, focusHeading) {
-      current = Math.max(0, Math.min(index, refs.steps.length - 1));
-      for (var i = 0; i < refs.steps.length; i += 1) refs.steps[i].hidden = i !== current;
-      refs.back.hidden = current === 0;
-      refs.counter.textContent = 'Step ' + (current + 1) + ' of ' + refs.steps.length;
-      refs.next.textContent = current === refs.steps.length - 1 ? config.submitLabel : 'Continue';
-      if (refs.steps[current].hasAttribute('data-review')) buildReview();
-      if (focusHeading) {
-        refs.headings[current].setAttribute('tabindex', '-1');
-        refs.headings[current].focus();
-        scrollToTarget(refs.headings[current]);
+      var target = Math.max(0, Math.min(index, refs.steps.length - 1));
+      var review = null;
+      try {
+        if (refs.steps[target].hasAttribute('data-review')) review = createReview();
+        current = target;
+        for (var i = 0; i < refs.steps.length; i += 1) refs.steps[i].hidden = i !== current;
+        refs.back.hidden = current === 0;
+        refs.counter.textContent = 'Step ' + (current + 1) + ' of ' + refs.steps.length;
+        refs.next.textContent = current === refs.steps.length - 1 ? config.submitLabel : 'Continue';
+        if (review) refs.reviewList.replaceChildren.apply(refs.reviewList, review);
+        if (focusHeading) {
+          refs.headings[current].setAttribute('tabindex', '-1');
+          refs.headings[current].focus();
+          scrollToTarget(refs.headings[current]);
+        }
+      } catch (error) {
+        return false;
       }
+      return true;
     }
 
     function stepValid(index) {
@@ -895,7 +1149,7 @@
       listen(refs.back, 'click', back);
       refs.nav.hidden = false;
       form.setAttribute('data-stepper-ready', 'true');
-      show(0, false);
+      if (!show(0, false)) throw new Error('Unable to initialize speaking form');
       return true;
     } catch (error) {
       for (var l = 0; l < listeners.length; l += 1) listeners[l][0].removeEventListener(listeners[l][1], listeners[l][2]);

@@ -3352,6 +3352,52 @@ class Task5Form extends Task5Node {
   }
 }
 
+function makeTask5DomRealistic(form, documentRef) {
+  form.fixtureGroups = [];
+  form.fixtureLegends = [];
+  form.fixtureLabels = [];
+  form.fixtureOutputs = [];
+  const groups = new Map();
+  for (const step of form.steps.slice(0, -1)) step.replaceChildren(step.heading);
+  for (const control of form.visibleControls) {
+    const step = form.steps[control.stepIndex];
+    const id = control.getAttribute('id');
+    const question = control.questionLabel;
+    const option = control.optionLabel;
+    if (control.type === 'radio' || control.type === 'checkbox') {
+      const key = `${control.stepIndex}:${question}`;
+      let group = groups.get(key);
+      if (!group) {
+        group = new Task5Node('fieldset', { class: 'group nc-form-group' }, '', documentRef);
+        const legend = new Task5Node('legend', {}, question, documentRef);
+        group.appendChild(legend);
+        step.appendChild(group);
+        groups.set(key, group);
+        form.fixtureGroups.push(group);
+        form.fixtureLegends.push(legend);
+      }
+      const row = new Task5Node('div', { class: 'choice' }, '', documentRef);
+      const label = new Task5Node('label', { for: id }, option, documentRef);
+      row.appendChild(control);
+      row.appendChild(label);
+      group.appendChild(row);
+      form.fixtureLabels.push(label);
+      continue;
+    }
+    const wrapper = new Task5Node('div', { class: control.type === 'range' ? 'frow rangerow' : 'frow' }, '', documentRef);
+    const label = new Task5Node('label', { for: id }, question, documentRef);
+    wrapper.appendChild(label);
+    wrapper.appendChild(control);
+    form.fixtureLabels.push(label);
+    if (control.type === 'range') {
+      const output = new Task5Node('output', { for: id, 'aria-live': 'polite' }, control.value, documentRef);
+      wrapper.appendChild(output);
+      form.fixtureOutputs.push(output);
+    }
+    step.appendChild(wrapper);
+  }
+}
+
 class Task5FormData {
   constructor(form) {
     if (form.throwFormData) throw new Error('FormData construction failed');
@@ -3372,7 +3418,7 @@ function task5NativeSnapshot(runtime) {
     stepHidden: form.steps.map((step) => step.hidden),
     progressHidden: form.progress?.hidden ?? null,
     progressCurrent: form.currentName?.textContent ?? null,
-    progressStates: form.progressList?.children.map((item) => attribute(item, 'data-state')) ?? null,
+    progressStates: form.progressList?.children?.map((item) => attribute(item, 'data-state')) ?? null,
     counterHidden: form.counter.hidden,
     counterText: form.counter.textContent,
     navHidden: form.nav.hidden,
@@ -3463,6 +3509,10 @@ function task5ReviewTarget(runtime, target) {
   if (kind === 'heading') return form.steps[Number(first)]?.heading;
   if (kind === 'control') return form.visibleControls[Number(first)];
   if (kind === 'control-parent') return form.visibleControls[Number(first)]?.parentNode;
+  if (kind === 'group') return (form.fixtureGroups || [])[Number(first)];
+  if (kind === 'legend') return (form.fixtureLegends || form.querySelectorAll('legend'))[Number(first)];
+  if (kind === 'label') return (form.fixtureLabels || form.querySelectorAll('label'))[Number(first)];
+  if (kind === 'output') return (form.fixtureOutputs || form.querySelectorAll('output'))[Number(first)];
   if (kind === 'select-option') return form.visibleControls[Number(first)]?.options?.[Number(second)];
   if (kind === 'progress') return form.progress;
   if (kind === 'current-name') return form.currentName;
@@ -3517,28 +3567,38 @@ function task5ReviewCapabilityCases(modeKey) {
   const cases = [];
   const add = (target, members) => members.forEach((member) => cases.push({ target, member }));
   add('form', task5
-    ? ['requestSubmit', 'reset', 'addEventListener', 'removeEventListener', 'querySelector', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute', 'elements', 'hidden']
-    : ['requestSubmit', 'addEventListener', 'removeEventListener', 'querySelector', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute', 'elements', 'hidden']);
+    ? ['requestSubmit', 'reset', 'addEventListener', 'removeEventListener', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'elements', 'hidden']
+    : ['requestSubmit', 'addEventListener', 'removeEventListener', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'elements', 'hidden']);
   if (task5) add('form', ['classList']);
   if (task5) add('form-class-list', ['add', 'remove']);
   for (let index = 0; index < formMode.steps.length; index += 1) {
-    add(`step:${index}`, ['querySelector', 'querySelectorAll', 'getAttribute', 'hasAttribute', 'hidden']);
+    add(`step:${index}`, task5 ? ['querySelector', 'getAttribute', 'hasAttribute', 'hidden'] : ['querySelector', 'hasAttribute', 'hidden']);
     add(`heading:${index}`, ['setAttribute', 'focus', 'getBoundingClientRect', 'textContent']);
   }
   for (let index = 0; index < manifest.length; index += 1) {
     const type = manifest[index][4];
-    const members = ['closest', 'getAttribute', 'setAttribute', 'hasAttribute', 'checkValidity', 'focus', 'getBoundingClientRect', 'value', 'name', 'type', 'required', 'disabled', 'parentNode'];
-    if (task5) members.push('removeAttribute');
-    if (!task5) members.push('reportValidity');
+    const members = task5
+      ? ['closest', 'getAttribute', 'setAttribute', 'removeAttribute', 'checkValidity', 'focus', 'getBoundingClientRect', 'value', 'name', 'type', 'required', 'disabled', 'parentNode', 'validity']
+      : ['closest', 'getAttribute', 'checkValidity', 'reportValidity', 'value', 'name', 'type', 'required', 'disabled'];
     if (type === 'radio' || type === 'checkbox') members.push('checked');
     if (type === 'select-one') members.push('options');
     add(`control:${index}`, members);
     if (task5) add(`control-parent:${index}`, ['appendChild', 'removeChild']);
     if (type === 'select-one') {
-      for (let option = 0; option < manifest[index][11].length; option += 1) add(`select-option:${index}:${option}`, ['value', 'text', 'textContent']);
-    }
+        for (let option = 0; option < manifest[index][11].length; option += 1) add(`select-option:${index}:${option}`, task5 ? ['value', 'text', 'textContent', 'selected'] : ['value', 'text', 'textContent']);
+      }
   }
-  add('review-list', ['querySelector', 'querySelectorAll', 'appendChild', 'removeChild', 'replaceChildren', 'textContent', 'children']);
+  const probe = {
+    groups: task5 ? new Set(manifest.filter((record) => ['radio', 'checkbox'].includes(record[4])).map((record) => `${record[0]}:${record[10]}`)).size : 0,
+    legends: task5 ? new Set(manifest.filter((record) => ['radio', 'checkbox'].includes(record[4])).map((record) => `${record[0]}:${record[10]}`)).size : 0,
+    labels: manifest.length,
+    outputs: manifest.filter((record) => record[4] === 'range').length
+  };
+  for (let index = 0; index < probe.groups; index += 1) add(`group:${index}`, ['querySelector']);
+  for (let index = 0; index < probe.legends; index += 1) add(`legend:${index}`, ['textContent']);
+  for (let index = 0; index < probe.labels; index += 1) add(`label:${index}`, ['textContent']);
+  for (let index = 0; index < probe.outputs; index += 1) add(`output:${index}`, ['textContent']);
+  add('review-list', task5 ? ['replaceChildren', 'children'] : ['replaceChildren']);
   add('error-receipt', ['focus', 'hidden']);
   add('success', task5 ? ['focus', 'hidden'] : ['setAttribute', 'focus', 'hidden']);
   add('identity', ['getAttribute', 'value', 'name', 'disabled']);
@@ -3550,9 +3610,9 @@ function task5ReviewCapabilityCases(modeKey) {
   if (task5) {
     add('progress', ['getAttribute', 'hidden']);
     add('current-name', ['textContent']);
-    add('progress-list', ['querySelector', 'querySelectorAll']);
+    add('progress-list', ['children']);
     for (let index = 0; index < formMode.steps.length; index += 1) add(`progress-item:${index}`, ['getAttribute', 'setAttribute', 'removeAttribute', 'textContent']);
-    add('error-summary', ['replaceChildren', 'appendChild', 'focus', 'getBoundingClientRect', 'hidden']);
+    add('error-summary', ['replaceChildren', 'focus', 'getBoundingClientRect', 'hidden', 'children']);
     add('next-label', ['textContent']);
   }
   return cases;
@@ -3574,16 +3634,33 @@ function runTask5Module(modeKey, options = {}) {
     setItem() { throw new Error('localStorage is forbidden'); },
     removeItem() { throw new Error('localStorage is forbidden'); }
   };
+  const createdNodes = [];
   const document = {
     readyState: 'complete',
     activeElement: new Task5Node('div', { id: 'initial-focus' }),
-    createElement(tag) { return new Task5Node(tag, {}, '', document); },
+    createElement(tag) {
+      const node = new Task5Node(tag, {}, '', document);
+      const normalized = String(tag).toLowerCase();
+      if (options.generatedCapability?.tag === normalized) {
+        Object.defineProperty(node, options.generatedCapability.member, { configurable: true, writable: true, value: undefined });
+      }
+      if (options.generatedThrows?.tag === normalized) {
+        Object.defineProperty(node, options.generatedThrows.member, {
+          configurable: true,
+          writable: true,
+          value() { throw new Error(`generated ${normalized}.${options.generatedThrows.member} failed`); }
+        });
+      }
+      createdNodes.push(node);
+      return node;
+    },
     querySelectorAll(selector) { return selector === 'form[data-stepper]' ? [form] : []; },
     querySelector(selector) { return selector === '[data-success]' ? success : null; },
     getElementById(id) { return [form, success, ...form.descendants()].find((node) => node.getAttribute?.('id') === id) || null; },
     addEventListener() {}
   };
   const form = new Task5Form(modeKey, fixture, options, document);
+  if (options.realisticDom || modeKey !== 'speaking') makeTask5DomRealistic(form, document);
   const success = new Task5Node('div', { 'data-success': '', ...(modeKey === 'speaking' ? {} : { tabindex: '-1' }), role: 'status', id: `${config.name}-success` }, '', document);
   success.hidden = true;
   const successHeading = new Task5Node('h2', {}, modeKey === 'speaking' ? 'Inquiry received.' : config.successHeading, document);
@@ -3611,16 +3688,24 @@ function runTask5Module(modeKey, options = {}) {
     }
     return Promise.resolve(result);
   }
-  const runtime = { form, success, document, storageCalls, events, eventSnapshots, scrolls, history, requests, pending };
+  const runtime = { form, success, document, storageCalls, events, eventSnapshots, scrolls, history, requests, pending, createdNodes, customEventCalls: 0 };
   const window = {
     location: { pathname: config.route, href: `http://127.0.0.1${config.route}`, hash: options.hash || '', search: '' },
     history,
     scrollY: 120,
     scrollTo(optionsValue) { scrolls.push(plain(optionsValue)); },
-    dispatchEvent(event) { events.push(event); eventSnapshots.push({ detail: plain(event.detail), state: task5StateSnapshot(runtime) }); return true; }
+    dispatchEvent(event) {
+      if (options.dispatchThrows) throw new Error('dispatch failed');
+      events.push(event); eventSnapshots.push({ detail: plain(event.detail), state: task5StateSnapshot(runtime) }); return true;
+    }
   };
   runtime.window = window;
-  const contextGlobals = { window, document, CustomEvent: FakeCustomEvent, FormData: Task5FormData, URLSearchParams, fetch, sessionStorage, localStorage, location: window.location, console: { log() { throw new Error('console output forbidden'); }, warn() { throw new Error('console output forbidden'); }, error() { throw new Error('console output forbidden'); } } };
+  function Task5CustomEvent(type, eventOptions) {
+    runtime.customEventCalls += 1;
+    if (Number.isInteger(options.customEventThrowAfter) && runtime.customEventCalls > options.customEventThrowAfter) throw new Error('CustomEvent construction failed');
+    return new FakeCustomEvent(type, eventOptions);
+  }
+  const contextGlobals = { window, document, CustomEvent: Task5CustomEvent, FormData: Task5FormData, URLSearchParams, fetch, sessionStorage, localStorage, location: window.location, console: { log() { throw new Error('console output forbidden'); }, warn() { throw new Error('console output forbidden'); }, error() { throw new Error('console output forbidden'); } } };
   runtime.contextGlobals = contextGlobals;
   if (options.throwFormData) form.throwFormData = true;
   if (options.missingCapability) applyTask5MissingCapability(runtime, options.missingCapability);
@@ -3828,8 +3913,8 @@ check('Task 5 author state and initialization are atomic idempotent and fail ope
 
 check('Task 5 complete Private and Fractional capability matrices leave native authored forms untouched', () => {
   const capabilities = [
-    'form.requestSubmit', 'form.reset', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.querySelectorAll', 'node.closest', 'node.getAttribute', 'node.setAttribute', 'node.removeAttribute', 'node.hasAttribute',
-    'classList.add', 'classList.remove', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.appendChild', 'node.removeChild', 'node.replaceChildren',
+    'form.requestSubmit', 'form.reset', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.closest', 'node.getAttribute', 'node.setAttribute', 'node.removeAttribute',
+    'classList.add', 'classList.remove', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.replaceChildren',
     'fetch', 'FormData', 'URLSearchParams', 'CustomEvent', 'window.dispatchEvent', 'window.location.pathname', 'state.hidden', 'state.type', 'state.disabled', 'state.value', 'state.checked', 'state.name', 'state.elements', 'state.textContent'
   ];
   for (const modeKey of ['private', 'fractional']) {
@@ -4220,6 +4305,166 @@ await checkAsync('Task 5 Review Fix 1 resets hidden success state to Step 1 befo
   }
 });
 
+await checkAsync('Task 5 Review Fix 2 proves exhaustive concrete and generated capabilities without overvalidating Speaking', async () => {
+  const concreteCases = [
+    { target: 'group:0', member: 'querySelector' },
+    { target: 'legend:0', member: 'textContent' },
+    { target: 'label:0', member: 'textContent' },
+    { target: 'output:0', member: 'textContent' }
+  ];
+  for (const spec of concreteCases) {
+    const runtime = runTask5Module('private', { realisticDom: true, reviewCapability: spec });
+    assert.equal(runtime.bootError, undefined, `concrete capability escaped for ${spec.target}.${spec.member}`);
+    assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, `concrete capability was under-validated for ${spec.target}.${spec.member}`);
+  }
+
+  const generatedCases = [
+    { tag: 'p', member: 'classList' },
+    { tag: 'h2', member: 'setAttribute' },
+    { tag: 'ul', member: 'appendChild' },
+    { tag: 'li', member: 'appendChild' },
+    { tag: 'a', member: 'addEventListener' },
+    { tag: 'section', member: 'appendChild' },
+    { tag: 'h3', member: 'textContent' },
+    { tag: 'button', member: 'setAttribute' },
+    { tag: 'div', member: 'appendChild' },
+    { tag: 'dl', member: 'appendChild' },
+    { tag: 'dt', member: 'textContent' },
+    { tag: 'dd', member: 'textContent' }
+  ];
+  for (const generatedCapability of generatedCases) {
+    const runtime = runTask5Module('private', { generatedCapability });
+    assert.equal(runtime.bootError, undefined, `generated capability escaped for ${generatedCapability.tag}.${generatedCapability.member}`);
+    assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, `generated capability was under-validated for ${generatedCapability.tag}.${generatedCapability.member}`);
+  }
+
+  const actionFailure = runTask5Module('private', { generatedThrows: { tag: 'a', member: 'setAttribute' } });
+  assert.doesNotThrow(() => actionFailure.form.next.click(), 'late generated summary construction must be recoverable');
+  assert.equal(actionFailure.form.errorSummary.children.length, 0, 'late construction must not expose a partial summary');
+  assert.equal(actionFailure.form.errorSummary.hidden, true);
+  assert.equal(actionFailure.form.next.disabled, false);
+  assert.equal(actionFailure.form.requestSubmitCalls, 0);
+
+  const reviewActionFailure = runTask5Module('private', { generatedThrows: { tag: 'button', member: 'addEventListener' } });
+  fillTask5Required(reviewActionFailure);
+  while (reviewActionFailure.form.steps.findIndex((step) => !step.hidden) < reviewActionFailure.form.steps.length - 2) reviewActionFailure.form.next.click();
+  const beforeReviewIndex = reviewActionFailure.form.steps.findIndex((step) => !step.hidden);
+  assert.doesNotThrow(() => reviewActionFailure.form.next.click(), 'late generated review construction must be recoverable');
+  assert.equal(reviewActionFailure.form.steps.findIndex((step) => !step.hidden), beforeReviewIndex);
+  assert.equal(reviewActionFailure.form.reviewList.children.length, 0);
+
+  const speakingUnusedCases = [
+    ...['setAttribute', 'focus', 'getBoundingClientRect'].map((member) => ({ label: `control.${member}`, options: { reviewCapability: { target: 'control:0', member } } })),
+    { label: 'reviewList.textContent', options: { reviewCapability: { target: 'review-list', member: 'textContent' } } },
+    { label: 'selectOption.selected', options: { reviewCapability: { target: 'select-option:10:0', member: 'selected' } } },
+    { label: 'generatedButton.disabled', options: { generatedCapability: { tag: 'button', member: 'disabled' } } }
+  ];
+  for (const spec of speakingUnusedCases) {
+    const runtime = runTask5Module('speaking', { fetchPlan: [{ ok: true, status: 204 }], ...spec.options });
+    assert.equal(runtime.form.getAttribute('data-stepper-ready'), 'true', `Speaking over-validates unused ${spec.label}`);
+    fillTask5Required(runtime);
+    while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    assert.equal(runtime.requests.length, 1, `Speaking submission failed without unused ${spec.label}`);
+    assert.equal(runtime.form.hidden, true);
+    assert.equal(runtime.success.hidden, false);
+  }
+});
+
+check('Task 5 Review Fix 2 validates the complete hidden form before requestSubmit', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    advanceToReview(runtime);
+    const email = runtime.form.visibleControls.find((control) => control.type === 'email');
+    email.value = 'late-invalid-email';
+    const requestsBefore = runtime.form.requestSubmitCalls;
+    runtime.form.next.click();
+    assert.equal(runtime.form.requestSubmitCalls, requestsBefore, `${modeKey} delegated an invalid hidden form to requestSubmit`);
+    assert.equal(runtime.requests.length, 0);
+    assert.equal(runtime.form.steps[email.stepIndex].hidden, false);
+    assert.equal(email.getAttribute('aria-invalid'), 'true');
+    assert.equal(runtime.form.errorSummary.hidden, false);
+    assert.ok(runtime.form.errorSummary.querySelector(`[data-stepper-summary-for="${email.getAttribute('id')}"]`));
+    assert.equal(runtime.document.activeElement, runtime.form.errorSummary);
+    assert.deepEqual(plain(runtime.events.at(-1).detail), {
+      event: 'private_form_flow', route: runtime.form.config.route, mode: runtime.form.config.mode, state: 'validation_failed', action: 'full-form'
+    });
+  }
+});
+
+await checkAsync('Task 5 Review Fix 2 contains late observability failures and rolls back every incomplete success commit', async () => {
+  const constructorRuntime = runTask5Module('private', { customEventThrowAfter: 1 });
+  assert.equal(constructorRuntime.customEventCalls, 1, 'CustomEvent constructibility must be proven once without dispatch');
+  assert.equal(constructorRuntime.events.length, 0, 'CustomEvent preflight must not leak an experience event');
+  fillTask5Required(constructorRuntime);
+  while (constructorRuntime.form.steps.findIndex((step) => !step.hidden) < constructorRuntime.form.steps.length - 1) {
+    assert.doesNotThrow(() => constructorRuntime.form.next.click(), 'late CustomEvent construction broke navigation');
+  }
+  assert.equal(constructorRuntime.form.steps.at(-1).hidden, false);
+
+  const dispatchRuntime = runTask5Module('fractional', { dispatchThrows: true, fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+  fillTask5Required(dispatchRuntime);
+  while (dispatchRuntime.form.steps.findIndex((step) => !step.hidden) < dispatchRuntime.form.steps.length - 1) {
+    assert.doesNotThrow(() => dispatchRuntime.form.next.click(), 'throwing dispatch broke navigation');
+  }
+  assert.doesNotThrow(() => dispatchRuntime.form.next.click(), 'throwing dispatch broke submit');
+  await settleTask5Runtime();
+  assert.equal(dispatchRuntime.form.errorReceipt.hidden, false);
+  assert.equal(dispatchRuntime.form.next.disabled, false);
+  assert.doesNotThrow(() => dispatchRuntime.form.next.click(), 'throwing dispatch broke retry');
+  await settleTask5Runtime();
+  assert.equal(dispatchRuntime.form.hidden, true);
+  assert.equal(dispatchRuntime.success.hidden, false);
+  assert.equal(dispatchRuntime.requests.length, 2);
+
+  const faultCases = ['reset', 'focus', 'receipt'];
+  for (const fault of faultCases) {
+    const runtime = runTask5Module('private', { fetchPlan: [{ ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    setTask5Value(runtime, 'paa-phone', '555-0100');
+    const before = runtime.form.visibleControls.map((control) => ({
+      id: control.getAttribute('id'),
+      value: control.value,
+      checked: control.checked,
+      selected: control.options?.map((option) => option.selected) || []
+    }));
+    if (fault === 'reset') {
+      const reset = runtime.form.reset.bind(runtime.form);
+      runtime.form.reset = function () { reset(); throw new Error('late reset failure'); };
+    } else if (fault === 'focus') {
+      runtime.success.focus = function () { throw new Error('late success focus failure'); };
+    } else {
+      let hidden = runtime.success.hidden;
+      Object.defineProperty(runtime.success, 'hidden', {
+        configurable: true,
+        get() { return hidden; },
+        set(value) { if (value === false) throw new Error('late receipt reveal failure'); hidden = value; }
+      });
+    }
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    const after = runtime.form.visibleControls.map((control) => ({
+      id: control.getAttribute('id'),
+      value: control.value,
+      checked: control.checked,
+      selected: control.options?.map((option) => option.selected) || []
+    }));
+    assert.deepEqual(after, before, `${fault} failure lost or changed entered data`);
+    assert.equal(runtime.form.hidden, false, `${fault} failure left the form hidden`);
+    assert.equal(runtime.success.hidden, true, `${fault} failure exposed ambiguous success`);
+    assert.equal(runtime.form.steps.at(-1).hidden, false, `${fault} failure did not restore review`);
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+    assert.equal(runtime.form.next.disabled, false);
+    assert.equal(runtime.form.back.disabled, false);
+    assert.equal(runtime.form.nextLabel.textContent, runtime.form.config.submitLabel);
+    assert.equal(runtime.form.errorReceipt.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.form.errorReceipt);
+    assert.deepEqual(runtime.events.slice(-2).map((event) => event.detail.state), ['submitting', 'failed']);
+    assert.equal(runtime.events.some((event) => event.detail.state === 'succeeded'), false);
+  }
+});
+
 await checkAsync('Task 5 preserves byte-identical Speaking source and its complete authored and transformed compatibility flow', async () => {
   assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216');
   assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
@@ -4246,7 +4491,7 @@ await checkAsync('Task 5 preserves byte-identical Speaking source and its comple
     assert.equal(runtime.events.length, 0);
     assert.deepEqual(runtime.requests.map((request) => request.url), ['/', '/']);
   }
-  for (const capability of ['form.requestSubmit', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.querySelectorAll', 'node.closest', 'node.getAttribute', 'node.setAttribute', 'node.hasAttribute', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.appendChild', 'node.removeChild', 'node.replaceChildren', 'fetch', 'FormData', 'URLSearchParams']) {
+  for (const capability of ['form.requestSubmit', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.closest', 'node.getAttribute', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.replaceChildren', 'fetch', 'FormData', 'URLSearchParams']) {
     const failed = runTask5Module('speaking', { missingCapability: capability });
     assert.deepEqual(task5NativeSnapshot(failed), failed.preSnapshot, `Speaking mutated before proving ${capability}`);
   }
