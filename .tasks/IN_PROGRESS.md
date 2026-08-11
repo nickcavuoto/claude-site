@@ -35,7 +35,10 @@ Audit every production page section by section, preserve the established typogra
 - Wave 4 approved: About, Speaking, Second to None, Insights, Media, and the speaking inquiry.
 - Wave 5 approved: global components, adaptive conversion grammar, reusable section themes, utility routes, and quality contracts.
 - Written specification approved by the owner.
-- Implementation program and six independently reviewable child plans completed; awaiting selection of the execution approach.
+- Implementation program and six independently reviewable child plans completed.
+- Subagent-driven execution in an isolated worktree approved and underway.
+- Section Foundations + Global Shell completed and independently reviewed through commit `087e725`.
+- Next implementation wave: Core Decision Journey for Home, Work With Nick, Owner's Bottleneck Score, and Contact.
 
 ### Specification
 
