@@ -596,6 +596,18 @@
     var scored = scoreLens(answers);
     return scored ? LENS_RESULTS[scored.id] : null;
   }
+
+  function dispatchLensResultEvents(target, result, strategicDetail) {
+    if (!target || typeof target.dispatchEvent !== 'function' || !result ||
+        LENS_ORDER.indexOf(result.id) === -1 || !strategicDetail || typeof strategicDetail !== 'object') return false;
+    try {
+      target.dispatchEvent(new CustomEvent('nc:strategic-lens-result', { detail: strategicDetail }));
+    } catch (error) {}
+    try {
+      target.dispatchEvent(new CustomEvent('nc:lens-result', { detail: { id: result.id } }));
+    } catch (error) {}
+    return true;
+  }
   /* STRATEGIC_LENS_ENGINE_END */
 
   var LENS_EXCLUDED = /\/(?:speaking-inquiry|fractional-executive-inquiry|private-advisory-application)\/?$/;
@@ -693,15 +705,13 @@
       '<p class="sx-lens-reassurance">A recommendation, not a commitment.</p>';
     lensLive.textContent = 'Your recommendation is ' + result.title.replace(/&rsquo;/g, '\u2019');
     lensFocusHeading();
-    try {
-      window.dispatchEvent(new CustomEvent('nc:strategic-lens-result', { detail: {
-        pressure: lensOptionLabel(0, lensState.answers[0]),
-        horizon: lensOptionLabel(1, lensState.answers[1]),
-        support: lensOptionLabel(2, lensState.answers[2]),
-        recommendation: result.id,
-        ranked: scored.ranked.slice()
-      } }));
-    } catch (error) {}
+    dispatchLensResultEvents(window, result, {
+      pressure: lensOptionLabel(0, lensState.answers[0]),
+      horizon: lensOptionLabel(1, lensState.answers[1]),
+      support: lensOptionLabel(2, lensState.answers[2]),
+      recommendation: result.id,
+      ranked: scored.ranked.slice()
+    });
   }
 
   function isolateLensBackground() {

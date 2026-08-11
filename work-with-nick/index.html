@@ -83,48 +83,67 @@
   .in-2 { animation: rise var(--motion-hero) var(--ease-enter) .035s backwards; }
   .in-3 { animation: rise var(--motion-slow) var(--ease-enter) .105s backwards; }
 
-  /* orientation map (redesigned per owner note, 2026-08-09) */
-  .map { margin-top: clamp(28px, 4vw, 48px); position: relative; padding-left: clamp(30px, 3.4vw, 44px); }
-  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.6vw, 20px); }
-  .cell { position: relative; display: block; text-decoration: none; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--ink-950); padding: clamp(20px, 2.8vw, 34px); overflow: hidden; transition: transform var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard); }
-  .cell::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--signal-on-dark), transparent 60%); transform: translateX(-101%); transition: transform .5s var(--ease-standard); }
-  .cell .qn { font-family: var(--font-display); font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .05em; color: #7A8492; transition: color var(--motion-base) var(--ease-standard); }
-  .cell .name { margin-top: 10px; font: 500 clamp(1.0625rem, 1.4vw, 1.375rem)/1.25 var(--font-sans); color: var(--text-primary); }
-  .cell .desc { margin-top: 10px; font: 400 .875rem/1.55 var(--font-sans); color: var(--text-muted); }
-  .cell .tags { margin-top: clamp(14px, 1.8vw, 20px); display: flex; flex-wrap: wrap; gap: 6px; }
-  .cell .tag { font: 500 .625rem/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #7A8492; border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 10px; }
-  .cell .go { margin-top: clamp(14px, 1.8vw, 20px); font: 500 .8125rem/1 var(--font-sans); color: var(--signal-on-dark); display: inline-flex; align-items: center; gap: 7px; }
-  @media (hover:hover) and (pointer:fine) {
-    .cell:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-    .cell:hover::before { transform: translateX(0); }
-    .cell:hover .qn { color: var(--signal-on-dark); }
-  }
-  .axis-x { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin-top: 16px; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; }
-  .axis-x::before { content: none; }
-  .axis-x .line { height: 1px; background: linear-gradient(90deg, transparent, var(--border-strong)); }
-  .axis-x .line.r { background: linear-gradient(90deg, var(--border-strong), transparent); }
-  .axis-y { position: absolute; left: 0; top: 0; bottom: 46px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 16px; }
-  .axis-y span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; }
-  .axis-y .vline { flex: 1; width: 1px; margin: 12px 0; background: linear-gradient(180deg, transparent, var(--border-strong), transparent); }
-  @media (max-width: 700px) {
-    .map { padding-left: 0; }
-    .axis-y { display: none; }
-    .map-grid { grid-template-columns: 1fr; }
-  }
+  /* one equal decision field and its progressively enhanced dossiers */
+  .work-decision-controls[hidden] { display: none; }
+  .work-dossier-details[hidden] { display: none; }
+  .work-lens-note[hidden] { display: none; }
+  .work-decision-controls { margin-top: clamp(28px, 4vw, 48px); padding: clamp(18px, 2.4vw, 30px); border: 1px solid var(--border-subtle); background: var(--ink-950); }
+  .work-field-description { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .work-decision-plane { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-areas: "ownership field" ". urgency"; gap: var(--space-12) var(--space-16); }
+  .work-axis-y { grid-area: ownership; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 100%; }
+  .work-axis-y span:not(.line) { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .13em; text-transform: uppercase; color: #7A8492; }
+  .work-axis-y .line { flex: 1; width: 1px; min-height: 40px; margin: var(--space-12) 0; background: linear-gradient(180deg, transparent, var(--border-strong), transparent); }
+  .work-path-group { grid-area: field; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "emergency advisory" "shoulder fractional"; gap: 1px; border: 1px solid var(--border-subtle); background: var(--border-subtle); }
+  .work-path-control[data-work-path="emergency"] { grid-area: emergency; }
+  .work-path-control[data-work-path="advisory"] { grid-area: advisory; }
+  .work-path-control[data-work-path="fractional"] { grid-area: fractional; }
+  .work-path-control[data-work-path="shoulder"] { grid-area: shoulder; }
+  .work-axis-x { grid-area: urgency; display: grid; grid-template-columns: auto minmax(44px, 1fr) auto; align-items: center; gap: var(--space-12); font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .13em; text-transform: uppercase; color: #7A8492; }
+  .work-axis-x .line { height: 1px; background: linear-gradient(90deg, transparent, var(--border-strong), transparent); }
+  .work-path-control { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 220px; border: 0; border-radius: 0; background: var(--ink-950); padding: clamp(20px, 2.4vw, 30px); text-align: left; cursor: pointer; }
+  .work-path-control[aria-pressed="true"] { background: var(--surface-1); box-shadow: inset 0 -3px 0 var(--signal-on-dark); }
+  .work-path-control .qn { font-family: var(--font-display); font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .05em; color: #7A8492; }
+  .work-path-control .name { margin-top: 10px; font: 500 clamp(1.0625rem, 1.4vw, 1.375rem)/1.25 var(--font-sans); color: var(--text-primary); }
+  .work-path-control .desc { margin: 10px 0 0; font: 400 .875rem/1.55 var(--font-sans); color: var(--text-muted); }
+  .work-path-control .tags { margin-top: auto; padding-top: clamp(14px, 1.8vw, 20px); display: flex; flex-wrap: wrap; gap: 6px; }
+  .work-path-control .tag { font: 500 .625rem/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: #7A8492; border-top: 1px solid var(--border-strong); padding-top: 7px; }
+  @media (hover:hover) and (pointer:fine) { .work-path-control:hover { background: var(--surface-1); } }
 
-  /* path rows */
-  .rows { margin-top: clamp(32px, 4.4vw, 56px); }
-  .prow { display: grid; grid-template-columns: minmax(48px, 72px) 1.1fr 1.6fr; gap: clamp(16px, 2.4vw, 36px); align-items: start; padding: clamp(24px, 3.2vw, 38px) 0; border-top: 1px solid var(--border-subtle); }
-  .prow:last-child { border-bottom: 1px solid var(--border-subtle); }
-  .prow .n { font-family: var(--font-display); font-size: clamp(17px, 1.8vw, 24px); color: #7A8492; }
-  .prow .q { font: 300 clamp(1.125rem, calc(1rem + .8vw), 1.5rem)/1.3 var(--font-sans); letter-spacing: -.01em; color: var(--text-primary); }
-  .prow .offer { margin-top: 8px; font: 500 .8125rem/1.3 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--signal-on-dark); }
-  .prow .promise { margin-top: 10px; font: 400 .875rem/1.5 var(--font-sans); color: var(--text-muted); }
-  .prow dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: .875rem; line-height: 1.55; }
-  .prow dt { color: #7A8492; font-weight: 500; }
-  .prow dd { margin: 0; color: var(--text-secondary); }
-  .prow .act { margin-top: var(--space-16); }
-  @media (max-width: 1023px) { .prow { grid-template-columns: minmax(40px, 56px) 1fr; } .prow dl { grid-column: 2; } }
+  .work-dossiers { margin-top: clamp(32px, 4.4vw, 56px); border-top: 1px solid var(--border-subtle); }
+  .work-dossier { position: relative; display: grid; grid-template-columns: minmax(48px, 72px) minmax(15rem, .9fr) minmax(0, 1.45fr); gap: clamp(16px, 2.4vw, 36px); align-items: start; padding: clamp(24px, 3.2vw, 38px) 0; border-bottom: 1px solid var(--border-subtle); }
+  .work-dossier.is-active { background: var(--surface-1); box-shadow: inset 3px 0 0 var(--signal-on-dark); }
+  .work-dossier-head::after { content: "Selected path"; visibility: hidden; display: inline-flex; margin-top: var(--space-16); border: 1px solid var(--signal-on-dark); padding: 7px 10px; font: 500 .625rem/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-primary); }
+  .work-dossier.is-active .work-dossier-head::after { visibility: visible; }
+  .work-anchor { position: absolute; inset: 0 auto auto 0; scroll-margin-top: calc(var(--header-h) + var(--space-24)); }
+  .work-dossier-number { font-family: var(--font-display); font-size: clamp(17px, 1.8vw, 24px); color: #7A8492; }
+  .work-dossier-question { font: 300 clamp(1.125rem, calc(1rem + .8vw), 1.5rem)/1.3 var(--font-sans); letter-spacing: -.01em; color: var(--text-primary); }
+  .work-dossier-offer { margin-top: 8px; font: 500 .8125rem/1.3 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .work-dossier-promise { margin: 10px 0 0; font: 400 .875rem/1.5 var(--font-sans); color: var(--text-muted); }
+  .work-dossier-detail { min-width: 0; }
+  .work-dossier-details { --work-concise-depth: 6.5rem; margin: 0; display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); gap: 7px 14px; font-size: .875rem; line-height: 1.55; transition: opacity var(--motion-fast) var(--ease-standard), clip-path var(--motion-fast) var(--ease-standard); }
+  .work-dossier.is-condensed .work-dossier-details { opacity: .52; clip-path: inset(0 0 calc(100% - var(--work-concise-depth)) 0); -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--work-concise-depth) - 2rem), transparent var(--work-concise-depth)); mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--work-concise-depth) - 2rem), transparent var(--work-concise-depth)); }
+  .work-dossier-details dt, .work-dossier-route-label { color: #7A8492; font-weight: 500; }
+  .work-dossier-details dd { margin: 0; color: var(--text-secondary); }
+  .work-dossier-route { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: var(--space-16); }
+  .work-dossier-route .tertiary { justify-self: start; }
+
+  @media (max-width: 1100px) {
+    .work-path-control { min-height: 190px; }
+    .work-dossier { grid-template-columns: minmax(40px, 56px) minmax(0, 1fr); }
+    .work-dossier-detail { grid-column: 2; }
+  }
+  @media (max-width: 700px) {
+    .work-decision-plane { display: flex; flex-direction: column; gap: var(--space-12); }
+    .work-axis-y { flex-direction: row; min-height: 0; width: 100%; }
+    .work-axis-y span:not(.line) { writing-mode: horizontal-tb; transform: none; }
+    .work-axis-y .line { width: auto; height: 1px; min-height: 0; margin: 0 var(--space-12); background: linear-gradient(90deg, transparent, var(--border-strong), transparent); }
+    .work-path-group { grid-template-columns: 1fr; grid-template-areas: none; }
+    .work-path-control[data-work-path] { grid-area: auto; min-height: 14.25rem; }
+    .work-dossier { grid-template-columns: 32px minmax(0, 1fr); gap: 14px; }
+    .work-dossier-details, .work-dossier-route { grid-template-columns: 1fr; gap: 4px; }
+    .work-dossier-details { --work-concise-depth: 10rem; }
+    .work-dossier-details dd + dt { margin-top: var(--space-12); }
+  }
 
   .bridge { border: 1px solid var(--border-subtle); border-radius: 14px; padding: clamp(28px, 4vw, 48px); text-align: center; }
   .bridge h2 { margin: 0; font: 300 clamp(1.5rem, calc(1.2rem + 1.2vw), 2.25rem)/1.2 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); }
@@ -139,6 +158,9 @@
   .other-row:last-child { border-bottom: 1px solid var(--border-subtle); }
   .other-row .name { font: 500 1.0625rem/1.3 var(--font-sans); color: var(--text-primary); }
   .other-row p { margin: 0; font: 400 .875rem/1.55 var(--font-sans); color: var(--text-muted); }
+  .other-row.is-lens-emphasized { padding-inline: clamp(14px, 2vw, 24px); background: var(--surface-1); box-shadow: inset 3px 0 0 var(--signal-on-dark); }
+  .work-route-name { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .work-lens-note { border: 1px solid var(--signal-on-dark); padding: 6px 9px; font: 500 .625rem/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-primary); }
   @media (max-width: 767px) { .other-row { grid-template-columns: 1fr; gap: 10px; } }
 
   .final { text-align: center; }
@@ -146,6 +168,10 @@
   .final .acts { margin-top: clamp(26px, 3.4vw, 40px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
   .final .after { margin-top: var(--space-16); font: 400 .8125rem/1.5 var(--font-sans); color: #7A8492; }
   @media (max-width: 479px) { .final .acts .button { width: 100%; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-path-control, .work-dossier, .work-dossier-details, .other-row { transition: none !important; }
+  }
 
 /* footer */
   .site-footer { background: var(--ink-950); border-top: 1px solid var(--border-subtle); overflow: hidden; }
@@ -249,113 +275,121 @@
     </div>
   </section>
 
-  <section class="rule-top" style="background:var(--surface-1);" aria-label="The four paths">
+  <section class="rule-top nc-work-decision" style="background:var(--surface-1);" aria-label="The four paths" data-work-field>
     <div class="shell">
       <p class="eyebrow">Four distinct ways</p>
-      <h2 class="sec-h2">Start with the situation, <span class="dim">not the title.</span></h2>
-      <div class="map" aria-label="Orientation map: The Emergency Room is urgent and advisory; Private 1:1 Advisory is ongoing and advisory; Fractional Executive is ongoing with direct ownership; Shoulder to Shoulder is an ongoing peer room.">
-        <span class="axis-y" aria-hidden="true"><span>Advice beside you</span><span class="vline"></span><span>Direct ownership</span></span>
-        <div class="map-grid">
-          <a class="cell sx-spot" href="#path-1">
+      <h2 class="sec-h2" id="work-field-title">Start with the situation, <span class="dim">not the title.</span></h2>
+
+      <div class="work-decision-controls nc-instrument" data-work-controls data-dock-protect hidden>
+        <p class="work-field-description" id="work-field-axis-description">The field moves from advice beside you to direct ownership, and from urgent and defined to ongoing and connected.</p>
+        <div class="work-decision-plane">
+          <div class="work-axis-y" aria-hidden="true"><span>Advice beside you</span><span class="line"></span><span>Direct ownership</span></div>
+          <div class="work-path-group nc-instrument__controls" role="group" aria-labelledby="work-field-title" aria-describedby="work-field-axis-description">
+          <button class="work-path-control nc-instrument__option" type="button" data-work-path="emergency" aria-pressed="false" aria-controls="work-dossier-emergency">
             <span class="qn" aria-hidden="true">01</span>
-            <div class="name">The Emergency Room</div>
-            <p class="desc">One urgent problem or decision, taken apart in a single sitting.</p>
-            <div class="tags"><span class="tag">60 minutes</span><span class="tag">Advisor</span><span class="tag">Urgent</span></div>
-            <span class="go">See the path <span aria-hidden="true">&#8594;</span></span>
-          </a>
-          <a class="cell sx-spot" href="#path-2">
+            <span class="name">The Emergency Room</span>
+            <span class="desc">One urgent problem or decision, taken apart in a single sitting.</span>
+            <span class="tags"><span class="tag">60 minutes</span><span class="tag">Advisor</span><span class="tag">Urgent</span></span>
+          </button>
+          <button class="work-path-control nc-instrument__option" type="button" data-work-path="advisory" aria-pressed="false" aria-controls="work-dossier-advisory">
             <span class="qn" aria-hidden="true">02</span>
-            <div class="name">Private 1:1 Advisory</div>
-            <p class="desc">Connected constraints, worked with a strategic partner who stays close.</p>
-            <div class="tags"><span class="tag">Ongoing</span><span class="tag">Strategic partner</span><span class="tag">Application</span></div>
-            <span class="go">See the path <span aria-hidden="true">&#8594;</span></span>
-          </a>
-          <a class="cell sx-spot" href="#path-4">
-            <span class="qn" aria-hidden="true">04</span>
-            <div class="name">Shoulder to Shoulder</div>
-            <p class="desc">Perspective and accountability in a private room of owners.</p>
-            <div class="tags"><span class="tag">Peer room</span><span class="tag">Founding list</span></div>
-            <span class="go">See the path <span aria-hidden="true">&#8594;</span></span>
-          </a>
-          <a class="cell sx-spot" href="#path-3">
+            <span class="name">Private 1:1 Advisory</span>
+            <span class="desc">Connected constraints, worked with a strategic partner who stays close.</span>
+            <span class="tags"><span class="tag">Ongoing</span><span class="tag">Strategic partner</span><span class="tag">Application</span></span>
+          </button>
+          <button class="work-path-control nc-instrument__option" type="button" data-work-path="fractional" aria-pressed="false" aria-controls="work-dossier-fractional">
             <span class="qn" aria-hidden="true">03</span>
-            <div class="name">Fractional Executive</div>
-            <p class="desc">A cross-functional initiative with an executive who owns the outcome.</p>
-            <div class="tags"><span class="tag">12&ndash;18 months</span><span class="tag">Executive owner</span></div>
-            <span class="go">See the path <span aria-hidden="true">&#8594;</span></span>
-          </a>
+            <span class="name">Fractional Executive</span>
+            <span class="desc">A cross-functional initiative with an executive who owns the outcome.</span>
+            <span class="tags"><span class="tag">12&ndash;18 months</span><span class="tag">Executive owner</span></span>
+          </button>
+          <button class="work-path-control nc-instrument__option" type="button" data-work-path="shoulder" aria-pressed="false" aria-controls="work-dossier-shoulder">
+            <span class="qn" aria-hidden="true">04</span>
+            <span class="name">Shoulder to Shoulder</span>
+            <span class="desc">Perspective and accountability in a private room of owners.</span>
+            <span class="tags"><span class="tag">Peer room</span><span class="tag">Founding list</span></span>
+          </button>
+          </div>
+          <div class="work-axis-x" aria-hidden="true"><span>Urgent &amp; defined</span><span class="line"></span><span>Ongoing &amp; connected</span></div>
         </div>
-        <div class="axis-x" aria-hidden="true"><span style="text-align:right;">Urgent &amp; defined</span><span style="display:flex; gap:0; width:120px;"><span class="line" style="flex:1;"></span><span class="line r" style="flex:1;"></span></span><span>Ongoing &amp; connected</span></div>
       </div>
-      <div class="rows">
-        <div class="prow" id="path-1">
-          <span class="n">01</span>
-          <div>
-            <div class="q">I have an urgent problem or decision.</div>
-            <div class="offer">The Emergency Room</div>
-            <p class="promise">Bring the problem. Leave with the move.</p>
+
+      <div class="work-dossiers" aria-label="Complete path dossiers">
+        <article class="work-dossier" id="work-dossier-emergency" data-work-dossier="emergency">
+          <span class="work-anchor" id="path-1" aria-hidden="true"></span>
+          <span class="work-dossier-number">01</span>
+          <div class="work-dossier-head">
+            <div class="work-dossier-question">I have an urgent problem or decision.</div>
+            <div class="work-dossier-offer">The Emergency Room</div>
+            <p class="work-dossier-promise">Bring the problem. Leave with the move.</p>
           </div>
-          <div>
-            <dl>
-              <dt>Situation</dt><dd>The issue is live, specific, and one strong conversation can create meaningful movement</dd>
-              <dt>Outcome</dt><dd>A clear read on what is actually happening, and the move that changes what happens next</dd>
-              <dt>Format</dt><dd>A focused 60-minute strategy session, direct with Nick</dd>
-              <dt>Commitment</dt><dd>One session</dd>
+          <div class="work-dossier-detail">
+            <dl class="work-dossier-details" data-work-details>
+              <dt data-work-field-name="situation">Situation</dt><dd>The issue is live, specific, and one strong conversation can create meaningful movement</dd>
+              <dt data-work-field-name="ownership">Ownership</dt><dd>A focused 60-minute strategy session, direct with Nick</dd>
+              <dt data-work-field-name="horizon">Horizon</dt><dd>One session</dd>
+              <dt data-work-field-name="outcome">Outcome</dt><dd>A clear read on what is actually happening, and the move that changes what happens next</dd>
             </dl>
-            <div class="act"><a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a></div>
+            <div class="work-dossier-route" data-work-route-action data-dock-protect><span class="work-dossier-route-label" data-work-field-name="route">Route</span><a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a></div>
           </div>
-        </div>
-        <div class="prow" id="path-2">
-          <span class="n">02</span>
-          <div>
-            <div class="q">I need ongoing help building a stronger, more profitable business.</div>
-            <div class="offer">Private 1:1 Advisory</div>
-            <p class="promise">Clear priorities. Better decisions. Profitable momentum.</p>
+        </article>
+
+        <article class="work-dossier" id="work-dossier-advisory" data-work-dossier="advisory">
+          <span class="work-anchor" id="path-2" aria-hidden="true"></span>
+          <span class="work-dossier-number">02</span>
+          <div class="work-dossier-head">
+            <div class="work-dossier-question">I need ongoing help building a stronger, more profitable business.</div>
+            <div class="work-dossier-offer">Private 1:1 Advisory</div>
+            <p class="work-dossier-promise">Clear priorities. Better decisions. Profitable momentum.</p>
           </div>
-          <div>
-            <dl>
-              <dt>Situation</dt><dd>The problems are connected, too much still runs through the owner, and you want more than isolated advice</dd>
-              <dt>Outcome</dt><dd>Clearer priorities, better decisions, and a strategic partner beside you</dd>
-              <dt>Format</dt><dd>Nick&rsquo;s private advisory relationship for owners</dd>
-              <dt>Commitment</dt><dd>Ongoing</dd>
+          <div class="work-dossier-detail">
+            <dl class="work-dossier-details" data-work-details>
+              <dt data-work-field-name="situation">Situation</dt><dd>The problems are connected, too much still runs through the owner, and you want more than isolated advice</dd>
+              <dt data-work-field-name="ownership">Ownership</dt><dd>Nick&rsquo;s private advisory relationship for owners</dd>
+              <dt data-work-field-name="horizon">Horizon</dt><dd>Ongoing</dd>
+              <dt data-work-field-name="outcome">Outcome</dt><dd>Clearer priorities, better decisions, and a strategic partner beside you</dd>
             </dl>
-            <div class="act"><a class="tertiary" href="/private-advisory/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Private 1:1 Advisory</a></div>
+            <div class="work-dossier-route" data-work-route-action data-dock-protect><span class="work-dossier-route-label" data-work-field-name="route">Route</span><a class="tertiary" href="/private-advisory/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Private 1:1 Advisory</a></div>
           </div>
-        </div>
-        <div class="prow" id="path-3">
-          <span class="n">03</span>
-          <div>
-            <div class="q">My company needs executive-level leadership.</div>
-            <div class="offer">Fractional Executive</div>
-            <p class="promise">Executive clarity. Commercial ownership. Measurable movement.</p>
+        </article>
+
+        <article class="work-dossier" id="work-dossier-fractional" data-work-dossier="fractional">
+          <span class="work-anchor" id="path-3" aria-hidden="true"></span>
+          <span class="work-dossier-number">03</span>
+          <div class="work-dossier-head">
+            <div class="work-dossier-question">My company needs executive-level leadership.</div>
+            <div class="work-dossier-offer">Fractional Executive</div>
+            <p class="work-dossier-promise">Executive clarity. Commercial ownership. Measurable movement.</p>
           </div>
-          <div>
-            <dl>
-              <dt>Situation</dt><dd>The company has meaningful scale and the initiative crosses multiple functions</dd>
-              <dt>Outcome</dt><dd>Commercial ownership of sales and marketing alignment, AI implementation, or a high-value initiative</dd>
-              <dt>Format</dt><dd>Direct executive leadership for established companies</dd>
-              <dt>Commitment</dt><dd>12&ndash;18 months</dd>
+          <div class="work-dossier-detail">
+            <dl class="work-dossier-details" data-work-details>
+              <dt data-work-field-name="situation">Situation</dt><dd>The company has meaningful scale and the initiative crosses multiple functions</dd>
+              <dt data-work-field-name="ownership">Ownership</dt><dd>Direct executive leadership for established companies</dd>
+              <dt data-work-field-name="horizon">Horizon</dt><dd>12&ndash;18 months</dd>
+              <dt data-work-field-name="outcome">Outcome</dt><dd>Commercial ownership of sales and marketing alignment, AI implementation, or a high-value initiative</dd>
             </dl>
-            <div class="act"><a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Fractional Executive</a></div>
+            <div class="work-dossier-route" data-work-route-action data-dock-protect><span class="work-dossier-route-label" data-work-field-name="route">Route</span><a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Fractional Executive</a></div>
           </div>
-        </div>
-        <div class="prow" id="path-4">
-          <span class="n">04</span>
-          <div>
-            <div class="q">I want ongoing perspective, accountability, and community.</div>
-            <div class="offer">Shoulder to Shoulder</div>
-            <p class="promise">You may own the business. You do not have to carry it alone.</p>
+        </article>
+
+        <article class="work-dossier" id="work-dossier-shoulder" data-work-dossier="shoulder">
+          <span class="work-anchor" id="path-4" aria-hidden="true"></span>
+          <span class="work-dossier-number">04</span>
+          <div class="work-dossier-head">
+            <div class="work-dossier-question">I want ongoing perspective, accountability, and community.</div>
+            <div class="work-dossier-offer">Shoulder to Shoulder</div>
+            <p class="work-dossier-promise">You may own the business. You do not have to carry it alone.</p>
           </div>
-          <div>
-            <dl>
-              <dt>Situation</dt><dd>You do not want to build in isolation, but are not looking for a full private advisory relationship</dd>
-              <dt>Outcome</dt><dd>Honest conversation, strategic support, and relationships with people carrying similar responsibility</dd>
-              <dt>Format</dt><dd>A private community of owners, currently forming</dd>
-              <dt>Commitment</dt><dd>Founding list</dd>
+          <div class="work-dossier-detail">
+            <dl class="work-dossier-details" data-work-details>
+              <dt data-work-field-name="situation">Situation</dt><dd>You do not want to build in isolation, but are not looking for a full private advisory relationship</dd>
+              <dt data-work-field-name="ownership">Ownership</dt><dd>A private community of owners, currently forming</dd>
+              <dt data-work-field-name="horizon">Horizon</dt><dd>Founding list</dd>
+              <dt data-work-field-name="outcome">Outcome</dt><dd>Honest conversation, strategic support, and relationships with people carrying similar responsibility</dd>
             </dl>
-            <div class="act"><a class="tertiary" href="/shoulder-to-shoulder/"><span class="arrow" aria-hidden="true">&#8627;</span> Join the founding list</a></div>
+            <div class="work-dossier-route" data-work-route-action data-dock-protect><span class="work-dossier-route-label" data-work-field-name="route">Route</span><a class="tertiary" href="/shoulder-to-shoulder/"><span class="arrow" aria-hidden="true">&#8627;</span> Join the founding list</a></div>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </section>
@@ -386,9 +420,9 @@
   <section class="rule-top" aria-label="Other ways to work with Nick">
     <div class="shell">
       <p class="eyebrow accent">Other ways to work with Nick</p>
-      <div class="other">
-        <div class="other-row">
-          <span class="name">Speaking</span>
+      <div class="other" data-dock-protect>
+        <div class="other-row" data-work-secondary="speaking">
+          <div class="work-route-name"><span class="name">Speaking</span><span class="work-lens-note" data-work-lens-note hidden>Strategic Lens match</span></div>
           <p>Bring Nick to a conference, leadership event, or private executive session.</p>
           <a class="tertiary" href="/speaking/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Speaking</a>
         </div>
@@ -457,6 +491,7 @@
 </footer>
 
 <script src="/assets/js/menu.js" defer></script>
+<script src="/assets/js/decision-field.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

@@ -18,11 +18,16 @@ for (const token of ["setAttribute('role', 'dialog')", "setAttribute('aria-modal
   assert.ok(source.includes(token), `missing ${token}`);
 }
 
-const context = vm.createContext({});
+class LensCustomEvent {
+  constructor(type, init = {}) { this.type = type; this.detail = init.detail; }
+}
+
+const context = vm.createContext({ CustomEvent: LensCustomEvent });
 vm.runInContext(engineMatch[1], context, { filename: sourcePath });
 
 assert.equal(typeof context.scoreLens, 'function', 'scoreLens must be defined');
 assert.equal(typeof context.getLensResult, 'function', 'getLensResult must be defined');
+assert.equal(typeof context.dispatchLensResultEvents, 'function', 'dispatchLensResultEvents must be defined');
 
 const cases = [
   [['owner', 'now', 'diagnostic'], 'bottleneck'],
@@ -72,5 +77,29 @@ for (const outcome of Object.values(context.LENS_RESULTS)) {
     assert.ok(fs.existsSync(destination), `${route} does not resolve to a local page`);
   }
 }
+
+const emitted = [];
+const target = { dispatchEvent(event) { emitted.push(event); return true; } };
+const strategicDetail = {
+  pressure: 'Execution or revenue needs an owner',
+  horizon: 'The next 12 to 18 months',
+  support: 'Embedded executive leadership',
+  recommendation: 'fractional',
+  ranked: ['fractional', 'advisory', 'emergency', 'bottleneck', 'shoulder', 'speaking']
+};
+assert.equal(context.dispatchLensResultEvents(target, context.LENS_RESULTS.fractional, strategicDetail), true);
+assert.deepEqual(JSON.parse(JSON.stringify(emitted)), [
+  { type: 'nc:strategic-lens-result', detail: strategicDetail },
+  { type: 'nc:lens-result', detail: { id: 'fractional' } }
+], 'a valid rendered recommendation must retain the strategic event and add one non-sensitive result event');
+assert.deepEqual(Object.keys(emitted[1].detail), ['id'], 'nc:lens-result must contain only the approved result ID');
+
+for (const result of [null, {}, { id: 'unknown' }, { id: '<script>' }]) {
+  assert.equal(context.dispatchLensResultEvents(target, result, strategicDetail), false);
+}
+assert.equal(emitted.length, 2, 'invalid recommendations must emit nothing');
+assert.equal((source.match(/new CustomEvent\('nc:lens-result'/g) || []).length, 1, 'enhance.js must create nc:lens-result in exactly one path');
+assert.equal((source.match(/dispatchLensResultEvents\(window, result, \{/g) || []).length, 1, 'the valid Lens render path must invoke the result dispatcher exactly once');
+assert.ok(source.includes("new CustomEvent('nc:lens-result', { detail: { id: result.id } })"), 'nc:lens-result must expose only result.id');
 
 console.log('Strategic Lens contract: 6 outcomes verified');

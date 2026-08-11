@@ -8,6 +8,64 @@ const homeModuleUrl = new URL('../assets/js/constraint-map.js', import.meta.url)
 const homeSource = fs.existsSync(homeModuleUrl) ? fs.readFileSync(homeModuleUrl, 'utf8') : '';
 const instrumentCss = fs.readFileSync(new URL('../assets/css/instruments.css', import.meta.url), 'utf8');
 const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
+const workHtml = fs.readFileSync(new URL('../work-with-nick/index.html', import.meta.url), 'utf8');
+const workModuleUrl = new URL('../assets/js/decision-field.js', import.meta.url);
+const workSource = fs.existsSync(workModuleUrl) ? fs.readFileSync(workModuleUrl, 'utf8') : '';
+
+const approvedWorkPaths = [
+  {
+    id: 'emergency',
+    number: '01',
+    question: 'I have an urgent problem or decision.',
+    offer: 'The Emergency Room',
+    promise: 'Bring the problem. Leave with the move.',
+    situation: 'The issue is live, specific, and one strong conversation can create meaningful movement',
+    ownership: 'A focused 60-minute strategy session, direct with Nick',
+    horizon: 'One session',
+    outcome: 'A clear read on what is actually happening, and the move that changes what happens next',
+    href: '/emergency-room/',
+    action: 'Enter the Emergency Room'
+  },
+  {
+    id: 'advisory',
+    number: '02',
+    question: 'I need ongoing help building a stronger, more profitable business.',
+    offer: 'Private 1:1 Advisory',
+    promise: 'Clear priorities. Better decisions. Profitable momentum.',
+    situation: 'The problems are connected, too much still runs through the owner, and you want more than isolated advice',
+    ownership: "Nick's private advisory relationship for owners",
+    horizon: 'Ongoing',
+    outcome: 'Clearer priorities, better decisions, and a strategic partner beside you',
+    href: '/private-advisory/',
+    action: 'Explore Private 1:1 Advisory'
+  },
+  {
+    id: 'fractional',
+    number: '03',
+    question: 'My company needs executive-level leadership.',
+    offer: 'Fractional Executive',
+    promise: 'Executive clarity. Commercial ownership. Measurable movement.',
+    situation: 'The company has meaningful scale and the initiative crosses multiple functions',
+    ownership: 'Direct executive leadership for established companies',
+    horizon: '12–18 months',
+    outcome: 'Commercial ownership of sales and marketing alignment, AI implementation, or a high-value initiative',
+    href: '/fractional-executive/',
+    action: 'Explore Fractional Executive'
+  },
+  {
+    id: 'shoulder',
+    number: '04',
+    question: 'I want ongoing perspective, accountability, and community.',
+    offer: 'Shoulder to Shoulder',
+    promise: 'You may own the business. You do not have to carry it alone.',
+    situation: 'You do not want to build in isolation, but are not looking for a full private advisory relationship',
+    ownership: 'A private community of owners, currently forming',
+    horizon: 'Founding list',
+    outcome: 'Honest conversation, strategic support, and relationships with people carrying similar responsibility',
+    href: '/shoulder-to-shoulder/',
+    action: 'Join the founding list'
+  }
+];
 
 const approvedRecords = [
   {
@@ -68,6 +126,7 @@ function plain(value) {
 function decodeHtml(value) {
   return value
     .replace(/&rsquo;|&#8217;/g, "'")
+    .replace(/&ndash;|&#8211;/g, '\u2013')
     .replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
@@ -91,11 +150,17 @@ function extractDataIsland(html) {
 
 const engineSource = homeSource.match(/\/\* HOME_CONSTRAINT_ENGINE_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_ENGINE_END \*\//)?.[1] || '';
 const domSource = homeSource.match(/\/\* HOME_CONSTRAINT_DOM_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_DOM_END \*\//)?.[1] || '';
+const workEngineSource = workSource.match(/\/\* WORK_PATH_ENGINE_START \*\/([\s\S]*?)\/\* WORK_PATH_ENGINE_END \*\//)?.[1] || '';
 const dockEngineSource = dockSource.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1] || '';
 let engineContext = null;
 if (engineSource && domSource) {
   engineContext = vm.createContext({});
   vm.runInContext(`${engineSource}\n${domSource}`, engineContext);
+}
+let workEngineContext = null;
+if (workEngineSource) {
+  workEngineContext = vm.createContext({});
+  vm.runInContext(workEngineSource, workEngineContext);
 }
 let dockContext = null;
 if (dockEngineSource) {
@@ -407,6 +472,460 @@ check('missing, malformed, and empty route data leave the semantic fallback unto
     assert.equal(runtime.root.fallback.hidden, false, 'failed initialization leaves complete fallback visible');
     assert.equal(runtime.root.stage.relationships.textContent, approvedRecords[0].relationships.join(' '));
   }
+});
+
+check('Work module and defensive path selector exist', () => {
+  assert.ok(workSource, 'assets/js/decision-field.js is missing');
+  assert.ok(workEngineSource, 'WORK_PATH_ENGINE markers are missing');
+  assert.equal(typeof workEngineContext?.selectWorkPath, 'function');
+  const paths = approvedWorkPaths.map(({ id, href }) => ({ id, href }));
+  assert.equal(workEngineContext.selectWorkPath(paths, 'fractional').href, '/fractional-executive/');
+  for (const invalid of ['unknown', '<script>', '', null, undefined]) {
+    assert.equal(workEngineContext.selectWorkPath(paths, invalid), null);
+  }
+  assert.equal(workEngineContext.selectWorkPath(null, 'emergency'), null);
+  assert.equal(workEngineContext.selectWorkPath([null, { id: 'emergency' }], 'emergency').id, 'emergency');
+});
+
+check('Work decision field has four equal author-hidden controls in approved source order', () => {
+  const field = extractSectionByAttribute(workHtml, 'data-work-field');
+  assert.ok(field, 'data-work-field section is missing');
+  const controls = field.match(/<div\b(?=[^>]*\bdata-work-controls)(?=[^>]*\bhidden(?:\s|>|=""))(?=[^>]*\bdata-dock-protect)[^>]*>/)?.[0];
+  assert.ok(controls, 'enhancement-only path controls must be author-hidden and dock-protected');
+  assert.match(field, /<div\b(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="work-field-title")[^>]*>/, 'path controls need one named native-button group');
+
+  const buttons = [...field.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)]
+    .filter((match) => /\bdata-work-path=/.test(match[1]));
+  assert.equal(buttons.length, approvedWorkPaths.length);
+  assert.deepEqual(buttons.map((match) => match[1].match(/\bdata-work-path="([^"]+)"/)?.[1]), approvedWorkPaths.map((path) => path.id));
+  for (const [index, button] of buttons.entries()) {
+    assert.match(button[1], /\btype="button"/);
+    assert.match(button[1], /\baria-pressed="false"/, 'no path may be selected in author markup');
+    assert.match(button[1], new RegExp(`\\baria-controls="work-dossier-${approvedWorkPaths[index].id}"`));
+    assert.ok(button[1].includes('nc-instrument__option'), 'path buttons must inherit the shared 44px and focus contract');
+    assert.ok(textOf(button[2]).includes(approvedWorkPaths[index].offer));
+  }
+  assert.equal(buttons.filter((button) => /\baria-pressed="true"/.test(button[1])).length, 0, 'initial markup must not imply a flagship');
+  assert.match(instrumentCss, /\.nc-instrument__option\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(instrumentCss, /\.nc-instrument__option\[aria-pressed="true"\]::before[\s\S]{0,200}content:\s*["']✓["']/);
+  assert.match(workHtml, /\.work-decision-controls\[hidden\]\s*\{[^}]*display:\s*none/s, 'author-hidden controls need an authoritative CSS guard');
+});
+
+check('Work dossiers preserve complete approved content, routes, fields, and equal source order', () => {
+  const field = extractSectionByAttribute(workHtml, 'data-work-field');
+  const dossiers = [...field.matchAll(/<article\b([^>]*\bdata-work-dossier="([^"]+)"[^>]*)>([\s\S]*?)<\/article>/g)];
+  assert.equal(dossiers.length, approvedWorkPaths.length);
+  assert.deepEqual(dossiers.map((match) => match[2]), approvedWorkPaths.map((path) => path.id));
+
+  for (const [index, dossier] of dossiers.entries()) {
+    const expected = approvedWorkPaths[index];
+    assert.match(dossier[1], new RegExp(`\\bid="work-dossier-${expected.id}"`));
+    assert.doesNotMatch(dossier[1], /\bhidden\b/, `${expected.id} dossier must be author-visible`);
+    const detail = dossier[3].match(/<dl\b([^>]*\bdata-work-details[^>]*)>([\s\S]*?)<\/dl>/);
+    assert.ok(detail, `${expected.id} needs complete authored details`);
+    assert.doesNotMatch(detail[1], /\bhidden\b/, `${expected.id} details must be visible without JavaScript`);
+    assert.deepEqual(
+      [...dossier[3].matchAll(/\bdata-work-field-name="([^"]+)"/g)].map((match) => match[1]),
+      ['situation', 'ownership', 'horizon', 'outcome', 'route']
+    );
+    assert.deepEqual(
+      [...detail[2].matchAll(/\bdata-work-field-name="([^"]+)"/g)].map((match) => match[1]),
+      ['situation', 'ownership', 'horizon', 'outcome'],
+      `${expected.id} route action must remain reachable when supporting detail is condensed`
+    );
+    const dossierText = textOf(dossier[3]);
+    for (const value of [expected.number, expected.question, expected.offer, expected.promise, expected.situation, expected.ownership, expected.horizon, expected.outcome, expected.action]) {
+      assert.ok(dossierText.includes(value), `${expected.id} dossier omits: ${value}`);
+    }
+    assert.match(dossier[3], new RegExp(`href="${expected.href.replaceAll('/', '\\/')}"`));
+    assert.match(dossier[3], /\bdata-work-route-action\b[^>]*\bdata-dock-protect\b|\bdata-dock-protect\b[^>]*\bdata-work-route-action\b/, `${expected.id} route action must protect itself from the dock`);
+  }
+
+  assert.match(workHtml, /\.work-dossier-details\[hidden\]\s*\{[^}]*display:\s*none/s, 'enhanced concise dossiers need an authoritative hidden guard');
+  const conciseDetailsRule = workHtml.match(/\.work-dossier\.is-condensed \.work-dossier-details\s*\{([^}]*)\}/s)?.[1] || '';
+  assert.match(conciseDetailsRule, /clip-path:\s*inset\(/, 'inactive dossiers need a genuine layout-stable concise treatment');
+  assert.doesNotMatch(conciseDetailsRule, /(?:display:\s*none|visibility:\s*hidden)/, 'concise detail must remain available to assistive technology and preserve its layout box');
+  assert.doesNotMatch(textOf(field), /\b(?:flagship|ranking|ranked|fifth offer|your score|\d+\s*%)\b/i);
+  assert.match(textOf(field), /Advice beside you/);
+  assert.match(textOf(field), /Direct ownership/);
+  assert.match(textOf(field), /Urgent & defined/);
+  assert.match(textOf(field), /Ongoing & connected/);
+  assert.match(field, /class="work-axis-y"/);
+  assert.match(field, /class="work-axis-x"/);
+  assert.match(workHtml, /\.work-path-group\s*\{[^}]*grid-template-columns:\s*repeat\(2,[^}]*grid-template-areas:\s*"emergency advisory"\s*"shoulder fractional"/s, 'desktop must retain the genuine two-axis 2x2 field');
+  for (const id of ['emergency', 'advisory', 'fractional', 'shoulder']) {
+    assert.match(workHtml, new RegExp(`\\.work-path-control\\[data-work-path="${id}"\\]\\s*\\{[^}]*grid-area:\\s*${id}`));
+  }
+  assert.match(workHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.work-path-group\s*\{[^}]*grid-template-areas:\s*none/s, 'narrow field must return to DOM order');
+  assert.match(workHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.work-path-control\[data-work-path\]\s*\{[^}]*grid-area:\s*auto;[^}]*min-height:\s*14\.25rem/s, 'narrow controls need an equal-specificity override and equal supported-width footprint in DOM order');
+});
+
+check('Work composition preserves the settled hero, shell, Lens entries, and secondary routes', () => {
+  assert.match(workHtml, /<section class="cine-hero" aria-label="Work with Nick">/);
+  assert.match(workHtml, /src="\/assets\/img\/hero\/work-with-nick-1440\.jpg"/);
+  assert.match(workHtml, /<h1 class="cine-h1 in-2">The right kind of help depends on <span class="lift">the problem you are carrying\.<\/span><\/h1>/);
+  assert.match(workHtml, /Nick works in four distinct ways\. Start with the situation, not the title\./);
+  assert.match(workHtml, /href="#path-1" class="button button--primary">Start with your situation/);
+  assert.match(workHtml, /href="https:\/\/calendly\.com\/nickcavuoto\/15min"[^>]*>Book a 15-minute call<\/a>/);
+  assert.equal((workHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Work With Nick must retain both Strategic Lens entry points');
+  assert.equal((workHtml.match(/src="\/assets\/js\/decision-field\.js"/g) || []).length, 1, 'Work With Nick must load decision-field.js exactly once');
+  assert.match(workHtml, /src="\/assets\/js\/decision-field\.js" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
+  assert.match(workHtml, /data-work-secondary="speaking"/);
+  assert.match(workHtml, /data-work-lens-note[^>]*hidden/);
+  assert.match(workHtml, /<div class="other"\s+data-dock-protect>/, 'the secondary route ledger must suppress the fixed dock before it can cover a route');
+  for (const route of ['/speaking/', '/media-inquiries/', '/second-to-none/', '/contact/', '/owners-bottleneck-score/']) {
+    assert.ok(workHtml.includes(`href="${route}"`), `Work With Nick must preserve ${route}`);
+  }
+  assert.match(workHtml, /<footer class="site-footer" id="contact">/);
+  assert.match(workHtml, /See what others miss\. Move what matters\./);
+  const ids = [...workHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Work With Nick contains duplicate IDs');
+  assert.doesNotMatch(workSource, /\.innerHTML\s*=/, 'decision field may not construct authored content with innerHTML');
+  assert.doesNotMatch(workSource, /scrollIntoView|\.focus\s*\(|history\.(?:pushState|replaceState)|location\.(?:hash|href)\s*=/, 'decision synchronization may not move focus, scroll, or history');
+});
+
+class WorkClassList {
+  constructor() { this.values = new Set(); }
+  add(value) { this.values.add(value); }
+  remove(value) { this.values.delete(value); }
+  contains(value) { return this.values.has(value); }
+  toggle(value, force) {
+    const next = force === undefined ? !this.values.has(value) : Boolean(force);
+    if (next) this.values.add(value); else this.values.delete(value);
+    return next;
+  }
+}
+
+class FakeWorkElement {
+  constructor(attributes = {}) {
+    this.attributes = new Map(Object.entries(attributes).map(([name, value]) => [name, String(value)]));
+    this.classList = new WorkClassList();
+    this.hidden = false;
+    this.focusCalls = 0;
+    this.scrollCalls = 0;
+  }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  removeAttribute(name) { this.attributes.delete(name); }
+  focus() { this.focusCalls += 1; }
+  scrollIntoView() { this.scrollCalls += 1; }
+}
+
+class FakeWorkButton extends FakeWorkElement {
+  constructor(path, pressed = false) {
+    super({
+      'data-work-path': path.id,
+      'aria-pressed': String(pressed),
+      'aria-controls': `work-dossier-${path.id}`,
+      type: 'button'
+    });
+  }
+  closest(selector) { return selector === '[data-work-path]' ? this : null; }
+}
+
+class FakeWorkDossier extends FakeWorkElement {
+  constructor(path, options = {}) {
+    super({ 'data-work-dossier': path.id, id: `work-dossier-${path.id}` });
+    this.details = new FakeWorkElement({ 'data-work-details': '' });
+    this.link = new FakeWorkElement({ href: options.href || path.href });
+    this.fields = new Map(['situation', 'ownership', 'horizon', 'outcome', 'route'].map((name) => [name, new FakeWorkElement({ 'data-work-field-name': name })]));
+  }
+  querySelector(selector) {
+    if (selector === '[data-work-details]') return this.details;
+    if (selector === 'a[href]') return this.link;
+    const field = selector.match(/^\[data-work-field-name="([^"]+)"\]$/)?.[1];
+    return field ? this.fields.get(field) || null : null;
+  }
+}
+
+class FakeSpeakingRow extends FakeWorkElement {
+  constructor() {
+    super({ 'data-work-secondary': 'speaking' });
+    this.note = new FakeWorkElement({ 'data-work-lens-note': '' });
+    this.note.hidden = true;
+  }
+  querySelector(selector) { return selector === '[data-work-lens-note]' ? this.note : null; }
+}
+
+class FakeWorkRoot extends FakeWorkElement {
+  constructor(options = {}) {
+    super({ 'data-work-field': '' });
+    this.controls = new FakeWorkElement({ 'data-work-controls': '' });
+    this.controls.hidden = options.controlsHidden !== false;
+    this.buttons = approvedWorkPaths.map((path, index) => new FakeWorkButton(path, options.initialPressed === index));
+    this.dossiers = approvedWorkPaths.map((path, index) => new FakeWorkDossier(path, { href: options.invalidHref === index ? '/wrong/' : path.href }));
+    if (Number.isInteger(options.omitButton)) this.buttons.splice(options.omitButton, 1);
+    if (Number.isInteger(options.omitDossier)) this.dossiers.splice(options.omitDossier, 1);
+    if (options.malformedId) this.buttons[0].setAttribute('data-work-path', '<script>');
+    if (options.omitField) this.dossiers[0].fields.delete(options.omitField);
+    this.listeners = new Map();
+  }
+  querySelector(selector) { return selector === '[data-work-controls]' ? this.controls : null; }
+  querySelectorAll(selector) {
+    if (selector === '[data-work-path]') return this.buttons;
+    if (selector === '[data-work-dossier]') return this.dossiers;
+    return [];
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  click(target) {
+    for (const listener of this.listeners.get('click') || []) listener({ target });
+  }
+}
+
+function runWorkModule(options = {}) {
+  const fakeRoot = options.missingRoot ? null : new FakeWorkRoot(options);
+  const speaking = options.missingSpeaking ? null : new FakeSpeakingRow();
+  const listeners = new Map();
+  const events = [];
+  const focusAnchor = new FakeWorkElement({ id: 'focus-anchor' });
+  const history = {
+    length: 7,
+    state: { route: 'work' },
+    calls: 0,
+    pushState() { this.calls += 1; },
+    replaceState() { this.calls += 1; }
+  };
+  const window = {
+    location: { pathname: '/work-with-nick/', href: 'https://nickcavuoto.com/work-with-nick/' },
+    history,
+    scrollX: 9,
+    scrollY: 413,
+    addEventListener(type, listener) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(listener);
+    },
+    dispatchEvent(event) { events.push(event); return true; }
+  };
+  const document = {
+    activeElement: focusAnchor,
+    querySelector(selector) {
+      if (selector === '[data-work-field]') return fakeRoot;
+      if (selector === '[data-work-secondary="speaking"]') return speaking;
+      return null;
+    }
+  };
+  const context = vm.createContext({ window, document, CustomEvent: FakeCustomEvent });
+  vm.runInContext(workSource, context);
+  return {
+    context,
+    window,
+    document,
+    root: fakeRoot,
+    speaking,
+    listeners,
+    events,
+    history,
+    focusAnchor,
+    lens(id, detail = { id }) {
+      for (const listener of listeners.get('nc:lens-result') || []) listener(new FakeCustomEvent('nc:lens-result', { detail }));
+    }
+  };
+}
+
+function selectedWorkState(runtime) {
+  return {
+    root: runtime.root.getAttribute('data-work-selection'),
+    pressed: runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')),
+    active: runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-active')),
+    condensed: runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-condensed')),
+    detailsHidden: runtime.root.dossiers.map((dossier) => dossier.details.hidden),
+    speaking: runtime.speaking.classList.contains('is-lens-emphasized'),
+    speakingNoteHidden: runtime.speaking.note.hidden
+  };
+}
+
+check('Work module initializes once without choosing a path or emitting an event', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  assert.equal(runtime.root.controls.hidden, false, 'validated native controls should become visible');
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1);
+  assert.equal(runtime.listeners.get('nc:lens-result')?.length, 1);
+  assert.deepEqual(selectedWorkState(runtime), {
+    root: null,
+    pressed: ['false', 'false', 'false', 'false'],
+    active: [false, false, false, false],
+    condensed: [false, false, false, false],
+    detailsHidden: [false, false, false, false],
+    speaking: false,
+    speakingNoteHidden: true
+  });
+  assert.equal(runtime.events.length, 0, 'initialization must remain analytics-silent');
+
+  vm.runInContext(workSource, runtime.context);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1, 'double load must not duplicate click listeners');
+  assert.equal(runtime.listeners.get('nc:lens-result')?.length, 1, 'double load must not duplicate Lens listeners');
+});
+
+check('explicit Work selection is stable, visible, non-navigating, and emits once per changed path', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  const before = {
+    focus: runtime.document.activeElement,
+    scrollX: runtime.window.scrollX,
+    scrollY: runtime.window.scrollY,
+    href: runtime.window.location.href,
+    historyLength: runtime.history.length,
+    historyState: runtime.history.state
+  };
+
+  for (const [index, path] of approvedWorkPaths.entries()) {
+    runtime.root.click(runtime.root.buttons[index]);
+    assert.equal(runtime.root.getAttribute('data-work-selection'), path.id);
+    assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), approvedWorkPaths.map((_, buttonIndex) => String(buttonIndex === index)));
+    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-active')), approvedWorkPaths.map((_, dossierIndex) => dossierIndex === index));
+    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.details.hidden), [false, false, false, false], 'selection emphasis may not collapse authored detail and move the page');
+    assert.ok(runtime.root.dossiers.every((dossier) => dossier.hidden === false), 'selection may not remove a dossier');
+  }
+
+  assert.deepEqual(plain(runtime.events), approvedWorkPaths.map((path) => ({
+    type: 'nc:experience',
+    detail: { event: 'work_path_select', route: '/work-with-nick/', mode: 'work', state: 'selected', action: path.id }
+  })));
+  runtime.root.click(runtime.root.buttons[3]);
+  runtime.root.click(new FakeWorkButton({ id: 'unknown' }));
+  assert.equal(runtime.events.length, approvedWorkPaths.length, 'repeat and unknown selections must not emit');
+  assert.equal(runtime.document.activeElement, before.focus);
+  assert.equal(runtime.focusAnchor.focusCalls, 0);
+  assert.equal(runtime.window.scrollX, before.scrollX);
+  assert.equal(runtime.window.scrollY, before.scrollY);
+  assert.equal(runtime.window.location.href, before.href);
+  assert.equal(runtime.history.length, before.historyLength);
+  assert.equal(runtime.history.state, before.historyState);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(runtime.root.buttons.reduce((total, button) => total + button.focusCalls + button.scrollCalls, 0), 0);
+  assert.equal(runtime.root.dossiers.reduce((total, dossier) => total + dossier.focusCalls + dossier.scrollCalls, 0), 0);
+});
+
+check('incomplete or malformed Work markup leaves full dossiers visible and dead controls hidden', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const cases = [
+    { missingRoot: true },
+    { omitButton: 3 },
+    { omitDossier: 2 },
+    { invalidHref: 1 },
+    { initialPressed: 0 },
+    { controlsHidden: false },
+    { malformedId: true },
+    { omitField: 'ownership' },
+    { missingSpeaking: true }
+  ];
+  for (const options of cases) {
+    const runtime = runWorkModule(options);
+    if (!runtime.root) {
+      assert.equal(runtime.events.length, 0);
+      continue;
+    }
+    assert.equal(runtime.root.controls.hidden, options.controlsHidden === false ? false : true);
+    assert.equal(runtime.root.classList.contains('is-enhanced'), false);
+    assert.equal(runtime.root.listeners.size, 0);
+    assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.hidden));
+    assert.equal(runtime.events.length, 0);
+  }
+});
+
+check('all six Lens outcomes synchronize without analytics, focus, scroll, or history movement', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  const serviceIds = ['emergency', 'advisory', 'fractional', 'shoulder'];
+  for (const id of serviceIds) {
+    runtime.lens(id);
+    assert.equal(runtime.root.getAttribute('data-work-selection'), id);
+    assert.equal(runtime.root.buttons.find((button) => button.getAttribute('data-work-path') === id).getAttribute('aria-pressed'), 'true');
+    assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden), 'Lens emphasis must remain layout-stable');
+    assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false);
+  }
+  assert.equal(runtime.events.length, 0, 'Lens synchronization may not emit work_path_select');
+
+  runtime.lens('bottleneck');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), null, 'Bottleneck must clear the prior Lens-owned offer without selecting another');
+  assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
+  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.classList.contains('is-condensed')));
+
+  runtime.lens('speaking');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), null, 'Speaking must clear Lens-owned offer emphasis');
+  assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
+  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.hidden));
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
+  assert.equal(runtime.speaking.note.hidden, false);
+
+  runtime.root.click(runtime.root.buttons[1]);
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false, 'explicit path selection clears Speaking emphasis');
+  assert.equal(runtime.speaking.note.hidden, true);
+  assert.equal(runtime.events.length, 1);
+
+  runtime.lens('speaking');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), 'advisory', 'Speaking must preserve a visitor-owned selection');
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
+  runtime.root.click(runtime.root.buttons[1]);
+  assert.equal(runtime.events.length, 1, 'a repeated explicit selection may clear Speaking emphasis but may not duplicate analytics');
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false);
+
+  const stable = selectedWorkState(runtime);
+  for (const detail of [{ id: 'unknown' }, { id: '<script>' }, {}, null, { id: 42 }]) {
+    runtime.lens(undefined, detail);
+    assert.deepEqual(selectedWorkState(runtime), stable, 'unknown or malformed Lens detail must be a no-op');
+  }
+  assert.equal(runtime.events.length, 1);
+  assert.equal(runtime.focusAnchor.focusCalls, 0);
+  assert.equal(runtime.window.scrollY, 413);
+  assert.equal(runtime.history.calls, 0);
+});
+
+check('Bottleneck clears only stale Speaking emphasis and never selects an offer', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  runtime.lens('fractional');
+  runtime.lens('speaking');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), null);
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
+  runtime.lens('bottleneck');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), null);
+  assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false);
+  assert.equal(runtime.speaking.note.hidden, true);
+  assert.equal(runtime.events.length, 0);
+});
+
+check('a restarted Lens clears stale Lens-owned service emphasis when Bottleneck wins', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  runtime.lens('fractional');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), 'fractional');
+  runtime.lens('bottleneck');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), null);
+  assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
+  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.classList.contains('is-condensed')));
+  assert.equal(runtime.events.length, 0);
+});
+
+check('Bottleneck preserves an explicit visitor-owned path while clearing secondary emphasis', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  runtime.root.click(runtime.root.buttons[0]);
+  runtime.lens('speaking');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), 'emergency');
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
+  runtime.lens('bottleneck');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), 'emergency');
+  assert.equal(runtime.root.buttons[0].getAttribute('aria-pressed'), 'true');
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false);
+  assert.equal(runtime.events.length, 1);
+});
+
+check('a matching Lens result does not take ownership from an explicit visitor selection', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule();
+  runtime.root.click(runtime.root.buttons[1]);
+  runtime.lens('advisory');
+  runtime.lens('speaking');
+  assert.equal(runtime.root.getAttribute('data-work-selection'), 'advisory');
+  assert.equal(runtime.root.buttons[1].getAttribute('aria-pressed'), 'true');
+  assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
+  assert.equal(runtime.events.length, 1, 'Lens synchronization must remain analytics-silent');
 });
 
 if (failures.length) {
