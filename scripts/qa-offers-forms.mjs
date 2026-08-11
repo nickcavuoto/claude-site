@@ -8,6 +8,9 @@ const advisorySource = fs.existsSync(advisoryModuleUrl) ? fs.readFileSync(adviso
 const fractionalHtml = fs.readFileSync(new URL('../fractional-executive/index.html', import.meta.url), 'utf8');
 const fractionalModuleUrl = new URL('../assets/js/fractional-mandate-map.js', import.meta.url);
 const fractionalSource = fs.existsSync(fractionalModuleUrl) ? fs.readFileSync(fractionalModuleUrl, 'utf8') : '';
+const emergencyHtml = fs.readFileSync(new URL('../emergency-room/index.html', import.meta.url), 'utf8');
+const emergencyModuleUrl = new URL('../assets/js/emergency-triage.js', import.meta.url);
+const emergencySource = fs.existsSync(emergencyModuleUrl) ? fs.readFileSync(emergencyModuleUrl, 'utf8') : '';
 const instrumentCss = fs.readFileSync(new URL('../assets/css/instruments.css', import.meta.url), 'utf8');
 const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
 const routeGateSource = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta.url), 'utf8');
@@ -192,6 +195,110 @@ const fractionalFaqAnswers = [
   ['Where can I see results from this kind of work?', 'The Results page holds the case records, including the Abundant Mines demand engagement and the BMI Imaging commercial-system work, with baselines, timeframes, and source notes.']
 ];
 
+const triageFields = ['id', 'label', 'result', 'heading', 'guidance', 'action', 'href'];
+
+const approvedTriageRecords = [
+  {
+    id: 'decision',
+    label: 'One defined business problem or decision',
+    result: 'session',
+    heading: 'One focused session',
+    guidance: 'It fits whenever there is a defined problem that can be meaningfully advanced in one focused session.',
+    action: 'Book The Emergency Room',
+    href: 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'
+  },
+  {
+    id: 'ownership',
+    label: 'A larger cross-functional challenge',
+    result: 'mandate',
+    heading: 'Fractional Executive',
+    guidance: 'Larger cross-functional challenges may be better suited to Fractional Executive work.',
+    action: 'Explore Fractional Executive',
+    href: '/fractional-executive/'
+  },
+  {
+    id: 'legal',
+    label: 'Legal, tax, medical, or licensed financial advice',
+    result: 'licensed',
+    heading: 'Use the appropriate licensed professional',
+    guidance: 'The Emergency Room is not a substitute for legal, tax, medical, or licensed financial advice. Engage the appropriate licensed professional for those questions.',
+    action: 'Read the disclaimer',
+    href: '/disclaimer/'
+  }
+];
+
+const decisionPressureStatements = [
+  'You are inside the situation.',
+  'You know the history.',
+  'You understand the personalities.',
+  'You are carrying the consequences before the decision has even been made, running the same variables through your head.',
+  'Should I hire them?',
+  'Should I raise the price?',
+  'Should I take the opportunity?',
+  'Should I finally stop?',
+  'You do not need another casual opinion.',
+  'You need someone who can enter the whole situation, see the pattern you are too close to see, and tell you what they believe should happen next.'
+];
+
+const approvedDecisionBrief = [
+  { id: 'read', number: '01', heading: 'The Read', description: 'What I believe is actually happening.' },
+  { id: 'recommendation', number: '02', heading: 'The Recommendation', description: 'What I believe you should do.' },
+  { id: 'reason', number: '03', heading: 'The Reason', description: 'Why this move matters more than the other options.' },
+  { id: 'first-action', number: '04', heading: 'The First Action', description: 'What needs to happen now, not eventually.' }
+];
+
+const approvedSymptomGroups = [
+  {
+    id: 'people-authority',
+    label: 'People & authority',
+    symptoms: ['A hiring or firing decision', 'A team that keeps returning problems to you']
+  },
+  {
+    id: 'commercial-pressure',
+    label: 'Commercial pressure',
+    symptoms: ['A revenue decline or cash-flow concern', 'An offer that is not selling', 'Marketing generating activity but not customers', 'A pricing decision']
+  },
+  {
+    id: 'strategic-move',
+    label: 'Strategic move',
+    symptoms: ['A major partnership or opportunity', 'An AI or automation opportunity to evaluate']
+  }
+];
+
+const approvedSessionPhases = [
+  {
+    id: 'context',
+    label: 'Context',
+    heading: 'You put the whole situation on the table.',
+    description: 'Bring the numbers, history, people, context, attempts, fears, and unfinished decisions.'
+  },
+  {
+    id: 'constraint',
+    label: 'Constraint',
+    heading: 'We separate the symptom from the constraint.',
+    description: 'We determine which facts matter and what issue is affecting the rest of the system.'
+  },
+  {
+    id: 'read',
+    label: 'Read',
+    heading: 'I give you the read.',
+    description: 'What I believe is happening, and what I would do if I were responsible for the outcome.'
+  },
+  {
+    id: 'move',
+    label: 'Move',
+    heading: 'We build the move.',
+    description: 'The recommendation becomes first actions, owners, conversations, and the sequence required to move.'
+  }
+];
+
+const emergencyFaqAnswers = [
+  ['How should I prepare?', 'Complete the booking question honestly. Bring any numbers, documents, or screenshots you have. You do not need a polished presentation.'],
+  ['Is this only for small businesses?', 'No. It fits whenever there is a defined problem that can be meaningfully advanced in one focused session. Larger cross-functional challenges may be better suited to Fractional Executive work.'],
+  ['Do you guarantee the result?', 'No advisor can guarantee what happens after a decision. Nick provides his clearest read and practical next steps; you remain responsible for the decision and implementation.'],
+  ['What if I am not sure this is the right offer?', 'Explore The Owner’s Bottleneck framework or contact the team with a brief description of the situation.']
+];
+
 const faqAnswers = [
   ['Is this business coaching?', 'It includes coaching when useful. It also includes direct advice, commercial strategy, operating decisions, and accountability. “Strategic partnership” is the more accurate description.'],
   ['Does Nick do the implementation?', 'Nick provides direct leadership, resources, and selected hands-on support. The owner and team remain responsible for execution unless a separate scope is agreed.'],
@@ -258,6 +365,12 @@ function extractDataIsland(html) {
 function extractFractionalDataIsland(html) {
   const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="fractional-mandate-data")[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(match, 'Fractional Executive must publish the mandate data island');
+  return JSON.parse(match[1]);
+}
+
+function extractEmergencyDataIsland(html) {
+  const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="emergency-triage-data")[^>]*>([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Emergency Room must publish the triage data island');
   return JSON.parse(match[1]);
 }
 
@@ -912,6 +1025,305 @@ check('Fractional module adds no storage, network, estimator, scoring, personali
   assert.match(dockSource, /'\/fractional-executive\/'/);
 });
 
+const emergencyEngineSource = emergencySource.match(/\/\* EMERGENCY_TRIAGE_ENGINE_START \*\/([\s\S]*?)\/\* EMERGENCY_TRIAGE_ENGINE_END \*\//)?.[1] || '';
+let emergencyEngineContext = null;
+if (emergencyEngineSource) {
+  emergencyEngineContext = vm.createContext({});
+  vm.runInContext(emergencyEngineSource, emergencyEngineContext);
+}
+
+check('Emergency Room exposes a strict defensive non-mutating triage lookup', () => {
+  assert.ok(emergencySource, 'assets/js/emergency-triage.js is missing');
+  assert.ok(emergencyEngineSource, 'EMERGENCY_TRIAGE_ENGINE markers are missing');
+  assert.equal(typeof emergencyEngineContext?.triageDecision, 'function');
+  const records = approvedTriageRecords.map((record) => ({ ...record }));
+  const before = JSON.stringify(records);
+  assert.deepEqual(plain(emergencyEngineContext.triageDecision(records, 'decision')), records[0]);
+  assert.deepEqual(plain(emergencyEngineContext.triageDecision(records, 'ownership')), records[1]);
+  assert.deepEqual(plain(emergencyEngineContext.triageDecision(records, 'legal')), records[2]);
+  assert.equal(JSON.stringify(records), before, 'triage lookup must not mutate its records');
+
+  for (const invalid of ['unknown', '<script>', '', null, undefined, 3, 'constructor']) {
+    assert.equal(emergencyEngineContext.triageDecision(records, invalid), null);
+  }
+  assert.equal(emergencyEngineContext.triageDecision(null, 'decision'), null);
+  assert.equal(emergencyEngineContext.triageDecision(records.slice(0, 2), 'decision'), null, 'partial schemas are invalid');
+  assert.equal(emergencyEngineContext.triageDecision([...records, records[0]], 'decision'), null, 'duplicate records are invalid');
+  assert.equal(emergencyEngineContext.triageDecision([records[1], records[0], records[2]], 'decision'), null, 'canonical record order is required');
+  assert.equal(emergencyEngineContext.triageDecision(records.map((record, index) => index === 0 ? { ...record, extra: 'bad' } : record), 'decision'), null);
+  for (const field of triageFields) {
+    const missing = records.map((record, index) => index === 0 ? Object.fromEntries(Object.entries(record).filter(([key]) => key !== field)) : record);
+    assert.equal(emergencyEngineContext.triageDecision(missing, 'decision'), null, `missing ${field} must fail closed`);
+  }
+  for (const field of ['label', 'result', 'heading', 'guidance', 'action', 'href']) {
+    const changed = records.map((record, index) => index === 0 ? { ...record, [field]: field === 'result' ? 'mandate' : 'Changed' } : record);
+    assert.equal(emergencyEngineContext.triageDecision(changed, 'decision'), null, `changed canonical ${field} must fail closed`);
+  }
+  assert.equal(emergencyEngineContext.triageDecision(records.map((record, index) => index === 0 ? { ...record, label: 4 } : record), 'decision'), null);
+});
+
+check('Emergency Room publishes exact triage records, authored panels, and complete visible fallback', () => {
+  const records = extractEmergencyDataIsland(emergencyHtml);
+  assert.deepEqual(records, approvedTriageRecords);
+  const triage = extractSectionByAttribute(emergencyHtml, 'data-emergency-triage');
+  assert.ok(triage, 'Emergency triage section is missing');
+
+  const panels = [...triage.matchAll(/<article\b([^>]*\bdata-triage-result="([^"]+)"[^>]*)>([\s\S]*?)<\/article>/g)];
+  assert.equal(panels.length, approvedTriageRecords.length);
+  assert.deepEqual(panels.map((panel) => panel[2]), approvedTriageRecords.map((record) => record.id));
+  for (const [index, panel] of panels.entries()) {
+    const record = approvedTriageRecords[index];
+    assert.match(panel[1], new RegExp(`\\bdata-triage-result-kind="${record.result}"`));
+    assert.match(panel[1], /\baria-hidden="true"/);
+    assert.match(panel[1], /\binert(?:\s|$|="")/);
+    assert.equal(textOf(panel[3].match(/<[^>]+\bdata-triage-panel-label[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.label);
+    assert.equal(textOf(panel[3].match(/<[^>]+\bdata-triage-panel-heading[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.heading);
+    assert.equal(textOf(panel[3].match(/<[^>]+\bdata-triage-panel-guidance[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.guidance);
+    const link = panel[3].match(/<a\b([^>]*\bdata-triage-panel-action[^>]*)>([\s\S]*?)<\/a>/);
+    assert.ok(link, `${record.id} authored panel action is missing`);
+    assert.equal(textOf(link[2]), record.action);
+    assert.match(link[1], new RegExp(`\\bhref="${escapeRegex(record.href)}"`));
+    if (record.id === 'decision') {
+      assert.match(link[1], /\btarget="_blank"/);
+      assert.match(link[1], /\brel="noopener"/);
+    } else {
+      assert.doesNotMatch(link[1], /\btarget=|\brel=/);
+    }
+  }
+
+  const fallback = triage.match(/<ol\b([^>]*\bdata-triage-fallback[^>]*)>([\s\S]*?)<\/ol>/);
+  assert.ok(fallback, 'complete authored triage fallback is missing');
+  assert.doesNotMatch(fallback[1], /\bhidden\b/);
+  assert.match(fallback[1], /\bdata-dock-protect\b/);
+  const fallbackRecords = [...fallback[2].matchAll(/<li\b[^>]*\bdata-triage-fallback-record="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.equal(fallbackRecords.length, approvedTriageRecords.length);
+  assert.deepEqual(fallbackRecords.map((record) => record[1]), approvedTriageRecords.map((record) => record.id));
+  for (const [index, fallbackRecord] of fallbackRecords.entries()) {
+    const record = approvedTriageRecords[index];
+    assert.equal(textOf(fallbackRecord[2].match(/<[^>]+\bdata-triage-fallback-label[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.label);
+    assert.equal(textOf(fallbackRecord[2].match(/<[^>]+\bdata-triage-fallback-result[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.heading);
+    assert.equal(textOf(fallbackRecord[2].match(/<[^>]+\bdata-triage-fallback-guidance[^>]*>([\s\S]*?)<\//)?.[1] || ''), record.guidance);
+    const action = fallbackRecord[2].match(/<a\b([^>]*\bdata-triage-fallback-action[^>]*)>([\s\S]*?)<\/a>/);
+    assert.ok(action, `${record.id} fallback action is missing`);
+    assert.equal(textOf(action[2]), record.action);
+    assert.match(action[1], new RegExp(`\\bhref="${escapeRegex(record.href)}"`));
+    if (record.id === 'decision') {
+      assert.match(action[1], /\btarget="_blank"/);
+      assert.match(action[1], /\brel="noopener"/);
+    } else {
+      assert.doesNotMatch(action[1], /\btarget=|\brel=/);
+    }
+  }
+});
+
+check('Emergency triage controls and shared stage are author-hidden, accessible, neutral, and canonical', () => {
+  const triage = extractSectionByAttribute(emergencyHtml, 'data-emergency-triage');
+  assert.match(triage, /<div\b(?=[^>]*\bdata-triage-interactive)(?=[^>]*\bhidden(?:\s|>|=""))(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(triage, /<div\b(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="emergency-triage-title")[^>]*>/);
+  const buttons = [...triage.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].filter((match) => /\bdata-triage-option=/.test(match[1]));
+  assert.equal(buttons.length, approvedTriageRecords.length);
+  assert.deepEqual(buttons.map((button) => button[1].match(/\bdata-triage-option="([^"]+)"/)?.[1]), approvedTriageRecords.map((record) => record.id));
+  for (const [index, button] of buttons.entries()) {
+    const record = approvedTriageRecords[index];
+    assert.match(button[1], /\btype="button"/);
+    assert.match(button[1], /\baria-pressed="false"/);
+    assert.match(button[1], /\baria-controls="emergency-triage-stage"/);
+    assert.match(button[1], new RegExp(`\\bid="triage-option-${record.id}"`));
+    assert.ok(button[1].includes('nc-instrument__option'));
+    assert.ok(textOf(button[2]).includes(record.label));
+    assert.match(button[2], /\bdata-triage-cue\b[^>]*\bhidden\b|\bhidden\b[^>]*\bdata-triage-cue\b/);
+    assert.match(button[2], /<span\b(?=[^>]*\bdata-triage-cue\b)(?=[^>]*\baria-hidden="true")[^>]*>/, 'selected text-and-shape cue must not mutate the native button name');
+  }
+  assert.equal(buttons.filter((button) => /\baria-pressed="true"/.test(button[1])).length, 0);
+  assert.ok(hasMinimumPixelHeight(emergencyHtml, '.triage-option', 44), 'route control target must be at least 44px');
+
+  const stageOpen = triage.match(/<div\b(?=[^>]*\bdata-triage-stage)(?=[^>]*\bid="emergency-triage-stage")(?=[^>]*\brole="region")(?=[^>]*\baria-labelledby="emergency-triage-stage-title")(?=[^>]*\bdata-dock-protect)[^>]*>/)?.[0];
+  assert.ok(stageOpen, 'triage needs one normally named, dock-protected shared region');
+  assert.doesNotMatch(stageOpen, /aria-live|aria-atomic/);
+  assert.match(triage, /id="emergency-triage-stage-title"[^>]*>\s*Choose the boundary that matches your own question\.\s*</);
+  assert.match(triage, /<div\b(?=[^>]*\bdata-triage-neutral)(?=[^>]*\baria-hidden="false")[^>]*>/);
+  assert.match(triage, /<p\b(?=[^>]*\bdata-triage-announcer)(?=[^>]*\brole="status")(?=[^>]*\baria-live="polite")(?=[^>]*\baria-atomic="true")[^>]*>\s*<\/p>/);
+});
+
+check('Emergency Room preserves its complete cinematic hero, metadata, shell, footer, and script order', () => {
+  assert.match(emergencyHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/emergency-room\/">/);
+  assert.match(emergencyHtml, /"@type":"Service"/);
+  assert.match(emergencyHtml, /src="\/assets\/img\/hero\/emergency-room-1440\.jpg"/);
+  assert.match(emergencyHtml, /<h1\b(?=[^>]*\bclass="[^"]*\bcine-h1\b[^"]*")[^>]*>Bring me the business problem <span class="lift">you cannot stop thinking about\.<\/span><\/h1>/);
+  assert.match(emergencyHtml, /The employee\. The revenue dip\. The opportunity\. The offer that is not working\. The decision you keep circling because you cannot afford to get it wrong\. A focused 60-minute strategy session designed to identify what is actually happening, determine the move, and create a practical path forward\./);
+  assert.match(emergencyHtml, /href="https:\/\/calendly\.com\/nickcavuoto\/the-emergency-room-60-minute-session" target="_blank" rel="noopener">Book The Emergency Room<\/a>/);
+  assert.match(emergencyHtml, /60 minutes &middot; One focused session &middot; Direct with Nick &middot; Booking confirms by email with one prep question\./);
+  assert.match(emergencyHtml, /alt="Nick Cavuoto seated in low light, focused\."/);
+  assert.match(emergencyHtml, /<footer class="site-footer" id="contact">/);
+  assert.match(emergencyHtml, /See what others miss\. Move what matters\./);
+  assert.deepEqual(extractScriptSources(emergencyHtml), [
+    '/assets/js/menu.js',
+    '/assets/js/emergency-triage.js',
+    '/assets/js/route-context.js',
+    '/assets/js/enhance.js',
+    '/assets/js/conversion-dock.js'
+  ]);
+  assert.equal(new Set(idsIn(emergencyHtml)).size, idsIn(emergencyHtml).length, 'Emergency Room contains duplicate IDs');
+});
+
+check('Decision loop, four-part brief, and grouped symptom ledger preserve every approved sentence once', () => {
+  const loop = extractSectionByAttribute(emergencyHtml, 'data-emergency-loop');
+  assert.ok(loop, 'decision-pressure loop is missing');
+  assert.match(loop, /\bdecision-loop\b/);
+  const questionIds = ['hire', 'price', 'opportunity', 'stop'];
+  const questions = [...loop.matchAll(/<[^>]+\bdata-decision-question="([^"]+)"[^>]*>([\s\S]*?)<\//g)];
+  assert.deepEqual(questions.map((question) => question[1]), questionIds);
+  assert.deepEqual(questions.map((question) => textOf(question[2])), decisionPressureStatements.slice(4, 8));
+  const loopText = textOf(loop);
+  for (const statement of decisionPressureStatements) assert.equal(countText(loopText, statement), 1, `decision-pressure sentence must appear once: ${statement}`);
+
+  const brief = extractSectionByAttribute(emergencyHtml, 'data-emergency-brief');
+  assert.ok(brief, 'decision brief is missing');
+  assert.match(brief, /\bdecision-brief\b/);
+  const fields = [...brief.matchAll(/<article\b[^>]*\bdata-brief-field="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(fields.map((field) => field[1]), approvedDecisionBrief.map((field) => field.id));
+  for (const [index, field] of fields.entries()) {
+    const approved = approvedDecisionBrief[index];
+    assert.equal(textOf(field[2].match(/<[^>]+\bdata-brief-number[^>]*>([\s\S]*?)<\//)?.[1] || ''), approved.number);
+    assert.equal(textOf(field[2].match(/<[^>]+\bdata-brief-heading[^>]*>([\s\S]*?)<\//)?.[1] || ''), approved.heading);
+    assert.equal(textOf(field[2].match(/<[^>]+\bdata-brief-description[^>]*>([\s\S]*?)<\//)?.[1] || ''), approved.description);
+  }
+  assert.equal(countText(textOf(brief), 'The business remains yours. The decision remains yours. But you will not leave wondering what I think.'), 1);
+
+  const ledger = extractSectionByAttribute(emergencyHtml, 'data-emergency-symptoms');
+  assert.ok(ledger, 'symptom ledger is missing');
+  assert.match(ledger, /\bsymptom-ledger\b/);
+  const groups = [...ledger.matchAll(/<article\b[^>]*\bdata-symptom-group="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(groups.map((group) => group[1]), approvedSymptomGroups.map((group) => group.id));
+  for (const [index, group] of groups.entries()) {
+    const approved = approvedSymptomGroups[index];
+    assert.equal(textOf(group[2].match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] || ''), approved.label);
+    assert.deepEqual([...group[2].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((item) => textOf(item[1])), approved.symptoms);
+  }
+  const allSymptoms = approvedSymptomGroups.flatMap((group) => group.symptoms);
+  for (const symptom of allSymptoms) assert.equal(countText(textOf(ledger), symptom), 1, `symptom must appear once: ${symptom}`);
+  assert.equal(countText(textOf(ledger), 'You do not need to know how to describe the problem perfectly. Bring the mess. The mess contains the pattern.'), 1);
+});
+
+check('The 60-minute movement and authority boundary preserve complete source copy without invented timing', () => {
+  const sequence = extractSectionByAttribute(emergencyHtml, 'data-emergency-sequence');
+  assert.ok(sequence, '60-minute sequence is missing');
+  assert.match(sequence, /\bsession-movement\b/);
+  const phases = [...sequence.matchAll(/<article\b[^>]*\bdata-session-phase="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(phases.map((phase) => phase[1]), approvedSessionPhases.map((phase) => phase.id));
+  for (const [index, phase] of phases.entries()) {
+    const approved = approvedSessionPhases[index];
+    assert.equal(textOf(phase[2].match(/<[^>]+\bdata-phase-label[^>]*>([\s\S]*?)<\//)?.[1] || ''), approved.label);
+    assert.equal(textOf(phase[2].match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] || ''), approved.heading);
+    assert.equal(textOf(phase[2].match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] || ''), approved.description);
+  }
+  assert.equal(countText(textOf(sequence), 'You leave with clarity you can use. Not a larger list. A decision. A direction. A move.'), 1);
+  assert.doesNotMatch(textOf(sequence), /\b(?:5|10|15|20|25|30|45|50|55)\s*minutes?\b|\b\d+%\b/i);
+
+  const fit = extractSectionByAttribute(emergencyHtml, 'data-emergency-fit');
+  assert.ok(fit, 'authority and readiness boundary is missing');
+  assert.match(fit, /\bfit-boundary\b/);
+  assert.equal(countText(textOf(fit), 'You are a business owner or leader with a real business and a real decision, prepared to share full context, who wants an honest read rather than reassurance, and is willing to act when the move becomes clear.'), 1);
+  assert.equal(countText(textOf(fit), 'Someone looking for general motivation, free consulting disguised as a fit call, who has no authority to act, or who collects advice without implementing it. Not a substitute for legal, tax, medical, or licensed financial advice.'), 1);
+});
+
+check('Emergency FAQ and direct close preserve native answers, policy, and every approved destination', () => {
+  const faq = extractSectionByAttribute(emergencyHtml, 'data-emergency-faq');
+  const details = [...faq.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+  assert.equal(details.length, emergencyFaqAnswers.length);
+  assert.deepEqual(details.map((detail) => textOf(detail[1].match(/<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] || '')), emergencyFaqAnswers.map(([question]) => question));
+  assert.deepEqual(details.map((detail) => textOf(detail[1].match(/<div\b[^>]*\bclass="[^"]*\ba\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '')), emergencyFaqAnswers.map(([, answer]) => answer));
+  assert.match(faq, /href="\/fractional-executive\/"/);
+  assert.match(faq, /href="\/owners-bottleneck-score\/"/);
+  assert.match(faq, /href="\/contact\/"/);
+
+  const close = extractSectionByAttribute(emergencyHtml, 'data-emergency-close');
+  assert.ok(close, 'direct close is missing');
+  assert.match(close, /\bfinal-close\b/);
+  assert.equal(countText(textOf(close), 'Stop carrying the decision in circles.'), 1);
+  assert.equal(countText(textOf(close), 'Bring the problem. Leave with the move.'), 1);
+  assert.match(close, /href="https:\/\/calendly\.com\/nickcavuoto\/the-emergency-room-60-minute-session" target="_blank" rel="noopener">Book The Emergency Room<\/a>/);
+  assert.match(close, /href="\/contact\/">Ask a question first<\/a>/);
+  assert.match(textOf(close), /60 minutes · One focused session · Booking confirms by email; reschedule or cancel anytime from your confirmation\./);
+
+  const main = emergencyHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
+  const mainText = textOf(main);
+  assert.match(mainText, /60 minutes/i);
+  assert.doesNotMatch(mainText, /90 minutes/i);
+  assert.doesNotMatch(main, /\$\s*\d|€\s*\d|£\s*\d|"price"\s*:|priceCurrency|itemprop="price"/i);
+  assert.equal((mainText.match(/guarantee/gi) || []).length, 2, 'only the preserved FAQ question and non-guarantee answer may use guarantee language');
+  assert.doesNotMatch(main, /data-sx-lens-open/);
+  for (const destination of ['/fractional-executive/', '/disclaimer/', '/owners-bottleneck-score/', '/contact/']) assert.match(main, new RegExp(`href="${escapeRegex(destination)}"`));
+});
+
+check('Emergency Room protects meaningful surfaces without suppressing section transition space', () => {
+  const hero = emergencyHtml.match(/<section\b[^>]*\bclass="[^"]*\bcine-hero\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)?.[0] || '';
+  assert.ok(hero, 'Emergency Room hero is missing');
+  for (const className of ['cine-h1', 'cine-lede', 'cine-ctas', 'meta-line', 'cine-mobile-media']) {
+    assert.match(hero, new RegExp(`<[^>]+(?=[^>]*\\bclass="[^"]*\\b${className}\\b[^"]*")(?=[^>]*\\bdata-dock-protect\\b)[^>]*>`), `${className} must suppress the dock when its meaningful surface overlaps`);
+  }
+  assert.doesNotMatch(hero.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/);
+  for (const wrapper of [...hero.matchAll(/<div\b[^>]*\bclass="[^"]*\b(?:shell|cine-inner)\b[^"]*"[^>]*>/g)]) {
+    assert.doesNotMatch(wrapper[0], /\bdata-dock-protect\b/, 'hero layout wrappers must remain dock-eligible');
+  }
+
+  const sections = [
+    ['data-emergency-loop', 'decision-loop'],
+    ['data-emergency-brief', 'decision-brief'],
+    ['data-emergency-symptoms', 'symptom-ledger'],
+    ['data-emergency-triage', 'triage-interactive'],
+    ['data-emergency-sequence', 'session-movement'],
+    ['data-emergency-fit', 'fit-boundary'],
+    ['data-emergency-faq', 'faq'],
+    ['data-emergency-close', 'final-close']
+  ];
+  for (const [attribute, surfaceClass] of sections) {
+    const section = extractSectionByAttribute(emergencyHtml, attribute);
+    assert.ok(section, `${attribute} section is missing`);
+    assert.doesNotMatch(section.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, `${attribute} root must remain dock-eligible`);
+    assert.match(section, new RegExp(`<[^>]+(?=[^>]*\\bclass="[^"]*\\b${escapeRegex(surfaceClass)}\\b[^"]*")(?=[^>]*\\bdata-dock-protect\\b)[^>]*>`), `${surfaceClass} meaningful surface must be protected`);
+    for (const shell of [...section.matchAll(/<div\b[^>]*\bclass="[^"]*\bshell\b[^"]*"[^>]*>/g)]) assert.doesNotMatch(shell[0], /\bdata-dock-protect\b/);
+  }
+  const triage = extractSectionByAttribute(emergencyHtml, 'data-emergency-triage');
+  assert.match(triage, /<div\b(?=[^>]*\bdata-triage-interactive)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(triage, /<div\b(?=[^>]*\bdata-triage-stage)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(triage, /<ol\b(?=[^>]*\bdata-triage-fallback)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+});
+
+check('Emergency CSS preserves source order, stable geometry, focus, type, and reduced motion without medical theater', () => {
+  const groupRule = emergencyHtml.match(/\.triage-options\s*\{([^}]*)\}/s)?.[1] || '';
+  assert.match(groupRule, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(groupRule, /grid-template-areas|grid-auto-flow:\s*column|\border\s*:/);
+  assert.match(emergencyHtml, /@media \(max-width:\s*760px\)[\s\S]*?\.triage-options\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(emergencyHtml, /\.triage-option__cue\[hidden\]\s*\{[^}]*display:\s*none/s);
+  assert.match(emergencyHtml, /\.triage-option__cue\s*\{[^}]*position:\s*absolute/s);
+  assert.match(emergencyHtml, /\.triage-option\.is-selected/);
+  assert.match(emergencyHtml, /\.triage-option:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--signal-hover\)/s, 'Emergency triage focus must resolve to the established visible signal token');
+  assert.doesNotMatch(emergencyHtml, /\.triage-option:focus-visible\s*\{[^}]*var\(--focus-ring\)/s, 'Emergency triage may not reference an undefined focus token');
+  assert.match(emergencyHtml, /\.triage-option\[aria-pressed="true"\]::before\s*\{[^}]*content:\s*none/s, 'Emergency triage must keep its authored button label stable when the shared instrument state changes');
+  assert.match(emergencyHtml, /\.triage-stage__stack\s*\{[^}]*display:\s*grid/s);
+  assert.match(emergencyHtml, /\.triage-neutral,\s*\.triage-result\s*\{[^}]*grid-area:\s*1\s*\/\s*1/s);
+  assert.match(emergencyHtml, /\.triage-result\[aria-hidden="true"\]\s*\{[^}]*visibility:\s*hidden/s);
+  assert.match(emergencyHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.triage-option[\s\S]*?transition:\s*none/s);
+  assert.doesNotMatch(emergencyHtml, /font-style:\s*italic|<em\b/i);
+  const fontFamilies = [...emergencyHtml.matchAll(/font-family:\s*([^;}]+)/gi)].map((match) => match[1].trim());
+  for (const family of fontFamilies) assert.match(family, /^var\(--font-(?:sans|display)\)$/);
+  const bad43 = emergencyHtml.replace(/(\.triage-option\s*\{[^}]*min-height:\s*)\d+(?:\.\d+)?px/s, '$1' + '43px');
+  const good44 = emergencyHtml.replace(/(\.triage-option\s*\{[^}]*min-height:\s*)\d+(?:\.\d+)?px/s, '$1' + '44px');
+  assert.equal(hasMinimumPixelHeight(bad43, '.triage-option', 44), false);
+  assert.equal(hasMinimumPixelHeight(good44, '.triage-option', 44), true);
+  assert.doesNotMatch(emergencyHtml, /patient monitor|heart monitor|countdown|availability inventory|live queue|triage score|progress percentage|medical treatment|dashboard/i);
+});
+
+check('Emergency module adds no storage, network, scoring, diagnosis, personalization, or unsafe DOM', () => {
+  assert.doesNotMatch(emergencySource, /\.innerHTML\s*=|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie|fetch\s*\(|XMLHttpRequest|FormData|URLSearchParams|navigator\.sendBeacon/);
+  assert.doesNotMatch(emergencySource, /history\.(?:pushState|replaceState)|location\.(?:assign|replace)|scrollIntoView|\.focus\s*\(/);
+  assert.doesNotMatch(emergencySource, /\b(?:score|scoring|weighted|diagnos(?:is|tic)|personalized|assessment|recommendation engine|intake form|lead form|commercial value)\b/i);
+  assert.match(emergencySource, /\.textContent\s*=/);
+  assert.match(emergencySource, /new CustomEvent\('nc:experience'/);
+  assert.match(dockSource, /'\/emergency-room\/'/);
+});
+
 class FakeClassList {
   constructor() { this.values = new Set(); }
   add(...names) { names.forEach((name) => this.values.add(name)); }
@@ -1425,6 +1837,317 @@ check('Malformed, incomplete, duplicated, or invalid mandate setup actively rest
     assert.equal(runtime.root.listeners.size, 0);
     assert.equal(runtime.events.length, 0);
     assert.equal(runtime.root.getAttribute('data-mandate-selection'), null);
+  }
+});
+
+class FakeTriageButton extends FakeElement {
+  constructor(record, pressed = false) {
+    super({
+      id: `triage-option-${record.id}`,
+      'data-triage-option': record.id,
+      'aria-pressed': String(pressed),
+      'aria-controls': 'emergency-triage-stage',
+      type: 'button'
+    }, record.label);
+    this.cue = new FakeElement({ 'data-triage-cue': '' });
+    this.cue.hidden = true;
+  }
+  querySelector(selector) { return selector === '[data-triage-cue]' ? this.cue : null; }
+  closest(selector) { return selector === '[data-triage-option]' ? this : null; }
+}
+
+class FakeTriagePanel extends FakeElement {
+  constructor(record) {
+    super({
+      'data-triage-result': record.id,
+      'data-triage-result-kind': record.result,
+      'aria-hidden': 'true',
+      inert: ''
+    });
+    this.label = new FakeElement({ 'data-triage-panel-label': '' }, record.label);
+    this.heading = new FakeElement({ 'data-triage-panel-heading': '' }, record.heading);
+    this.guidance = new FakeElement({ 'data-triage-panel-guidance': '' }, record.guidance);
+    this.action = new FakeElement({
+      'data-triage-panel-action': '',
+      href: record.href,
+      ...(record.id === 'decision' ? { target: '_blank', rel: 'noopener' } : {})
+    }, record.action);
+  }
+  querySelector(selector) {
+    if (selector === '[data-triage-panel-label]') return this.label;
+    if (selector === '[data-triage-panel-heading]') return this.heading;
+    if (selector === '[data-triage-panel-guidance]') return this.guidance;
+    if (selector === '[data-triage-panel-action]') return this.action;
+    return null;
+  }
+}
+
+class FakeTriageFallbackRecord extends FakeElement {
+  constructor(record) {
+    super({ 'data-triage-fallback-record': record.id });
+    this.label = new FakeElement({ 'data-triage-fallback-label': '' }, record.label);
+    this.result = new FakeElement({ 'data-triage-fallback-result': '' }, record.heading);
+    this.guidance = new FakeElement({ 'data-triage-fallback-guidance': '' }, record.guidance);
+    this.action = new FakeElement({
+      'data-triage-fallback-action': '',
+      href: record.href,
+      ...(record.id === 'decision' ? { target: '_blank', rel: 'noopener' } : {})
+    }, record.action);
+  }
+  querySelector(selector) {
+    if (selector === '[data-triage-fallback-label]') return this.label;
+    if (selector === '[data-triage-fallback-result]') return this.result;
+    if (selector === '[data-triage-fallback-guidance]') return this.guidance;
+    if (selector === '[data-triage-fallback-action]') return this.action;
+    return null;
+  }
+}
+
+class FakeTriageStage extends FakeElement {
+  constructor() {
+    super({
+      id: 'emergency-triage-stage',
+      'data-triage-stage': '',
+      role: 'region',
+      'aria-labelledby': 'emergency-triage-stage-title'
+    });
+    this.title = new FakeElement({ id: 'emergency-triage-stage-title' }, 'Choose the boundary that matches your own question.');
+    this.neutral = new FakeElement({ 'data-triage-neutral': '', 'aria-hidden': 'false' }, 'Nothing is selected. Choose the boundary that matches your own question.');
+  }
+  querySelector(selector) {
+    if (selector === '#emergency-triage-stage-title') return this.title;
+    if (selector === '[data-triage-neutral]') return this.neutral;
+    return null;
+  }
+}
+
+class FakeTriageRoot extends FakeElement {
+  constructor(options = {}) {
+    super({ 'data-emergency-triage': '', 'data-nc-instrument': '' });
+    this.interactive = new FakeElement({ 'data-triage-interactive': '' });
+    this.interactive.hidden = options.interactiveHidden !== false;
+    this.fallback = new FakeElement({ 'data-triage-fallback': '' });
+    this.fallback.hidden = false;
+    this.stage = new FakeTriageStage();
+    this.announcer = new FakeElement({ 'data-triage-announcer': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    this.buttons = approvedTriageRecords.map((record, index) => new FakeTriageButton(record, options.selectedIndex === index));
+    this.panels = approvedTriageRecords.map((record) => new FakeTriagePanel(record));
+    this.fallbackRecords = approvedTriageRecords.map((record) => new FakeTriageFallbackRecord(record));
+    if (Number.isInteger(options.omitButton)) this.buttons.splice(options.omitButton, 1);
+    if (Number.isInteger(options.omitPanel)) this.panels.splice(options.omitPanel, 1);
+    if (Number.isInteger(options.omitFallback)) this.fallbackRecords.splice(options.omitFallback, 1);
+    if (Number.isInteger(options.missingCue)) this.buttons[options.missingCue].cue = null;
+    if (options.badButtonId) this.buttons[0].setAttribute('id', 'changed');
+    if (options.badButtonControls) this.buttons[0].setAttribute('aria-controls', 'changed');
+    if (options.badPanelKind) this.panels[0].setAttribute('data-triage-result-kind', 'mandate');
+    if (options.badPanelGuidance) this.panels[0].guidance.textContent = 'Changed';
+    if (options.badPanelHref) this.panels[0].action.setAttribute('href', '/changed/');
+    if (options.badPanelExternal) this.panels[0].action.removeAttribute('rel');
+    if (options.badFallbackGuidance) this.fallbackRecords[0].guidance.textContent = 'Changed';
+    if (options.badFallbackHref) this.fallbackRecords[1].action.setAttribute('href', '/changed/');
+    if (options.badFallbackInternalAttrs) this.fallbackRecords[1].action.setAttribute('target', '_blank');
+    if (options.missingAnnouncer) this.announcer = null;
+    if (options.badStageRole) this.stage.setAttribute('role', 'status');
+    if (options.badStageTitle) this.stage.title.textContent = 'Changed';
+    if (options.badNeutral) this.stage.neutral = null;
+    this.listeners = new Map();
+  }
+  querySelector(selector) {
+    if (selector === '[data-triage-interactive]') return this.interactive;
+    if (selector === '[data-triage-fallback]') return this.fallback;
+    if (selector === '[data-triage-stage]') return this.stage;
+    if (selector === '[data-triage-announcer]') return this.announcer;
+    if (selector === '[data-triage-neutral]') return this.stage.neutral;
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector === '[data-triage-option]') return this.buttons;
+    if (selector === '[data-triage-result]') return this.panels;
+    if (selector === '[data-triage-fallback-record]') return this.fallbackRecords;
+    return [];
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  click(target) {
+    for (const listener of this.listeners.get('click') || []) listener({ target });
+  }
+}
+
+function runEmergencyModule(options = {}) {
+  const root = options.missingRoot ? null : new FakeTriageRoot(options);
+  const events = [];
+  const focusAnchor = new FakeElement({ id: 'emergency-focus-anchor' });
+  const history = {
+    length: 9,
+    state: { route: 'emergency' },
+    calls: 0,
+    pushState() { this.calls += 1; },
+    replaceState() { this.calls += 1; }
+  };
+  const window = {
+    location: { pathname: '/emergency-room/', href: 'https://nickcavuoto.com/emergency-room/' },
+    history,
+    scrollX: 7,
+    scrollY: 2190,
+    dispatchEvent(event) { events.push(event); return true; }
+  };
+  const raw = options.raw === undefined ? JSON.stringify(approvedTriageRecords) : options.raw;
+  const document = {
+    activeElement: focusAnchor,
+    querySelector(selector) { return selector === '[data-emergency-triage]' ? root : null; },
+    getElementById(id) { return !options.missingData && id === 'emergency-triage-data' ? { textContent: raw } : null; }
+  };
+  const context = vm.createContext({ window, document, CustomEvent: FakeCustomEvent });
+  vm.runInContext(emergencySource, context);
+  return { context, root, window, document, history, events, focusAnchor };
+}
+
+function emergencyState(runtime) {
+  return {
+    selection: runtime.root.getAttribute('data-triage-selection'),
+    pressed: runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')),
+    selected: runtime.root.buttons.filter((button) => button.classList.contains('is-selected')).map((button) => button.getAttribute('data-triage-option')),
+    cues: runtime.root.buttons.map((button) => button.cue ? { hidden: button.cue.hidden, text: button.cue.textContent } : null),
+    neutralHidden: runtime.root.stage.neutral?.getAttribute('aria-hidden'),
+    panels: runtime.root.panels.map((panel) => ({
+      id: panel.getAttribute('data-triage-result'),
+      hidden: panel.getAttribute('aria-hidden'),
+      inert: panel.getAttribute('inert') !== null,
+      active: panel.classList.contains('is-active')
+    })),
+    announcement: runtime.root.announcer?.textContent
+  };
+}
+
+check('Emergency enhancement swaps atomically and initializes once in a neutral silent state', () => {
+  assert.ok(emergencySource, 'Emergency triage module is unavailable');
+  const runtime = runEmergencyModule();
+  assert.equal(runtime.root.interactive.hidden, false);
+  assert.equal(runtime.root.fallback.hidden, true);
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1);
+  assert.deepEqual(emergencyState(runtime), {
+    selection: null,
+    pressed: ['false', 'false', 'false'],
+    selected: [],
+    cues: approvedTriageRecords.map(() => ({ hidden: true, text: '' })),
+    neutralHidden: 'false',
+    panels: approvedTriageRecords.map((record) => ({ id: record.id, hidden: 'true', inert: true, active: false })),
+    announcement: ''
+  });
+  assert.equal(runtime.events.length, 0);
+
+  vm.runInContext(emergencySource, runtime.context);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1, 'double load must not duplicate listeners');
+});
+
+check('Every explicit triage choice exposes one operable authored boundary and emits one changed-only event', () => {
+  assert.ok(emergencySource, 'Emergency triage module is unavailable');
+  const runtime = runEmergencyModule();
+  const before = {
+    active: runtime.document.activeElement,
+    scrollX: runtime.window.scrollX,
+    scrollY: runtime.window.scrollY,
+    href: runtime.window.location.href,
+    historyLength: runtime.history.length,
+    historyState: runtime.history.state
+  };
+
+  for (const [index, record] of approvedTriageRecords.entries()) {
+    runtime.root.click(runtime.root.buttons[index]);
+    const state = emergencyState(runtime);
+    assert.equal(state.selection, record.id);
+    assert.deepEqual(state.pressed, approvedTriageRecords.map((_, candidateIndex) => String(index === candidateIndex)));
+    assert.deepEqual(state.selected, [record.id]);
+    assert.equal(state.cues.filter((cue) => cue?.text === 'Selected' && cue.hidden === false).length, 1);
+    assert.equal(state.neutralHidden, 'true');
+    assert.deepEqual(state.panels, approvedTriageRecords.map((candidate, candidateIndex) => ({
+      id: candidate.id,
+      hidden: String(index !== candidateIndex),
+      inert: index !== candidateIndex,
+      active: index === candidateIndex
+    })));
+    assert.equal(state.announcement, `${record.label} boundary shown.`);
+    assert.equal(runtime.root.panels[index].action.getAttribute('href'), record.href);
+    if (record.id === 'decision') {
+      assert.equal(runtime.root.panels[index].action.getAttribute('target'), '_blank');
+      assert.equal(runtime.root.panels[index].action.getAttribute('rel'), 'noopener');
+    } else {
+      assert.equal(runtime.root.panels[index].action.getAttribute('target'), null);
+      assert.equal(runtime.root.panels[index].action.getAttribute('rel'), null);
+    }
+  }
+
+  assert.deepEqual(plain(runtime.events), approvedTriageRecords.map((record) => ({
+    type: 'nc:experience',
+    detail: { event: 'emergency_triage_select', route: '/emergency-room/', mode: 'emergency', state: 'selected', action: record.id }
+  })));
+  runtime.root.click(runtime.root.buttons[2]);
+  runtime.root.click(new FakeTriageButton({ ...approvedTriageRecords[0], id: 'unknown' }));
+  assert.equal(runtime.events.length, approvedTriageRecords.length, 'repeat and invalid selections must remain silent');
+  assert.equal(runtime.document.activeElement, before.active);
+  assert.equal(runtime.focusAnchor.focusCalls, 0);
+  assert.equal(runtime.window.scrollX, before.scrollX);
+  assert.equal(runtime.window.scrollY, before.scrollY);
+  assert.equal(runtime.window.location.href, before.href);
+  assert.equal(runtime.history.length, before.historyLength);
+  assert.equal(runtime.history.state, before.historyState);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(runtime.root.buttons.reduce((total, button) => total + button.focusCalls + button.scrollCalls, 0), 0);
+});
+
+check('Malformed, incomplete, duplicate, or unsafe Emergency setup actively restores the full fallback', () => {
+  assert.ok(emergencySource, 'Emergency triage module is unavailable');
+  const duplicate = approvedTriageRecords.map((record) => ({ ...record }));
+  duplicate[2] = { ...duplicate[1] };
+  const extra = approvedTriageRecords.map((record, index) => index === 0 ? { ...record, extra: 'bad' } : { ...record });
+  const reordered = [approvedTriageRecords[1], approvedTriageRecords[0], approvedTriageRecords[2]].map((record) => ({ ...record }));
+  const cases = [
+    { missingRoot: true },
+    { missingData: true },
+    { raw: '{bad-json' },
+    { raw: '[]' },
+    { raw: JSON.stringify(approvedTriageRecords.slice(0, 2)) },
+    { raw: JSON.stringify(duplicate) },
+    { raw: JSON.stringify(extra) },
+    { raw: JSON.stringify(reordered) },
+    { raw: JSON.stringify(approvedTriageRecords.map((record, index) => index === 0 ? { ...record, guidance: '' } : record)) },
+    { raw: JSON.stringify(approvedTriageRecords.map((record, index) => index === 0 ? { ...record, href: '/changed/' } : record)) },
+    { omitButton: 2 },
+    { omitPanel: 1 },
+    { omitFallback: 0 },
+    { selectedIndex: 0 },
+    { interactiveHidden: false },
+    { missingCue: 1 },
+    { badButtonId: true },
+    { badButtonControls: true },
+    { badPanelKind: true },
+    { badPanelGuidance: true },
+    { badPanelHref: true },
+    { badPanelExternal: true },
+    { badFallbackGuidance: true },
+    { badFallbackHref: true },
+    { badFallbackInternalAttrs: true },
+    { missingAnnouncer: true },
+    { badStageRole: true },
+    { badStageTitle: true },
+    { badNeutral: true }
+  ];
+
+  for (const options of cases) {
+    const runtime = runEmergencyModule(options);
+    if (!runtime.root) {
+      assert.equal(runtime.events.length, 0);
+      continue;
+    }
+    assert.equal(runtime.root.interactive.hidden, true, 'failed initialization must hide dead controls');
+    assert.equal(runtime.root.fallback.hidden, false, 'failed initialization must restore authored fallback');
+    assert.equal(runtime.root.classList.contains('is-enhanced'), false);
+    assert.equal(runtime.root.listeners.size, 0);
+    assert.equal(runtime.events.length, 0);
+    assert.equal(runtime.root.getAttribute('data-triage-selection'), null);
   }
 });
 
