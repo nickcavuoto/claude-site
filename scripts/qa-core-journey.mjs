@@ -14,6 +14,30 @@ const workSource = fs.existsSync(workModuleUrl) ? fs.readFileSync(workModuleUrl,
 const scoreHtml = fs.readFileSync(new URL('../owners-bottleneck-score/index.html', import.meta.url), 'utf8');
 const scoreModuleUrl = new URL('../assets/js/operating-map.js', import.meta.url);
 const scoreSource = fs.existsSync(scoreModuleUrl) ? fs.readFileSync(scoreModuleUrl, 'utf8') : '';
+const contactHtml = fs.readFileSync(new URL('../contact/index.html', import.meta.url), 'utf8');
+const contactModuleUrl = new URL('../assets/js/contact-router.js', import.meta.url);
+const contactSource = fs.existsSync(contactModuleUrl) ? fs.readFileSync(contactModuleUrl, 'utf8') : '';
+const routeContextSource = fs.readFileSync(new URL('../assets/js/route-context.js', import.meta.url), 'utf8');
+
+const approvedContactRoutes = [
+  { id: 'business', label: 'Business and advisory', href: '/work-with-nick/' },
+  { id: 'executive', label: 'Fractional executive leadership', href: '/fractional-executive-inquiry/' },
+  { id: 'speaking', label: 'Speaking', href: '/speaking-inquiry/' },
+  { id: 'media', label: 'Media and interviews', href: '/media-inquiries/' },
+  { id: 'show', label: 'Second to None', href: '/second-to-none/' },
+  { id: 'general', label: 'General inquiry', href: '#general-inquiry' }
+];
+
+const approvedContactIntentRoutes = {
+  emergency: 'business',
+  advisory: 'business',
+  shoulder: 'business',
+  fractional: 'executive',
+  speaking: 'speaking',
+  media: 'media',
+  show: 'show',
+  general: 'general'
+};
 
 const approvedWorkPaths = [
   {
@@ -175,6 +199,16 @@ function check(name, operation) {
   }
 }
 
+async function checkAsync(name, operation) {
+  try {
+    await operation();
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    failures.push(`${name}: ${error.message}`);
+    console.error(`FAIL ${name}: ${error.message}`);
+  }
+}
+
 function plain(value) {
   return value == null ? value : JSON.parse(JSON.stringify(value));
 }
@@ -214,6 +248,7 @@ const engineSource = homeSource.match(/\/\* HOME_CONSTRAINT_ENGINE_START \*\/([\
 const domSource = homeSource.match(/\/\* HOME_CONSTRAINT_DOM_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_DOM_END \*\//)?.[1] || '';
 const workEngineSource = workSource.match(/\/\* WORK_PATH_ENGINE_START \*\/([\s\S]*?)\/\* WORK_PATH_ENGINE_END \*\//)?.[1] || '';
 const operatingEngineSource = scoreSource.match(/\/\* OPERATING_MAP_ENGINE_START \*\/([\s\S]*?)\/\* OPERATING_MAP_ENGINE_END \*\//)?.[1] || '';
+const contactEngineSource = contactSource.match(/\/\* CONTACT_ROUTER_ENGINE_START \*\/([\s\S]*?)\/\* CONTACT_ROUTER_ENGINE_END \*\//)?.[1] || '';
 const dockEngineSource = dockSource.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1] || '';
 let engineContext = null;
 if (engineSource && domSource) {
@@ -229,6 +264,11 @@ let operatingEngineContext = null;
 if (operatingEngineSource) {
   operatingEngineContext = vm.createContext({});
   vm.runInContext(operatingEngineSource, operatingEngineContext);
+}
+let contactEngineContext = null;
+if (contactEngineSource) {
+  contactEngineContext = vm.createContext({});
+  vm.runInContext(contactEngineSource, contactEngineContext);
 }
 let dockContext = null;
 if (dockEngineSource) {
@@ -1515,6 +1555,642 @@ check('malformed, incomplete, and asymmetric operating maps preserve the complet
     assert.equal(runtime.events.length, 0);
     assert.equal(runtime.root.getAttribute('data-operating-selection'), null);
   }
+});
+
+check('Contact module exposes a defensive route selector and exact intent mapper', () => {
+  assert.ok(contactSource, 'assets/js/contact-router.js is missing');
+  assert.ok(contactEngineSource, 'CONTACT_ROUTER_ENGINE markers are missing');
+  assert.equal(typeof contactEngineContext?.selectContactRoute, 'function');
+  assert.equal(typeof contactEngineContext?.mapContactIntent, 'function');
+  assert.equal(contactEngineContext.selectContactRoute(approvedContactRoutes, 'business').href, '/work-with-nick/');
+  assert.equal(contactEngineContext.selectContactRoute(approvedContactRoutes, 'general').href, '#general-inquiry');
+  for (const invalid of ['unknown', '<script>', '', null, undefined, 'constructor']) {
+    assert.equal(contactEngineContext.selectContactRoute(approvedContactRoutes, invalid), null);
+    assert.equal(contactEngineContext.mapContactIntent(invalid), null);
+  }
+  assert.equal(contactEngineContext.selectContactRoute(null, 'business'), null);
+  assert.equal(contactEngineContext.selectContactRoute([null, { id: 'business', href: '/work-with-nick/' }], 'business').href, '/work-with-nick/');
+  for (const [intent, routeId] of Object.entries(approvedContactIntentRoutes)) {
+    assert.equal(contactEngineContext.mapContactIntent(intent), routeId, `${intent} must map to ${routeId}`);
+  }
+  assert.equal(contactEngineContext.mapContactIntent('bottleneck'), null);
+});
+
+check('Contact switchboard publishes six equal canonical normal anchors', () => {
+  const router = extractSectionByAttribute(contactHtml, 'data-contact-router');
+  assert.ok(router, 'Contact route switchboard is missing');
+  const anchors = [...router.matchAll(/<a\b([^>]*\bdata-contact-route="([^"]+)"[^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.equal(anchors.length, approvedContactRoutes.length);
+  assert.deepEqual(anchors.map((match) => match[2]), approvedContactRoutes.map((route) => route.id));
+  for (const [index, anchor] of anchors.entries()) {
+    const expected = approvedContactRoutes[index];
+    assert.match(anchor[1], new RegExp(`\\bhref="${expected.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+    assert.ok(textOf(anchor[3]).includes(expected.label), `${expected.id} route must expose its canonical label`);
+    assert.match(anchor[3], /\bdata-contact-suggestion\b[^>]*\bhidden\b|\bhidden\b[^>]*\bdata-contact-suggestion\b/);
+    assert.match(anchor[3], /\bdata-contact-choice\b[^>]*\bhidden\b|\bhidden\b[^>]*\bdata-contact-choice\b/);
+  }
+  assert.match(contactHtml, /\.contact-route\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s, 'route anchors need at least 44px targets');
+  assert.match(contactHtml, /\.contact-route-grid\s*\{[^}]*grid-auto-rows:\s*1fr/s, 'all six route choices need equal grid tracks');
+  assert.match(contactHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.contact-route-grid\s*\{[^}]*grid-template-columns:\s*1fr/s, 'narrow routes must retain canonical source order in one column');
+  assert.doesNotMatch(contactHtml, /\.contact-route(?:-grid)?[^}]*\border\s*:/s, 'route CSS may not contradict canonical DOM order');
+});
+
+check('Contact preserves the complete four-link known-path ledger', () => {
+  const router = extractSectionByAttribute(contactHtml, 'data-contact-router');
+  const ledger = router.match(/<div\b[^>]*\bdata-contact-known-paths[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/section>/)?.[1] || '';
+  assert.ok(ledger, 'known-path ledger is missing');
+  const expected = [
+    ['/emergency-room/', 'Emergency Room'],
+    ['/private-advisory/', 'Private 1:1 Advisory'],
+    ['/shoulder-to-shoulder/', 'Shoulder to Shoulder'],
+    ['/owners-bottleneck-score/', 'Bottleneck framework']
+  ];
+  for (const [href, label] of expected) {
+    assert.equal((ledger.match(new RegExp(`href="${href.replaceAll('/', '\\/')}"`, 'g')) || []).length, 1, `${label} must appear exactly once in the known-path ledger`);
+    assert.ok(textOf(ledger).includes(label), `${label} ledger label is missing`);
+  }
+});
+
+check('Contact keeps a complete author-visible native General inquiry fallback', () => {
+  const general = extractSectionByAttribute(contactHtml, 'data-general-inquiry');
+  assert.ok(general, 'General inquiry section is missing');
+  assert.match(general, /\bid="general-inquiry"/);
+  assert.doesNotMatch(general.match(/<section\b[^>]*>/)?.[0] || '', /\bhidden\b/, 'General inquiry must be author-visible');
+  assert.match(general, /<h2\b(?=[^>]*\bid="general-inquiry-title")(?=[^>]*\btabindex="-1")[^>]*>I have a general inquiry\.<\/h2>/);
+  assert.match(general, /<form\b(?=[^>]*\bname="contact")(?=[^>]*\bmethod="POST")(?=[^>]*\bdata-netlify="true")(?=[^>]*\bnetlify-honeypot="bot-field")(?=[^>]*\baria-busy="false")[^>]*>/);
+  assert.match(general, /<input type="hidden" name="form-name" value="contact">/);
+  assert.match(general, /name="bot-field"/);
+  for (const field of ['name', 'email', 'company', 'message']) assert.match(general, new RegExp(`\\bname="${field}"`));
+  assert.match(general, /Your message did not send\. Your entries are still here\. Please try again\./);
+  assert.match(general, /Your message has been received and will be routed to the right person\./);
+  assert.match(general, /data-success[^>]*\bhidden\b[^>]*\btabindex="-1"|data-success[^>]*\btabindex="-1"[^>]*\bhidden\b/);
+  assert.match(general, />Send the message<\/button>/);
+  assert.match(contactHtml, /data-contact-route="general"[^>]*href="#general-inquiry"[^>]*aria-expanded="true"|data-contact-route="general"[^>]*aria-expanded="true"[^>]*href="#general-inquiry"/);
+  assert.match(contactHtml, /\.contact-general\[hidden\]\s*\{[^}]*display:\s*none/s, 'enhanced disclosure needs an authoritative hidden guard');
+});
+
+check('Contact preserves hero, location, shell, script adjacency, and no-dock policy', () => {
+  assert.match(contactHtml, /<title>Contact Nick Cavuoto&rsquo;s Team \| Route Your Message<\/title>/);
+  assert.match(contactHtml, /<section class="cine-hero" aria-label="Contact">/);
+  assert.match(contactHtml, /src="\/assets\/img\/hero\/contact2-1440\.jpg"/);
+  assert.match(contactHtml, /<div class="cine-mast in-1" aria-hidden="true">Contact<\/div>/);
+  assert.match(contactHtml, /<h1 class="cine-h1 in-2">Let&rsquo;s get your message <span class="lift">to the right place\.<\/span><\/h1>/);
+  assert.match(contactHtml, /Nick works with business owners, executive teams, event organizers, media, podcast guests, and selected partners\. Choose the path that best matches why you are reaching out\./);
+  assert.match(contactHtml, /href="#paths" class="button button--primary">Choose your path/);
+  assert.match(contactHtml, /src="\/assets\/img\/hero\/contact2-card-768\.jpg"/);
+  assert.equal((contactHtml.match(/<h1\b/g) || []).length, 1);
+  assert.match(contactHtml, /Nick is based in the Nashville \/ Franklin, Tennessee area and works with clients, companies, media, and events across the United States and selected international locations\./);
+  assert.match(contactHtml, /<footer class="site-footer" id="contact">/);
+  assert.match(contactHtml, /See what others miss\. Move what matters\./);
+  assert.equal((contactHtml.match(/src="\/assets\/js\/contact-router\.js"/g) || []).length, 1, 'Contact must load contact-router.js exactly once');
+  assert.match(contactHtml, /src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>\s*<script src="\/assets\/js\/conversion-dock\.js" defer><\/script>\s*<script src="\/assets\/js\/contact-router\.js" defer><\/script>/, 'Contact router must follow the required global chain');
+  assert.doesNotMatch(contactHtml, /<script>(?:(?!<\/script>)[\s\S])*form\.addEventListener\('submit'/, 'duplicate inline form enhancement must be removed');
+  assert.doesNotMatch(contactHtml, /\bdata-dock-protect\b|\bdata-sx-dock\b/, 'Contact is a no-dock route and must not add dock workarounds');
+  assert.equal(dockContext.resolveDockConfig('/contact/'), null, 'Contact route must remain ineligible for the adaptive dock');
+  const ids = [...contactHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Contact contains duplicate IDs');
+  assert.match(contactHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.contact-route[\s\S]*?transition:\s*none/s, 'Contact needs a local reduced-motion branch');
+  assert.doesNotMatch(contactSource, /\.innerHTML\s*=|insertAdjacentHTML|localStorage|sessionStorage|history\.(?:pushState|replaceState)|location\.(?:assign|replace)|\.submit\s*\(/, 'Contact module must use safe DOM state without persistence, redirects, or auto-submit');
+});
+
+class FakeContactElement {
+  constructor(attributes = {}) {
+    this.attributes = new Map(Object.entries(attributes).map(([name, value]) => [name, String(value)]));
+    this.classList = new WorkClassList();
+    this.hidden = false;
+    this.disabled = false;
+    this.textContent = '';
+    this.value = '';
+    this.focusCalls = 0;
+    this.ownerDocument = null;
+  }
+  get id() { return this.getAttribute('id') || ''; }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  removeAttribute(name) { this.attributes.delete(name); }
+  hasAttribute(name) { return this.attributes.has(name); }
+  focus() {
+    this.focusCalls += 1;
+    if (this.ownerDocument) this.ownerDocument.activeElement = this;
+  }
+  closest() { return null; }
+}
+
+class FakeContactAnchor extends FakeContactElement {
+  constructor(route, options = {}) {
+    super({
+      href: options.href || route.href,
+      'data-contact-route': options.id || route.id,
+      'aria-expanded': route.id === 'general' ? 'true' : undefined
+    });
+    if (this.getAttribute('aria-expanded') === 'undefined') this.removeAttribute('aria-expanded');
+    this.suggestion = options.missingSuggestion ? null : new FakeContactElement({
+      id: `contact-suggestion-${route.id}`,
+      'data-contact-suggestion': ''
+    });
+    this.choice = options.missingChoice ? null : new FakeContactElement({
+      id: `contact-choice-${route.id}`,
+      'data-contact-choice': ''
+    });
+    if (this.suggestion) this.suggestion.hidden = true;
+    if (this.choice) this.choice.hidden = true;
+  }
+  querySelector(selector) {
+    if (selector === '[data-contact-suggestion]') return this.suggestion;
+    if (selector === '[data-contact-choice]') return this.choice;
+    return null;
+  }
+  closest(selector) { return selector === '[data-contact-route]' ? this : null; }
+}
+
+class FakeContactRoot extends FakeContactElement {
+  constructor(options = {}) {
+    super({ 'data-contact-router': '' });
+    this.anchors = approvedContactRoutes.map((route, index) => new FakeContactAnchor(route, {
+      href: options.wrongHref === index ? '/wrong/' : route.href,
+      id: options.malformedRoute === index ? '<script>' : route.id,
+      missingSuggestion: options.missingSuggestion === index,
+      missingChoice: options.missingChoice === index
+    }));
+    if (Number.isInteger(options.omitRoute)) this.anchors.splice(options.omitRoute, 1);
+    this.listeners = new Map();
+  }
+  querySelectorAll(selector) { return selector === '[data-contact-route]' ? this.anchors : []; }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  click(target) {
+    const event = {
+      target,
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }
+    };
+    for (const listener of this.listeners.get('click') || []) listener(event);
+    return event;
+  }
+}
+
+class FakeContactForm extends FakeContactElement {
+  constructor(options = {}) {
+    super({
+      name: 'contact',
+      method: 'POST',
+      'data-netlify': 'true',
+      'netlify-honeypot': 'bot-field',
+      'aria-busy': 'false'
+    });
+    this.valid = options.valid !== false;
+    this.listeners = new Map();
+    this.fields = new Map([
+      ['form-name', new FakeContactElement({ name: 'form-name' })],
+      ['bot-field', new FakeContactElement({ name: 'bot-field' })],
+      ['name', new FakeContactElement({ name: 'name' })],
+      ['email', new FakeContactElement({ name: 'email' })],
+      ['company', new FakeContactElement({ name: 'company' })],
+      ['message', new FakeContactElement({ name: 'message' })]
+    ]);
+    this.fields.get('form-name').value = 'contact';
+    this.error = options.missingError ? null : new FakeContactElement({ 'data-error': '', tabindex: '-1', role: 'alert' });
+    this.button = options.missingButton ? null : new FakeContactElement({ 'data-submit': '', type: 'submit' });
+    if (this.button) this.button.textContent = 'Send the message';
+    if (options.missingField) this.fields.delete(options.missingField);
+    if (this.error) this.error.hidden = true;
+  }
+  querySelector(selector) {
+    if (selector === '[data-error]') return this.error;
+    if (selector === '[data-submit]') return this.button;
+    const named = selector.match(/^(?:input|textarea)?\[name="([^"]+)"\]$/)?.[1];
+    return named ? this.fields.get(named) || null : null;
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  checkValidity() { return this.valid; }
+  submitEvent() {
+    const event = {
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }
+    };
+    for (const listener of this.listeners.get('submit') || []) listener(event);
+    return event;
+  }
+}
+
+class FakeContactGeneral extends FakeContactElement {
+  constructor(options = {}) {
+    super({ id: 'general-inquiry', 'data-general-inquiry': '' });
+    this.heading = options.missingHeading ? null : new FakeContactElement({ id: 'general-inquiry-title', tabindex: '-1' });
+    this.form = options.missingForm ? null : new FakeContactForm(options);
+  }
+  querySelector(selector) {
+    if (selector === '#general-inquiry-title') return this.heading;
+    if (selector === 'form[name="contact"]') return this.form;
+    return null;
+  }
+}
+
+class FakeContactFormData {
+  constructor(form) {
+    this.entries = [...form.fields.entries()].map(([name, field]) => [name, field.value]);
+  }
+  [Symbol.iterator]() { return this.entries[Symbol.iterator](); }
+}
+
+function runContactModule(options = {}) {
+  const root = options.missingRoot ? null : new FakeContactRoot(options);
+  const general = options.missingGeneral ? null : new FakeContactGeneral(options);
+  const status = options.missingStatus ? null : new FakeContactElement({ 'data-success': '', tabindex: '-1', role: 'status' });
+  if (status) status.hidden = true;
+  const focusAnchor = new FakeContactElement({ id: 'focus-anchor' });
+  const events = [];
+  const fetchCalls = [];
+  const fetchQueue = [...(options.fetchQueue || [])];
+  const listeners = new Map();
+  const history = {
+    length: 8,
+    state: { route: 'contact' },
+    calls: 0,
+    pushState() { this.calls += 1; },
+    replaceState() { this.calls += 1; }
+  };
+  const location = {
+    pathname: '/contact/',
+    search: options.search || '',
+    hash: options.hash || '',
+    href: `https://nickcavuoto.com/contact/${options.search || ''}${options.hash || ''}`
+  };
+  const document = {
+    referrer: options.referrer || '',
+    activeElement: focusAnchor,
+    querySelector(selector) {
+      if (selector === '[data-contact-router]') return root;
+      if (selector === '[data-general-inquiry]') return general;
+      if (selector === '[data-success]') return status;
+      return null;
+    },
+    getElementById(id) {
+      if (id === 'general-inquiry') return general;
+      if (id === 'general-inquiry-title') return general?.heading || null;
+      return null;
+    }
+  };
+  const attachDocument = (element) => { if (element) element.ownerDocument = document; };
+  attachDocument(focusAnchor);
+  attachDocument(root);
+  for (const anchor of root?.anchors || []) {
+    attachDocument(anchor);
+    attachDocument(anchor.suggestion);
+    attachDocument(anchor.choice);
+  }
+  attachDocument(general);
+  attachDocument(general?.heading);
+  attachDocument(general?.form);
+  attachDocument(general?.form?.error);
+  attachDocument(general?.form?.button);
+  for (const field of general?.form?.fields.values() || []) attachDocument(field);
+  attachDocument(status);
+
+  function fetchMock(url, init) {
+    fetchCalls.push({ url, init });
+    const response = fetchQueue.length ? fetchQueue.shift() : Promise.resolve({ ok: true, status: 200 });
+    return typeof response === 'function' ? response(url, init) : response;
+  }
+  const window = {
+    location,
+    history,
+    scrollX: 13,
+    scrollY: 521,
+    fetch: fetchMock,
+    addEventListener(type, listener) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(listener);
+    },
+    dispatchEvent(event) { events.push(event); return true; }
+  };
+  const context = vm.createContext({
+    window,
+    document,
+    CustomEvent: FakeCustomEvent,
+    URLSearchParams,
+    FormData: FakeContactFormData,
+    fetch: fetchMock
+  });
+  if (!options.missingDependency) vm.runInContext(routeContextSource, context);
+  vm.runInContext(contactSource, context);
+  return {
+    context,
+    window,
+    document,
+    root,
+    general,
+    form: general?.form || null,
+    status,
+    events,
+    listeners,
+    history,
+    focusAnchor,
+    fetchCalls,
+    anchor(id) { return root?.anchors.find((anchor) => anchor.getAttribute('data-contact-route') === id) || null; },
+    lens(id, detail = { id }) {
+      for (const listener of listeners.get('nc:lens-result') || []) listener(new FakeCustomEvent('nc:lens-result', { detail }));
+    }
+  };
+}
+
+function contactSuggestionState(runtime) {
+  return approvedContactRoutes.map((route) => {
+    const anchor = runtime.anchor(route.id);
+    return {
+      id: route.id,
+      suggested: anchor?.classList.contains('is-suggested') || false,
+      selected: anchor?.classList.contains('is-selected') || false,
+      suggestionHidden: anchor?.suggestion?.hidden,
+      suggestion: anchor?.suggestion?.textContent,
+      choiceHidden: anchor?.choice?.hidden,
+      choice: anchor?.choice?.textContent,
+      describedBy: anchor?.getAttribute('aria-describedby')
+    };
+  });
+}
+
+function contactAnalytics(runtime) {
+  return runtime.events.filter((event) => event.type === 'nc:experience');
+}
+
+check('Contact initializes atomically, hides only the validated fallback, and remains idempotent', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const runtime = runContactModule();
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.root.getAttribute('data-contact-router-ready'), 'true');
+  assert.equal(runtime.general.hidden, true, 'direct enhanced Contact should hide General until explicit activation');
+  assert.equal(runtime.anchor('general').getAttribute('aria-expanded'), 'false');
+  assert.equal(runtime.root.listeners.get('click')?.length, 1);
+  assert.equal(runtime.form.listeners.get('submit')?.length, 1);
+  assert.equal(runtime.listeners.get('nc:lens-result')?.length, 1);
+  assert.equal(contactSuggestionState(runtime).filter((route) => route.suggested).length, 0);
+  assert.equal(contactSuggestionState(runtime).filter((route) => route.selected).length, 0);
+  assert.equal(contactAnalytics(runtime).length, 0);
+
+  vm.runInContext(contactSource, runtime.context);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1, 'double load must not duplicate route handlers');
+  assert.equal(runtime.form.listeners.get('submit')?.length, 1, 'double load must not duplicate submit handlers');
+  assert.equal(runtime.listeners.get('nc:lens-result')?.length, 1, 'double load must not duplicate Lens handlers');
+
+  const hashRuntime = runContactModule({ hash: '#general-inquiry' });
+  assert.equal(hashRuntime.root.classList.contains('is-enhanced'), true);
+  assert.equal(hashRuntime.general.hidden, false, 'native General hash load must stay visible after enhancement');
+  assert.equal(hashRuntime.anchor('general').getAttribute('aria-expanded'), 'true');
+  assert.equal(hashRuntime.general.heading.focusCalls, 0, 'hash initialization must not steal focus');
+  assert.equal(contactAnalytics(hashRuntime).length, 0);
+});
+
+check('Contact query and referrer context maps through the frozen RouteContext without activation', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const queryCases = [
+    ['emergency', 'business'], ['advisory', 'business'], ['shoulder', 'business'],
+    ['fractional', 'executive'], ['speaking', 'speaking'], ['media', 'media'],
+    ['show', 'show'], ['general', 'general']
+  ];
+  const referrerCases = [
+    ['/emergency-room/', 'business'], ['/private-advisory/', 'business'],
+    ['/shoulder-to-shoulder/', 'business'], ['/fractional-executive/', 'executive'],
+    ['/speaking/', 'speaking'], ['/media-inquiries/', 'media'], ['/second-to-none/', 'show']
+  ];
+  for (const [intent, routeId] of queryCases) {
+    const runtime = runContactModule({ search: `?intent=${intent}` });
+    const suggested = contactSuggestionState(runtime).filter((route) => route.suggested);
+    assert.deepEqual(suggested.map((route) => route.id), [routeId]);
+    assert.equal(runtime.anchor(routeId).suggestion.textContent, 'Suggested route · Suggested from this link');
+    assert.equal(runtime.anchor(routeId).suggestion.hidden, false);
+    assert.ok(runtime.anchor(routeId).getAttribute('aria-describedby').split(/\s+/).includes(`contact-suggestion-${routeId}`));
+    assert.equal(runtime.general.hidden, true, `${intent} context may not reveal General`);
+    assert.equal(runtime.document.activeElement, runtime.focusAnchor);
+    assert.equal(runtime.window.scrollY, 521);
+    assert.equal(runtime.history.calls, 0);
+    assert.equal(contactAnalytics(runtime).length, 0);
+  }
+  for (const [path, routeId] of referrerCases) {
+    const runtime = runContactModule({ referrer: `https://www.nickcavuoto.com${path}` });
+    const suggested = contactSuggestionState(runtime).filter((route) => route.suggested);
+    assert.deepEqual(suggested.map((route) => route.id), [routeId]);
+    assert.equal(runtime.anchor(routeId).suggestion.textContent, 'Suggested route · Suggested from the page you came from');
+    assert.equal(runtime.general.hidden, true);
+    assert.equal(runtime.document.activeElement, runtime.focusAnchor);
+    assert.equal(contactAnalytics(runtime).length, 0);
+  }
+  const precedence = runContactModule({ search: '?intent=media', referrer: 'https://nickcavuoto.com/speaking/' });
+  assert.deepEqual(contactSuggestionState(precedence).filter((route) => route.suggested).map((route) => route.id), ['media']);
+});
+
+check('Contact ignores invalid, inherited, untrusted, bottleneck, and Work referrer context', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const cases = [
+    { search: '?intent=unknown' },
+    { search: '?intent=constructor' },
+    { search: '?intent=bottleneck' },
+    { search: '?intent=%3Cscript%3E' },
+    { referrer: 'https://attacker.example/speaking/' },
+    { referrer: 'https://nickcavuoto.example/media-inquiries/' },
+    { referrer: 'https://nickcavuoto.com/work-with-nick/' },
+    { search: '?intent=unknown', referrer: 'https://nickcavuoto.com/speaking/' }
+  ];
+  for (const options of cases) {
+    const runtime = runContactModule(options);
+    assert.equal(contactSuggestionState(runtime).filter((route) => route.suggested).length, 0);
+    assert.equal(runtime.general.hidden, true);
+    assert.equal(runtime.document.activeElement, runtime.focusAnchor);
+    assert.equal(runtime.history.calls, 0);
+    assert.equal(contactAnalytics(runtime).length, 0);
+  }
+});
+
+check('valid live Lens context replaces one suggestion silently while invalid input is a no-op', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const runtime = runContactModule({ search: '?intent=speaking' });
+  assert.deepEqual(contactSuggestionState(runtime).filter((route) => route.suggested).map((route) => route.id), ['speaking']);
+  runtime.lens('media');
+  assert.deepEqual(contactSuggestionState(runtime).filter((route) => route.suggested).map((route) => route.id), ['media']);
+  assert.equal(runtime.anchor('speaking').suggestion.hidden, true);
+  assert.equal(runtime.anchor('speaking').suggestion.textContent, '');
+  assert.equal(runtime.anchor('speaking').getAttribute('aria-describedby'), null);
+  assert.equal(runtime.anchor('media').suggestion.textContent, 'Suggested route · Suggested by the Strategic Lens');
+  const beforeInvalid = contactSuggestionState(runtime);
+  runtime.lens('constructor');
+  runtime.lens('bottleneck');
+  runtime.lens(undefined, {});
+  assert.deepEqual(contactSuggestionState(runtime), beforeInvalid, 'invalid Lens detail must preserve the valid suggestion');
+  runtime.lens('general');
+  assert.deepEqual(contactSuggestionState(runtime).filter((route) => route.suggested).map((route) => route.id), ['general']);
+  assert.equal(runtime.general.hidden, true, 'Lens may suggest General but never reveal it');
+  assert.equal(runtime.document.activeElement, runtime.focusAnchor);
+  assert.equal(runtime.window.scrollY, 521);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(contactAnalytics(runtime).length, 0);
+});
+
+check('all six explicit Contact choices have distinct state, normal navigation, and exact changed-only events', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const runtime = runContactModule({ search: '?intent=media' });
+  const before = {
+    href: runtime.window.location.href,
+    historyLength: runtime.history.length,
+    historyState: runtime.history.state,
+    scrollX: runtime.window.scrollX,
+    scrollY: runtime.window.scrollY
+  };
+  for (const route of approvedContactRoutes.slice(0, 5)) {
+    const click = runtime.root.click(runtime.anchor(route.id));
+    assert.equal(click.defaultPrevented, false, `${route.id} must retain normal anchor navigation`);
+    assert.deepEqual(contactSuggestionState(runtime).filter((state) => state.selected).map((state) => state.id), [route.id]);
+    assert.equal(runtime.anchor(route.id).choice.hidden, false);
+    assert.equal(runtime.anchor(route.id).choice.textContent, 'Selected route');
+    assert.ok(runtime.anchor(route.id).getAttribute('aria-describedby').split(/\s+/).includes(`contact-choice-${route.id}`));
+  }
+  assert.equal(runtime.anchor('media').classList.contains('is-suggested'), true, 'suggestion ownership must stay distinct from explicit selection');
+  assert.deepEqual(plain(contactAnalytics(runtime)), approvedContactRoutes.slice(0, 5).map((route) => ({
+    type: 'nc:experience',
+    detail: { event: 'contact_route_select', route: '/contact/', mode: 'contact', state: 'selected', action: route.id }
+  })));
+
+  const generalClick = runtime.root.click(runtime.anchor('general'));
+  assert.equal(generalClick.defaultPrevented, true);
+  assert.equal(runtime.general.hidden, false);
+  assert.equal(runtime.anchor('general').getAttribute('aria-expanded'), 'true');
+  assert.equal(runtime.document.activeElement, runtime.general.heading);
+  assert.equal(runtime.general.heading.focusCalls, 1);
+  assert.equal(runtime.window.location.href, before.href);
+  assert.equal(runtime.history.length, before.historyLength);
+  assert.equal(runtime.history.state, before.historyState);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(runtime.window.scrollX, before.scrollX);
+  assert.equal(runtime.window.scrollY, before.scrollY);
+  assert.equal(contactAnalytics(runtime).length, 6);
+  assert.deepEqual(plain(contactAnalytics(runtime)[5]), {
+    type: 'nc:experience',
+    detail: { event: 'contact_route_select', route: '/contact/', mode: 'contact', state: 'selected', action: 'general' }
+  });
+
+  const repeat = runtime.root.click(runtime.anchor('general'));
+  assert.equal(repeat.defaultPrevented, true);
+  assert.equal(runtime.general.heading.focusCalls, 1, 'repeat General activation should not duplicate focus movement');
+  assert.equal(contactAnalytics(runtime).length, 6, 'repeat General activation must remain analytics-silent');
+  assert.equal(JSON.stringify(plain(contactAnalytics(runtime))).includes('Ada'), false, 'route events may not contain form values');
+});
+
+check('missing dependency or malformed Contact markup preserves the visible native fallback', () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const cases = [
+    { missingRoot: true },
+    { missingDependency: true },
+    { omitRoute: 5 },
+    { wrongHref: 2 },
+    { malformedRoute: 0 },
+    { missingSuggestion: 4 },
+    { missingChoice: 1 },
+    { missingGeneral: true },
+    { missingHeading: true },
+    { missingForm: true },
+    { missingError: true },
+    { missingButton: true },
+    { missingStatus: true },
+    { missingField: 'email' }
+  ];
+  for (const options of cases) {
+    const runtime = runContactModule(options);
+    if (runtime.root) {
+      assert.equal(runtime.root.classList.contains('is-enhanced'), false);
+      assert.equal(runtime.root.getAttribute('data-contact-router-ready'), null);
+      assert.equal(runtime.root.listeners.size, 0);
+      const generalAnchor = runtime.anchor('general');
+      if (generalAnchor) assert.equal(generalAnchor.getAttribute('aria-expanded'), 'true');
+    }
+    if (runtime.general) assert.equal(runtime.general.hidden, false, 'failed setup must preserve author-visible General');
+    if (runtime.form) assert.equal(runtime.form.listeners.size, 0, 'failed setup must preserve native submission');
+    assert.equal(runtime.listeners.size, 0);
+    assert.equal(runtime.fetchCalls.length, 0);
+    assert.equal(contactAnalytics(runtime).length, 0);
+  }
+});
+
+await checkAsync('Contact form preserves native invalid behavior and prevents duplicate busy requests', async () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const pending = {};
+  pending.promise = new Promise((resolve, reject) => { pending.resolve = resolve; pending.reject = reject; });
+  const runtime = runContactModule({ valid: false, fetchQueue: [pending.promise] });
+  const invalid = runtime.form.submitEvent();
+  assert.equal(invalid.defaultPrevented, false, 'invalid form must remain with native constraint handling');
+  assert.equal(runtime.fetchCalls.length, 0);
+  assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+  assert.equal(runtime.form.button.disabled, false);
+
+  runtime.form.valid = true;
+  const first = runtime.form.submitEvent();
+  assert.equal(first.defaultPrevented, true);
+  assert.equal(runtime.fetchCalls.length, 1);
+  assert.equal(runtime.form.getAttribute('aria-busy'), 'true');
+  assert.equal(runtime.form.button.disabled, true);
+  assert.equal(runtime.form.button.textContent, 'Sending…');
+  const duplicate = runtime.form.submitEvent();
+  assert.equal(duplicate.defaultPrevented, true);
+  assert.equal(runtime.fetchCalls.length, 1, 'busy duplicate must not issue a second request');
+  pending.resolve({ ok: true, status: 200 });
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
+await checkAsync('Contact form encodes safely, preserves entries on failure, and supports a successful retry', async () => {
+  assert.ok(contactSource, 'Contact route module is unavailable');
+  const failure = {};
+  failure.promise = new Promise((resolve, reject) => { failure.resolve = resolve; failure.reject = reject; });
+  const success = {};
+  success.promise = new Promise((resolve, reject) => { success.resolve = resolve; success.reject = reject; });
+  const runtime = runContactModule({ fetchQueue: [failure.promise, success.promise] });
+  const values = {
+    'form-name': 'contact',
+    'bot-field': '',
+    name: 'Ada Lovelace',
+    email: 'ada+owner@example.com',
+    company: 'Analytical & Co.',
+    message: 'Route this: growth + clarity?'
+  };
+  for (const [name, value] of Object.entries(values)) runtime.form.fields.get(name).value = value;
+
+  const submit = runtime.form.submitEvent();
+  assert.equal(submit.defaultPrevented, true);
+  assert.equal(runtime.fetchCalls.length, 1);
+  assert.equal(runtime.fetchCalls[0].url, '/');
+  assert.deepEqual(plain(runtime.fetchCalls[0].init), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'form-name=contact&bot-field=&name=Ada+Lovelace&email=ada%2Bowner%40example.com&company=Analytical+%26+Co.&message=Route+this%3A+growth+%2B+clarity%3F'
+  });
+  failure.resolve({ ok: false, status: 500 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(Object.fromEntries([...runtime.form.fields].map(([name, field]) => [name, field.value])), values);
+  assert.equal(runtime.form.hidden, false);
+  assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+  assert.equal(runtime.form.button.disabled, false);
+  assert.equal(runtime.form.button.textContent, 'Send the message');
+  assert.equal(runtime.form.error.hidden, false);
+  assert.equal(runtime.document.activeElement, runtime.form.error);
+  assert.equal(runtime.form.error.focusCalls, 1);
+  assert.equal(runtime.status.hidden, true);
+  assert.equal(contactAnalytics(runtime).length, 0);
+
+  const retry = runtime.form.submitEvent();
+  assert.equal(retry.defaultPrevented, true);
+  assert.equal(runtime.fetchCalls.length, 2);
+  assert.equal(runtime.form.error.hidden, true, 'retry must clear the stale failure alert');
+  success.resolve({ ok: true, status: 200 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(runtime.form.hidden, true);
+  assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+  assert.equal(runtime.status.hidden, false);
+  assert.equal(runtime.status.getAttribute('tabindex'), '-1');
+  assert.equal(runtime.document.activeElement, runtime.status);
+  assert.equal(runtime.status.focusCalls, 1);
+  assert.equal(contactAnalytics(runtime).length, 0, 'form lifecycle must not emit experience events');
 });
 
 if (failures.length) {
