@@ -157,3 +157,12 @@ Corrected and content-verified viewport captures:
 - `/tmp/core-journey-task-1/home-390x844-speaking-scene.png` — visible `Speaking` eyebrow, `Bring the conversation into the room.` heading, complete loaded stage image (`naturalWidth: 389`).
 
 The Browser surface still did not provide JavaScript-disablement or reduced-motion emulation. Failed/missing/empty initialization is therefore verified by executing the production module against controlled DOM states and by the author/CSS hidden contract; the existing shared reduced-motion contract remains unchanged. The temporary viewport override was reset and all review tabs were finalized.
+
+## Post-fix evidence refresh — 2026-08-10
+
+Evidence-only cleanup against committed head `7a7f846` at `http://127.0.0.1:8274/`; no product defect was reproduced and no production or test file changed.
+
+- `/tmp/core-journey-task-1/home-1440x1000-work-ledger.png` was replaced after stable layout. The work comparison occupied the dock geometry, `dockHidden` was `true`, and the visible `Enter the Emergency Room` CTA occupied y=896–940 without overlap.
+- `/tmp/core-journey-task-1/home-1440x1000-pause.png` was replaced with the manifesto occupying y=187–1007. `dockHidden` was `true`, the pause contained zero controls, and no dock appeared in the frame.
+- Both files were reopened at original detail and visually inspected for the stated content. `sips` reported `pixelWidth: 1440` and `pixelHeight: 1000` for each file.
+- The temporary viewport override was reset and the capture tab was finalized.
