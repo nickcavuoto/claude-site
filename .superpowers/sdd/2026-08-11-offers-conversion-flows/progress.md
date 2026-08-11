@@ -22,7 +22,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 3. Emergency Room bounded decision triage: independently approved through evidence correction `51b5557` after implementation `24d8cdc`.
 4. Shoulder to Shoulder founding-room experience: independently approved through Review Fix Round 1 (documentation-only) after implementation `2d39cb7`.
 5. Private Advisory and Fractional Executive form system: complete and independently approved `READY` at reviewed HEAD `274068b` after implementation `c9d4e71` and Review Fix Rounds 1 through 3 at `96d7350`, `d658096`, and `12e90b6`.
-6. Offer-family integration, static reference, and rendered closeout: implementation pending; authoritative brief independently reviewed and READY.
+6. Offer-family integration, static reference, and rendered closeout: implementation/test commit `71c8972`; complete implementation-side evidence; independent review pending.
 
 ## Review rule
 
@@ -158,3 +158,25 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Final review retained the historical unclaimed responsive, keyboard, Fractional accessibility-tree, native reduced-motion, and Speaking blocked-module boundaries rather than inferring passes. Temporary evidence and servers remained removed, Speaking remained pinned at SHA-256 `a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216`, mandatory gates passed, and the reviewed tree was clean.
 - Independent review: READY
 - Task 5 status: Complete and independently approved
+
+## Task 6 implementation evidence
+
+- The pre-edit audit found no authority conflict. All four offer routes, both target forms, Speaking, offer modules, form controller, RouteContext, menu, Enhance, adaptive dock, forms CSS, shared styles, and route harness remained byte-identical at the 24 brief-pinned SHA-256 values.
+- The 92-category baseline passed exactly 92/92. Mechanical prefix, stripped-remainder, and first-92 name/order hashes protect every inherited test and its order.
+- Strict test-only RED kept the first 92 categories plus four Task 6 characterization categories green and failed exactly eight fixture-dependent categories: 96 PASS and 8 expected FAIL.
+- GREEN adds exactly 12 Task 6 categories in one append block and reaches exactly 104/104. The full route harness still invokes the focused gate exactly once.
+- The design-system adds one isolated, script-free `Offers & private forms` reference with six static examples in exact Advisory, Fractional, Emergency, Shoulder, Private form, and Fractional form order. It adds no live controls, visitor values, PII-like examples, runtime ARIA, fake proof, dashboard structure, simulated community, new font, weight, color, motion, fixed UI, or production behavior.
+- Every existing fixture section, the Core and Global Shell CSS slices, noindex directive, two preloads, four stylesheet links, H1, skip link, Core block, Foundation sections, Editorial patterns, Instrument states, and Global Shell documentation retain their exact hashes and contracts.
+- One owned integration defect was found in the first full shared-gate run: the new fixture root widened Core's exact next-section extraction and produced ten articles instead of four. A focused regression reproduced it, and the minimal fixture/test correction restored the four-article Core boundary without changing production. Final Core and focused gates pass.
+- Primary in-app Browser evidence passes the repaired fixture at 1440x1000, 768x1024, 390x844, 320x568, and 844x390, plus all six routes at 1440x1000 and 390x844. The exact 320, tablet, and landscape representative distribution also passes with no horizontal overflow or form dock.
+- Fresh IAB adaptive-dock smoke passes all eight offer-route rows at 1440x1000 and 390x844: expanded, production-timer compact, canonical href, meaningful-inner protection, footer suppression/restoration, dismissal, focus return, and zero overlap. Hash-matched five-viewport deep sweeps remain cited from the READY Task 1 through Task 4 reports.
+- The IAB keypress surface did not advance real page focus. An explicitly approved bounded local Chromium fallback completed both required 390x844 keyboard-only target-form journeys with 141 Private and 138 Fractional settled visible-focus stops, linked validation, native controls, Back/Continue, review Edit, 503 failure, retry, 204 success, no trap, stable URL/history, zero storage growth, and zero external request.
+- Exactly four approved local Chromium full Fractional accessibility trees pass at 390x844: Default 339 nodes, Validation 375, Busy 364, and Success 288. Busy retains Review as the current step, its review headings, exact `Sending…` label, committed busy state, and uniquely named disabled Edit controls. Validation and success expose the required focused alert/status.
+- Forced-media reduced motion passes both target forms and is labeled fallback, not native OS emulation. Native OS reduced-motion remains explicitly unverified. Fresh JavaScript-disabled offer smoke and form-stepper-blocked target-form smoke retain complete native fallbacks; Speaking is excluded from the blocked-module claim.
+- Fresh controlled loopback transport passes Shoulder, Private, and Fractional with exact URL-encoded `POST /` pairs, controlled 503 then bodyless 204, count-only key totals 5, 28, and 25, busy suppression, focused failure, preserved retry, success/reset/focus, discarded bodies, and zero external forwarding.
+- Final mandatory gates pass: all eight syntax checks, focused 104/104, Section Foundations, Global Shell, Core Journey, Strategic Lens, conversion dock, `git diff --check`, all 24 final pin comparisons, and `scripts/qa-routes.sh 53935` with `RESULT: PASS`.
+- The ignored Task 6 evidence root contained 44 sanitized files totaling about 2.4 MB during review. Every cited JPEG was encoding-checked and reopened at original resolution. The directory, local harnesses, synthetic state, servers, viewport state, and owned tabs were removed or restored before preliminary documentation.
+- Implementation/test commit: `71c8972169bd61dccd40373bd3d0776531987adf`.
+- Preliminary docs commit SHA: pending final closeout
+- Independent review: pending
+- Task 6 status: Independent review pending
