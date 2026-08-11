@@ -3197,7 +3197,8 @@ class Task5Node {
   click() { return this.fire('click', this); }
   focus() {
     this.focusCalls += 1;
-    if (this.ownerDocument) this.ownerDocument.activeElement = this;
+    const naturallyFocusable = ['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY'].includes(this.tagName);
+    if (this.ownerDocument && (naturallyFocusable || this.getAttribute('tabindex') !== null)) this.ownerDocument.activeElement = this;
   }
   getBoundingClientRect() {
     this.rectCalls += 1;
@@ -3366,20 +3367,33 @@ class Task5FormData {
 
 function task5NativeSnapshot(runtime) {
   const form = runtime.form;
+  const attribute = (node, name) => node?.attributes?.get(name) ?? null;
   return {
     stepHidden: form.steps.map((step) => step.hidden),
     progressHidden: form.progress?.hidden ?? null,
+    progressCurrent: form.currentName?.textContent ?? null,
+    progressStates: form.progressList?.children.map((item) => attribute(item, 'data-state')) ?? null,
     counterHidden: form.counter.hidden,
+    counterText: form.counter.textContent,
     navHidden: form.nav.hidden,
     backHidden: form.back.hidden,
+    backDisabled: form.back.disabled,
     nextType: form.next.type,
+    nextDisabled: form.next.disabled,
     nextLabel: form.nextLabel?.textContent ?? form.next.textContent,
-    ready: form.getAttribute('data-stepper-ready'),
+    ariaBusy: attribute(form, 'aria-busy'),
+    busyClass: form.classList?.contains?.('nc-form-busy') ?? false,
+    ready: attribute(form, 'data-stepper-ready'),
+    formHidden: form.hidden,
+    errorHidden: form.errorReceipt.hidden,
+    summaryHidden: form.errorSummary?.hidden ?? null,
+    reviewText: Array.isArray(form.reviewList.children) ? form.reviewList.textContent : null,
+    successHidden: runtime.success.hidden,
     formListeners: [...form.listeners.values()].reduce((sum, list) => sum + list.length, 0),
     nextListeners: [...form.next.listeners.values()].reduce((sum, list) => sum + list.length, 0),
     storageCalls: { ...runtime.storageCalls },
     events: runtime.events.length,
-    focus: runtime.document.activeElement?.getAttribute?.('id') || null,
+    focus: attribute(runtime.document.activeElement, 'id'),
     scrolls: runtime.scrolls.length,
     resets: form.resetCalls,
     requests: runtime.requests.length
@@ -3391,9 +3405,14 @@ function task5StateSnapshot(runtime) {
   const current = form.steps.findIndex((step) => !step.hidden);
   return {
     current,
+    stepHidden: form.steps.map((step) => step.hidden),
     formHidden: form.hidden,
     busy: form.getAttribute('aria-busy'),
     busyClass: form.classList.contains('nc-form-busy'),
+    currentName: form.currentName?.textContent ?? null,
+    counterText: form.counter.textContent,
+    progressStates: form.progressList?.children.map((item) => item.getAttribute('data-state')) ?? null,
+    backHidden: form.back.hidden,
     nextDisabled: form.next.disabled,
     backDisabled: form.back.disabled,
     nextLabel: form.nextLabel?.textContent ?? form.next.textContent,
@@ -3435,6 +3454,110 @@ function applyTask5MissingCapability(runtime, capability) {
   else if (capability === 'state.textContent') delete form.nextLabel._textContent;
 }
 
+function task5ReviewTarget(runtime, target) {
+  const [kind, first, second] = String(target).split(':');
+  const form = runtime.form;
+  if (kind === 'form') return form;
+  if (kind === 'form-class-list') return form.classList;
+  if (kind === 'step') return form.steps[Number(first)];
+  if (kind === 'heading') return form.steps[Number(first)]?.heading;
+  if (kind === 'control') return form.visibleControls[Number(first)];
+  if (kind === 'control-parent') return form.visibleControls[Number(first)]?.parentNode;
+  if (kind === 'select-option') return form.visibleControls[Number(first)]?.options?.[Number(second)];
+  if (kind === 'progress') return form.progress;
+  if (kind === 'current-name') return form.currentName;
+  if (kind === 'progress-list') return form.progressList;
+  if (kind === 'progress-item') return form.progressList?.children?.[Number(first)];
+  if (kind === 'error-summary') return form.errorSummary;
+  if (kind === 'review-list') return form.reviewList;
+  if (kind === 'error-receipt') return form.errorReceipt;
+  if (kind === 'success') return runtime.success;
+  if (kind === 'identity') return form.formName;
+  if (kind === 'honeypot') return form.honeypot;
+  if (kind === 'nav') return form.nav;
+  if (kind === 'counter') return form.counter;
+  if (kind === 'back') return form.back;
+  if (kind === 'next') return form.next;
+  if (kind === 'next-label') return form.nextLabel;
+  return null;
+}
+
+function applyTask5ReviewCapability(runtime, spec) {
+  const target = task5ReviewTarget(runtime, spec.target);
+  assert.ok(target, `missing review capability target ${spec.target}`);
+  if (spec.mode === 'volatile') {
+    const original = target[spec.member];
+    let reads = 0;
+    Object.defineProperty(target, spec.member, {
+      configurable: true,
+      get() {
+        reads += 1;
+        return reads === 1 && typeof original === 'function' ? original.bind(target) : undefined;
+      }
+    });
+    return;
+  }
+  if (spec.mode === 'throw') {
+    const original = target[spec.member];
+    assert.equal(typeof original, 'function', `throw capability ${spec.target}.${spec.member} is not callable`);
+    Object.defineProperty(target, spec.member, {
+      configurable: true,
+      writable: true,
+      value() { throw new Error(`review fixture failure: ${spec.target}.${spec.member}`); }
+    });
+    return;
+  }
+  Object.defineProperty(target, spec.member, { configurable: true, writable: true, value: undefined });
+}
+
+function task5ReviewCapabilityCases(modeKey) {
+  const formMode = formModes[modeKey];
+  const manifest = task5ManifestFor(modeKey);
+  const task5 = modeKey !== 'speaking';
+  const cases = [];
+  const add = (target, members) => members.forEach((member) => cases.push({ target, member }));
+  add('form', task5
+    ? ['requestSubmit', 'reset', 'addEventListener', 'removeEventListener', 'querySelector', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute', 'elements', 'hidden']
+    : ['requestSubmit', 'addEventListener', 'removeEventListener', 'querySelector', 'querySelectorAll', 'getAttribute', 'setAttribute', 'removeAttribute', 'hasAttribute', 'elements', 'hidden']);
+  if (task5) add('form', ['classList']);
+  if (task5) add('form-class-list', ['add', 'remove']);
+  for (let index = 0; index < formMode.steps.length; index += 1) {
+    add(`step:${index}`, ['querySelector', 'querySelectorAll', 'getAttribute', 'hasAttribute', 'hidden']);
+    add(`heading:${index}`, ['setAttribute', 'focus', 'getBoundingClientRect', 'textContent']);
+  }
+  for (let index = 0; index < manifest.length; index += 1) {
+    const type = manifest[index][4];
+    const members = ['closest', 'getAttribute', 'setAttribute', 'hasAttribute', 'checkValidity', 'focus', 'getBoundingClientRect', 'value', 'name', 'type', 'required', 'disabled', 'parentNode'];
+    if (task5) members.push('removeAttribute');
+    if (!task5) members.push('reportValidity');
+    if (type === 'radio' || type === 'checkbox') members.push('checked');
+    if (type === 'select-one') members.push('options');
+    add(`control:${index}`, members);
+    if (task5) add(`control-parent:${index}`, ['appendChild', 'removeChild']);
+    if (type === 'select-one') {
+      for (let option = 0; option < manifest[index][11].length; option += 1) add(`select-option:${index}:${option}`, ['value', 'text', 'textContent']);
+    }
+  }
+  add('review-list', ['querySelector', 'querySelectorAll', 'appendChild', 'removeChild', 'replaceChildren', 'textContent', 'children']);
+  add('error-receipt', ['focus', 'hidden']);
+  add('success', task5 ? ['focus', 'hidden'] : ['setAttribute', 'focus', 'hidden']);
+  add('identity', ['getAttribute', 'value', 'name', 'disabled']);
+  add('honeypot', ['getAttribute', 'value', 'name', 'disabled']);
+  add('nav', ['hidden']);
+  add('counter', ['hidden', 'textContent']);
+  add('back', ['addEventListener', 'removeEventListener', 'hidden', 'disabled']);
+  add('next', ['addEventListener', 'removeEventListener', 'type', 'disabled', 'textContent']);
+  if (task5) {
+    add('progress', ['getAttribute', 'hidden']);
+    add('current-name', ['textContent']);
+    add('progress-list', ['querySelector', 'querySelectorAll']);
+    for (let index = 0; index < formMode.steps.length; index += 1) add(`progress-item:${index}`, ['getAttribute', 'setAttribute', 'removeAttribute', 'textContent']);
+    add('error-summary', ['replaceChildren', 'appendChild', 'focus', 'getBoundingClientRect', 'hidden']);
+    add('next-label', ['textContent']);
+  }
+  return cases;
+}
+
 function runTask5Module(modeKey, options = {}) {
   const config = formModes[modeKey];
   const sourceHtml = modeKey === 'private' ? privateApplicationHtml : modeKey === 'fractional' ? fractionalInquiryHtml : speakingInquiryHtml;
@@ -3461,7 +3584,7 @@ function runTask5Module(modeKey, options = {}) {
     addEventListener() {}
   };
   const form = new Task5Form(modeKey, fixture, options, document);
-  const success = new Task5Node('div', { 'data-success': '', tabindex: '-1', role: 'status', id: `${config.name}-success` }, '', document);
+  const success = new Task5Node('div', { 'data-success': '', ...(modeKey === 'speaking' ? {} : { tabindex: '-1' }), role: 'status', id: `${config.name}-success` }, '', document);
   success.hidden = true;
   const successHeading = new Task5Node('h2', {}, modeKey === 'speaking' ? 'Inquiry received.' : config.successHeading, document);
   const successBody = new Task5Node('p', {}, modeKey === 'speaking' ? 'Nick’s team reviews every speaking inquiry personally and replies either way, with availability, fit, and next steps when the room is right.' : config.successBody, document);
@@ -3501,6 +3624,7 @@ function runTask5Module(modeKey, options = {}) {
   runtime.contextGlobals = contextGlobals;
   if (options.throwFormData) form.throwFormData = true;
   if (options.missingCapability) applyTask5MissingCapability(runtime, options.missingCapability);
+  if (options.reviewCapability) applyTask5ReviewCapability(runtime, options.reviewCapability);
   runtime.preSnapshot = task5NativeSnapshot(runtime);
   const context = vm.createContext(contextGlobals);
   runtime.context = context;
@@ -3965,6 +4089,134 @@ check('Task 5 emits exact post-state PII-free Private and Fractional experience 
     assert.equal(runtime.events[0].detail.state, 'validation_failed');
     assert.equal(runtime.events.filter((event) => event.detail.state === 'step_completed').length, runtime.form.steps.length - 1);
     assert.equal(runtime.events.filter((event) => event.detail.state === 'submitting').length, 1);
+  }
+});
+
+check('Task 5 Review Fix 1 dispatches vendor-neutral nc:experience events with exact detail', () => {
+  const expected = {
+    private: { event: 'private_form_flow', route: '/private-advisory-application/', mode: 'advisory-application', state: 'validation_failed', action: 'you-business' },
+    fractional: { event: 'private_form_flow', route: '/fractional-executive-inquiry/', mode: 'fractional-inquiry', state: 'validation_failed', action: 'company-sponsor' }
+  };
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    runtime.form.next.click();
+    assert.equal(runtime.events.length, 1);
+    assert.equal(runtime.events[0].type, 'nc:experience');
+    assert.deepEqual(plain(runtime.events[0].detail), expected[modeKey]);
+  }
+});
+
+check('Task 5 Review Fix 1 uses the exact linked validation summary and message rules', () => {
+  const requiredRuntime = runTask5Module('private');
+  requiredRuntime.form.next.click();
+  assert.equal(requiredRuntime.form.errorSummary.querySelector('h2')?.textContent, 'Check the following answers');
+  assert.equal(requiredRuntime.form.errorSummary.querySelector('p')?.textContent, 'Some answers need your attention before you continue.');
+  assert.equal(requiredRuntime.form.querySelector('[data-stepper-error-for="paa-name"]')?.textContent, 'Full name is required.');
+
+  setTask5Value(requiredRuntime, 'paa-name', 'Test Owner');
+  setTask5Value(requiredRuntime, 'paa-email', 'not-an-email');
+  setTask5Value(requiredRuntime, 'paa-business', 'Example Company');
+  setTask5Value(requiredRuntime, 'paa-what_you_sell', 'Synthetic product context.');
+  setTask5Value(requiredRuntime, 'paa-website', 'example');
+  requiredRuntime.form.next.click();
+  assert.equal(requiredRuntime.form.querySelector('[data-stepper-error-for="paa-email"]')?.textContent, 'Enter an email address in the expected format.');
+  assert.equal(requiredRuntime.form.querySelector('[data-stepper-error-for="paa-website"]')?.textContent, 'Enter a complete website address, including https://.');
+
+  const genericRuntime = runTask5Module('private');
+  fillTask5Required(genericRuntime);
+  while (genericRuntime.form.steps.findIndex((step) => !step.hidden) < 3) genericRuntime.form.next.click();
+  setTask5Value(genericRuntime, 'paa-openness', '11');
+  genericRuntime.form.next.click();
+  assert.equal(genericRuntime.form.querySelector('[data-stepper-error-for="paa-openness"]')?.textContent, 'Correct How open are you to changing your own role, behavior, or priorities if they are affecting the company? (1–10).');
+});
+
+check('Task 5 Review Fix 1 exposes exactly one aria-current progress step in every state', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    const assertCurrent = (expected) => {
+      const values = runtime.form.progressList.children.map((item) => item.getAttribute('aria-current'));
+      assert.deepEqual(values, values.map((_, index) => index === expected ? 'step' : null));
+    };
+    assertCurrent(0);
+    fillTask5Required(runtime);
+    runtime.form.next.click();
+    assertCurrent(1);
+    runtime.form.back.click();
+    assertCurrent(0);
+    while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+    assertCurrent(runtime.form.steps.length - 1);
+  }
+});
+
+check('Task 5 Review Fix 1 validates every reachable node capability and rolls back commit failures', () => {
+  for (const modeKey of ['private', 'fractional', 'speaking']) {
+    for (const spec of task5ReviewCapabilityCases(modeKey)) {
+      let runtime;
+      try {
+        runtime = runTask5Module(modeKey, { reviewCapability: spec });
+      } catch (error) {
+        throw new Error(`${modeKey} fixture failed for ${spec.target}.${spec.member}: ${error.message}`);
+      }
+      assert.equal(runtime.bootError, undefined, `${modeKey} exposed an exception for ${spec.target}.${spec.member}`);
+      assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, `${modeKey} mutated before proving ${spec.target}.${spec.member}`);
+      assert.equal(runtime.requests.length, 0);
+      assert.equal(runtime.events.length, 0);
+      assert.equal(runtime.scrolls.length, 0);
+      assert.equal(runtime.form.resetCalls, 0);
+    }
+  }
+
+  for (const spec of [
+    { target: 'form', member: 'setAttribute', mode: 'volatile' },
+    { target: 'progress-item:1', member: 'removeAttribute', mode: 'throw' }
+  ]) {
+    const runtime = runTask5Module('private', { reviewCapability: spec });
+    assert.equal(runtime.bootError, undefined, `commit failure escaped for ${spec.target}.${spec.member}`);
+    assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, `commit failure did not roll back ${spec.target}.${spec.member}`);
+  }
+});
+
+await checkAsync('Task 5 Review Fix 1 makes the unchanged Speaking success receipt programmatically focusable', async () => {
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216');
+  const runtime = runTask5Module('speaking', { fetchPlan: [{ ok: true, status: 204 }] });
+  assert.equal(runtime.success.getAttribute('tabindex'), null);
+  fillTask5Required(runtime);
+  while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+  runtime.form.next.click();
+  await settleTask5Runtime();
+  assert.equal(runtime.success.getAttribute('tabindex'), '-1');
+  assert.equal(runtime.document.activeElement, runtime.success);
+  assert.equal(runtime.form.hidden, true);
+  assert.equal(runtime.success.hidden, false);
+});
+
+check('Task 5 Review Fix 1 gives only Task 5 success links a 44px minimum target', () => {
+  assert.ok(hasMinimumPixelHeight(formsCss, '.nc-form-success a', 44), '.nc-form-success a needs a 44px target');
+  assert.doesNotMatch(formsCss, /\.fsuccess\s+a\s*\{[^}]*min-height\s*:\s*44px/s);
+});
+
+await checkAsync('Task 5 Review Fix 1 resets hidden success state to Step 1 before the succeeded event', async () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    const snapshot = runtime.eventSnapshots.at(-1);
+    assert.equal(runtime.events.at(-1).type, 'nc:experience');
+    assert.equal(runtime.events.at(-1).detail.state, 'succeeded');
+    assert.equal(snapshot.state.current, 0);
+    assert.deepEqual(snapshot.state.stepHidden, runtime.form.steps.map((_, index) => index !== 0));
+    assert.equal(snapshot.state.currentName, runtime.form.config.steps[0][1]);
+    assert.equal(snapshot.state.counterText, `Step 1 of ${runtime.form.steps.length}`);
+    assert.deepEqual(snapshot.state.progressStates, runtime.form.steps.map((_, index) => index === 0 ? 'current' : null));
+    assert.equal(snapshot.state.backHidden, true);
+    assert.equal(snapshot.state.nextLabel, 'Continue');
+    assert.equal(snapshot.state.summaryHidden, true);
+    assert.equal(snapshot.state.errorHidden, true);
+    assert.equal(snapshot.state.reviewText, '');
+    assert.equal(snapshot.state.formHidden, true);
+    assert.equal(snapshot.state.successHidden, false);
+    assert.equal(snapshot.state.active, `${runtime.form.config.name}-success`);
   }
 });
 

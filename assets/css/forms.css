@@ -349,6 +349,12 @@ select.field option {
   font: 400 .9375rem/1.6 var(--font-sans);
 }
 
+.nc-form-success a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .privacy-note {
   margin-top: var(--space-16);
   color: var(--text-muted);
