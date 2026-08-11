@@ -38,7 +38,9 @@ Audit every production page section by section, preserve the established typogra
 - Implementation program and six independently reviewable child plans completed.
 - Subagent-driven execution in an isolated worktree approved and underway.
 - Section Foundations + Global Shell completed and independently reviewed through commit `087e725`.
-- Next implementation wave: Core Decision Journey for Home, Work With Nick, Owner's Bottleneck Score, and Contact.
+- Core Decision Journey Home completed and independently approved through commit `7a7f846`; evidence cleanup completed at `13f0717`.
+- Work With Nick decision field completed and independently approved through commit `e3d9ef7`, including truthful path orientation, stable shared detail stage, responsive order, and dock-safe closing sections.
+- Current implementation wave: Owner's Bottleneck Score, followed by Contact and the complete Core Decision Journey gate.
 
 ### Specification
 
