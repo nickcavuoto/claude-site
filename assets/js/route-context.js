@@ -22,7 +22,7 @@
     '/emergency-room/': { family: 'offer', progress: true, dock: dock('emergency', 'The Emergency Room', 'Bring the live problem into the room', 'Book the session', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session', 'link') },
     '/private-advisory/': { family: 'offer', progress: true, dock: dock('advisory', 'Private advisory', 'See whether this partnership fits', 'Start the application', '/private-advisory-application/', 'link') },
     '/fractional-executive/': { family: 'offer', progress: true, dock: dock('fractional', 'Fractional executive', 'Put one executive behind the outcome', 'Start the inquiry', '/fractional-executive-inquiry/', 'link') },
-    '/shoulder-to-shoulder/': { family: 'offer', progress: true, dock: dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding', 'anchor') },
+    '/shoulder-to-shoulder/': { family: 'offer', progress: true, dock: dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding-interest', 'anchor') },
     '/results/': { family: 'case', progress: true, dock: dock('results', 'Move from evidence to fit', 'Find the relevant way to work together', 'Explore the paths', '/work-with-nick/', 'link') },
     '/results/west-bay-pools/': { family: 'case', progress: true, dock: dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link') },
     '/results/bmi-imaging/': { family: 'case', progress: true, dock: dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link') },

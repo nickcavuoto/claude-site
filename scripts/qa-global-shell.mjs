@@ -26,7 +26,7 @@ const expectedRoutes = {
   '/emergency-room/': route('offer', true, dock('emergency', 'The Emergency Room', 'Bring the live problem into the room', 'Book the session', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session', 'link')),
   '/private-advisory/': route('offer', true, dock('advisory', 'Private advisory', 'See whether this partnership fits', 'Start the application', '/private-advisory-application/', 'link')),
   '/fractional-executive/': route('offer', true, dock('fractional', 'Fractional executive', 'Put one executive behind the outcome', 'Start the inquiry', '/fractional-executive-inquiry/', 'link')),
-  '/shoulder-to-shoulder/': route('offer', true, dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding', 'anchor')),
+  '/shoulder-to-shoulder/': route('offer', true, dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding-interest', 'anchor')),
   '/results/': route('case', true, dock('results', 'Move from evidence to fit', 'Find the relevant way to work together', 'Explore the paths', '/work-with-nick/', 'link')),
   '/results/west-bay-pools/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
   '/results/bmi-imaging/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),

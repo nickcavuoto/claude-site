@@ -172,7 +172,7 @@ const expected = [
   ['/emergency-room/', 'link', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'],
   ['/private-advisory/', 'link', '/private-advisory-application/'],
   ['/fractional-executive/', 'link', '/fractional-executive-inquiry/'],
-  ['/shoulder-to-shoulder/', 'anchor', '#founding'],
+  ['/shoulder-to-shoulder/', 'anchor', '#founding-interest'],
   ['/results/', 'link', '/work-with-nick/'],
   ['/results/west-bay-pools/', 'link', '/fractional-executive/'],
   ['/results/bmi-imaging/', 'link', '/fractional-executive/'],
@@ -205,7 +205,7 @@ for (const [route, action, href] of expected) {
 
 assert.equal(context.isExternalDockDestination('https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'), true, 'external http destinations open separately');
 assert.equal(context.isExternalDockDestination('/private-advisory-application/'), false, 'internal routes stay in the current tab');
-assert.equal(context.isExternalDockDestination('#founding'), false, 'anchor routes stay in the current tab');
+assert.equal(context.isExternalDockDestination('#founding-interest'), false, 'anchor routes stay in the current tab');
 assert.equal(context.isExternalDockDestination('/work-with-nick/'), false, 'Lens fallbacks stay in the current tab');
 
 const anchorDocuments = new Map([

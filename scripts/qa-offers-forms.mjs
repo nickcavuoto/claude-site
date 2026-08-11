@@ -11,8 +11,14 @@ const fractionalSource = fs.existsSync(fractionalModuleUrl) ? fs.readFileSync(fr
 const emergencyHtml = fs.readFileSync(new URL('../emergency-room/index.html', import.meta.url), 'utf8');
 const emergencyModuleUrl = new URL('../assets/js/emergency-triage.js', import.meta.url);
 const emergencySource = fs.existsSync(emergencyModuleUrl) ? fs.readFileSync(emergencyModuleUrl, 'utf8') : '';
+const shoulderHtml = fs.readFileSync(new URL('../shoulder-to-shoulder/index.html', import.meta.url), 'utf8');
+const shoulderModuleUrl = new URL('../assets/js/shoulder-interest.js', import.meta.url);
+const shoulderSource = fs.existsSync(shoulderModuleUrl) ? fs.readFileSync(shoulderModuleUrl, 'utf8') : '';
 const instrumentCss = fs.readFileSync(new URL('../assets/css/instruments.css', import.meta.url), 'utf8');
 const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
+const routeContextSource = fs.readFileSync(new URL('../assets/js/route-context.js', import.meta.url), 'utf8');
+const globalShellQaSource = fs.readFileSync(new URL('../scripts/qa-global-shell.mjs', import.meta.url), 'utf8');
+const conversionDockQaSource = fs.readFileSync(new URL('../scripts/qa-conversion-dock.mjs', import.meta.url), 'utf8');
 const routeGateSource = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta.url), 'utf8');
 
 const approvedPressures = [
@@ -299,6 +305,69 @@ const emergencyFaqAnswers = [
   ['What if I am not sure this is the right offer?', 'Explore The Owner’s Bottleneck framework or contact the team with a brief description of the situation.']
 ];
 
+const shoulderOwnerBeats = [
+  {
+    id: 'people-need',
+    label: 'What people need',
+    text: 'Your employees need direction from you. Your customers need confidence from you. Your friends may care deeply and still have no idea what it feels like to carry payroll, make a high-stakes hire, or wonder whether the business can keep supporting everyone who depends on it.'
+  },
+  {
+    id: 'stays-inside',
+    label: 'What stays inside',
+    text: 'So you edit the story. You keep the full weight inside your own head. That is heroic isolation. It looks like strength from the outside and often feels like loneliness from the inside.'
+  },
+  {
+    id: 'room-exists',
+    label: 'Why the room exists',
+    text: 'Shoulder to Shoulder exists because the person responsible for everyone else should have somewhere to receive support too.'
+  }
+];
+
+const shoulderAgenda = [
+  ['Decision', 'The decision before it becomes a crisis'],
+  ['People', 'The employee situation you cannot discuss publicly'],
+  ['Revenue', 'The revenue problem you are tired of carrying alone'],
+  ['Win', 'The win you cannot fully celebrate elsewhere'],
+  ['Personal pressure', 'The personal pressure affecting how you are leading'],
+  ['Honest question', 'The question you are embarrassed you still cannot answer']
+];
+
+const shoulderExperiences = [
+  ['Clarity', 'A cleaner view of what is actually happening.'],
+  ['Perspective', 'Input from people who understand ownership without being trapped in your specific problem.'],
+  ['Accountability', 'A reason to stop postponing the move you already know needs to happen.'],
+  ['Connection', 'Relationships with owners who care about profit, people, family, and becoming more capable.'],
+  ['Momentum', 'The energy of one useful action instead of ten unresolved thoughts.'],
+  ['Truth', 'A room where honesty matters more than image.']
+];
+
+const shoulderComparison = [
+  ['Environment', 'Community-based', 'Private'],
+  ['Access', 'Shared advisory environment', 'Deeper access to Nick'],
+  ['Depth', 'Ongoing perspective and accountability', 'Customized around the entire business'],
+  ['Responsibility', 'Member brings questions into a group setting', 'Greater involvement in decisions, implementation, and team issues'],
+  ['Best-fit situation', 'Owners who need a strong room around them', 'Private and customized around the entire business']
+];
+
+const shoulderConfirmed = [
+  'A high-trust owner community and advisory room, not a traditional short-term cohort',
+  'Direct access to Nick inside the defined community format',
+  'Founding members hear final details first, with no obligation to join'
+];
+
+const shoulderOpen = [
+  'Format and call cadence',
+  'Capacity and boundaries',
+  'Launch timing',
+  'Founding pricing: pricing has not been finalized'
+];
+
+const shoulderFaqAnswers = [
+  ['Is this a mastermind?', 'Not in the traditional sense. It’s designed as an ongoing owner community and advisory room rather than a short-term cohort.'],
+  ['Will I get direct access to Nick?', 'Yes, inside the defined community format. The exact call schedule and boundaries will be published before launch.'],
+  ['What will it cost?', 'Pricing has not been finalized. Join the founding member list to receive details first.']
+];
+
 const faqAnswers = [
   ['Is this business coaching?', 'It includes coaching when useful. It also includes direct advice, commercial strategy, operating decisions, and accountability. “Strategic partnership” is the more accurate description.'],
   ['Does Nick do the implementation?', 'Nick provides direct leadership, resources, and selected hands-on support. The owner and team remain responsible for execution unless a separate scope is agreed.'],
@@ -310,6 +379,16 @@ const failures = [];
 function check(name, operation) {
   try {
     operation();
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    failures.push(`${name}: ${error.message}`);
+    console.error(`FAIL ${name}: ${error.message}`);
+  }
+}
+
+async function checkAsync(name, operation) {
+  try {
+    await operation();
     console.log(`PASS ${name}`);
   } catch (error) {
     failures.push(`${name}: ${error.message}`);
@@ -376,6 +455,10 @@ function extractEmergencyDataIsland(html) {
 
 function extractScriptSources(html) {
   return [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)].map((match) => match[1]);
+}
+
+function extractFormByName(html, name) {
+  return html.match(new RegExp(`<form\\b(?=[^>]*\\bname="${escapeRegex(name)}")[^>]*>[\\s\\S]*?<\\/form>`))?.[0] || '';
 }
 
 function escapeRegex(value) {
@@ -1324,6 +1407,212 @@ check('Emergency module adds no storage, network, scoring, diagnosis, personaliz
   assert.match(dockSource, /'\/emergency-room\/'/);
 });
 
+check('Shoulder preserves its cinematic hero, metadata, schema, current menu state, and exact script order', () => {
+  assert.match(shoulderHtml, /<title>Shoulder to Shoulder \| A Private Community for Business Owners<\/title>/);
+  assert.match(shoulderHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/shoulder-to-shoulder\/">/);
+  assert.match(shoulderHtml, /"@type":"WebPage"[\s\S]*?"name":"Shoulder to Shoulder"/);
+  assert.match(shoulderHtml, /shoulder-960\.avif 960w, \/assets\/img\/hero\/shoulder-1440\.avif 1440w/);
+  assert.match(shoulderHtml, /shoulder-card-480\.avif 480w, \/assets\/img\/hero\/shoulder-card-768\.avif 768w/);
+  assert.match(shoulderHtml, /<h1\b[^>]*>You may own the business\. <span class="lift">You do not have to carry it alone\.<\/span><\/h1>/);
+  assert.match(shoulderHtml, /A private community for business owners who want honest perspective, strategic support, accountability, and a room where they do not have to explain why the weight is heavy\./);
+  assert.match(shoulderHtml, /Founding member list &middot; prelaunch/);
+  assert.match(shoulderHtml, /<div\b(?=[^>]*\bclass="[^"]*\bmotif--duo\b[^"]*")[^>]*>/);
+  assert.equal((shoulderHtml.match(/aria-current="page"/g) || []).length, 1);
+  assert.match(shoulderHtml, /<a href="\/shoulder-to-shoulder\/" class="menu-sub" aria-current="page">Shoulder to Shoulder<\/a>/);
+  assert.doesNotMatch(shoulderHtml, /<a href="\/insights\/"[^>]*aria-current="page"/);
+  assert.deepEqual(extractScriptSources(shoulderHtml), [
+    '/assets/js/menu.js',
+    '/assets/js/shoulder-interest.js',
+    '/assets/js/route-context.js',
+    '/assets/js/enhance.js',
+    '/assets/js/conversion-dock.js'
+  ]);
+  assert.doesNotMatch(shoulderHtml, /data-reveal|\/assets\/js\/reveal\.js/);
+  assert.equal(new Set(idsIn(shoulderHtml)).size, idsIn(shoulderHtml).length, 'Shoulder contains duplicate IDs');
+});
+
+check('Shoulder owner-isolation chapter preserves the exact narrative in three editorial beats', () => {
+  const section = extractSectionByAttribute(shoulderHtml, 'data-owner-isolation');
+  assert.ok(section, 'Owner-isolation section is missing');
+  assert.match(section, /<article\b[^>]*\bclass="[^"]*\bnc-chapter\b[^"]*"[^>]*>/);
+  assert.equal(textOf(section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] || ''), 'Most owners have people around them. Very few have people they can tell the whole truth to.');
+  const records = [...section.matchAll(/<div\b[^>]*\bdata-owner-beat="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g)];
+  assert.deepEqual(records.map((record) => record[1]), shoulderOwnerBeats.map((beat) => beat.id));
+  for (const [index, record] of records.entries()) {
+    assert.equal(textOf(record[2].match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)?.[1] || ''), shoulderOwnerBeats[index].label);
+    assert.equal(textOf(record[2].match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] || ''), shoulderOwnerBeats[index].text);
+  }
+  for (const beat of shoulderOwnerBeats) assert.equal(countText(textOf(section), beat.text), 1);
+  assert.doesNotMatch(section, /<img\b|<picture\b|data-reveal/);
+});
+
+check('Shoulder private-room agenda is one exact six-row semantic ledger', () => {
+  const section = extractSectionByAttribute(shoulderHtml, 'data-room-agenda');
+  assert.ok(section, 'Private-room agenda section is missing');
+  assert.equal(textOf(section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] || ''), 'This is not another online business group.');
+  assert.equal(countText(textOf(section), 'You do not need more notifications, more content you will never finish, or more people performing success while privately falling apart. Shoulder to Shoulder is designed to be a high-trust room, a place to bring:'), 1);
+  const list = section.match(/<ol\b[^>]*\bdata-agenda-list\b[^>]*>([\s\S]*?)<\/ol>/)?.[1] || '';
+  const rows = [...list.matchAll(/<li\b[^>]*\bdata-agenda-record="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.equal(rows.length, 6);
+  assert.deepEqual(rows.map((row) => textOf(row[2].match(/data-agenda-label[^>]*>([\s\S]*?)<\//)?.[1] || '')), shoulderAgenda.map(([label]) => label));
+  assert.deepEqual(rows.map((row) => textOf(row[2].match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] || '')), shoulderAgenda.map(([, statement]) => statement));
+  assert.doesNotMatch(section, /message counts?|thread controls?|notification dots?|online indicators?|unread badges?|message composer|live discussion state/i);
+});
+
+check('Shoulder designed-experience spine is visibly prelaunch-qualified and canonically ordered', () => {
+  const section = extractSectionByAttribute(shoulderHtml, 'data-designed-experience');
+  assert.ok(section, 'Designed-experience section is missing');
+  assert.equal(textOf(section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] || ''), 'What members should experience');
+  assert.equal(countText(textOf(section), 'Prelaunch experience intent'), 1);
+  const rows = [...section.matchAll(/<li\b[^>]*\bdata-experience="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(rows.map((row) => row[1]), shoulderExperiences.map(([term]) => term.toLowerCase()));
+  assert.deepEqual(rows.map((row) => textOf(row[2].match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)?.[1] || '')), shoulderExperiences.map(([term]) => term));
+  assert.deepEqual(rows.map((row) => textOf(row[2].match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] || '')), shoulderExperiences.map(([, description]) => description));
+  assert.doesNotMatch(section, /progress|percent|gauge|meter|score|completed|member-reported/i);
+});
+
+check('Shoulder comparison exposes one fair accessible six-row table with exact aligned source content', () => {
+  const section = extractSectionByAttribute(shoulderHtml, 'data-shoulder-comparison');
+  assert.ok(section, 'Shoulder comparison section is missing');
+  assert.match(section, /class="[^"]*\bnc-comparison\b/);
+  assert.match(shoulderHtml, /\.comparison-wrap\s*\{[^}]*display:\s*block/s, 'Shoulder must neutralize the shared two-column comparison wrapper around its one semantic table');
+  const tables = [...section.matchAll(/<table\b[^>]*\baria-label="Community versus Private 1:1 Advisory"[^>]*>([\s\S]*?)<\/table>/g)];
+  assert.equal(tables.length, 1);
+  const rows = [...tables[0][1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)];
+  assert.equal(rows.length, 6);
+  assert.equal((rows[0][1].match(/<th\b[^>]*\bscope="col"[^>]*>/g) || []).length, 3);
+  assert.deepEqual([...rows[0][1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((cell) => textOf(cell[1])), ['Dimension', 'Shoulder to Shoulder', 'Private 1:1 Advisory']);
+  for (const [index, expected] of shoulderComparison.entries()) {
+    const row = rows[index + 1][1];
+    assert.equal((row.match(/<th\b[^>]*\bscope="row"[^>]*>/g) || []).length, 1);
+    assert.equal((row.match(/<td\b[^>]*>/g) || []).length, 2);
+    assert.deepEqual([
+      textOf(row.match(/<th\b[^>]*>([\s\S]*?)<\/th>/)?.[1] || ''),
+      ...[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((cell) => textOf(cell[1]))
+    ], expected);
+  }
+  assert.match(section, /Shoulder to Shoulder does not replace <a href="\/private-advisory\/"[^>]*>private advisory<\/a>\. It creates a place for owners who need a strong room around them\./);
+  assert.doesNotMatch(section, /recommended|best value|check versus|pricing|price|\u2713|\u2715/i);
+});
+
+check('Shoulder fit boundary and semantic quote pause preserve exact truth without competing motion', () => {
+  const fit = extractSectionByAttribute(shoulderHtml, 'data-shoulder-fit');
+  assert.ok(fit, 'Shoulder fit section is missing');
+  assert.equal(textOf(fit.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] || ''), 'Fit');
+  assert.deepEqual([...fit.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((heading) => textOf(heading[1])), ['Who this is for', 'Who it is not for']);
+  assert.deepEqual([...fit.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((paragraph) => textOf(paragraph[1])), [
+    'Owners with customers, revenue, and real responsibility who are willing to tell the truth, value accountability, and want a high-trust community rather than a large audience.',
+    'Someone looking for quick leads from other members, who performs success and avoids honesty, or wants unlimited private access to Nick at a community price.'
+  ]);
+  const pause = extractSectionByAttribute(shoulderHtml, 'data-quote-pause');
+  assert.ok(pause, 'Quote-pause section is missing');
+  assert.match(pause, /<figure\b(?=[^>]*\bclass="[^"]*\bnc-pause\b[^"]*")(?=[^>]*\bdata-dock-protect\b)[^>]*>/);
+  assert.match(shoulderHtml, /\[data-quote-pause\]\s*\{[^}]*padding-block:\s*0/s, 'Quote section padding must move inside the protected semantic frame');
+  assert.match(shoulderHtml, /\.pause \.shell\s*\{[^}]*width:\s*100%/s, 'Quote shell must not shrink-wrap the protected frame');
+  assert.match(shoulderHtml, /\.quote-frame\s*\{[^}]*width:\s*100%[^}]*min-height:\s*100vh/s, 'Protected quote frame must span the quiet viewport');
+  assert.equal(countText(textOf(pause), '“The strongest person in the business should not have to be the most isolated person in the business.”'), 1);
+  assert.match(pause, /<figcaption\b[^>]*>Nick Cavuoto<\/figcaption>/);
+  assert.doesNotMatch(pause, /data-reveal|animation:|<button\b|<a\b/);
+});
+
+check('Shoulder founding board separates exact Confirmed and Open truths without pricing theater', () => {
+  const section = shoulderHtml.match(/<section\b[^>]*\bid="founding-interest"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok(section, 'Canonical founding-interest section is missing');
+  const confirmed = section.match(/<div\b[^>]*\bdata-status="confirmed"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+  const open = section.match(/<div\b[^>]*\bdata-status="open"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+  assert.equal(countText(textOf(confirmed), 'Confirmed'), 1);
+  assert.equal(countText(textOf(open), 'Open'), 1);
+  assert.equal(countText(textOf(confirmed), 'What we can tell you now'), 1);
+  assert.equal(countText(textOf(open), 'Still being decided'), 1);
+  assert.deepEqual([...confirmed.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((item) => textOf(item[1])), shoulderConfirmed);
+  assert.deepEqual([...open.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((item) => textOf(item[1])), shoulderOpen);
+  assert.doesNotMatch(shoulderHtml, /[$£€]\s*\d|\bUSD\b|founding rate|discount|service fee|price range|schema\.org\/Price|"price"\s*:/i);
+  assert.doesNotMatch(shoulderHtml, /coming soon|in progress|launch quarter|wait-?list capacity|progress bar|member dashboard|active members|recent activity|attendance|retention/i);
+});
+
+check('Shoulder authored form preserves Netlify discovery, durable identity, exact fields, receipts, and native fallback', () => {
+  const form = extractFormByName(shoulderHtml, 'shoulder-to-shoulder');
+  assert.ok(form, 'Shoulder authored form is missing');
+  const open = form.match(/^<form\b[^>]*>/)?.[0] || '';
+  for (const token of ['method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"', 'data-shoulder-interest', 'aria-busy="false"']) assert.ok(open.includes(token), `Shoulder form missing ${token}`);
+  assert.doesNotMatch(open, /\saction=/i);
+  assert.match(form, /<input type="hidden" name="form-name" value="shoulder-to-shoulder">/);
+  assert.match(form, /<input name="bot-field" tabindex="-1" autocomplete="off">/);
+  assert.match(form, /<label for="sts-name">Name <span class="opt">\(required\)<\/span><\/label><input id="sts-name" name="name" type="text" autocomplete="name" required>/);
+  assert.match(form, /<label for="sts-email">Email address <span class="opt">\(required\)<\/span><\/label><input id="sts-email" name="email" type="email" autocomplete="email" required>/);
+  assert.match(form, /<label for="sts-business">Business name <span class="opt">\(optional\)<\/span><\/label><input id="sts-business" name="business" type="text" autocomplete="organization">/);
+  assert.match(form, /<div\b(?=[^>]*\brole="alert")(?=[^>]*\bdata-error)(?=[^>]*\bhidden)(?=[^>]*\btabindex="-1")[^>]*>Your request did not send\. Your entries are still here\. Please try again\.<\/div>/);
+  assert.match(form, /<button\b(?=[^>]*\btype="submit")(?=[^>]*\bdata-submit)[^>]*><span data-submit-label>Join the Founding Member List<\/span>\s*<span(?=[^>]*\bdata-submit-arrow)(?=[^>]*\baria-hidden="true")[^>]*>&#8594;<\/span><\/button>/);
+  const section = shoulderHtml.match(/<section\b[^>]*\bid="founding-interest"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(section, /<div\b(?=[^>]*\brole="status")(?=[^>]*\bdata-success)(?=[^>]*\bdata-shoulder-success)(?=[^>]*\bhidden)(?=[^>]*\btabindex="-1")[^>]*>You&rsquo;re on the list\. We&rsquo;ll be in touch\.<\/div>/);
+  assert.equal(countText(textOf(form), 'You’ll be among the first to hear final membership details, launch timing, and founding pricing. No obligation to join. We’ll only email you about Shoulder to Shoulder, and you can unsubscribe anytime.'), 1);
+  assert.doesNotMatch(open, /\shidden(?:\s|>)/);
+});
+
+check('Shoulder canonical founding-interest anchor aligns across page, RouteContext, and shared fixtures', () => {
+  assert.equal((shoulderHtml.match(/\bid="founding-interest"/g) || []).length, 1);
+  assert.match(shoulderHtml, /href="#founding-interest" class="button button--primary"/);
+  assert.match(routeContextSource, /'\/shoulder-to-shoulder\/':[\s\S]*?'#founding-interest',[\s\S]*?'anchor'/);
+  assert.match(globalShellQaSource, /'\/shoulder-to-shoulder\/':[\s\S]*?'#founding-interest',[\s\S]*?'anchor'/);
+  assert.match(conversionDockQaSource, /\['\/shoulder-to-shoulder\/', 'anchor', '#founding-interest'\]/);
+  assert.match(shoulderHtml, /#founding-interest\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--header-h\) \+ var\(--space-32\)\)/s, 'Founding target must clear the rendered fixed header');
+  for (const source of [shoulderHtml, routeContextSource, globalShellQaSource, conversionDockQaSource]) assert.doesNotMatch(source, /#founding(?!-interest)/);
+});
+
+check('Shoulder protects only meaningful inner surfaces while section and layout transition space stays eligible', () => {
+  for (const opening of shoulderHtml.matchAll(/<section\b[^>]*>/g)) assert.doesNotMatch(opening[0], /\bdata-dock-protect\b/);
+  for (const shell of shoulderHtml.matchAll(/<div\b[^>]*\bclass="[^"]*\bshell\b[^"]*"[^>]*>/g)) assert.doesNotMatch(shell[0], /\bdata-dock-protect\b/);
+  for (const wrapper of shoulderHtml.matchAll(/<(?:div|article)\b[^>]*\bclass="[^"]*\b(?:nc-chapter|nc-ledger|nc-comparison|section-head|owner-room|agenda-layout|experience-layout|fit-grid|founding-board)\b[^"]*"[^>]*>/g)) assert.doesNotMatch(wrapper[0], /\bdata-dock-protect\b/);
+  const hero = shoulderHtml.match(/<section class="cine-hero"[\s\S]*?<\/section>/)?.[0] || '';
+  for (const className of ['cine-mast', 'cine-h1', 'cine-lede', 'cine-ctas', 'status', 'cine-mobile-media']) {
+    assert.match(hero, new RegExp(`<[^>]+(?=[^>]*\\bclass="[^"]*\\b${className}\\b[^"]*")(?=[^>]*\\bdata-dock-protect\\b)[^>]*>`));
+  }
+  const owner = extractSectionByAttribute(shoulderHtml, 'data-owner-isolation');
+  assert.equal((owner.match(/data-owner-beat="[^"]+"[^>]*\bdata-dock-protect\b/g) || []).length, 3);
+  const agenda = extractSectionByAttribute(shoulderHtml, 'data-room-agenda');
+  assert.match(agenda, /<ol\b(?=[^>]*\bdata-agenda-list)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  const experience = extractSectionByAttribute(shoulderHtml, 'data-designed-experience');
+  assert.match(experience, /<ol\b(?=[^>]*\bdata-experience-spine)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  const comparison = extractSectionByAttribute(shoulderHtml, 'data-shoulder-comparison');
+  assert.match(comparison, /<table\b(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  const fit = extractSectionByAttribute(shoulderHtml, 'data-shoulder-fit');
+  assert.equal((fit.match(/data-fit-column[^>]*\bdata-dock-protect\b/g) || []).length, 2);
+  const founding = shoulderHtml.match(/<section\b[^>]*\bid="founding-interest"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(founding, /<div\b(?=[^>]*\bclass="[^"]*\bfounding-head\b[^"]*")(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(founding, /<div\b(?=[^>]*\bdata-status-board)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(founding, /<form\b(?=[^>]*\bdata-shoulder-interest)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  const faq = extractSectionByAttribute(shoulderHtml, 'data-shoulder-faq');
+  assert.match(faq, /<div\b(?=[^>]*\bdata-faq-ledger)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  const protectedDims = shoulderHtml.match(/<span class="dim" data-dock-protect>/g) || [];
+  assert.ok(protectedDims.length >= 3, 'Overhanging muted heading spans must protect their own boxes');
+});
+
+check('Shoulder route CSS preserves heading, target, focus, responsive, type, and reduced-motion contracts', () => {
+  assert.equal((shoulderHtml.match(/<h1\b/g) || []).length, 1);
+  const headings = [...shoulderHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((heading) => textOf(heading[1]));
+  for (const heading of [
+    'Most owners have people around them. Very few have people they can tell the whole truth to.',
+    'This is not another online business group.',
+    'What members should experience',
+    'How this differs from Private 1:1 Advisory.',
+    'Fit',
+    'Ownership may be personal. It does not have to be solitary.',
+    'FAQ'
+  ]) assert.ok(headings.includes(heading), `Missing real H2: ${heading}`);
+  assert.match(shoulderHtml, /#founding-interest\s*\{[^}]*scroll-margin-top:/s);
+  assert.match(shoulderHtml, /\.sform input,\s*\.sform \[data-submit\]\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(shoulderHtml, /\.sform input:focus-visible,[\s\S]*?\.faq summary:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--signal-hover\)/s);
+  assert.match(shoulderHtml, /@media \(max-width:\s*699px\)[\s\S]*?\.comparison-table[\s\S]*?display:\s*block/s);
+  assert.match(shoulderHtml, /@media \(max-width:\s*699px\)[\s\S]*?\.owner-room[\s\S]*?grid-template-columns:\s*1fr/s);
+  assert.match(shoulderHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.faq \.plus[\s\S]*?transition:\s*none/s);
+  assert.doesNotMatch(shoulderHtml, /font-style:\s*italic|<em\b|<i\b/i);
+  const weights = [...shoulderHtml.matchAll(/font:\s*(\d{3})\s/g)].map((match) => Number(match[1]));
+  for (const weight of weights) assert.ok([300, 400, 500].includes(weight), `Unapproved Shoulder weight ${weight}`);
+  const fontFamilies = [...shoulderHtml.matchAll(/font-family:\s*([^;}]+)/gi)].map((match) => match[1].trim());
+  for (const family of fontFamilies) assert.match(family, /^(?:inherit|var\(--font-(?:sans|display)\))$/);
+  assert.doesNotMatch(shoulderHtml, /min-width:\s*(?:[4-9]\d{2}|\d{4,})px/);
+});
+
 class FakeClassList {
   constructor() { this.values = new Set(); }
   add(...names) { names.forEach((name) => this.values.add(name)); }
@@ -1446,6 +1735,188 @@ class FakeAdvisoryRoot extends FakeElement {
 
 class FakeCustomEvent {
   constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+}
+
+const shoulderAuthoredFormFixture = extractFormByName(shoulderHtml, 'shoulder-to-shoulder');
+const shoulderTransformedFormFixture = shoulderAuthoredFormFixture
+  .replace(/\sdata-netlify="true"/, '')
+  .replace(/\snetlify-honeypot="bot-field"/, '');
+
+class FakeShoulderControl extends FakeElement {
+  constructor(attributes, value = '') {
+    super(attributes);
+    this.value = value;
+    this.defaultValue = value;
+    this.required = Object.prototype.hasOwnProperty.call(attributes, 'required');
+    this.disabled = false;
+  }
+  checkValidity() {
+    if (this.required && !String(this.value).trim()) return false;
+    if (this.getAttribute('type') === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(this.value))) return false;
+    return true;
+  }
+}
+
+class FakeShoulderSubmit extends FakeElement {
+  constructor(options = {}) {
+    super({ type: 'submit', 'data-submit': '' });
+    this.disabled = false;
+    this.label = options.missingLabel ? null : new FakeElement({ 'data-submit-label': '' }, 'Join the Founding Member List');
+    this.arrow = options.missingArrow ? null : new FakeElement({ 'data-submit-arrow': '', 'aria-hidden': 'true' }, '→');
+  }
+  querySelector(selector) {
+    if (selector === '[data-submit-label]') return this.label;
+    if (selector === '[data-submit-arrow]') return this.arrow;
+    return null;
+  }
+}
+
+class FakeShoulderReceipt extends FakeElement {
+  constructor(attributes, text, documentRef) {
+    super(attributes, text);
+    this.documentRef = documentRef;
+    this.hidden = true;
+  }
+  focus() {
+    super.focus();
+    this.documentRef.activeElement = this;
+  }
+}
+
+class FakeShoulderForm extends FakeElement {
+  constructor(fixture, options, documentRef) {
+    const opening = fixture.match(/^<form\b[^>]*>/)?.[0] || '';
+    super({
+      name: options.badName ? 'changed' : opening.match(/\bname="([^"]+)"/)?.[1] || '',
+      method: options.badMethod ? 'GET' : opening.match(/\bmethod="([^"]+)"/)?.[1] || '',
+      ...(opening.includes('data-shoulder-interest') && !options.missingDataHook ? { 'data-shoulder-interest': '' } : {}),
+      'aria-busy': options.badBusyAuthor ? 'true' : opening.match(/\baria-busy="([^"]+)"/)?.[1] || ''
+    });
+    if (opening.includes('data-netlify="true"')) this.setAttribute('data-netlify', 'true');
+    if (opening.includes('netlify-honeypot="bot-field"')) this.setAttribute('netlify-honeypot', 'bot-field');
+    this.hidden = false;
+    this.listeners = new Map();
+    this.resetCalls = 0;
+    this.throwSerialization = Boolean(options.throwSerialization);
+    this.formName = new FakeShoulderControl({ type: 'hidden', name: 'form-name' }, options.badHidden ? 'changed' : 'shoulder-to-shoulder');
+    this.honeypot = new FakeShoulderControl({ name: 'bot-field', tabindex: '-1', autocomplete: 'off' }, '');
+    this.nameControl = new FakeShoulderControl({ id: 'sts-name', name: 'name', type: 'text', autocomplete: 'name', required: '' }, '');
+    this.emailControl = new FakeShoulderControl({ id: 'sts-email', name: 'email', type: 'email', autocomplete: 'email', required: '' }, '');
+    this.businessControl = new FakeShoulderControl({ id: 'sts-business', name: 'business', type: 'text', autocomplete: 'organization' }, '');
+    this.controls = [this.formName, this.honeypot, this.nameControl, this.emailControl, this.businessControl];
+    if (options.missingControl === 'name') this.nameControl = null;
+    if (options.missingControl === 'email') this.emailControl = null;
+    if (options.missingControl === 'business') this.businessControl = null;
+    this.submitControl = options.missingSubmit ? null : new FakeShoulderSubmit(options);
+    this.errorReceipt = options.missingError ? null : new FakeShoulderReceipt({ 'data-error': '', role: 'alert', tabindex: '-1' }, 'Your request did not send. Your entries are still here. Please try again.', documentRef);
+  }
+  querySelector(selector) {
+    if (selector === '[data-submit]') return this.submitControl;
+    if (selector === '[data-error]') return this.errorReceipt;
+    if (selector === 'input[name="form-name"]') return this.formName;
+    if (selector === '[name="name"]') return this.nameControl;
+    if (selector === '[name="email"]') return this.emailControl;
+    if (selector === '[name="business"]') return this.businessControl;
+    return null;
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  checkValidity() {
+    return [this.nameControl, this.emailControl, this.businessControl].filter(Boolean).every((control) => control.checkValidity());
+  }
+  reset() {
+    this.resetCalls += 1;
+    for (const control of this.controls) control.value = control.defaultValue;
+  }
+  submit() {
+    const event = {
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }
+    };
+    for (const listener of this.listeners.get('submit') || []) listener(event);
+    return event;
+  }
+}
+
+class FakeShoulderFormData {
+  constructor(form) {
+    if (form.throwSerialization) throw new Error('serialization failed');
+    this.values = form.controls
+      .filter((control) => control && !control.disabled && control.getAttribute('name'))
+      .map((control) => [control.getAttribute('name'), control.value]);
+  }
+  [Symbol.iterator]() { return this.values[Symbol.iterator](); }
+}
+
+function shoulderRuntimeSnapshot(runtime) {
+  const form = runtime.form;
+  return {
+    formHidden: form?.hidden ?? null,
+    busy: form?.getAttribute('aria-busy') ?? null,
+    submitDisabled: form?.submitControl?.disabled ?? null,
+    label: form?.submitControl?.label?.textContent ?? null,
+    arrowText: form?.submitControl?.arrow?.textContent ?? null,
+    arrowHidden: form?.submitControl?.arrow?.getAttribute('aria-hidden') ?? null,
+    errorHidden: form?.errorReceipt?.hidden ?? null,
+    successHidden: runtime.success?.hidden ?? null,
+    active: runtime.document.activeElement === form?.errorReceipt ? 'error' : runtime.document.activeElement === runtime.success ? 'success' : 'other',
+    name: form?.nameControl?.value ?? null,
+    email: form?.emailControl?.value ?? null,
+    business: form?.businessControl?.value ?? null,
+    hiddenName: form?.formName?.value ?? null,
+    resetCalls: form?.resetCalls ?? null,
+    requests: runtime.requests.length
+  };
+}
+
+function runShoulderModule(options = {}) {
+  const fixture = options.fixture || shoulderAuthoredFormFixture;
+  const document = { activeElement: new FakeElement({ id: 'shoulder-focus-anchor' }) };
+  const form = options.missingForm ? null : new FakeShoulderForm(fixture, options, document);
+  const success = options.missingSuccess ? null : new FakeShoulderReceipt({ 'data-success': '', 'data-shoulder-success': '', role: 'status', tabindex: '-1' }, 'You’re on the list. We’ll be in touch.', document);
+  document.querySelector = function (selector) {
+    if (selector === '[data-shoulder-interest]') return form?.getAttribute('data-shoulder-interest') !== null ? form : null;
+    if (selector === '[data-shoulder-success]') return success;
+    return null;
+  };
+  const requests = [];
+  const pending = [];
+  const plan = [...(options.fetchPlan || [])];
+  function fetch(url, requestOptions) {
+    requests.push({ url, options: requestOptions });
+    const response = plan.length ? plan.shift() : { ok: true, status: 200 };
+    if (response === 'throw') throw new Error('fetch construction failed');
+    if (response === 'missing') return undefined;
+    if (response === 'reject') return Promise.reject(new Error('request rejected'));
+    if (response === 'pending') {
+      let resolve;
+      let reject;
+      const promise = new Promise((resolvePromise, rejectPromise) => { resolve = resolvePromise; reject = rejectPromise; });
+      pending.push({ resolve, reject });
+      return promise;
+    }
+    return Promise.resolve(response);
+  }
+  const events = [];
+  const eventSnapshots = [];
+  const runtime = { form, success, document, requests, pending, events, eventSnapshots };
+  const window = {
+    location: { pathname: '/shoulder-to-shoulder/', href: 'https://nickcavuoto.com/shoulder-to-shoulder/' },
+    dispatchEvent(event) {
+      events.push(event);
+      eventSnapshots.push({ detail: plain(event.detail), state: shoulderRuntimeSnapshot(runtime) });
+      return true;
+    }
+  };
+  const context = vm.createContext({ window, document, CustomEvent: FakeCustomEvent, FormData: FakeShoulderFormData, URLSearchParams, fetch });
+  vm.runInContext(shoulderSource, context);
+  return { ...runtime, window, context };
+}
+
+async function settleShoulderRuntime() {
+  for (let index = 0; index < 8; index += 1) await Promise.resolve();
 }
 
 function runAdvisoryModule(options = {}) {
@@ -2148,6 +2619,223 @@ check('Malformed, incomplete, duplicate, or unsafe Emergency setup actively rest
     assert.equal(runtime.root.listeners.size, 0);
     assert.equal(runtime.events.length, 0);
     assert.equal(runtime.root.getAttribute('data-triage-selection'), null);
+  }
+});
+
+check('Shoulder module initializes idempotently from durable authored and transformed contracts and fails open', () => {
+  assert.ok(shoulderSource, 'assets/js/shoulder-interest.js is missing');
+  assert.ok(shoulderAuthoredFormFixture.includes('data-netlify="true"'));
+  assert.ok(shoulderAuthoredFormFixture.includes('netlify-honeypot="bot-field"'));
+  assert.doesNotMatch(shoulderTransformedFormFixture, /data-netlify|netlify-honeypot/);
+  assert.equal(
+    shoulderTransformedFormFixture,
+    shoulderAuthoredFormFixture.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, ''),
+    'Transformed fixture may remove only the two Netlify source-discovery attributes'
+  );
+  assert.doesNotMatch(shoulderSource, /data-netlify|netlify-honeypot/);
+  assert.doesNotMatch(shoulderSource, /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie|XMLHttpRequest|navigator\.sendBeacon|serviceWorker|history\.(?:pushState|replaceState)|location\.(?:assign|replace)/);
+  assert.doesNotMatch(shoulderSource, /getAttribute\(['"]action|form\.action|fetch\s*\(\s*(?:form\.|[a-zA-Z_$][\w$]*\s*,)/);
+  assert.match(shoulderSource, /new CustomEvent\('nc:experience'/);
+
+  for (const fixture of [shoulderAuthoredFormFixture, shoulderTransformedFormFixture]) {
+    const runtime = runShoulderModule({ fixture });
+    assert.equal(runtime.form.listeners.get('submit')?.length, 1);
+    assert.equal(runtime.form.hidden, false);
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+    assert.equal(runtime.requests.length, 0);
+    assert.equal(runtime.events.length, 0);
+    vm.runInContext(shoulderSource, runtime.context);
+    assert.equal(runtime.form.listeners.get('submit')?.length, 1, 'double load must not duplicate the submit listener');
+  }
+
+  const incomplete = [
+    { missingForm: true },
+    { missingSuccess: true },
+    { missingDataHook: true },
+    { badName: true },
+    { badMethod: true },
+    { badBusyAuthor: true },
+    { badHidden: true },
+    { missingControl: 'name' },
+    { missingControl: 'email' },
+    { missingControl: 'business' },
+    { missingSubmit: true },
+    { missingLabel: true },
+    { missingArrow: true },
+    { missingError: true }
+  ];
+  for (const options of incomplete) {
+    const runtime = runShoulderModule(options);
+    assert.equal(runtime.form?.listeners.get('submit')?.length || 0, 0, `Malformed setup installed a listener: ${JSON.stringify(options)}`);
+    assert.equal(runtime.form?.hidden ?? false, false);
+    assert.equal(runtime.requests.length, 0);
+    assert.equal(runtime.events.length, 0);
+  }
+});
+
+await checkAsync('Shoulder native-invalid and busy duplicate states preserve fallback, label-only transitions, and arrow identity', async () => {
+  assert.ok(shoulderSource, 'Shoulder interest module is unavailable');
+  for (const fixture of [shoulderAuthoredFormFixture, shoulderTransformedFormFixture]) {
+    const runtime = runShoulderModule({ fixture, fetchPlan: ['pending'] });
+    const arrow = runtime.form.submitControl.arrow;
+    const invalidEvent = runtime.form.submit();
+    assert.equal(invalidEvent.defaultPrevented, false, 'Invalid native form must not be intercepted');
+    assert.equal(runtime.requests.length, 0);
+    assert.equal(runtime.events.length, 0);
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+    assert.equal(runtime.form.submitControl.disabled, false);
+    assert.equal(runtime.form.submitControl.label.textContent, 'Join the Founding Member List');
+    assert.equal(runtime.form.submitControl.arrow, arrow);
+
+    runtime.form.nameControl.value = 'Test Owner';
+    runtime.form.emailControl.value = 'owner@example.invalid';
+    runtime.form.businessControl.value = 'Example Company';
+    const validEvent = runtime.form.submit();
+    assert.equal(validEvent.defaultPrevented, true);
+    assert.equal(runtime.requests.length, 1);
+    assert.equal(runtime.events.length, 1);
+    assert.deepEqual(shoulderRuntimeSnapshot(runtime), {
+      formHidden: false,
+      busy: 'true',
+      submitDisabled: true,
+      label: 'Sending…',
+      arrowText: '→',
+      arrowHidden: 'true',
+      errorHidden: true,
+      successHidden: true,
+      active: 'other',
+      name: 'Test Owner',
+      email: 'owner@example.invalid',
+      business: 'Example Company',
+      hiddenName: 'shoulder-to-shoulder',
+      resetCalls: 0,
+      requests: 1
+    });
+    assert.equal(runtime.form.submitControl.arrow, arrow, 'Busy state must preserve the decorative arrow node');
+    const duplicateEvent = runtime.form.submit();
+    assert.equal(duplicateEvent.defaultPrevented, true);
+    assert.equal(runtime.requests.length, 1);
+    assert.equal(runtime.events.length, 1);
+    assert.equal(runtime.form.submitControl.arrow, arrow);
+    runtime.pending[0].resolve({ ok: true, status: 200 });
+    await settleShoulderRuntime();
+  }
+});
+
+await checkAsync('Shoulder submits one exact POST and commits failure, retry, reset, focus, and PII-free events in order', async () => {
+  assert.ok(shoulderSource, 'Shoulder interest module is unavailable');
+  const setSyntheticValues = (runtime) => {
+    runtime.form.nameControl.value = 'Test Owner';
+    runtime.form.emailControl.value = 'owner@example.invalid';
+    runtime.form.businessControl.value = 'Example Company';
+  };
+  const assertFailed = (runtime, expectedRequests = 1) => {
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+    assert.equal(runtime.form.submitControl.disabled, false);
+    assert.equal(runtime.form.submitControl.label.textContent, 'Join the Founding Member List');
+    assert.equal(runtime.form.errorReceipt.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.form.errorReceipt);
+    assert.equal(runtime.form.hidden, false);
+    assert.equal(runtime.success.hidden, true);
+    assert.equal(runtime.form.nameControl.value, 'Test Owner');
+    assert.equal(runtime.form.emailControl.value, 'owner@example.invalid');
+    assert.equal(runtime.form.businessControl.value, 'Example Company');
+    assert.equal(runtime.form.formName.value, 'shoulder-to-shoulder');
+    assert.equal(runtime.form.resetCalls, 0);
+    assert.equal(runtime.requests.length, expectedRequests);
+    assert.deepEqual(runtime.events.map((event) => event.detail.state), ['submitting', 'failed']);
+  };
+
+  for (const fixture of [shoulderAuthoredFormFixture, shoulderTransformedFormFixture]) {
+    const synchronousSerialization = runShoulderModule({ fixture, throwSerialization: true });
+    setSyntheticValues(synchronousSerialization);
+    synchronousSerialization.form.submit();
+    assertFailed(synchronousSerialization, 0);
+
+    const synchronousFetch = runShoulderModule({ fixture, fetchPlan: ['throw'] });
+    setSyntheticValues(synchronousFetch);
+    synchronousFetch.form.submit();
+    assertFailed(synchronousFetch, 1);
+
+    for (const response of ['reject', 'missing', { ok: false, status: 503 }]) {
+      const failedRuntime = runShoulderModule({ fixture, fetchPlan: [response] });
+      setSyntheticValues(failedRuntime);
+      failedRuntime.form.submit();
+      await settleShoulderRuntime();
+      assertFailed(failedRuntime, 1);
+    }
+
+    const runtime = runShoulderModule({ fixture, fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+    setSyntheticValues(runtime);
+    const arrow = runtime.form.submitControl.arrow;
+    runtime.form.submit();
+    await settleShoulderRuntime();
+    assertFailed(runtime, 1);
+    runtime.form.businessControl.value = 'Updated Company';
+    runtime.form.submit();
+    await settleShoulderRuntime();
+
+    assert.equal(runtime.requests.length, 2, 'Failure plus retry must issue exactly two requests');
+    assert.deepEqual(runtime.requests.map((request) => request.url), ['/', '/']);
+    assert.deepEqual(runtime.requests.map((request) => plain({
+      method: request.options.method,
+      headers: request.options.headers,
+      body: request.options.body
+    })), [
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'form-name=shoulder-to-shoulder&bot-field=&name=Test+Owner&email=owner%40example.invalid&business=Example+Company'
+      },
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'form-name=shoulder-to-shoulder&bot-field=&name=Test+Owner&email=owner%40example.invalid&business=Updated+Company'
+      }
+    ]);
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+    assert.equal(runtime.form.submitControl.disabled, false);
+    assert.equal(runtime.form.submitControl.label.textContent, 'Join the Founding Member List');
+    assert.equal(runtime.form.submitControl.arrow, arrow);
+    assert.equal(runtime.form.submitControl.arrow.getAttribute('aria-hidden'), 'true');
+    assert.equal(runtime.form.submitControl.arrow.textContent, '→');
+    assert.equal(runtime.form.resetCalls, 1);
+    assert.equal(runtime.form.nameControl.value, '');
+    assert.equal(runtime.form.emailControl.value, '');
+    assert.equal(runtime.form.businessControl.value, '');
+    assert.equal(runtime.form.formName.value, 'shoulder-to-shoulder');
+    assert.equal(runtime.form.hidden, true);
+    assert.equal(runtime.success.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.success);
+    assert.deepEqual(runtime.events.map((event) => plain(event.detail)), [
+      { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'submitting', action: 'founding-interest' },
+      { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'failed', action: 'founding-interest' },
+      { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'submitting', action: 'founding-interest' },
+      { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'succeeded', action: 'founding-interest' }
+    ]);
+    for (const event of runtime.events) {
+      assert.deepEqual(Object.keys(event.detail).sort(), ['action', 'event', 'mode', 'route', 'state']);
+      const serialized = JSON.stringify(event.detail);
+      assert.doesNotMatch(serialized, /Test Owner|owner@example\.invalid|Example Company|Updated Company|form-name|bot-field|status|attempt/i);
+    }
+    assert.deepEqual(runtime.eventSnapshots.map((snapshot) => snapshot.state), [
+      {
+        formHidden: false, busy: 'true', submitDisabled: true, label: 'Sending…', arrowText: '→', arrowHidden: 'true', errorHidden: true, successHidden: true, active: 'other',
+        name: 'Test Owner', email: 'owner@example.invalid', business: 'Example Company', hiddenName: 'shoulder-to-shoulder', resetCalls: 0, requests: 0
+      },
+      {
+        formHidden: false, busy: 'false', submitDisabled: false, label: 'Join the Founding Member List', arrowText: '→', arrowHidden: 'true', errorHidden: false, successHidden: true, active: 'error',
+        name: 'Test Owner', email: 'owner@example.invalid', business: 'Example Company', hiddenName: 'shoulder-to-shoulder', resetCalls: 0, requests: 1
+      },
+      {
+        formHidden: false, busy: 'true', submitDisabled: true, label: 'Sending…', arrowText: '→', arrowHidden: 'true', errorHidden: true, successHidden: true, active: 'error',
+        name: 'Test Owner', email: 'owner@example.invalid', business: 'Updated Company', hiddenName: 'shoulder-to-shoulder', resetCalls: 0, requests: 1
+      },
+      {
+        formHidden: true, busy: 'false', submitDisabled: false, label: 'Join the Founding Member List', arrowText: '→', arrowHidden: 'true', errorHidden: true, successHidden: false, active: 'success',
+        name: '', email: '', business: '', hiddenName: 'shoulder-to-shoulder', resetCalls: 1, requests: 2
+      }
+    ]);
   }
 });
 
