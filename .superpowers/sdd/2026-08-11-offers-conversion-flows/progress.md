@@ -20,7 +20,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
 2. Fractional Executive delegated mandate map: independently approved through `009d4ad` after Review Fix Round 1 at `68cf548`.
 3. Emergency Room bounded decision triage: independently approved through evidence correction `51b5557` after implementation `24d8cdc`.
-4. Shoulder to Shoulder founding-room experience: implementation pending; authoritative brief independently reviewed and READY.
+4. Shoulder to Shoulder founding-room experience: implementation complete at `2d39cb7`; independent review pending.
 5. Private Advisory and Fractional Executive form system: pending.
 6. Offer-family integration, static reference, and rendered closeout: pending.
 
@@ -93,3 +93,17 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - The in-app Browser recovery returned unavailable, so the four hero files were recaptured through the explicitly approved local Chrome fallback after fonts, visible media, and all seven entry surfaces settled. Each separate viewport record has scroll Y 0, one H1, exact body width, and zero application-origin logs.
 - The retained primary directory is now `/tmp/offers-task3-primary-final/`, making its 25 in-app Browser and four fallback JPEGs explicit. All four replacements were reopened at original resolution. The complete encoding audit again passes 29 primary JPEGs, six specialized PNGs, and 30 sweep PNGs with zero encoding or dimension mismatches.
 - Review Fix Round 1 is evidence-only: production, tests, shared files, and route wiring remain unchanged. Fresh completion uses `scripts/qa-routes.sh 8557`; every mandatory gate passes.
+
+## Task 4 implementation evidence
+
+- The pre-edit audit found no authority conflict. The complete cinematic hero, media, metadata, schema, copy, PP Neue Montreal and Anton, existing weights, palette, shell, footer, menu structure, Strategic Lens, adaptive-dock engine, other routes, and hidden-pricing policy remain unchanged.
+- Strict test-only RED kept all 46 inherited offer categories green and failed 14 intended Shoulder categories. GREEN brings the focused offer gate to 60 passing categories with exactly one route-harness invocation.
+- The page now uses a distinct three-beat owner chapter, six-entry decision agenda, visibly prelaunch-qualified six-part experience spine, accessible six-row comparison, exact fit boundary, full-viewport semantic quote pause, explicit Confirmed/Open board, native-first interest form, and native FAQ.
+- `assets/js/shoulder-interest.js` preserves Netlify source discovery while tolerating the transformed served form, posts one exact same-origin URL-encoded request, fails open, prevents busy duplicates, restores retained entries on failure, clears editable PII only after confirmed success, and emits only post-UI PII-free state events.
+- Three rendered defects were proved and fixed route-locally: the shared comparison grid constrained the table, the quote pause did not fully cover the viewport, and the founding fragment landed below the fixed-header clearance. Shared foundation and dock-engine code remain untouched.
+- Primary in-app Browser evidence covers all five required viewports and every redesigned section in 29 retained JPEGs. Approved bounded fallback evidence passes native no-JavaScript and blocked-module submissions, desktop and mobile accessibility trees, reduced motion, native FAQ focus, hero and dock fragments, and keyboard flow.
+- The complete enhanced rendered form matrix is explicitly unclaimable: its one corrected rerun passed the intended failure-path assertions reached, then the temporary harness treated Chrome's expected console line for the intentionally fulfilled local 500 as an application error and stopped. No final artifact is retained, and no real or external request occurred.
+- The ten-row at-most-8px dock sweep is explicitly unclaimable: the first attempt produced no artifact before timeout, and the single authorized optimized rerun stopped on its first row while the temporary setup waited for an offscreen lazy image. No row or aggregate artifact is retained; focused IAB observations and shared gates are not presented as substitutes.
+- Encoding and dimension verification passes all 35 retained images: 29 primary JPEGs and six approved fallback PNGs. Every current image was reopened at original resolution, and malformed, mislabeled, mid-entry, superseded, or duplicate candidates remain quarantined.
+- Fresh completion: the 60-category focused offer gate, all four offer-module syntax checks plus RouteContext, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8593` all pass. Full evidence and exact browser boundaries are recorded in `task-4-report.md`.
+- Implementation is committed at `2d39cb7`. Independent Task 4 review remains pending.
