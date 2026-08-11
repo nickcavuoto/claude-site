@@ -278,7 +278,7 @@ Excluded evidence is explicit. `1440x1000-owner-v2.jpg` is invalid and is not ci
 
 ### Review Fix Round 2 evidence
 
-Round 2 evidence is under `/tmp/offers-task1-review-r2-qa/`. All retained PNGs were confirmed at their named pixel dimensions and reopened at original resolution. The five final expanded/compact pairs are:
+Round 2 evidence is under `/tmp/offers-task1-review-r2-qa/`. All retained screenshots were confirmed at their named pixel dimensions and reopened at original resolution. The five final expanded/compact pairs are:
 
 - `1440x1000-transition-expanded-review-r2.png` and `1440x1000-transition-compact-review-r2.png`
 - `768x1024-transition-expanded-review-r2.png` and `768x1024-transition-compact-review-r2.png`
@@ -288,8 +288,8 @@ Round 2 evidence is under `/tmp/offers-task1-review-r2-qa/`. All retained PNGs w
 
 The exact defect and protected-case captures are:
 
-- `390x844-outcomes-overlap-before.png`
-- `390x844-outcomes-suppressed-after.png`
+- `390x844-outcomes-overlap-before.jpg`
+- `390x844-outcomes-suppressed-after.jpg`
 - `390x844-responsibility-protected-review-r2.png`
 - `390x844-fallback-review-r2.png`
 
