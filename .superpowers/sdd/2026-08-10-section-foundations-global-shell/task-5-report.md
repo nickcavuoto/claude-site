@@ -31,8 +31,25 @@
 ## Mobile rendered QA: 390 by 844
 
 - The original in-app Browser viewport override did not apply. One bounded recovery attempt was made, but the previously finalized Browser session was unavailable. The explicitly approved fallback used local headless Google Chrome 151 through CDP, with `Emulation.setDeviceMetricsOverride` set to 390 by 844 and touch emulation enabled. Both routes reported `innerWidth: 390`, `innerHeight: 844`, and `(pointer: coarse): true`.
-- Home: one footer, no blank page or framework error overlay, and no app console errors. The orientation groups are one 350px-wide column in the approved order: Start here, Public work, Connect. The footer identity, legal copy, and CAVUOTO masthead all render; `document.scrollWidth` equals 390 and the masthead has `scrollWidth: 390` and `clientWidth: 390`.
-- Home dock handoff: with the footer visible at `top: 91.61px`, the dock was `hidden: true` and `display: none`; no footer content was occluded. After returning to safe content (`footer top: 2443.61px`), it restored as `hidden: false`, `display: grid`.
-- Private Advisory Application: one complete footer, no dock, no blank page or framework overlay, and no app console errors. Its form shell remains `max-width: 736px`; the footer-only shell remains `max-width: 1440px`. Both render at 390px wide without horizontal overflow. Its orientation groups are likewise ordered Start here, Public work, Connect at 350px wide, and the masthead is contained at 390px.
+
+### Viewport-only capture evidence
+
+Four replacement screenshots were captured with `captureBeyondViewport: false` and no document clip. The image files were then inspected and verified as exactly 390 by 844 PNGs. They show genuine viewport state, not stitched full-page output.
+
+| Route and capture | Header bottom | Relevant measured bounds | Result |
+| --- | ---: | --- | --- |
+| Home, footer start | 77px | Footer 88.61px; Start here 247.17–435.36px; Work With Nick 303.36–347.36px; Results 347.36–391.36px; About 391.36–435.36px | Every Start here link is beneath the fixed header and fully inside the viewport. |
+| Home, footer lower | 77px | Public work 142.36–330.55px; Connect 358.55–590.73px; legal 621.73–778.52px; masthead begins 778.52px | Public work, Connect, legal, and the masthead render below the header without overlap. |
+| Private Advisory Application, footer start | 68px | Footer 79.80px; Start here 238.36–426.55px; Work With Nick 294.55–338.55px; Results 338.55–382.55px; About 382.55–426.55px | The minimal fixed header does not cover any Start here link. |
+| Private Advisory Application, footer lower | 68px | Public work 142.55–330.73px; Connect 358.73–590.92px; legal 621.92–778.70px; masthead begins 778.70px | The lower footer content is visibly clear of the minimal header. |
+
+- Home and form each have one footer, no blank page or framework overlay, no app console errors, and `document.scrollWidth: 390`. Their orientation groups are a single 350px-wide column in the approved Start here, Public work, Connect order. Masthead `scrollWidth` and `clientWidth` are both 390px, so it is horizontally contained.
+- Home dock handoff: with the footer visible at `top: 231.61px`, the dock was `hidden: true` and `display: none`; it did not occlude footer content. After returning to safe content (`footer top: 2443.61px`), it restored as `hidden: false`, `display: grid`.
+- Private Advisory Application has no dock. Its form shell remains `max-width: 736px`; its footer-only shell remains `max-width: 1440px`. Both render at 390px wide without horizontal overflow.
 - Keyboard focus check: the Accessibility link on both routes was focused after a real Tab key event. Each target is 44px high, uses a visible `2px` solid signal-color outline with `3px` offset, and its outline is not clipped by the footer.
-- Mobile footer screenshots saved outside the repository: `/tmp/cavuoto-footer-home-mobile-390x844.png` and `/tmp/cavuoto-footer-form-mobile-390x844.png` (390 by 1077 full-footer captures).
+- Replacement screenshots outside the repository: `/tmp/cavuoto-footer-home-mobile-390x844-start-viewport.png`, `/tmp/cavuoto-footer-home-mobile-390x844-lower-viewport.png`, `/tmp/cavuoto-footer-form-mobile-390x844-start-viewport.png`, and `/tmp/cavuoto-footer-form-mobile-390x844-lower-viewport.png`.
+- Superseded evidence: `/tmp/cavuoto-footer-home-mobile-390x844.png` and `/tmp/cavuoto-footer-form-mobile-390x844.png` are 390 by 1077 full-footer captures. They are retained only as prior artifacts and are not relied on for viewport or non-occlusion claims.
+
+### Narrow evidence limitation
+
+At maximum scroll, the masthead's calculated lower edge falls 0.30px below the 844px Home viewport and 0.48px below the form viewport because of fractional layout coordinates. The viewport screenshots do not prove that subpixel edge; they do prove the masthead is horizontally contained and that no actionable link or footer group is occluded. No meaningful fixed-header or dock occlusion reproduced.
