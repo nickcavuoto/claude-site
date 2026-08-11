@@ -46,7 +46,8 @@ Audit every production page section by section, preserve the established typogra
 - Private 1:1 Advisory completed and independently approved through commit `7db0c63`, with evidence-label cleanup at `3f79a07`; the route now has a connected constraint field, distinct editorial sections, complete fallback, and five-viewport dock-occlusion coverage.
 - Fractional Executive completed and independently approved through commit `009d4ad`; the route now has a truthful proportional proof, delegated mandate map, semantic comparison, complete fallback, and a clean 16,862-position dock sweep.
 - The Emergency Room completed and independently approved through commit `51b5557`; the route now has one bounded decision journey, a clear 60-minute sequence, truthful session/mandate/licensed routing, complete fallback, and a clean 8,416-position dock sweep.
-- Current implementation wave: recompose Shoulder to Shoulder as an honest prelaunch founding room with explicit Confirmed/Open status, a fair advisory comparison, and a hardened native-first interest form without fabricated member activity.
+- Shoulder to Shoulder completed and independently approved through commit `9687ab3`; the route now has an honest prelaunch founding room, explicit Confirmed/Open status, a fair advisory comparison, a hardened native-first interest form, and a clean independent 10,972-position dock sweep.
+- Current implementation wave: unify the Private Advisory and Fractional Executive application forms into a calmer step-by-step system with zero default storage, fail-open native submission, linked error recovery, safe answer review, and preserved Speaking Inquiry compatibility.
 
 ### Specification
 
