@@ -5,6 +5,9 @@ import vm from 'node:vm';
 const advisoryHtml = fs.readFileSync(new URL('../private-advisory/index.html', import.meta.url), 'utf8');
 const advisoryModuleUrl = new URL('../assets/js/advisory-constraint-map.js', import.meta.url);
 const advisorySource = fs.existsSync(advisoryModuleUrl) ? fs.readFileSync(advisoryModuleUrl, 'utf8') : '';
+const fractionalHtml = fs.readFileSync(new URL('../fractional-executive/index.html', import.meta.url), 'utf8');
+const fractionalModuleUrl = new URL('../assets/js/fractional-mandate-map.js', import.meta.url);
+const fractionalSource = fs.existsSync(fractionalModuleUrl) ? fs.readFileSync(fractionalModuleUrl, 'utf8') : '';
 const instrumentCss = fs.readFileSync(new URL('../assets/css/instruments.css', import.meta.url), 'utf8');
 const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
 const routeGateSource = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta.url), 'utf8');
@@ -126,6 +129,69 @@ const approvedOutcomes = {
   human: ['More time and stability', 'Confidence in the next decision', 'Options for the owner and family']
 };
 
+const mandateFields = ['initiative', 'authority', 'functions', 'cadence', 'measures', 'horizon', 'transfer'];
+
+const approvedMandates = [
+  {
+    id: 'revenue',
+    initiative: 'Revenue strategy',
+    authority: 'Holds delegated executive authority within an agreed mandate',
+    functions: 'Commercial diagnosis, growth priorities, pipeline, sales process, retention and expansion',
+    cadence: 'Shared scorecard & operating cadence',
+    measures: 'One commercial system with a measurable revenue cadence',
+    horizon: '12–18 months',
+    transfer: 'The cadence and scorecard transfer to internal leadership'
+  },
+  {
+    id: 'marketing',
+    initiative: 'Marketing leadership',
+    authority: 'Holds delegated executive authority within an agreed mandate',
+    functions: 'Positioning, demand generation, paid media, marketing operations, agency leadership',
+    cadence: 'Shared scorecard & operating cadence',
+    measures: 'Demand the sales process can actually convert',
+    horizon: '12–18 months',
+    transfer: 'A working demand system a team or permanent hire can run'
+  },
+  {
+    id: 'ai',
+    initiative: 'AI & strategic implementation',
+    authority: 'Holds delegated executive authority within an agreed mandate',
+    functions: 'Use-case prioritization, workflow redesign, automation, governance, measuring impact',
+    cadence: 'Shared scorecard & operating cadence',
+    measures: 'AI organized around outcomes instead of scattered tools',
+    horizon: 'Scoped to the implementation',
+    transfer: 'Documented workflows and owners inside the team'
+  },
+  {
+    id: 'leadership',
+    initiative: 'Leadership & operating rhythm',
+    authority: 'Holds delegated executive authority within an agreed mandate',
+    functions: 'Executive alignment, KPI design, meeting cadence, decision rights, role clarity',
+    cadence: 'Shared scorecard & operating cadence',
+    measures: 'Faster decisions with clear owners',
+    horizon: 'Typically 12–18 months',
+    transfer: 'The trigger that transfers ownership back to the company'
+  },
+  {
+    id: 'initiative',
+    initiative: 'Special initiatives',
+    authority: 'Holds delegated executive authority within an agreed mandate',
+    functions: 'New offer or market launch, commercial turnaround, post-acquisition integration, go-to-market redesign, executive transition',
+    cadence: 'Shared scorecard & operating cadence',
+    measures: 'The initiative ships with one person answerable for it',
+    horizon: 'Fixed, agreed up front',
+    transfer: 'The initiative ships; ownership returns to the company'
+  }
+];
+
+const fractionalFaqAnswers = [
+  ['What titles can Nick hold?', 'Fractional CMO, Fractional CRO/revenue leader, growth executive, AI implementation lead, or executive owner of a defined strategic initiative. The function follows the business need.'],
+  ['How long are engagements?', 'Typically twelve to eighteen months for fractional leadership, with shorter terms reserved for tightly scoped initiatives.'],
+  ['Does Nick work with the existing leadership team?', 'Yes. Fractional leadership succeeds through integration, not parallel decision-making.'],
+  ['What does it cost?', 'Engagements are scoped based on outcome, role, access, complexity, and time commitment. Pricing is presented after the executive conversation.'],
+  ['Where can I see results from this kind of work?', 'The Results page holds the case records, including the Abundant Mines demand engagement and the BMI Imaging commercial-system work, with baselines, timeframes, and source notes.']
+];
+
 const faqAnswers = [
   ['Is this business coaching?', 'It includes coaching when useful. It also includes direct advice, commercial strategy, operating decisions, and accountability. “Strategic partnership” is the more accurate description.'],
   ['Does Nick do the implementation?', 'Nick provides direct leadership, resources, and selected hands-on support. The owner and team remain responsible for execution unless a separate scope is agreed.'],
@@ -186,6 +252,12 @@ function extractSectionByAttribute(html, attribute) {
 function extractDataIsland(html) {
   const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="advisory-constraint-data")[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(match, 'Private Advisory must publish the constraint data island');
+  return JSON.parse(match[1]);
+}
+
+function extractFractionalDataIsland(html) {
+  const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="fractional-mandate-data")[^>]*>([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Fractional Executive must publish the mandate data island');
   return JSON.parse(match[1]);
 }
 
@@ -480,6 +552,293 @@ check('Private Advisory module adds no storage, network, scoring, diagnosis, or 
   assert.match(dockSource, /'\/private-advisory\/'/);
 });
 
+const fractionalEngineSource = fractionalSource.match(/\/\* FRACTIONAL_MANDATE_ENGINE_START \*\/([\s\S]*?)\/\* FRACTIONAL_MANDATE_ENGINE_END \*\//)?.[1] || '';
+let fractionalEngineContext = null;
+if (fractionalEngineSource) {
+  fractionalEngineContext = vm.createContext({});
+  vm.runInContext(fractionalEngineSource, fractionalEngineContext);
+}
+
+check('Fractional Executive exposes a strict defensive non-mutating mandate selector', () => {
+  assert.ok(fractionalSource, 'assets/js/fractional-mandate-map.js is missing');
+  assert.ok(fractionalEngineSource, 'FRACTIONAL_MANDATE_ENGINE markers are missing');
+  assert.equal(typeof fractionalEngineContext?.selectMandate, 'function');
+  const records = approvedMandates.map((mandate) => ({ ...mandate }));
+  const before = JSON.stringify(records);
+  assert.deepEqual(plain(fractionalEngineContext.selectMandate(records, 'revenue')), records[0]);
+  assert.equal(JSON.stringify(records), before, 'selection must not mutate its records');
+
+  for (const invalid of ['unknown', '<script>', '', null, undefined, 3, 'constructor']) {
+    assert.equal(fractionalEngineContext.selectMandate(records, invalid), null);
+  }
+  assert.equal(fractionalEngineContext.selectMandate(null, 'revenue'), null);
+  assert.equal(fractionalEngineContext.selectMandate(records.slice(0, 4), 'revenue'), null, 'partial schemas are invalid');
+  assert.equal(fractionalEngineContext.selectMandate([...records, records[0]], 'revenue'), null, 'duplicate records are invalid');
+  assert.equal(fractionalEngineContext.selectMandate(records.map((record, index) => index === 0 ? { ...record, id: 'unknown' } : record), 'revenue'), null);
+  assert.equal(fractionalEngineContext.selectMandate(records.map((record, index) => index === 0 ? { ...record, authority: '' } : record), 'revenue'), null);
+  assert.equal(fractionalEngineContext.selectMandate(records.map((record, index) => index === 0 ? { ...record, authority: 4 } : record), 'revenue'), null);
+  assert.equal(fractionalEngineContext.selectMandate(records.map((record, index) => index === 0 ? { ...record, extra: 'not public' } : record), 'revenue'), null);
+  const reordered = [records[1], records[0], ...records.slice(2)];
+  assert.equal(fractionalEngineContext.selectMandate(reordered, 'revenue'), null, 'canonical source order is required');
+  for (const field of mandateFields) {
+    const malformed = records.map((record, index) => index === 0 ? Object.fromEntries(Object.entries(record).filter(([key]) => key !== field)) : record);
+    assert.equal(fractionalEngineContext.selectMandate(malformed, 'revenue'), null, `missing ${field} must fail closed`);
+  }
+});
+
+check('Fractional Executive publishes the exact five mandate records and complete visible fallback', () => {
+  const records = extractFractionalDataIsland(fractionalHtml);
+  assert.deepEqual(records, approvedMandates);
+  const map = extractSectionByAttribute(fractionalHtml, 'data-mandate-map');
+  assert.ok(map, 'data-mandate-map section is missing');
+  const fallback = map.match(/<ol\b([^>]*\bdata-mandate-fallback[^>]*)>([\s\S]*?)<\/ol>/);
+  assert.ok(fallback, 'complete authored mandate fallback is missing');
+  assert.doesNotMatch(fallback[1], /\bhidden\b/);
+  assert.match(fallback[1], /\bdata-dock-protect\b/);
+  const fallbackRecords = [...fallback[2].matchAll(/<li\b[^>]*\bdata-mandate-fallback-record="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.equal(fallbackRecords.length, approvedMandates.length);
+  assert.deepEqual(fallbackRecords.map((record) => record[1]), approvedMandates.map((record) => record.id));
+  for (const [index, record] of fallbackRecords.entries()) {
+    const mandate = approvedMandates[index];
+    const fields = [...record[2].matchAll(/<dd\b[^>]*\bdata-mandate-fallback-field="([^"]+)"[^>]*>([\s\S]*?)<\/dd>/g)];
+    assert.deepEqual(fields.map((field) => field[1]), mandateFields);
+    assert.deepEqual(fields.map((field) => textOf(field[2])), mandateFields.map((field) => mandate[field]));
+  }
+  assert.match(fractionalHtml, /\.mandate-interactive\[hidden\]\s*\{[^}]*display:\s*none/s);
+  assert.match(fractionalHtml, /\.mandate-fallback\[hidden\]\s*\{[^}]*display:\s*none/s);
+});
+
+check('Fractional mandate controls and stage are author-hidden, accessible, neutral, and canonical', () => {
+  const map = extractSectionByAttribute(fractionalHtml, 'data-mandate-map');
+  assert.match(map, /<div\b(?=[^>]*\bdata-mandate-interactive)(?=[^>]*\bhidden(?:\s|>|=""))[^>]*>/, 'controls and stage must be author-hidden');
+  assert.match(map, /<div\b(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="mandate-map-title")[^>]*>/, 'mandate controls need one named group');
+  const buttons = [...map.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].filter((match) => /\bdata-mandate-option=/.test(match[1]));
+  assert.equal(buttons.length, approvedMandates.length);
+  assert.deepEqual(buttons.map((button) => button[1].match(/\bdata-mandate-option="([^"]+)"/)?.[1]), approvedMandates.map((mandate) => mandate.id));
+  for (const [index, button] of buttons.entries()) {
+    const mandate = approvedMandates[index];
+    assert.match(button[1], /\btype="button"/);
+    assert.match(button[1], /\baria-pressed="false"/);
+    assert.match(button[1], /\baria-controls="mandate-stage"/);
+    assert.match(button[1], new RegExp(`\\bid="mandate-option-${mandate.id}"`));
+    assert.ok(button[1].includes('nc-instrument__option'));
+    assert.ok(textOf(button[2]).includes(mandate.initiative));
+    assert.match(button[2], /\bdata-mandate-cue\b[^>]*\bhidden\b|\bhidden\b[^>]*\bdata-mandate-cue\b/);
+  }
+  assert.equal(buttons.filter((button) => /\baria-pressed="true"/.test(button[1])).length, 0);
+  assert.ok(hasMinimumPixelHeight(fractionalHtml, '.mandate-option', 44), 'route control target must be at least 44px');
+
+  const stage = map.match(/<div\b(?=[^>]*\bdata-mandate-stage)(?=[^>]*\bid="mandate-stage")(?=[^>]*\brole="region")(?=[^>]*\baria-labelledby="mandate-stage-title")(?=[^>]*\bdata-dock-protect)[^>]*>([\s\S]*?)<\/div>\s*<p\b/s);
+  assert.ok(stage, 'map needs one normally named, dock-protected detail region');
+  assert.doesNotMatch(stage[0].match(/^<div\b[^>]*>/)?.[0] || '', /aria-live|aria-atomic/);
+  assert.match(stage[1], /id="mandate-stage-title"[^>]*>\s*No mandate selected\s*</);
+  const stageFields = [...stage[1].matchAll(/<dd\b[^>]*\bdata-mandate-(initiative|authority|functions|cadence|measures|horizon|transfer)[^>]*>/g)].map((match) => match[1]);
+  assert.deepEqual(stageFields, mandateFields);
+  const announcer = map.match(/<p\b(?=[^>]*\bdata-mandate-announcer)(?=[^>]*\brole="status")(?=[^>]*\baria-live="polite")(?=[^>]*\baria-atomic="true")[^>]*>\s*<\/p>/)?.[0];
+  assert.ok(announcer, 'map needs a separate empty concise live announcer');
+});
+
+check('Fractional proof is an exact source-aware proportional delta with semantic parity', () => {
+  const proof = extractSectionByAttribute(fractionalHtml, 'data-fractional-proof');
+  assert.ok(proof, 'fractional proof section is missing');
+  assert.match(proof, /\bdata-fractional-delta\b/);
+  assert.match(proof, /\bdata-proof-ledger\b/);
+  const proofText = textOf(proof);
+  for (const value of [
+    'Start', '$282K/mo', 'End', '$1.29M/mo', 'Unit', 'Company-reported monthly revenue',
+    'Period', 'Four months during the engagement', 'Record context', 'Four consecutive company-record months',
+    'Spend context', '$3.18M in revenue associated with $144K in ad spend',
+    'Contribution', 'Team, market, and product contributed.', 'Source', 'Monthly revenue reported by the company'
+  ]) assert.match(proofText, new RegExp(escapeRegex(value), 'i'));
+  assert.match(proof, /href="\/results\/"/);
+  const startScale = Number(proof.match(/data-proof-bar="start"[^>]*style="[^"]*--proof-scale:\s*([\d.]+)/)?.[1]);
+  const endScale = Number(proof.match(/data-proof-bar="end"[^>]*style="[^"]*--proof-scale:\s*([\d.]+)/)?.[1]);
+  assert.ok(Number.isFinite(startScale));
+  assert.equal(endScale, 1);
+  assert.ok(Math.abs(startScale - (282 / 1290)) < 0.000001, 'start bar must encode 282/1290 on the end-bar scale');
+  assert.match(fractionalHtml, /\.delta-bar__track\s*\{[^}]*display:\s*block/s, 'the semantic chart track must establish a measurable block width');
+  assert.match(fractionalHtml, /\.delta-bar__fill\s*\{[^}]*transform:\s*scaleX\(var\(--proof-scale\)\)/s);
+  assert.doesNotMatch(proofText, /\b\d+(?:\.\d+)?%\b|forecast|projection|attribution ratio|caused by Nick/i);
+  assert.doesNotMatch(proof, /data-count|<canvas\b|<svg\b/);
+});
+
+check('Fractional Executive preserves the complete hero, metadata, shell, footer, and exact script order', () => {
+  assert.match(fractionalHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/fractional-executive\/">/);
+  assert.match(fractionalHtml, /"@type":"Service"/);
+  assert.match(fractionalHtml, /src="\/assets\/img\/hero\/fractional-executive-1440\.jpg"/);
+  assert.match(fractionalHtml, /<h1 class="cine-h1 in-2">When the strategy is clear but the company is not moving, <span class="lift">someone has to own the gap\.<\/span><\/h1>/);
+  assert.match(fractionalHtml, /Nick Cavuoto provides fractional executive leadership for established companies that need commercial clarity, cross-functional alignment, and direct ownership of the initiatives too important to remain another discussion\./);
+  assert.match(fractionalHtml, /href="\/fractional-executive-inquiry\/">Start an executive conversation<\/a>/);
+  assert.match(fractionalHtml, /Revenue &middot; Marketing &middot; Sales &middot; AI &middot; Leadership &middot; Execution/);
+  assert.match(fractionalHtml, /alt="Nick Cavuoto in a white shirt and jacket, executive portrait\."/);
+  assert.match(fractionalHtml, /<footer class="site-footer" id="contact">/);
+  assert.match(fractionalHtml, /See what others miss\. Move what matters\./);
+  assert.deepEqual(extractScriptSources(fractionalHtml), [
+    '/assets/js/menu.js',
+    '/assets/js/fractional-mandate-map.js',
+    '/assets/js/route-context.js',
+    '/assets/js/enhance.js',
+    '/assets/js/conversion-dock.js'
+  ]);
+  assert.equal(new Set(idsIn(fractionalHtml)).size, idsIn(fractionalHtml).length, 'Fractional Executive contains duplicate IDs');
+});
+
+check('Fractional boundary, definition, and mandate receipts preserve every approved source statement', () => {
+  const boundary = extractSectionByAttribute(fractionalHtml, 'data-fractional-boundary');
+  const boundaryText = textOf(boundary);
+  for (const statement of [
+    'The leadership team has discussed the problem. The presentation exists. The opportunity is real. The departments are active. But the result still lacks one accountable owner. Marketing is producing activity. Sales is working its own process. The CEO is carrying the integration personally.',
+    'Everyone is responsible for a piece. Nobody owns the outcome across the pieces. That is the gap Nick is built to enter.',
+    'Advises on the problem', 'Recommends; you decide', 'Sessions and reviews', 'Clarity and direction', 'Ends when the advice lands',
+    'Owns the outcome across functions', 'Holds delegated executive authority within an agreed mandate', 'Inside the operating rhythm: priorities, scorecards, meetings', 'Commercial movement you can measure', 'Ends when the outcome is delivered or transferred to a permanent owner'
+  ]) assert.equal(countText(boundaryText, statement), 1, `boundary statement must appear once: ${statement}`);
+  assert.match(boundary, /\bboundary-matrix\b/);
+
+  const definition = extractSectionByAttribute(fractionalHtml, 'data-fractional-definition');
+  const definitionText = textOf(definition);
+  assert.match(definitionText, /A fractional executive is a senior leader, a CMO, CRO, or initiative owner, who joins a company part-time, with real authority and accountability, to lead a defined commercial outcome\./);
+  assert.match(definitionText, /typically twelve to eighteen months/);
+  assert.match(definitionText, /Companies bring in a fractional executive when the strategy is clear but ownership is missing/);
+
+  const receipts = extractSectionByAttribute(fractionalHtml, 'data-mandate-receipts');
+  assert.match(receipts, /\bmandate-receipts\b/);
+  const receiptRecords = [...receipts.matchAll(/<article\b[^>]*\bdata-mandate-receipt="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(receiptRecords.map((record) => record[1]), approvedMandates.map((record) => record.id));
+  for (const [index, record] of receiptRecords.entries()) {
+    const mandate = approvedMandates[index];
+    assert.equal(countText(textOf(record[2]), mandate.functions), 1);
+    assert.equal(countText(textOf(record[2]), mandate.measures), 1);
+  }
+});
+
+check('Fractional capability, trigger, method, comparison, fit, and portfolio keep distinct complete structures', () => {
+  const capabilities = extractSectionByAttribute(fractionalHtml, 'data-fractional-capabilities');
+  assert.deepEqual([...capabilities.matchAll(/\bdata-capability-group="([^"]+)"/g)].map((match) => match[1]), ['see', 'judge', 'lead']);
+  for (const statement of ['Executive perspective', 'Commercial judgment', 'Direct ownership', 'Translation', 'Activation', 'Human read']) assert.equal(countText(textOf(capabilities), statement), 1);
+  assert.match(capabilities, /\bcapability-dossier\b/);
+
+  const triggers = extractSectionByAttribute(fractionalHtml, 'data-fractional-triggers');
+  assert.deepEqual([...triggers.matchAll(/\bdata-trigger-group="([^"]+)"/g)].map((match) => match[1]), ['initiative-risk', 'integration-gaps', 'sponsor-capacity', 'empty-ownership']);
+  for (const statement of [
+    'Revenue has plateaued despite continued activity',
+    'Sales and marketing are not operating as one commercial system',
+    'A major strategic initiative lacks one accountable executive owner',
+    'The CEO is personally integrating too many functions',
+    'AI implementation is fragmented across tools rather than organized around outcomes',
+    'A transition, acquisition, launch, or growth initiative requires temporary executive leadership'
+  ]) assert.equal(countText(textOf(triggers), statement), 1);
+  assert.match(triggers, /\btrigger-ledger\b/);
+
+  const method = extractSectionByAttribute(fractionalHtml, 'data-fractional-method');
+  assert.deepEqual([...method.matchAll(/\bdata-operating-state="([^"]+)"/g)].map((match) => match[1]), ['diagnose', 'define', 'build', 'lead']);
+  for (const statement of [
+    'Identify the constraint or decision most capable of changing the result.',
+    'Agree on the commercial objective, metric, time horizon, and owner.',
+    'Priorities, owners, scorecards, meetings, dependencies, execution standards.',
+    'Challenge drift, resolve friction, review performance, adjust as reality changes.',
+    'A strategy without an owner becomes another presentation.'
+  ]) assert.equal(countText(textOf(method), statement), 1);
+  assert.match(method, /\boperating-movement\b/);
+
+  const comparison = extractSectionByAttribute(fractionalHtml, 'data-fractional-comparison');
+  assert.deepEqual([...comparison.matchAll(/\bdata-decision-model="([^"]+)"/g)].map((match) => match[1]), ['consultant', 'fractional', 'full-time']);
+  for (const dimension of ['Authority', 'Horizon', 'Embeddedness', 'Commitment / cost shape', 'Transfer']) assert.match(textOf(comparison), new RegExp(escapeRegex(dimension)));
+  assert.match(textOf(comparison), /Every engagement runs on a defined mandate: the outcome, the metric, decision rights, reporting cadence, and the trigger that transfers ownership back to the company, agreed before the work begins\./);
+  assert.match(comparison, /\bdecision-table\b/);
+
+  const fit = extractSectionByAttribute(fractionalHtml, 'data-fractional-fit');
+  assert.match(textOf(fit), /roughly \$3 million to \$25 million in annual revenue/);
+  assert.match(textOf(fit), /Leadership wanting validation but not change/);
+  assert.match(fit, /\bsponsor-readiness\b/);
+
+  const portfolio = extractSectionByAttribute(fractionalHtml, 'data-fractional-portfolio');
+  assert.deepEqual([...portfolio.matchAll(/\bdata-role-pattern="([^"]+)"/g)].map((match) => match[1]), ['cmo', 'revenue', 'ai', 'initiative', 'bridge']);
+  for (const title of ['Fractional CMO / Growth Executive', 'Fractional Revenue Executive', 'AI Implementation Executive', 'Strategic Initiative Lead', 'Executive Bridge']) assert.equal(countText(textOf(portfolio), title), 1);
+  for (const label of ['Owns', 'Best when', 'Horizon', 'Transition']) assert.equal((textOf(portfolio).match(new RegExp(escapeRegex(label), 'g')) || []).length, 5);
+  assert.match(portfolio, /\brole-portfolio\b/);
+});
+
+check('Fractional FAQ and close preserve native answers, routes, and quiet conversion', () => {
+  const faq = extractSectionByAttribute(fractionalHtml, 'data-fractional-faq');
+  const details = [...faq.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+  assert.equal(details.length, fractionalFaqAnswers.length);
+  assert.deepEqual(details.map((detail) => textOf(detail[1].match(/<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] || '')), fractionalFaqAnswers.map(([question]) => question));
+  assert.deepEqual(details.map((detail) => textOf(detail[1].match(/<div\b[^>]*\bclass="[^"]*\ba\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '')), fractionalFaqAnswers.map(([, answer]) => answer));
+  assert.match(faq, /\bdata-dock-protect\b/);
+
+  const final = extractSectionByAttribute(fractionalHtml, 'data-fractional-close');
+  assert.match(final, /\bdata-dock-protect\b/);
+  assert.match(textOf(final), /The initiative does not need another owner in theory\. It needs one in practice\./);
+  assert.match(final, /href="\/fractional-executive-inquiry\/"/);
+  assert.match(final, /href="\/results\/"/);
+  assert.match(textOf(final), /Tell us the initiative, the sponsor, and the obstacle\. The conversation determines fit, scope, and shape\./);
+});
+
+check('Fractional route protects meaningful surfaces without suppressing section transition space', () => {
+  const sections = [
+    ['data-fractional-proof', 'delta-chart'],
+    ['data-fractional-boundary', 'boundary-matrix'],
+    ['data-fractional-definition', 'definition-bridge'],
+    ['data-mandate-map', 'mandate-field'],
+    ['data-fractional-capabilities', 'capability-dossier'],
+    ['data-fractional-triggers', 'trigger-ledger'],
+    ['data-mandate-receipts', 'mandate-receipts'],
+    ['data-fractional-method', 'operating-movement'],
+    ['data-fractional-comparison', 'decision-table'],
+    ['data-fractional-fit', 'sponsor-readiness'],
+    ['data-fractional-portfolio', 'role-portfolio'],
+    ['data-fractional-faq', 'faq'],
+    ['data-fractional-close', 'final-close']
+  ];
+  for (const [attribute, surfaceClass] of sections) {
+    const section = extractSectionByAttribute(fractionalHtml, attribute);
+    assert.ok(section, `${attribute} section is missing`);
+    assert.doesNotMatch(section.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/, `${attribute} root must remain dock-eligible`);
+    assert.match(section, new RegExp(`<[^>]+(?=[^>]*\\bclass="[^"]*\\b${escapeRegex(surfaceClass)}\\b[^"]*")(?=[^>]*\\bdata-dock-protect\\b)[^>]*>`), `${surfaceClass} meaningful surface must be protected`);
+    const sectionHead = section.match(/<div\b[^>]*\bclass="[^"]*\bsection-head\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    if (!sectionHead) continue;
+    assert.doesNotMatch(sectionHead[0].match(/^<div\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/);
+    assert.match(sectionHead[1], /<(?:p|h2)\b[^>]*\bdata-dock-protect\b/);
+  }
+  const map = extractSectionByAttribute(fractionalHtml, 'data-mandate-map');
+  assert.match(map, /<div\b(?=[^>]*\bdata-mandate-interactive)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(map, /<div\b(?=[^>]*\bdata-mandate-stage)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+  assert.match(map, /<ol\b(?=[^>]*\bdata-mandate-fallback)(?=[^>]*\bdata-dock-protect)[^>]*>/);
+});
+
+check('Fractional CSS preserves canonical order, focus, stable geometry, type, and reduced motion', () => {
+  const groupRule = fractionalHtml.match(/\.mandate-options\s*\{([^}]*)\}/s)?.[1] || '';
+  assert.match(groupRule, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(groupRule, /grid-template-areas|grid-auto-flow:\s*column/);
+  assert.match(fractionalHtml, /@media \(max-width:\s*860px\)[\s\S]*?\.mandate-options\s*\{[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(fractionalHtml, /\.mandate-option__cue\[hidden\]\s*\{[^}]*display:\s*none/s);
+  assert.match(fractionalHtml, /\.mandate-option__cue\s*\{[^}]*position:\s*absolute/s);
+  assert.match(fractionalHtml, /\.mandate-option\.is-selected/);
+  assert.match(fractionalHtml, /\.mandate-option:focus-visible/);
+  assert.match(fractionalHtml, /\.mandate-stage__field\s*\{[^}]*min-height:\s*(?:13[6-9]|1[4-9]\d|[2-9]\d{2,})px/s, 'field rows must reserve the measured 136px tablet and landscape boundary');
+  assert.match(fractionalHtml, /@media \(max-width:\s*640px\)[\s\S]*?\.mandate-stage__field\s*\{[^}]*min-height:\s*(?:16[8-9]|1[7-9]\d|[2-9]\d{2,})px/s, 'stacked fields must reserve the measured 168px narrow-content boundary');
+  assert.match(fractionalHtml, /@media \(max-width:\s*640px\)[\s\S]*?\.mandate-stage__title\s*\{[^}]*min-height:\s*2\.4em/s, 'stacked stage titles must reserve two lines so every mandate keeps one footprint');
+  assert.match(fractionalHtml, /@media \(max-width:\s*400px\)[\s\S]*?\.mandate-stage\s*\{[^}]*(?:height|min-height):\s*(?:5\d{2}|[6-9]\d{2,})px/s, 'narrow detail stage needs a stable footprint');
+  assert.match(fractionalHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.mandate-option[\s\S]*?transition:\s*none/s);
+  assert.doesNotMatch(fractionalHtml, /font-style:\s*italic|<em\b/i);
+  const fontFamilies = [...fractionalHtml.matchAll(/font-family:\s*([^;}]+)/gi)].map((match) => match[1].trim());
+  for (const family of fontFamilies) assert.match(family, /^var\(--font-(?:sans|display)\)$/);
+
+  const bad43 = fractionalHtml.replace(/(\.mandate-option\s*\{[^}]*min-height:\s*)\d+(?:\.\d+)?px/s, '$1' + '43px');
+  const good44 = fractionalHtml.replace(/(\.mandate-option\s*\{[^}]*min-height:\s*)\d+(?:\.\d+)?px/s, '$1' + '44px');
+  assert.equal(hasMinimumPixelHeight(bad43, '.mandate-option', 44), false);
+  assert.equal(hasMinimumPixelHeight(good44, '.mandate-option', 44), true);
+});
+
+check('Fractional module adds no storage, network, estimator, scoring, personalization, or unsafe DOM', () => {
+  assert.doesNotMatch(fractionalSource, /\.innerHTML\s*=|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie|fetch\s*\(|XMLHttpRequest|FormData|URLSearchParams|navigator\.sendBeacon/);
+  assert.doesNotMatch(fractionalSource, /history\.(?:pushState|replaceState)|location\.(?:assign|replace)|scrollIntoView|\.focus\s*\(/);
+  assert.doesNotMatch(fractionalSource, /\b(?:estimator|recommend(?:ed|ation)?|diagnos(?:is|tic)|score|scoring|weighted|personalized|budget selector|result screen|lead form)\b/i);
+  assert.match(fractionalSource, /\.textContent\s*=/);
+  assert.match(fractionalSource, /new CustomEvent\('nc:experience'/);
+  assert.match(dockSource, /'\/fractional-executive\/'/);
+});
+
 class FakeClassList {
   constructor() { this.values = new Set(); }
   add(...names) { names.forEach((name) => this.values.add(name)); }
@@ -758,6 +1117,241 @@ check('Malformed, duplicate, incomplete, and asymmetric advisory maps preserve t
     assert.equal(runtime.root.listeners.size, 0);
     assert.equal(runtime.events.length, 0);
     assert.equal(runtime.root.getAttribute('data-advisory-selection'), null);
+  }
+});
+
+class FakeMandateButton extends FakeElement {
+  constructor(mandate, pressed = false) {
+    super({
+      id: `mandate-option-${mandate.id}`,
+      'data-mandate-option': mandate.id,
+      'aria-pressed': String(pressed),
+      'aria-controls': 'mandate-stage',
+      type: 'button'
+    }, mandate.initiative);
+    this.cue = new FakeElement({ 'data-mandate-cue': '' });
+    this.cue.hidden = true;
+  }
+  querySelector(selector) { return selector === '[data-mandate-cue]' ? this.cue : null; }
+  closest(selector) { return selector === '[data-mandate-option]' ? this : null; }
+}
+
+class FakeMandateFallbackRecord extends FakeElement {
+  constructor(mandate) {
+    super({ 'data-mandate-fallback-record': mandate.id });
+    this.fields = Object.fromEntries(mandateFields.map((field) => [field, new FakeElement({ 'data-mandate-fallback-field': field }, mandate[field])]));
+  }
+  querySelector(selector) {
+    const field = selector.match(/^\[data-mandate-fallback-field="([^"]+)"\]$/)?.[1];
+    return field ? this.fields[field] || null : null;
+  }
+}
+
+class FakeMandateStage extends FakeElement {
+  constructor() {
+    super({ id: 'mandate-stage', 'data-mandate-stage': '', role: 'region', 'aria-labelledby': 'mandate-stage-title' });
+    this.title = new FakeElement({ id: 'mandate-stage-title', 'data-mandate-stage-title': '' }, 'No mandate selected');
+    this.labels = Object.fromEntries(mandateFields.map((field) => [field, new FakeElement({ 'data-mandate-label': field }, field[0].toUpperCase() + field.slice(1))]));
+    this.fields = Object.fromEntries(mandateFields.map((field) => [field, new FakeElement({ [`data-mandate-${field}`]: '' }, field === 'initiative' ? 'No mandate selected' : 'Choose an area to inspect this field.')]));
+  }
+  querySelector(selector) {
+    if (selector === '[data-mandate-stage-title]') return this.title;
+    const label = selector.match(/^\[data-mandate-label="([^"]+)"\]$/)?.[1];
+    if (label) return this.labels[label] || null;
+    const field = selector.match(/^\[data-mandate-([a-z-]+)\]$/)?.[1];
+    return field ? this.fields[field] || null : null;
+  }
+}
+
+class FakeMandateRoot extends FakeElement {
+  constructor(options = {}) {
+    super({ 'data-mandate-map': '' });
+    this.interactive = new FakeElement({ 'data-mandate-interactive': '' });
+    this.interactive.hidden = options.interactiveHidden !== false;
+    this.fallback = new FakeElement({ 'data-mandate-fallback': '' });
+    this.stage = new FakeMandateStage();
+    this.announcer = new FakeElement({ 'data-mandate-announcer': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    this.buttons = approvedMandates.map((mandate, index) => new FakeMandateButton(mandate, options.selectedIndex === index));
+    this.fallbackRecords = approvedMandates.map((mandate) => new FakeMandateFallbackRecord(mandate));
+    if (Number.isInteger(options.omitButton)) this.buttons.splice(options.omitButton, 1);
+    if (Number.isInteger(options.omitFallback)) this.fallbackRecords.splice(options.omitFallback, 1);
+    if (Number.isInteger(options.missingCue)) this.buttons[options.missingCue].cue = null;
+    if (options.badButtonId) this.buttons[0].setAttribute('id', 'changed');
+    if (options.badButtonControls) this.buttons[0].setAttribute('aria-controls', 'changed');
+    if (options.badFallbackField) this.fallbackRecords[0].fields.authority.textContent = 'Changed';
+    if (options.missingStageField) this.stage.fields[options.missingStageField] = null;
+    if (options.missingStageLabel) this.stage.labels[options.missingStageLabel] = null;
+    if (options.missingAnnouncer) this.announcer = null;
+    this.listeners = new Map();
+  }
+  querySelector(selector) {
+    if (selector === '[data-mandate-interactive]') return this.interactive;
+    if (selector === '[data-mandate-fallback]') return this.fallback;
+    if (selector === '[data-mandate-stage]') return this.stage;
+    if (selector === '[data-mandate-announcer]') return this.announcer;
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector === '[data-mandate-option]') return this.buttons;
+    if (selector === '[data-mandate-fallback-record]') return this.fallbackRecords;
+    return [];
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  click(target) {
+    for (const listener of this.listeners.get('click') || []) listener({ target });
+  }
+}
+
+function runFractionalModule(options = {}) {
+  const root = options.missingRoot ? null : new FakeMandateRoot(options);
+  const events = [];
+  const focusAnchor = new FakeElement({ id: 'fractional-focus-anchor' });
+  const history = {
+    length: 7,
+    state: { route: 'fractional' },
+    calls: 0,
+    pushState() { this.calls += 1; },
+    replaceState() { this.calls += 1; }
+  };
+  const window = {
+    location: { pathname: '/fractional-executive/', href: 'https://nickcavuoto.com/fractional-executive/' },
+    history,
+    scrollX: 13,
+    scrollY: 2440,
+    dispatchEvent(event) { events.push(event); return true; }
+  };
+  const raw = options.raw === undefined ? JSON.stringify(approvedMandates) : options.raw;
+  const document = {
+    activeElement: focusAnchor,
+    querySelector(selector) { return selector === '[data-mandate-map]' ? root : null; },
+    getElementById(id) { return !options.missingData && id === 'fractional-mandate-data' ? { textContent: raw } : null; }
+  };
+  const context = vm.createContext({ window, document, CustomEvent: FakeCustomEvent });
+  vm.runInContext(fractionalSource, context);
+  return { context, root, window, document, history, events, focusAnchor };
+}
+
+function fractionalState(runtime) {
+  return {
+    selection: runtime.root.getAttribute('data-mandate-selection'),
+    pressed: runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')),
+    selected: runtime.root.buttons.filter((button) => button.classList.contains('is-selected')).map((button) => button.getAttribute('data-mandate-option')),
+    cues: runtime.root.buttons.map((button) => button.cue ? { hidden: button.cue.hidden, text: button.cue.textContent } : null),
+    title: runtime.root.stage.title?.textContent,
+    fields: Object.fromEntries(mandateFields.map((field) => [field, runtime.root.stage.fields[field]?.textContent])),
+    announcement: runtime.root.announcer?.textContent
+  };
+}
+
+check('Fractional enhancement swaps atomically and initializes once in a neutral silent state', () => {
+  assert.ok(fractionalSource, 'Fractional mandate module is unavailable');
+  const runtime = runFractionalModule();
+  assert.equal(runtime.root.interactive.hidden, false);
+  assert.equal(runtime.root.fallback.hidden, true);
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1);
+  assert.deepEqual(fractionalState(runtime), {
+    selection: null,
+    pressed: ['false', 'false', 'false', 'false', 'false'],
+    selected: [],
+    cues: approvedMandates.map(() => ({ hidden: true, text: '' })),
+    title: 'No mandate selected',
+    fields: Object.fromEntries(mandateFields.map((field) => [field, field === 'initiative' ? 'No mandate selected' : 'Choose an area to inspect this field.'])),
+    announcement: ''
+  });
+  assert.equal(runtime.events.length, 0);
+
+  vm.runInContext(fractionalSource, runtime.context);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1, 'double load must not duplicate listeners');
+});
+
+check('Every explicit mandate selection renders all seven fields and emits one changed-only event', () => {
+  assert.ok(fractionalSource, 'Fractional mandate module is unavailable');
+  const runtime = runFractionalModule();
+  const before = {
+    active: runtime.document.activeElement,
+    scrollX: runtime.window.scrollX,
+    scrollY: runtime.window.scrollY,
+    href: runtime.window.location.href,
+    historyLength: runtime.history.length,
+    historyState: runtime.history.state
+  };
+
+  for (const [index, mandate] of approvedMandates.entries()) {
+    runtime.root.click(runtime.root.buttons[index]);
+    const state = fractionalState(runtime);
+    assert.equal(state.selection, mandate.id);
+    assert.deepEqual(state.pressed, approvedMandates.map((_, candidateIndex) => String(index === candidateIndex)));
+    assert.deepEqual(state.selected, [mandate.id]);
+    assert.equal(state.cues.filter((cue) => cue?.text === 'Selected' && cue.hidden === false).length, 1);
+    assert.equal(state.title, `${mandate.initiative} mandate`);
+    assert.deepEqual(state.fields, Object.fromEntries(mandateFields.map((field) => [field, mandate[field]])));
+    assert.equal(state.announcement, `${mandate.initiative} mandate details shown.`);
+  }
+
+  assert.deepEqual(plain(runtime.events), approvedMandates.map((mandate) => ({
+    type: 'nc:experience',
+    detail: { event: 'fractional_mandate_select', route: '/fractional-executive/', mode: 'fractional', state: 'selected', action: mandate.id }
+  })));
+  runtime.root.click(runtime.root.buttons[4]);
+  runtime.root.click(new FakeMandateButton({ ...approvedMandates[0], id: 'unknown', initiative: 'Unknown' }));
+  assert.equal(runtime.events.length, approvedMandates.length, 'repeat and invalid selections must remain silent');
+  assert.equal(runtime.document.activeElement, before.active);
+  assert.equal(runtime.focusAnchor.focusCalls, 0);
+  assert.equal(runtime.window.scrollX, before.scrollX);
+  assert.equal(runtime.window.scrollY, before.scrollY);
+  assert.equal(runtime.window.location.href, before.href);
+  assert.equal(runtime.history.length, before.historyLength);
+  assert.equal(runtime.history.state, before.historyState);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(runtime.root.buttons.reduce((total, button) => total + button.focusCalls + button.scrollCalls, 0), 0);
+});
+
+check('Malformed, incomplete, duplicated, or invalid mandate setup actively restores the full fallback', () => {
+  assert.ok(fractionalSource, 'Fractional mandate module is unavailable');
+  const duplicate = approvedMandates.map((mandate) => ({ ...mandate }));
+  duplicate[4] = { ...duplicate[3] };
+  const unknown = approvedMandates.map((mandate, index) => index === 0 ? { ...mandate, id: 'unknown' } : { ...mandate });
+  const extra = approvedMandates.map((mandate, index) => index === 0 ? { ...mandate, extra: 'bad' } : { ...mandate });
+  const cases = [
+    { missingRoot: true },
+    { missingData: true },
+    { raw: '{bad-json' },
+    { raw: '[]' },
+    { raw: JSON.stringify(approvedMandates.slice(0, 4)) },
+    { raw: JSON.stringify(duplicate) },
+    { raw: JSON.stringify(unknown) },
+    { raw: JSON.stringify(extra) },
+    { raw: JSON.stringify(approvedMandates.map((mandate, index) => index === 0 ? { ...mandate, functions: '' } : mandate)) },
+    { raw: JSON.stringify(approvedMandates.map((mandate, index) => index === 0 ? { ...mandate, cadence: 4 } : mandate)) },
+    { omitButton: 4 },
+    { omitFallback: 3 },
+    { selectedIndex: 0 },
+    { interactiveHidden: false },
+    { missingCue: 2 },
+    { badButtonId: true },
+    { badButtonControls: true },
+    { badFallbackField: true },
+    { missingStageField: 'measures' },
+    { missingStageLabel: 'transfer' },
+    { missingAnnouncer: true }
+  ];
+
+  for (const options of cases) {
+    const runtime = runFractionalModule(options);
+    if (!runtime.root) {
+      assert.equal(runtime.events.length, 0);
+      continue;
+    }
+    assert.equal(runtime.root.interactive.hidden, true, 'failed initialization must hide dead controls');
+    assert.equal(runtime.root.fallback.hidden, false, 'failed initialization must restore authored fallback');
+    assert.equal(runtime.root.classList.contains('is-enhanced'), false);
+    assert.equal(runtime.root.listeners.size, 0);
+    assert.equal(runtime.events.length, 0);
+    assert.equal(runtime.root.getAttribute('data-mandate-selection'), null);
   }
 });
 
