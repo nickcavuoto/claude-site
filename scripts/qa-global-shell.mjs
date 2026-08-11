@@ -802,6 +802,11 @@ const minimalHeaderTaskRoutes = new Set([
   'fractional-executive-inquiry/index.html',
   'speaking-inquiry/index.html'
 ]);
+const approvedBodyLensRoutes = new Set([
+  'index.html',
+  'work-with-nick/index.html',
+  'owners-bottleneck-score/index.html'
+]);
 for (const relativeFile of productionDocuments) {
   const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
   const quickNavTriggers = html.match(/\bdata-nc-quicknav-open\b/g) || [];
@@ -811,7 +816,7 @@ for (const relativeFile of productionDocuments) {
     assert.equal(lensTriggers.length, 0, `${relativeFile} must not add a full-menu Lens utility`);
   } else {
     assert.equal(quickNavTriggers.length, 1, `${relativeFile} must expose one quick-navigation control`);
-    assert.equal(lensTriggers.length, relativeFile === 'index.html' || relativeFile === 'work-with-nick/index.html' ? 2 : 1, `${relativeFile} must expose one full-menu Lens utility plus any approved body trigger`);
+    assert.equal(lensTriggers.length, approvedBodyLensRoutes.has(relativeFile) ? 2 : 1, `${relativeFile} must expose one full-menu Lens utility plus any approved body trigger`);
     assert.match(html, /<a href="\/work-with-nick\/" class="nc-menu-utility" data-sx-lens-open>\s*<span>See which kind of help fits<\/span><span>Strategic Lens<\/span>\s*<\/a>/, `${relativeFile} must provide the purpose-labeled Lens fallback anchor`);
     assert.match(html, /<button type="button" class="nc-menu-utility" data-nc-quicknav-open hidden>/, `${relativeFile} Quick Navigation must be hidden without enhancement`);
     assert.match(html, /data-sx-lens-open>[\s\S]{0,320}data-nc-quicknav-open hidden>[\s\S]{0,400}class="menu-social"/, `${relativeFile} menu utilities must remain before social destinations`);

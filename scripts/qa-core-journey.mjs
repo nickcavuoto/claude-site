@@ -11,6 +11,9 @@ const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', im
 const workHtml = fs.readFileSync(new URL('../work-with-nick/index.html', import.meta.url), 'utf8');
 const workModuleUrl = new URL('../assets/js/decision-field.js', import.meta.url);
 const workSource = fs.existsSync(workModuleUrl) ? fs.readFileSync(workModuleUrl, 'utf8') : '';
+const scoreHtml = fs.readFileSync(new URL('../owners-bottleneck-score/index.html', import.meta.url), 'utf8');
+const scoreModuleUrl = new URL('../assets/js/operating-map.js', import.meta.url);
+const scoreSource = fs.existsSync(scoreModuleUrl) ? fs.readFileSync(scoreModuleUrl, 'utf8') : '';
 
 const approvedWorkPaths = [
   {
@@ -116,6 +119,51 @@ const approvedRecords = [
   }
 ];
 
+const approvedOperatingAreas = [
+  {
+    id: 'direction',
+    number: '01',
+    name: 'Direction',
+    question: 'Does the company know what it is trying to accomplish now, or is everything competing for attention?',
+    neighbors: ['demand', 'decisions']
+  },
+  {
+    id: 'demand',
+    number: '02',
+    name: 'Demand',
+    question: 'Does the business have a consistent way to create qualified opportunities, or does revenue reset every month?',
+    neighbors: ['direction', 'delivery']
+  },
+  {
+    id: 'decisions',
+    number: '03',
+    name: 'Decision-Making',
+    question: 'Can important decisions happen without the owner becoming the answer to every question?',
+    neighbors: ['direction', 'dollars']
+  },
+  {
+    id: 'delivery',
+    number: '04',
+    name: 'Delivery',
+    question: 'Can the team consistently fulfill the promise without constant checking, rescuing, or rework?',
+    neighbors: ['demand', 'dependence']
+  },
+  {
+    id: 'dollars',
+    number: '05',
+    name: 'Dollars',
+    question: 'Is growth producing healthy profit, cash, and options, or only more activity and overhead?',
+    neighbors: ['decisions', 'dependence']
+  },
+  {
+    id: 'dependence',
+    number: '06',
+    name: 'Dependence',
+    question: 'Can the company keep moving when the owner is unavailable or working at a higher level?',
+    neighbors: ['delivery', 'dollars']
+  }
+];
+
 const failures = [];
 function check(name, operation) {
   try {
@@ -156,9 +204,16 @@ function extractDataIsland(html) {
   return JSON.parse(match[1]);
 }
 
+function extractOperatingDataIsland(html) {
+  const match = html.match(/<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="operating-map-data")[^>]*>([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Bottleneck route must publish the operating-map JSON island');
+  return JSON.parse(match[1]);
+}
+
 const engineSource = homeSource.match(/\/\* HOME_CONSTRAINT_ENGINE_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_ENGINE_END \*\//)?.[1] || '';
 const domSource = homeSource.match(/\/\* HOME_CONSTRAINT_DOM_START \*\/([\s\S]*?)\/\* HOME_CONSTRAINT_DOM_END \*\//)?.[1] || '';
 const workEngineSource = workSource.match(/\/\* WORK_PATH_ENGINE_START \*\/([\s\S]*?)\/\* WORK_PATH_ENGINE_END \*\//)?.[1] || '';
+const operatingEngineSource = scoreSource.match(/\/\* OPERATING_MAP_ENGINE_START \*\/([\s\S]*?)\/\* OPERATING_MAP_ENGINE_END \*\//)?.[1] || '';
 const dockEngineSource = dockSource.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1] || '';
 let engineContext = null;
 if (engineSource && domSource) {
@@ -169,6 +224,11 @@ let workEngineContext = null;
 if (workEngineSource) {
   workEngineContext = vm.createContext({});
   vm.runInContext(workEngineSource, workEngineContext);
+}
+let operatingEngineContext = null;
+if (operatingEngineSource) {
+  operatingEngineContext = vm.createContext({});
+  vm.runInContext(operatingEngineSource, operatingEngineContext);
 }
 let dockContext = null;
 if (dockEngineSource) {
@@ -1046,6 +1106,415 @@ check('a matching Lens result does not take ownership from an explicit visitor s
   assert.equal(runtime.root.buttons[1].getAttribute('aria-pressed'), 'true');
   assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
   assert.equal(runtime.events.length, 1, 'Lens synchronization must remain analytics-silent');
+});
+
+check('Bottleneck module exposes a defensive operating-area selector and exact truthful graph', () => {
+  assert.ok(scoreSource, 'assets/js/operating-map.js is missing');
+  assert.ok(operatingEngineSource, 'OPERATING_MAP_ENGINE markers are missing');
+  assert.equal(typeof operatingEngineContext?.getOperatingArea, 'function');
+  const areas = approvedOperatingAreas.map(({ id, neighbors }) => ({ id, neighbors }));
+  assert.deepEqual(plain(operatingEngineContext.getOperatingArea(areas, 'direction')), areas[0]);
+  assert.equal(operatingEngineContext.getOperatingArea(areas, 'dependence').neighbors[0], 'delivery');
+  for (const invalid of ['unknown', '<script>', '', null, undefined, 3]) {
+    assert.equal(operatingEngineContext.getOperatingArea(areas, invalid), null);
+  }
+  assert.equal(operatingEngineContext.getOperatingArea(null, 'direction'), null);
+  assert.equal(operatingEngineContext.getOperatingArea([null, { id: 'direction' }], 'direction').id, 'direction');
+
+  const records = extractOperatingDataIsland(scoreHtml);
+  assert.deepEqual(records, approvedOperatingAreas);
+  assert.deepEqual(records.map((area) => area.id), ['direction', 'demand', 'decisions', 'delivery', 'dollars', 'dependence']);
+  for (const area of records) {
+    assert.equal(area.neighbors.length, 2, `${area.id} must have exactly two neighbors`);
+    for (const neighborId of area.neighbors) {
+      const neighbor = records.find((candidate) => candidate.id === neighborId);
+      assert.ok(neighbor, `${area.id} names unknown neighbor ${neighborId}`);
+      assert.ok(neighbor.neighbors.includes(area.id), `${area.id} and ${neighborId} must be symmetric`);
+    }
+  }
+});
+
+check('Bottleneck map has six author-hidden native controls and one stable neutral detail stage', () => {
+  const map = extractSectionByAttribute(scoreHtml, 'data-operating-map');
+  assert.ok(map, 'data-operating-map section is missing');
+  assert.match(map, /<div\b(?=[^>]*\bdata-operating-interactive)(?=[^>]*\bhidden(?:\s|>|=""))[^>]*>/, 'enhancement controls and stage must be author-hidden');
+  assert.match(map, /<div\b(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="operating-map-title")[^>]*>/, 'operating controls need one named group');
+
+  const buttons = [...map.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)]
+    .filter((match) => /\bdata-operating-area=/.test(match[1]));
+  assert.equal(buttons.length, approvedOperatingAreas.length);
+  assert.deepEqual(buttons.map((match) => match[1].match(/\bdata-operating-area="([^"]+)"/)?.[1]), approvedOperatingAreas.map((area) => area.id));
+  for (const [index, button] of buttons.entries()) {
+    const expected = approvedOperatingAreas[index];
+    assert.match(button[1], /\btype="button"/);
+    assert.match(button[1], /\baria-pressed="false"/, 'no operating area may be author-selected');
+    assert.match(button[1], /\baria-controls="operating-detail"/);
+    assert.match(button[1], new RegExp(`\\bid="operating-control-${expected.id}"`));
+    assert.ok(button[1].includes('nc-instrument__option'), 'operating controls must inherit the shared target and focus contract');
+    assert.ok(textOf(button[2]).includes(expected.number));
+    assert.ok(textOf(button[2]).includes(expected.name));
+    assert.match(button[2], /\bdata-operating-cue\b[^>]*\bhidden\b|\bhidden\b[^>]*\bdata-operating-cue\b/);
+  }
+  assert.equal(buttons.filter((button) => /\baria-pressed="true"/.test(button[1])).length, 0);
+  assert.match(instrumentCss, /\.nc-instrument__option\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(scoreHtml, /\.obs-operating-control\s*\{[^}]*min-height:\s*(?:[5-9]\d|\d{3,})px/s, 'route controls need a clear 44px-plus local target');
+  assert.match(scoreHtml, /\.obs-operating-control__cue\[hidden\]\s*\{[^}]*display:\s*none/s, 'state cues need an authoritative hidden guard');
+  assert.match(scoreHtml, /\.obs-operating-control__cue\s*\{[^}]*position:\s*absolute[^}]*bottom:\s*[^;]+[^}]*right:\s*[^;]+/s, 'visible selected and related cues must not change a control, map, or page height');
+  assert.match(scoreHtml, /\.obs-operating-control\[aria-pressed="true"\]::before\s*\{[^}]*content:\s*none/s, 'the shared selected pseudo-element must not enter the operating-control grid flow');
+  assert.match(scoreHtml, /\.obs-operating-interactive\[hidden\]\s*\{[^}]*display:\s*none/s, 'enhancement layout needs an authoritative hidden guard');
+
+  const stages = [...map.matchAll(/<div\b(?=[^>]*\bdata-operating-detail)(?=[^>]*\bid="operating-detail")(?=[^>]*\brole="status")(?=[^>]*\baria-live="polite")(?=[^>]*\bdata-dock-protect)[^>]*>/g)];
+  assert.equal(stages.length, 1, 'operating map needs one labeled, dock-protected detail stage');
+  assert.match(map, /data-operating-detail-title/);
+  assert.match(map, /data-operating-detail-question/);
+  assert.equal((map.match(/\bdata-operating-detail-neighbor=/g) || []).length, 2);
+  assert.match(scoreHtml, /\.obs-operating-detail\s*\{[^}]*min-height:\s*[^;]+/s, 'the shared detail stage needs a stable minimum footprint');
+});
+
+check('Bottleneck fallback is complete, canonical, visible, and relationship-explicit', () => {
+  const map = extractSectionByAttribute(scoreHtml, 'data-operating-map');
+  const fallback = map.match(/<ol\b([^>]*\bdata-operating-fallback[^>]*)>([\s\S]*?)<\/ol>/);
+  assert.ok(fallback, 'complete operating-map fallback is missing');
+  assert.doesNotMatch(fallback[1], /\bhidden\b|display\s*:\s*none/);
+  const records = [...fallback[2].matchAll(/<li\b[^>]*\bdata-operating-fallback-record="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  assert.equal(records.length, approvedOperatingAreas.length);
+  assert.deepEqual(records.map((record) => record[1]), approvedOperatingAreas.map((area) => area.id));
+  for (const [index, record] of records.entries()) {
+    const expected = approvedOperatingAreas[index];
+    const recordText = textOf(record[2]);
+    assert.ok(recordText.includes(expected.number));
+    assert.ok(recordText.includes(expected.name));
+    assert.ok(recordText.includes(expected.question));
+    assert.equal((record[2].match(/\bdata-operating-fallback-neighbor=/g) || []).length, 2);
+    for (const neighborId of expected.neighbors) {
+      const neighborName = approvedOperatingAreas.find((area) => area.id === neighborId).name;
+      assert.ok(recordText.includes(`Inspect next ${neighborName}`), `${expected.id} fallback omits neutral neighbor ${neighborName}`);
+    }
+  }
+  assert.match(scoreHtml, /\.obs-operating-fallback\[hidden\]\s*\{[^}]*display:\s*none/s, 'successful enhancement needs an authoritative fallback hidden guard');
+});
+
+check('Bottleneck recomposition preserves exact hero, narrative, fit, reassurance, routes, shell, and script order', () => {
+  assert.match(scoreHtml, /<section class="cine-hero" style="--mast-size: clamp\(26px, 5\.6vw, 82px\);">/);
+  assert.match(scoreHtml, /src="\/assets\/img\/hero\/bottleneck-1440\.jpg"/);
+  assert.match(scoreHtml, /<div class="cine-mast in-1" aria-hidden="true">Bottleneck Score<\/div>/);
+  assert.match(scoreHtml, /<h1 class="cine-h1 in-2">Your business is growing\. <span class="lift">Why does it still feel like everything depends on you\?<\/span><\/h1>/);
+  assert.match(scoreHtml, /The Owner&rsquo;s Bottleneck Score is the six-area framework Nick uses to identify where a company is getting stuck, how much still runs through the owner, and what deserves attention first\./);
+  assert.match(scoreHtml, /href="https:\/\/calendly\.com\/nickcavuoto\/15min"[^>]*>Talk through your bottleneck/);
+  assert.match(scoreHtml, /href="\/work-with-nick\/"[^>]*>See the ways to work with Nick<\/a>/);
+
+  const narrative = extractSectionByAttribute(scoreHtml, 'data-constraint-narrative');
+  const expectedParagraphs = [
+    'Most business owners can name ten things that need attention: more leads, better employees, stronger systems, higher prices, more consistent sales, clearer priorities. The problem is not knowing improvements are possible. The problem is knowing which issue is actually creating the drag, and which problems are merely symptoms.',
+    'The business may not be broken. It may be bottlenecked. A bottleneck is the point where the flow of the business slows down. Sometimes it is demand. Sometimes it is the offer, sales process, team, delivery, leadership, or economics. And sometimes the bottleneck is not a department at all. It is the number of decisions, relationships, and responsibilities still concentrated in the owner.',
+    "You answer the questions. You solve the unusual problems. You hold the relationships. The company can only move as quickly as you can think, decide, respond, and intervene. That does not mean you failed. It usually means the business grew faster than the way responsibility was distributed. The Owner's Bottleneck Score helps you separate the noise from the constraint."
+  ];
+  assert.deepEqual(
+    [...narrative.matchAll(/<p\b[^>]*\bdata-constraint-step-copy[^>]*>([\s\S]*?)<\/p>/g)].map((match) => textOf(match[1])),
+    expectedParagraphs,
+    'constraint narrative must preserve all three substantive paragraphs in sequence'
+  );
+  assert.deepEqual([...narrative.matchAll(/\bdata-constraint-step="([^"]+)"/g)].map((match) => match[1]), ['symptoms', 'flow', 'responsibility']);
+
+  const fit = extractSectionByAttribute(scoreHtml, 'data-fit-ledger');
+  const expectedFit = [
+    'You have customers and real revenue.',
+    'You are carrying more responsibility than the team realizes.',
+    'You have hired people, but important work still comes back to you.',
+    'You have too many priorities and no confidence about which one should win.',
+    'You are tired of solving the symptom and watching the problem return.'
+  ];
+  assert.deepEqual([...fit.matchAll(/\bdata-fit-group="([^"]+)"/g)].map((match) => match[1]), ['business-state', 'owner-load', 'recurring-symptom']);
+  assert.deepEqual([...fit.matchAll(/<li\b[^>]*\bdata-fit-statement[^>]*>([\s\S]*?)<\/li>/g)].map((match) => textOf(match[1])), expectedFit);
+
+  const honest = extractSectionByAttribute(scoreHtml, 'data-honest-frame');
+  assert.match(honest, /\bclass="[^"]*\bnc-pause\b[^"]*"/);
+  assert.match(honest, /\bdata-dock-protect\b/);
+  assert.match(honest, /Capable owners become bottlenecks for understandable reasons\. You care about the result\. You know more than anyone else\. You built the relationships\. Stepping in works, until the business learns to wait for you\. The Bottleneck Score is designed to show where responsibility, knowledge, or decision-making needs to become stronger around you\./);
+  assert.match(honest, /&ldquo;Being essential helped you build the business\. Remaining essential to everything may be keeping it from becoming stronger\.&rdquo;/);
+  assert.doesNotMatch(honest, /<(?:a|button|input|select|textarea)\b/);
+
+  const main = scoreHtml.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] || '';
+  const lens = extractSectionByAttribute(scoreHtml, 'data-bottleneck-lens');
+  assert.match(lens, /\bdata-dock-protect\b/);
+  assert.match(lens, /<a\b(?=[^>]*\bhref="\/work-with-nick\/")(?=[^>]*\bdata-sx-lens-open)[^>]*>/);
+  assert.equal((main.match(/\bdata-sx-lens-open\b/g) || []).length, 1, 'the body needs exactly one Strategic Lens opener');
+  assert.equal((scoreHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'menu and body Lens entries must both remain');
+
+  const final = scoreHtml.match(/<section\b(?=[^>]*\bclass="[^"]*\bfinal\b[^"]*")(?=[^>]*\bdata-dock-protect)[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  assert.ok(final, 'final heading and actions must share one protected section');
+  assert.match(final, /Stop guessing at which problem <span class="dim">to fix first\.<\/span>/);
+  assert.match(final, /href="https:\/\/calendly\.com\/nickcavuoto\/15min"/);
+  assert.match(final, /href="\/about\/"/);
+  assert.match(scoreHtml, /<footer class="site-footer" id="contact">/);
+  assert.match(scoreHtml, /See what others miss\. Move what matters\./);
+  assert.equal((scoreHtml.match(/src="\/assets\/js\/operating-map\.js"/g) || []).length, 1);
+  assert.match(scoreHtml, /src="\/assets\/js\/operating-map\.js" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
+  const ids = [...scoreHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Bottleneck route contains duplicate IDs');
+});
+
+check('Bottleneck map stays canonical at both layouts and adds no assessment machinery', () => {
+  const groupRule = scoreHtml.match(/\.obs-operating-group\s*\{([^}]*)\}/s)?.[1] || '';
+  assert.match(groupRule, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'wide map must follow canonical two-column source order');
+  assert.doesNotMatch(groupRule, /grid-template-areas|grid-auto-flow:\s*column|\border\s*:/, 'wide visual placement may not contradict DOM order');
+  assert.match(scoreHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.obs-operating-group\s*\{[^}]*grid-template-columns:\s*1fr/s, 'narrow map must retain canonical source order in one column');
+  assert.match(scoreHtml, /@media \(max-width:\s*360px\)[\s\S]*?\.obs-operating-detail\s*\{[^}]*height:\s*(?:4[3-9]\d|[5-9]\d{2,})px/s, '320px detail content needs one fixed footprint large enough for every approved question');
+  assert.doesNotMatch(scoreHtml, /\.obs-operating-control[^}]*\border\s*:/s, 'operating controls may not use CSS order overrides');
+  assert.match(scoreHtml, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.obs-operating-control[\s\S]*?transition:\s*none/s, 'operating map needs a complete local reduced-motion branch');
+  assert.doesNotMatch(scoreSource, /\.innerHTML\s*=|insertAdjacentHTML|localStorage|sessionStorage|history\.(?:pushState|replaceState)|scrollIntoView|\.focus\s*\(/, 'operating module must use safe, non-navigating DOM state only');
+  assert.doesNotMatch(scoreSource, /\b(?:score|scoring|weighted?|percentage|completion|result|diagnosis|personal(?:ized)?)\b|\d+\s*%|\/100/i, 'operating module may not implement assessment or result machinery');
+  assert.doesNotMatch(scoreSource, /Math\.|parseFloat|parseInt|\+\+|--|\+=|-=|\*=|\/=|%=/, 'operating module may not calculate a score or progress value');
+  assert.match(scoreSource, /new CustomEvent\('nc:experience'/);
+  const mainText = textOf(scoreHtml.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] || '');
+  assert.doesNotMatch(mainText, /\byour score\b|\bcalculate\b|\bassessment result\b|\d+\s*\/\s*100|\d+\s*%|\bnumeric grade\b|\bresult screen\b|\bpersonalized diagnosis\b/i);
+});
+
+class FakeOperatingElement {
+  constructor(attributes = {}, text = '') {
+    this.attributes = new Map(Object.entries(attributes).map(([name, value]) => [name, String(value)]));
+    this.classList = new WorkClassList();
+    this.hidden = false;
+    this.textContent = text;
+    this.focusCalls = 0;
+    this.scrollCalls = 0;
+  }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  removeAttribute(name) { this.attributes.delete(name); }
+  set innerHTML(_value) { throw new Error('operating map may not construct authored content with innerHTML'); }
+  focus() { this.focusCalls += 1; }
+  scrollIntoView() { this.scrollCalls += 1; }
+}
+
+class FakeOperatingButton extends FakeOperatingElement {
+  constructor(area, pressed = false) {
+    super({
+      id: `operating-control-${area.id}`,
+      'data-operating-area': area.id,
+      'aria-pressed': String(pressed),
+      'aria-controls': 'operating-detail',
+      type: 'button'
+    }, area.name);
+    this.cue = new FakeOperatingElement({ 'data-operating-cue': '' });
+    this.cue.hidden = true;
+  }
+  querySelector(selector) { return selector === '[data-operating-cue]' ? this.cue : null; }
+  closest(selector) { return selector === '[data-operating-area]' ? this : null; }
+}
+
+class FakeOperatingFallbackRecord extends FakeOperatingElement {
+  constructor(area) {
+    super({ 'data-operating-fallback-record': area.id });
+    this.name = new FakeOperatingElement({ 'data-operating-fallback-name': '' }, area.name);
+    this.question = new FakeOperatingElement({ 'data-operating-fallback-question': '' }, area.question);
+    this.neighbors = area.neighbors.map((neighborId) => {
+      const neighbor = approvedOperatingAreas.find((candidate) => candidate.id === neighborId);
+      return new FakeOperatingElement({ 'data-operating-fallback-neighbor': neighborId }, neighbor.name);
+    });
+  }
+  querySelector(selector) {
+    if (selector === '[data-operating-fallback-name]') return this.name;
+    if (selector === '[data-operating-fallback-question]') return this.question;
+    return null;
+  }
+  querySelectorAll(selector) { return selector === '[data-operating-fallback-neighbor]' ? this.neighbors : []; }
+}
+
+class FakeOperatingStage extends FakeOperatingElement {
+  constructor() {
+    super({ id: 'operating-detail', 'data-operating-detail': '' });
+    this.title = new FakeOperatingElement({ 'data-operating-detail-title': '' }, 'No area selected');
+    this.question = new FakeOperatingElement({ 'data-operating-detail-question': '' }, 'Choose any area to inspect its core question. A selection is not a diagnosis.');
+    this.neighbors = [
+      new FakeOperatingElement({ 'data-operating-detail-neighbor': 'first' }, 'Every area remains available.'),
+      new FakeOperatingElement({ 'data-operating-detail-neighbor': 'second' }, 'Relationships are orientation prompts.')
+    ];
+  }
+  querySelector(selector) {
+    if (selector === '[data-operating-detail-title]') return this.title;
+    if (selector === '[data-operating-detail-question]') return this.question;
+    return null;
+  }
+  querySelectorAll(selector) { return selector === '[data-operating-detail-neighbor]' ? this.neighbors : []; }
+}
+
+class FakeOperatingRoot extends FakeOperatingElement {
+  constructor(options = {}) {
+    super({ 'data-operating-map': '' });
+    this.interactive = new FakeOperatingElement({ 'data-operating-interactive': '' });
+    this.interactive.hidden = options.interactiveHidden !== false;
+    this.fallback = new FakeOperatingElement({ 'data-operating-fallback': '' });
+    this.fallback.hidden = false;
+    this.stage = new FakeOperatingStage();
+    this.buttons = approvedOperatingAreas.map((area, index) => new FakeOperatingButton(area, options.selectedIndex === index));
+    this.fallbackRecords = approvedOperatingAreas.map((area) => new FakeOperatingFallbackRecord(area));
+    if (Number.isInteger(options.omitButton)) this.buttons.splice(options.omitButton, 1);
+    if (Number.isInteger(options.omitFallback)) this.fallbackRecords.splice(options.omitFallback, 1);
+    if (Number.isInteger(options.missingCue)) this.buttons[options.missingCue].cue = null;
+    if (options.missingStageField === 'question') this.stage.question = null;
+    if (options.missingStageField === 'neighbors') this.stage.neighbors.pop();
+    this.listeners = new Map();
+  }
+  querySelector(selector) {
+    if (selector === '[data-operating-interactive]') return this.interactive;
+    if (selector === '[data-operating-fallback]') return this.fallback;
+    if (selector === '[data-operating-detail]') return this.stage;
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector === '[data-operating-area]') return this.buttons;
+    if (selector === '[data-operating-fallback-record]') return this.fallbackRecords;
+    return [];
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  click(target) {
+    for (const listener of this.listeners.get('click') || []) listener({ target });
+  }
+}
+
+function runOperatingModule(options = {}) {
+  const fakeRoot = options.missingRoot ? null : new FakeOperatingRoot(options);
+  const events = [];
+  const focusAnchor = new FakeOperatingElement({ id: 'focus-anchor' });
+  const history = {
+    length: 4,
+    state: { route: 'bottleneck' },
+    calls: 0,
+    pushState() { this.calls += 1; },
+    replaceState() { this.calls += 1; }
+  };
+  const window = {
+    location: { pathname: '/owners-bottleneck-score/', href: 'https://nickcavuoto.com/owners-bottleneck-score/' },
+    history,
+    scrollX: 11,
+    scrollY: 907,
+    dispatchEvent(event) { events.push(event); return true; }
+  };
+  const raw = options.raw === undefined ? JSON.stringify(approvedOperatingAreas) : options.raw;
+  const document = {
+    activeElement: focusAnchor,
+    querySelector(selector) { return selector === '[data-operating-map]' ? fakeRoot : null; },
+    getElementById(id) { return !options.missingData && id === 'operating-map-data' ? { textContent: raw } : null; }
+  };
+  const context = vm.createContext({ window, document, CustomEvent: FakeCustomEvent });
+  vm.runInContext(scoreSource, context);
+  return { context, window, document, root: fakeRoot, events, history, focusAnchor };
+}
+
+function operatingState(runtime) {
+  return {
+    selection: runtime.root.getAttribute('data-operating-selection'),
+    pressed: runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')),
+    selected: runtime.root.buttons.filter((button) => button.classList.contains('is-selected')).map((button) => button.getAttribute('data-operating-area')),
+    related: runtime.root.buttons.filter((button) => button.classList.contains('is-related')).map((button) => button.getAttribute('data-operating-area')),
+    cues: runtime.root.buttons.map((button) => button.cue ? { hidden: button.cue.hidden, text: button.cue.textContent } : null),
+    title: runtime.root.stage.title?.textContent,
+    question: runtime.root.stage.question?.textContent,
+    neighbors: runtime.root.stage.neighbors.map((neighbor) => neighbor.textContent)
+  };
+}
+
+check('Bottleneck module swaps enhancement atomically and initializes once without a selection or event', () => {
+  assert.ok(scoreSource, 'Bottleneck operating module is unavailable');
+  const runtime = runOperatingModule();
+  assert.equal(runtime.root.interactive.hidden, false, 'validated enhancement must become visible');
+  assert.equal(runtime.root.fallback.hidden, true, 'validated enhancement must hide only the duplicate fallback');
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1);
+  assert.deepEqual(operatingState(runtime), {
+    selection: null,
+    pressed: ['false', 'false', 'false', 'false', 'false', 'false'],
+    selected: [],
+    related: [],
+    cues: approvedOperatingAreas.map(() => ({ hidden: true, text: '' })),
+    title: 'No area selected',
+    question: 'Choose any area to inspect its core question. A selection is not a diagnosis.',
+    neighbors: ['Every area remains available.', 'Relationships are orientation prompts.']
+  });
+  assert.equal(runtime.events.length, 0, 'initialization must remain analytics-silent');
+
+  vm.runInContext(scoreSource, runtime.context);
+  assert.equal(runtime.root.listeners.get('click')?.length, 1, 'double load must not duplicate listeners');
+});
+
+check('every explicit operating-area selection renders one detail and exactly two truthful related cues', () => {
+  assert.ok(scoreSource, 'Bottleneck operating module is unavailable');
+  const runtime = runOperatingModule();
+  const before = {
+    focus: runtime.document.activeElement,
+    scrollX: runtime.window.scrollX,
+    scrollY: runtime.window.scrollY,
+    href: runtime.window.location.href,
+    historyLength: runtime.history.length,
+    historyState: runtime.history.state
+  };
+
+  for (const [index, area] of approvedOperatingAreas.entries()) {
+    runtime.root.click(runtime.root.buttons[index]);
+    const state = operatingState(runtime);
+    assert.equal(state.selection, area.id);
+    assert.deepEqual(state.pressed, approvedOperatingAreas.map((_, buttonIndex) => String(buttonIndex === index)));
+    assert.deepEqual(state.selected, [area.id]);
+    assert.deepEqual(state.related, area.neighbors);
+    assert.equal(state.cues.filter((cue) => cue?.text === 'Selected' && cue.hidden === false).length, 1);
+    assert.equal(state.cues.filter((cue) => cue?.text === 'Related' && cue.hidden === false).length, 2);
+    assert.equal(state.title, area.name);
+    assert.equal(state.question, area.question);
+    assert.deepEqual(state.neighbors, area.neighbors.map((neighborId) => approvedOperatingAreas.find((candidate) => candidate.id === neighborId).name));
+  }
+
+  assert.deepEqual(plain(runtime.events), approvedOperatingAreas.map((area) => ({
+    type: 'nc:experience',
+    detail: { event: 'operating_area_select', route: '/owners-bottleneck-score/', mode: 'bottleneck', state: 'selected', action: area.id }
+  })));
+  runtime.root.click(runtime.root.buttons[5]);
+  runtime.root.click(new FakeOperatingButton({ id: 'unknown', name: 'Unknown' }));
+  assert.equal(runtime.events.length, approvedOperatingAreas.length, 'repeat and invalid selections must stay silent');
+  assert.equal(runtime.document.activeElement, before.focus);
+  assert.equal(runtime.focusAnchor.focusCalls, 0);
+  assert.equal(runtime.window.scrollX, before.scrollX);
+  assert.equal(runtime.window.scrollY, before.scrollY);
+  assert.equal(runtime.window.location.href, before.href);
+  assert.equal(runtime.history.length, before.historyLength);
+  assert.equal(runtime.history.state, before.historyState);
+  assert.equal(runtime.history.calls, 0);
+  assert.equal(runtime.root.buttons.reduce((total, button) => total + button.focusCalls + button.scrollCalls, 0), 0);
+});
+
+check('malformed, incomplete, and asymmetric operating maps preserve the complete fallback', () => {
+  assert.ok(scoreSource, 'Bottleneck operating module is unavailable');
+  const asymmetric = approvedOperatingAreas.map((area) => ({ ...area, neighbors: [...area.neighbors] }));
+  asymmetric[0].neighbors = ['demand', 'delivery'];
+  const cases = [
+    { missingRoot: true },
+    { missingData: true },
+    { raw: '{bad-json' },
+    { raw: '[]' },
+    { raw: JSON.stringify(asymmetric) },
+    { omitButton: 5 },
+    { omitFallback: 4 },
+    { selectedIndex: 0 },
+    { missingCue: 2 },
+    { missingStageField: 'question' },
+    { missingStageField: 'neighbors' }
+  ];
+  for (const options of cases) {
+    const runtime = runOperatingModule(options);
+    if (!runtime.root) {
+      assert.equal(runtime.events.length, 0);
+      continue;
+    }
+    assert.equal(runtime.root.interactive.hidden, true, 'failed initialization must leave dead controls hidden');
+    assert.equal(runtime.root.fallback.hidden, false, 'failed initialization must preserve the complete semantic fallback');
+    assert.equal(runtime.root.classList.contains('is-enhanced'), false);
+    assert.equal(runtime.root.listeners.size, 0);
+    assert.equal(runtime.events.length, 0);
+    assert.equal(runtime.root.getAttribute('data-operating-selection'), null);
+  }
 });
 
 if (failures.length) {
