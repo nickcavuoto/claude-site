@@ -67,9 +67,6 @@
   [data-review-list] dt { color: #7A8492; }
   [data-review-list] dd { margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
 
-  .mini-footer { border-top: 1px solid var(--border-subtle); }
-  .mini-footer .row { max-width: var(--container-shell); margin: 0 auto; padding: 24px var(--page-gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font: 400 11.5px/1.6 var(--font-sans); color: #7A8492; }
-  .mini-footer a { color: #7A8492; min-height: 44px; display: inline-flex; align-items: center; padding: 0 2px; }
 </style>
 </head>
 <body>
@@ -141,11 +138,40 @@
   </div>
 </main>
 
-<footer class="mini-footer">
-  <div class="row">
-    <span>&copy; 2026 CavuotoX, Inc. &middot; <a href="/privacy-policy/">Privacy</a> &middot; <a href="/terms/">Terms</a></span>
-    <span><a href="/fractional-executive/">Back to Fractional Executive</a></span>
+<footer class="site-footer" id="contact">
+  <div class="shell">
+    <div class="foot-grid">
+      <div class="foot-identity">
+        <div class="foot-k">Nick Cavuoto</div>
+        <p>4x Founder &amp; CEO. Strategic Business Advisor. Fractional Executive. TEDx Speaker. Host of Second to None.</p>
+      </div>
+      <nav class="foot-col" aria-label="Start here">
+        <div class="foot-k">Start here</div>
+        <a href="/work-with-nick/" class="foot-link">Work With Nick</a>
+        <a href="/results/" class="foot-link">Results</a>
+        <a href="/about/" class="foot-link">About</a>
+      </nav>
+      <nav class="foot-col" aria-label="Public work">
+        <div class="foot-k">Public work</div>
+        <a href="/speaking/" class="foot-link">Speaking</a>
+        <a href="/second-to-none/" class="foot-link">Second to None</a>
+        <a href="/insights/" class="foot-link">Insights</a>
+      </nav>
+      <nav class="foot-col" aria-label="Connect">
+        <div class="foot-k">Connect</div>
+        <a href="/contact/" class="foot-link">Contact</a>
+        <a href="/media-inquiries/" class="foot-link">Media Inquiries</a>
+        <a href="https://www.linkedin.com/in/nickcavuoto" class="foot-link">LinkedIn</a>
+        <a href="https://x.com/nickcavuoto" class="foot-link">X</a>
+      </nav>
+    </div>
+    <div class="foot-legal">
+      <span>&copy; 2026 CavuotoX, Inc. All rights reserved.</span>
+      <nav aria-label="Legal"><a href="/privacy-policy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a><a href="/accessibility/">Accessibility</a></nav>
+      <span>See what others miss. Move what matters.</span>
+    </div>
   </div>
+  <div class="foot-mast" aria-hidden="true">CAVUOTO</div>
 </footer>
 
 <script src="/assets/js/form-stepper.js" defer></script>

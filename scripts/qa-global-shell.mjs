@@ -157,6 +157,53 @@ for (const relativeFile of productionDocuments) {
   );
 }
 
+const footerLinks = [
+  ['/work-with-nick/', 'Work With Nick'], ['/results/', 'Results'], ['/about/', 'About'],
+  ['/speaking/', 'Speaking'], ['/second-to-none/', 'Second to None'], ['/insights/', 'Insights'],
+  ['/contact/', 'Contact'], ['/media-inquiries/', 'Media Inquiries'],
+  ['https://www.linkedin.com/in/nickcavuoto', 'LinkedIn'], ['https://x.com/nickcavuoto', 'X'],
+  ['/privacy-policy/', 'Privacy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer'], ['/accessibility/', 'Accessibility']
+];
+
+for (const relativeFile of productionDocuments) {
+  const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
+  const footers = html.match(/<footer\b[\s\S]*?<\/footer>/gi) || [];
+  assert.equal(footers.length, 1, `${relativeFile} must have exactly one semantic footer`);
+  assert.doesNotMatch(html, /mini-footer/i, `${relativeFile} must not retain mini-footer markup or rules`);
+
+  const footer = footers[0];
+  assert.match(footer, /^<footer\b[^>]*\bclass=(['"])\1?/, `${relativeFile} footer needs a class attribute`);
+  assert.match(footer, /^<footer\b[^>]*\bclass=(['"])[^'"]*\bsite-footer\b[^'"]*\1/, `${relativeFile} must use .site-footer`);
+  assert.match(footer, /<div class="foot-identity">\s*<div class="foot-k">Nick Cavuoto<\/div>/, `${relativeFile} footer identity is incomplete`);
+  assert.match(footer, /4x Founder &amp; CEO\. Strategic Business Advisor\. Fractional Executive\. TEDx Speaker\. Host of Second to None\./, `${relativeFile} footer identity copy changed`);
+
+  for (const label of ['Start here', 'Public work', 'Connect']) {
+    assert.match(footer, new RegExp(`<nav\\b[^>]*\\baria-label="${label}"[^>]*>\\s*<div class="foot-k">${label}<\\/div>`), `${relativeFile} footer missing ${label} landmark`);
+  }
+  assert.match(footer, /<nav\b[^>]*\baria-label="Legal"[^>]*>/, `${relativeFile} footer missing Legal landmark`);
+  assert.ok(footer.includes('CAVUOTO'), `${relativeFile} footer missing CAVUOTO masthead`);
+  assert.match(footer, /<div class="foot-mast" aria-hidden="true">CAVUOTO<\/div>/, `${relativeFile} footer masthead must be decorative`);
+
+  for (const [href, text] of footerLinks) {
+    const escapedHref = href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedText = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(footer, new RegExp(`<a href="${escapedHref}" class="foot-link">${escapedText}<\\/a>|<a href="${escapedHref}">${escapedText}<\\/a>`), `${relativeFile} footer missing ${text} link`);
+  }
+
+  assert.doesNotMatch(footer, /Book a call|Book a 15-minute call|Calendly/i, `${relativeFile} footer retains a generic booking CTA`);
+  assert.doesNotMatch(footer, /\sstyle\s*=/i, `${relativeFile} footer retains inline legacy styling`);
+  const order = ['Start here', 'Public work', 'Connect', 'aria-label="Legal"', 'foot-mast'];
+  const positions = order.map((token) => footer.indexOf(token));
+  assert.ok(positions.every((position) => position >= 0) && positions.every((position, index) => index === 0 || position > positions[index - 1]), `${relativeFile} footer groups must remain in approved order`);
+}
+
+const footerCss = fs.readFileSync(new URL('../assets/css/enhance.css', import.meta.url), 'utf8');
+for (const token of [
+  '.site-footer > .shell', '.site-footer .foot-grid', '.site-footer .foot-identity', '.site-footer .foot-col',
+  '.site-footer .foot-link:focus-visible', '@media (hover: none), (pointer: coarse)',
+  'min-height: 44px', '@media (max-width: 48rem)'
+]) assert.ok(footerCss.includes(token), `footer CSS missing ${token}`);
+
 const enhance = fs.readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
 for (const token of [
   "closest('[data-nc-quicknav-open]')",
