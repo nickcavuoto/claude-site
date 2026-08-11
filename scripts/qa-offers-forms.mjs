@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -20,6 +21,157 @@ const routeContextSource = fs.readFileSync(new URL('../assets/js/route-context.j
 const globalShellQaSource = fs.readFileSync(new URL('../scripts/qa-global-shell.mjs', import.meta.url), 'utf8');
 const conversionDockQaSource = fs.readFileSync(new URL('../scripts/qa-conversion-dock.mjs', import.meta.url), 'utf8');
 const routeGateSource = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta.url), 'utf8');
+const privateApplicationHtml = fs.readFileSync(new URL('../private-advisory-application/index.html', import.meta.url), 'utf8');
+const fractionalInquiryHtml = fs.readFileSync(new URL('../fractional-executive-inquiry/index.html', import.meta.url), 'utf8');
+const speakingInquiryHtml = fs.readFileSync(new URL('../speaking-inquiry/index.html', import.meta.url), 'utf8');
+const formStepperSource = fs.readFileSync(new URL('../assets/js/form-stepper.js', import.meta.url), 'utf8');
+const formsCssUrl = new URL('../assets/css/forms.css', import.meta.url);
+const formsCss = fs.existsSync(formsCssUrl) ? fs.readFileSync(formsCssUrl, 'utf8') : '';
+
+const formModes = {
+  private: {
+    name: 'private-advisory-application',
+    route: '/private-advisory-application/',
+    mode: 'advisory-application',
+    submitLabel: 'Submit application',
+    progressLabel: 'Application progress',
+    successHeading: 'Application received.',
+    successBody: 'Nick’s team reads every application personally. You hear back either way, whether the answer is a conversation, a better-fitting path, or an honest no.',
+    successHref: '/private-advisory/',
+    successLink: 'Back to Private 1:1 Advisory',
+    steps: [
+      ['you-business', 'You and the business'],
+      ['current-state', 'Current state'],
+      ['primary-constraint', 'The primary constraint'],
+      ['readiness', 'Readiness'],
+      ['review-submit', 'Review and submit']
+    ]
+  },
+  fractional: {
+    name: 'fractional-executive-inquiry',
+    route: '/fractional-executive-inquiry/',
+    mode: 'fractional-inquiry',
+    submitLabel: 'Submit inquiry',
+    progressLabel: 'Inquiry progress',
+    successHeading: 'Inquiry received.',
+    successBody: 'Nick’s team reviews every inquiry personally. You hear back either way. If the fit is real, the next step is a direct executive conversation about scope and shape.',
+    successHref: '/fractional-executive/',
+    successLink: 'Back to Fractional Executive',
+    steps: [
+      ['company-sponsor', 'Company and executive sponsor'],
+      ['outcome-obstacle', 'The outcome and the obstacle'],
+      ['scope-authority-timing', 'Scope, authority, and timing'],
+      ['review-submit', 'Review and submit']
+    ]
+  },
+  speaking: {
+    name: 'speaking-inquiry',
+    route: '/speaking-inquiry/',
+    mode: 'speaking-compat',
+    submitLabel: 'Submit speaking inquiry',
+    steps: [
+      ['', 'Organizer and event'],
+      ['', 'Audience, format, and outcome'],
+      ['', 'Budget, production, and travel'],
+      ['', 'Review your answers']
+    ]
+  }
+};
+
+const privateManifest = [
+  [0, 'input', 'paa-name', 'name', 'text', true, 'name', null, null, null, 'Full name (required)'],
+  [0, 'input', 'paa-email', 'email', 'email', true, 'email', null, null, null, 'Email (required)'],
+  [0, 'input', 'paa-phone', 'phone', 'tel', false, 'tel', null, null, null, 'Mobile number (optional)'],
+  [0, 'input', 'paa-business', 'business', 'text', true, 'organization', null, null, null, 'Business name (required)'],
+  [0, 'input', 'paa-website', 'website', 'url', false, 'url', null, null, null, 'Website (optional)'],
+  [0, 'input', 'paa-location', 'location', 'text', false, null, null, null, null, 'Location (optional)'],
+  [0, 'textarea', 'paa-what_you_sell', 'what_you_sell', 'textarea', true, null, 4, null, null, 'What does the company sell, and to whom? (required)'],
+  [0, 'select', 'paa-revenue', 'revenue', 'select-one', false, null, null, null, null, 'Approximate revenue, last 12 months (optional)', [['', 'Select…'], ['Below $250,000', 'Below $250,000'], ['$250,000–$999,999', '$250,000–$999,999'], ['$1M–$2.49M', '$1M–$2.49M'], ['$2.5M–$4.99M', '$2.5M–$4.99M'], ['$5M–$9.99M', '$5M–$9.99M'], ['$10M+', '$10M+']]],
+  [0, 'input', 'paa-team_size', 'team_size', 'text', false, null, null, null, null, 'Team size (optional)'],
+  [0, 'input', 'paa-years', 'years', 'text', false, null, null, null, null, 'Years in operation (optional)'],
+  [1, 'textarea', 'paa-working_well', 'working_well', 'textarea', false, null, 5, null, null, 'What is working well right now? (optional)'],
+  [1, 'textarea', 'paa-should_be_better', 'should_be_better', 'textarea', false, null, 5, null, null, 'What should be working better than it is? (optional)'],
+  [1, 'textarea', 'paa-depends_on_you', 'depends_on_you', 'textarea', false, null, 5, null, null, 'What still depends too heavily on you? (optional)'],
+  [2, 'textarea', 'paa-top_problems', 'top_problems', 'textarea', true, null, 5, null, null, 'The three most important problems or opportunities in the business (required)'],
+  [2, 'textarea', 'paa-core_constraint', 'core_constraint', 'textarea', false, null, 5, null, null, 'Which one do you believe is affecting everything else? (optional)'],
+  [2, 'textarea', 'paa-already_tried', 'already_tried', 'textarea', false, null, 5, null, null, 'What have you already tried? (optional)'],
+  [2, 'textarea', 'paa-12mo_result', '12mo_result', 'textarea', false, null, 5, null, null, 'What result do you want in the next 12 months? (optional)'],
+  [2, 'textarea', 'paa-personal_meaning', 'personal_meaning', 'textarea', false, null, 5, null, null, 'What would that make possible personally? (optional)'],
+  [2, 'textarea', 'paa-delayed_decision', 'delayed_decision', 'textarea', false, null, 5, null, null, 'What decision have you delayed? (optional)'],
+  [3, 'input', 'paa-other_decision_makers', 'other_decision_makers', 'text', false, null, null, null, null, 'Who else is involved in major business decisions? (optional)'],
+  [3, 'input', 'paa-share_financials-0', 'share_financials', 'radio', false, null, null, null, null, 'Are you willing to share the financial and operational information required to make good decisions? (optional)', [['yes', 'Yes']]],
+  [3, 'input', 'paa-share_financials-1', 'share_financials', 'radio', false, null, null, null, null, 'Are you willing to share the financial and operational information required to make good decisions? (optional)', [['boundaries', 'I need to understand the boundaries first']]],
+  [3, 'input', 'paa-share_financials-2', 'share_financials', 'radio', false, null, null, null, null, 'Are you willing to share the financial and operational information required to make good decisions? (optional)', [['no', 'No']]],
+  [3, 'select', 'paa-pace', 'pace', 'select-one', false, null, null, null, null, 'How quickly do you act once a decision becomes clear? (optional)', [['', 'Select…'], ['Immediately', 'Immediately'], ['Within a few days', 'Within a few days'], ['I usually need accountability', 'I usually need accountability'], ['I often delay even when I know what to do', 'I often delay even when I know what to do']]],
+  [3, 'input', 'paa-openness', 'openness', 'range', false, null, null, 1, 10, 'How open are you to changing your own role, behavior, or priorities if they are affecting the company? (1–10) (optional)', null, '7'],
+  [3, 'input', 'paa-support-0', 'support_strategy', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'Strategic advice']]],
+  [3, 'input', 'paa-support-1', 'support_revenue', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'Revenue & profit growth']]],
+  [3, 'input', 'paa-support-2', 'support_marketing', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'Marketing & sales']]],
+  [3, 'input', 'paa-support-3', 'support_team', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'Team & leadership']]],
+  [3, 'input', 'paa-support-4', 'support_systems', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'Systems & owner dependence']]],
+  [3, 'input', 'paa-support-5', 'support_ai', 'checkbox', false, null, null, null, null, 'What kind of support are you looking for? (optional)', [['yes', 'AI & operational leverage']]],
+  [3, 'textarea', 'paa-prior_experience', 'prior_experience', 'textarea', false, null, 5, null, null, 'Have you worked with a coach, advisor, consultant, or agency before? What worked, what disappointed you? (optional)'],
+  [3, 'input', 'paa-ready_to_invest-0', 'ready_to_invest', 'radio', false, null, null, null, null, 'Are you prepared to invest in an ongoing advisory relationship if the fit and value are clear? (optional)', [['yes', 'Yes']]],
+  [3, 'input', 'paa-ready_to_invest-1', 'ready_to_invest', 'radio', false, null, null, null, null, 'Are you prepared to invest in an ongoing advisory relationship if the fit and value are clear? (optional)', [['details', 'Possibly, I need details']]],
+  [3, 'input', 'paa-ready_to_invest-2', 'ready_to_invest', 'radio', false, null, null, null, null, 'Are you prepared to invest in an ongoing advisory relationship if the fit and value are clear? (optional)', [['no', 'No']]],
+  [3, 'textarea', 'paa-why_nick', 'why_nick', 'textarea', false, null, 5, null, null, 'Why do you believe Nick is the right advisor for this season? (optional)'],
+  [3, 'input', 'paa-how_heard', 'how_heard', 'text', false, null, null, null, null, 'How did you hear about Nick? (optional)'],
+  [3, 'textarea', 'paa-anything_else', 'anything_else', 'textarea', false, null, 5, null, null, 'Anything else Nick should know? (optional)']
+];
+
+const fractionalManifest = [
+  [0, 'input', 'fei-name', 'name', 'text', true, 'name', null, null, null, 'Name (required)'],
+  [0, 'input', 'fei-title', 'title', 'text', false, null, null, null, null, 'Title (optional)'],
+  [0, 'input', 'fei-company', 'company', 'text', true, 'organization', null, null, null, 'Company (required)'],
+  [0, 'input', 'fei-email', 'email', 'email', true, 'email', null, null, null, 'Email (required)'],
+  [0, 'input', 'fei-phone', 'phone', 'tel', false, 'tel', null, null, null, 'Phone (optional)'],
+  [0, 'input', 'fei-website', 'website', 'url', false, 'url', null, null, null, 'Website (optional)'],
+  [0, 'input', 'fei-location', 'location', 'text', false, null, null, null, null, 'Company location (optional)'],
+  [0, 'select', 'fei-revenue', 'revenue', 'select-one', false, null, null, null, null, 'Approximate annual revenue (optional)', [['', 'Select…'], ['Under $1M', 'Under $1M'], ['$1M–$3M', '$1M–$3M'], ['$3M–$10M', '$3M–$10M'], ['$10M–$25M', '$10M–$25M'], ['$25M+', '$25M+']]],
+  [0, 'input', 'fei-employees', 'employees', 'text', false, null, null, null, null, 'Approximate number of employees (optional)'],
+  [0, 'select', 'fei-ownership', 'ownership', 'select-one', false, null, null, null, null, 'Ownership structure (optional)', [['', 'Select…'], ['Privately held', 'Privately held'], ['Owner-led', 'Owner-led'], ['Private-equity backed', 'Private-equity backed'], ['Family-owned', 'Family-owned'], ['Public company', 'Public company'], ['Other', 'Other']]],
+  [0, 'input', 'fei-sponsor', 'sponsor', 'text', false, null, null, null, null, 'Who is the executive sponsor? (optional)'],
+  [1, 'textarea', 'fei-outcome_needed', 'outcome_needed', 'textarea', true, null, 5, null, null, 'What outcome does the company need? (required)'],
+  [1, 'textarea', 'fei-why_not_now', 'why_not_now', 'textarea', false, null, 5, null, null, 'Why is that outcome not happening now? (optional)'],
+  [1, 'input', 'fei-functions-0', 'fn_revenue', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'Revenue']]],
+  [1, 'input', 'fei-functions-1', 'fn_marketing', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'Marketing']]],
+  [1, 'input', 'fei-functions-2', 'fn_sales', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'Sales']]],
+  [1, 'input', 'fei-functions-3', 'fn_ai', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'AI / technology']]],
+  [1, 'input', 'fei-functions-4', 'fn_ops', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'Operations']]],
+  [1, 'input', 'fei-functions-5', 'fn_leadership', 'checkbox', false, null, null, null, null, 'Which functions are involved? (optional)', [['yes', 'Leadership']]],
+  [1, 'select', 'fei-role_type', 'role_type', 'select-one', false, null, null, null, null, 'What kind of role are you considering? (optional)', [['', 'Select…'], ['Fractional CMO', 'Fractional CMO'], ['Fractional revenue executive', 'Fractional revenue executive'], ['AI implementation lead', 'AI implementation lead'], ['Strategic initiative owner', 'Strategic initiative owner'], ['Executive bridge during a search', 'Executive bridge during a search'], ['Unsure', 'Unsure']]],
+  [2, 'textarea', 'fei-authority', 'authority', 'textarea', false, null, 3, null, null, 'What authority would the role hold? (optional)'],
+  [2, 'textarea', 'fei-internal_resources', 'internal_resources', 'textarea', false, null, 3, null, null, 'What internal team and resources are available? (optional)'],
+  [2, 'input', 'fei-start_date', 'start_date', 'date', false, null, null, null, null, 'Desired start date (optional)'],
+  [2, 'input', 'fei-length', 'length', 'text', false, null, null, null, null, 'Expected engagement length (optional)'],
+  [2, 'input', 'fei-budget', 'budget', 'text', false, null, null, null, null, 'Budget range (optional)'],
+  [2, 'textarea', 'fei-success_definition', 'success_definition', 'textarea', false, null, 3, null, null, 'What would success look like in measurable terms? (optional)'],
+  [2, 'textarea', 'fei-cost_of_delay', 'cost_of_delay', 'textarea', false, null, 3, null, null, 'What happens if the initiative remains unresolved? (optional)'],
+  [2, 'input', 'fei-how_heard', 'how_heard', 'text', false, null, null, null, null, 'How did you hear about Nick? (optional)'],
+  [2, 'textarea', 'fei-additional_context', 'additional_context', 'textarea', false, null, 3, null, null, 'Additional context (optional)']
+];
+
+const speakingManifest = [
+  [0, 'input', 'spk-name', 'name', 'text', true, 'name', null, null, null, 'Name (required)'],
+  [0, 'input', 'spk-organization', 'organization', 'text', true, 'organization', null, null, null, 'Organization (required)'],
+  [0, 'input', 'spk-role', 'role', 'text', false, null, null, null, null, 'Role (optional)'],
+  [0, 'input', 'spk-email', 'email', 'email', true, 'email', null, null, null, 'Email (required)'],
+  [0, 'input', 'spk-phone', 'phone', 'tel', false, 'tel', null, null, null, 'Phone (optional)'],
+  [0, 'input', 'spk-event_name', 'event_name', 'text', false, null, null, null, null, 'Event name (optional)'],
+  [0, 'input', 'spk-event_date', 'event_date', 'date', false, null, null, null, null, 'Event date (optional)'],
+  [0, 'input', 'spk-event_location', 'event_location', 'text', false, null, null, null, null, 'Location / virtual (optional)'],
+  [1, 'input', 'spk-audience_size', 'audience_size', 'text', false, null, null, null, null, 'Estimated audience size (optional)'],
+  [1, 'textarea', 'spk-audience_description', 'audience_description', 'textarea', false, null, 3, null, null, 'Describe the audience (optional)'],
+  [1, 'select', 'spk-format', 'format', 'select-one', false, null, null, null, null, 'Desired format (optional)', [['', 'Select…'], ['Keynote', 'Keynote'], ['Workshop', 'Workshop'], ['Executive session', 'Executive session'], ['Fireside conversation', 'Fireside conversation'], ['Panel', 'Panel'], ['Event host / emcee', 'Event host / emcee'], ['Live podcast recording', 'Live podcast recording'], ['Other', 'Other']]],
+  [1, 'input', 'spk-topic', 'topic', 'text', false, null, null, null, null, 'Topic of interest (optional)'],
+  [1, 'textarea', 'spk-desired_outcome', 'desired_outcome', 'textarea', false, null, 3, null, null, 'What should the audience think, feel, or do afterward? (optional)'],
+  [1, 'input', 'spk-length', 'length', 'text', false, null, null, null, null, 'Desired length (optional)'],
+  [2, 'input', 'spk-budget', 'budget', 'text', false, null, null, null, null, 'Budget range (optional)'],
+  [2, 'textarea', 'spk-travel_production', 'travel_production', 'textarea', false, null, 3, null, null, 'Travel and production details (optional)'],
+  [2, 'input', 'spk-links', 'links', 'url', false, 'url', null, null, null, 'Links to the event or prior programs (optional)'],
+  [2, 'input', 'spk-how_heard', 'how_heard', 'text', false, null, null, null, null, 'How did you hear about Nick? (optional)'],
+  [2, 'textarea', 'spk-additional_context', 'additional_context', 'textarea', false, null, 3, null, null, 'Additional context (optional)']
+];
 
 const approvedPressures = [
   {
@@ -457,6 +609,10 @@ function extractScriptSources(html) {
   return [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/g)].map((match) => match[1]);
 }
 
+function extractStylesheetHrefs(html) {
+  return [...html.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]);
+}
+
 function extractFormByName(html, name) {
   return html.match(new RegExp(`<form\\b(?=[^>]*\\bname="${escapeRegex(name)}")[^>]*>[\\s\\S]*?<\\/form>`))?.[0] || '';
 }
@@ -475,6 +631,79 @@ function hasMinimumPixelHeight(source, selector, minimum = 44) {
 
 function idsIn(html) {
   return [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+}
+
+function attributeValue(opening, name) {
+  return opening.match(new RegExp(`\\b${escapeRegex(name)}="([^"]*)"`))?.[1] ?? null;
+}
+
+function hasBooleanAttribute(opening, name) {
+  return new RegExp(`(?:^|\\s)${escapeRegex(name)}(?:\\s|=|>|$)`).test(opening);
+}
+
+function stepSlices(form) {
+  const starts = [...form.matchAll(/<(?:fieldset|section)\b(?=[^>]*\bdata-step(?:\s|>|=""))[^>]*>/g)];
+  return starts.map((match, index) => form.slice(match.index, starts[index + 1]?.index ?? form.indexOf('</form>')));
+}
+
+function manifestFromAuthoredForm(html, formName) {
+  const form = extractFormByName(html, formName);
+  const slices = stepSlices(form);
+  const records = [];
+  for (const [stepIndex, slice] of slices.entries()) {
+    const controls = [...slice.matchAll(/<input\b([^>]*)>|<(select|textarea)\b([^>]*)>([\s\S]*?)<\/\2>/g)];
+    for (const match of controls) {
+      const tag = match[1] !== undefined ? 'input' : match[2];
+      const attributes = match[1] ?? match[3] ?? '';
+      const id = attributeValue(attributes, 'id');
+      const name = attributeValue(attributes, 'name');
+      const type = tag === 'input' ? (attributeValue(attributes, 'type') || 'text') : tag === 'select' ? 'select-one' : 'textarea';
+      if (type === 'hidden' || name === 'bot-field' || !id || !name) continue;
+      const labelMatch = form.match(new RegExp(`<label\\b(?=[^>]*\\bfor="${escapeRegex(id)}")[^>]*>([\\s\\S]*?)<\\/label>`));
+      const options = tag === 'select'
+        ? [...(match[4] || '').matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)].map((option) => [attributeValue(option[1], 'value') ?? textOf(option[2]), textOf(option[2])])
+        : null;
+      const selectedOption = tag === 'select'
+        ? [...(match[4] || '').matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)].find((option) => hasBooleanAttribute(option[1], 'selected'))
+        : null;
+      records.push({
+        step: stepIndex,
+        tag,
+        id,
+        name,
+        type,
+        required: hasBooleanAttribute(attributes, 'required'),
+        autocomplete: attributeValue(attributes, 'autocomplete'),
+        rows: attributeValue(attributes, 'rows') === null ? null : Number(attributeValue(attributes, 'rows')),
+        min: attributeValue(attributes, 'min') === null ? null : Number(attributeValue(attributes, 'min')),
+        max: attributeValue(attributes, 'max') === null ? null : Number(attributeValue(attributes, 'max')),
+        value: attributeValue(attributes, 'value'),
+        label: textOf(labelMatch?.[1] || ''),
+        options,
+        selectedValue: selectedOption ? (attributeValue(selectedOption[1], 'value') ?? textOf(selectedOption[2])) : null
+      });
+    }
+  }
+  return records;
+}
+
+function expectedManifest(records) {
+  return records.map((record) => ({
+    step: record[0],
+    tag: record[1],
+    id: record[2],
+    name: record[3],
+    type: record[4],
+    required: record[5],
+    autocomplete: record[6],
+    rows: record[7],
+    min: record[8],
+    max: record[9],
+    value: ['radio', 'checkbox'].includes(record[4]) ? record[11][0][0] : (record[12] ?? null),
+    label: ['radio', 'checkbox'].includes(record[4]) ? record[11][0][1] : record[10],
+    options: record[4] === 'select-one' ? record[11] : null,
+    selectedValue: record[4] === 'select-one' ? record[11][0][0] : null
+  }));
 }
 
 const advisoryEngineSource = advisorySource.match(/\/\* ADVISORY_CONSTRAINT_ENGINE_START \*\/([\s\S]*?)\/\* ADVISORY_CONSTRAINT_ENGINE_END \*\//)?.[1] || '';
@@ -2837,6 +3066,959 @@ await checkAsync('Shoulder submits one exact POST and commits failure, retry, re
       }
     ]);
   }
+});
+
+class Task5ClassList {
+  constructor(owner) { this.owner = owner; this.values = new Set(); }
+  add(...names) { names.forEach((name) => this.values.add(name)); this.sync(); }
+  remove(...names) { names.forEach((name) => this.values.delete(name)); this.sync(); }
+  contains(name) { return this.values.has(name); }
+  sync() {
+    if (this.values.size) this.owner.attributes.set('class', [...this.values].join(' '));
+    else this.owner.attributes.delete('class');
+  }
+}
+
+function task5SelectorMatch(node, selector) {
+  selector = selector.trim();
+  if (!selector) return false;
+  if (selector.includes(',')) return selector.split(',').some((part) => task5SelectorMatch(node, part));
+  if (selector.includes(' ')) {
+    const parts = selector.split(/\s+/);
+    const last = parts.pop();
+    if (!task5SelectorMatch(node, last)) return false;
+    let ancestor = node.parentNode;
+    while (ancestor) {
+      if (task5SelectorMatch(ancestor, parts.join(' '))) return true;
+      ancestor = ancestor.parentNode;
+    }
+    return false;
+  }
+  const checked = selector.endsWith(':checked');
+  if (checked) selector = selector.slice(0, -8);
+  if (checked && !node.checked) return false;
+  const id = selector.match(/#([A-Za-z0-9_-]+)/)?.[1];
+  if (id && node.getAttribute('id') !== id) return false;
+  const className = selector.match(/\.([A-Za-z0-9_-]+)/)?.[1];
+  if (className && !node.classList.contains(className)) return false;
+  const tag = selector.match(/^[A-Za-z][A-Za-z0-9-]*/)?.[0];
+  if (tag && node.tagName !== tag.toUpperCase()) return false;
+  for (const attribute of selector.matchAll(/\[([^\]=]+)(?:="([^"]*)")?\]/g)) {
+    if (node.getAttribute(attribute[1]) === null) return false;
+    if (attribute[2] !== undefined && node.getAttribute(attribute[1]) !== attribute[2]) return false;
+  }
+  return true;
+}
+
+class Task5Node {
+  constructor(tagName = 'div', attributes = {}, text = '', documentRef = null) {
+    this.tagName = String(tagName).toUpperCase();
+    this.nodeName = this.tagName;
+    this.attributes = new Map();
+    this.children = [];
+    this.parentNode = null;
+    this.ownerDocument = documentRef;
+    this.hidden = false;
+    this.disabled = false;
+    this._textContent = String(text);
+    this.listeners = new Map();
+    this.focusCalls = 0;
+    this.rectCalls = 0;
+    this.classList = new Task5ClassList(this);
+    for (const [name, value] of Object.entries(attributes)) this.setAttribute(name, value);
+  }
+  get textContent() {
+    return this._textContent + this.children.map((child) => child.textContent).join('');
+  }
+  set textContent(value) {
+    this._textContent = String(value);
+    this.children = [];
+  }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  setAttribute(name, value) {
+    const stringValue = String(value);
+    this.attributes.set(name, stringValue);
+    if (name === 'class') this.classList.values = new Set(stringValue.split(/\s+/).filter(Boolean));
+  }
+  removeAttribute(name) { this.attributes.delete(name); }
+  hasAttribute(name) { return this.attributes.has(name); }
+  appendChild(child) {
+    if (!child) throw new Error('appendChild requires a node');
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    child.ownerDocument = this.ownerDocument;
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index < 0) throw new Error('node is not a child');
+    this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  replaceChildren(...children) {
+    for (const child of this.children) child.parentNode = null;
+    this.children = [];
+    this._textContent = '';
+    children.forEach((child) => this.appendChild(child));
+  }
+  descendants() { return this.children.flatMap((child) => [child, ...child.descendants()]); }
+  querySelectorAll(selector) { return this.descendants().filter((node) => task5SelectorMatch(node, selector)); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    let node = this;
+    while (node) {
+      if (task5SelectorMatch(node, selector)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+  addEventListener(type, listener) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(listener);
+  }
+  removeEventListener(type, listener) {
+    const listeners = this.listeners.get(type) || [];
+    const index = listeners.indexOf(listener);
+    if (index >= 0) listeners.splice(index, 1);
+  }
+  fire(type, target = this) {
+    const event = {
+      type,
+      target,
+      currentTarget: this,
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }
+    };
+    for (const listener of [...(this.listeners.get(type) || [])]) listener(event);
+    return event;
+  }
+  click() { return this.fire('click', this); }
+  focus() {
+    this.focusCalls += 1;
+    if (this.ownerDocument) this.ownerDocument.activeElement = this;
+  }
+  getBoundingClientRect() {
+    this.rectCalls += 1;
+    return { top: this._top ?? 320, left: 20, right: 360, bottom: (this._top ?? 320) + 44, width: 340, height: 44 };
+  }
+}
+
+class Task5Control extends Task5Node {
+  constructor(record, documentRef) {
+    const [step, tag, id, name, type, required, autocomplete, rows, min, max, questionLabel, options, authoredValue] = record;
+    super(tag, { id, name, ...(required ? { required: '' } : {}), ...(autocomplete ? { autocomplete } : {}), ...(rows ? { rows } : {}), ...(min !== null ? { min } : {}), ...(max !== null ? { max } : {}) }, '', documentRef);
+    this.stepIndex = step;
+    this._type = type;
+    this.value = authoredValue ?? (['radio', 'checkbox'].includes(type) ? options[0][0] : '');
+    this.defaultValue = this.value;
+    this.checked = false;
+    this.defaultChecked = false;
+    this.name = name;
+    this.required = required;
+    this.disabled = false;
+    this.questionLabel = questionLabel;
+    this.optionLabel = ['radio', 'checkbox'].includes(type) ? options[0][1] : null;
+    this.options = type === 'select-one' ? options.map(([value, text], index) => ({ value, text, textContent: text, selected: index === 0, defaultSelected: index === 0 })) : [];
+    this.reportValidityCalls = 0;
+    this.setAttribute('type', type === 'textarea' || type === 'select-one' ? type : type);
+  }
+  get type() { return this._type; }
+  set type(value) { this._type = String(value); this.setAttribute('type', this._type); }
+  get validity() {
+    const value = String(this.value ?? '');
+    const valueMissing = this.required && !value.trim();
+    const typeMismatch = !valueMissing && value !== '' && ((this.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) || (this.type === 'url' && !/^https:\/\/.+/.test(value)));
+    const rangeUnderflow = this.type === 'range' && Number(value) < Number(this.getAttribute('min'));
+    const rangeOverflow = this.type === 'range' && Number(value) > Number(this.getAttribute('max'));
+    return { valueMissing, typeMismatch, badInput: false, rangeUnderflow, rangeOverflow, valid: !(valueMissing || typeMismatch || rangeUnderflow || rangeOverflow) };
+  }
+  checkValidity() { return this.validity.valid; }
+  reportValidity() { this.reportValidityCalls += 1; return this.checkValidity(); }
+}
+
+function task5ManifestFor(modeKey) {
+  if (modeKey === 'private') return privateManifest;
+  if (modeKey === 'fractional') return fractionalManifest;
+  return speakingManifest;
+}
+
+class Task5Step extends Task5Node {
+  constructor(modeKey, index, config, documentRef) {
+    const task5 = modeKey !== 'speaking';
+    const review = index === config.steps.length - 1;
+    super(review ? 'section' : 'fieldset', {
+      'data-step': '',
+      ...(task5 ? { 'data-step-id': config.steps[index][0], 'data-step-title': config.steps[index][1] } : {}),
+      ...(review ? { 'data-review': '', 'aria-label': 'Review your answers' } : {})
+    }, '', documentRef);
+    this.index = index;
+    this.review = review;
+    this.heading = new Task5Node(review ? 'h2' : 'legend', {}, review ? 'Review your answers' : config.steps[index][1], documentRef);
+    this.heading._top = 360 + (index * 200);
+    this.appendChild(this.heading);
+    if (review) {
+      this.reviewList = new Task5Node('div', { 'data-review-list': '' }, '', documentRef);
+      this.appendChild(this.reviewList);
+      this.privacy = new Task5Node('p', { class: 'privacy-note' }, 'By submitting, you confirm the information is accurate. It goes directly to Nick’s team, is used only to evaluate fit, and is handled per the privacy policy.', documentRef);
+      this.appendChild(this.privacy);
+    }
+  }
+}
+
+class Task5Form extends Task5Node {
+  constructor(modeKey, fixture, options, documentRef) {
+    const config = formModes[modeKey];
+    const opening = fixture.match(/^<form\b[^>]*>/)?.[0] || '';
+    const task5 = modeKey !== 'speaking';
+    super('form', {
+      name: options.badName ? 'changed' : config.name,
+      method: options.badMethod ? 'GET' : 'POST',
+      'data-stepper': '',
+      ...(task5 ? { 'data-persist': options.badPersist ? 'session' : 'none', class: 'nc-form', 'aria-busy': 'false' } : {})
+    }, '', documentRef);
+    this.modeKey = modeKey;
+    this.fixture = fixture;
+    this.config = config;
+    this.hidden = false;
+    this.resetCalls = 0;
+    this.requestSubmitCalls = 0;
+    this.formName = new Task5Control([0, 'input', `${config.name}-identity`, 'form-name', 'hidden', false, null, null, null, null, ''], documentRef);
+    this.formName.value = options.badHiddenName ? 'changed' : config.name;
+    this.formName.defaultValue = this.formName.value;
+    this.honeypot = new Task5Control([0, 'input', `${config.name}-bot`, 'bot-field', 'text', false, 'off', null, null, null, ''], documentRef);
+    this.honeypot.setAttribute('tabindex', '-1');
+    this.appendChild(this.formName);
+    this.appendChild(this.honeypot);
+    this.progress = task5 ? new Task5Node('nav', { 'data-stepper-progress': '', 'aria-label': config.progressLabel }, '', documentRef) : null;
+    if (this.progress) {
+      this.progress.hidden = true;
+      this.currentName = new Task5Node('span', { 'data-stepper-current': '' }, '', documentRef);
+      this.progressList = new Task5Node('ol', { 'data-stepper-list': '' }, '', documentRef);
+      config.steps.forEach((step) => this.progressList.appendChild(new Task5Node('li', { 'data-stepper-progress-item': step[0] }, step[1], documentRef)));
+      this.progress.appendChild(this.currentName);
+      this.progress.appendChild(this.progressList);
+      this.appendChild(this.progress);
+    }
+    this.errorSummary = task5 ? new Task5Node('div', { 'data-error-summary': '', tabindex: '-1', role: 'alert', 'aria-labelledby': `${config.name}-error-title` }, '', documentRef) : null;
+    if (this.errorSummary) { this.errorSummary.hidden = true; this.appendChild(this.errorSummary); }
+    this.steps = config.steps.map((_, index) => new Task5Step(modeKey, index, config, documentRef));
+    this.visibleControls = task5ManifestFor(modeKey).map((record) => new Task5Control(record, documentRef));
+    for (const control of this.visibleControls) {
+      const step = this.steps[control.stepIndex];
+      const wrapper = new Task5Node('div', { class: 'frow' }, '', documentRef);
+      const label = new Task5Node('label', { for: control.getAttribute('id') }, control.optionLabel || control.questionLabel, documentRef);
+      wrapper.appendChild(label);
+      wrapper.appendChild(control);
+      step.appendChild(wrapper);
+    }
+    this.steps.forEach((step) => this.appendChild(step));
+    this.reviewList = this.steps.at(-1).reviewList;
+    this.errorReceipt = new Task5Node('div', { 'data-error': '', tabindex: '-1', role: 'alert' }, 'Your submission did not send. Everything you entered is still here. Please try again.', documentRef);
+    this.errorReceipt.hidden = true;
+    this.appendChild(this.errorReceipt);
+    this.nav = new Task5Node('div', { 'data-fnav': '', class: 'fnav' }, '', documentRef);
+    this.nav.hidden = !task5;
+    this.counter = new Task5Node('span', { 'data-counter': '' }, '', documentRef);
+    this.counter.hidden = task5;
+    this.back = new Task5Node('button', { 'data-back': '', type: 'button' }, 'Back', documentRef);
+    this.back.type = 'button';
+    this.back.hidden = true;
+    this.next = new Task5Node('button', { 'data-next': '', type: task5 ? 'submit' : 'button', 'data-submit-label': config.submitLabel }, task5 ? '' : 'Continue', documentRef);
+    this.next.type = task5 ? 'submit' : 'button';
+    this.nextLabel = task5 ? new Task5Node('span', { 'data-next-label': '' }, config.submitLabel, documentRef) : null;
+    if (this.nextLabel) this.next.appendChild(this.nextLabel);
+    this.nav.appendChild(this.counter);
+    this.nav.appendChild(this.back);
+    this.nav.appendChild(this.next);
+    this.appendChild(this.nav);
+    this.elements = [this.formName, this.honeypot, ...this.visibleControls];
+    if (opening.includes('data-netlify="true"')) this.setAttribute('data-netlify', 'true');
+    if (opening.includes('netlify-honeypot="bot-field"')) this.setAttribute('netlify-honeypot', 'bot-field');
+  }
+  requestSubmit() {
+    this.requestSubmitCalls += 1;
+    this.fire('submit', this);
+  }
+  reset() {
+    this.resetCalls += 1;
+    for (const control of this.elements) {
+      control.value = control.defaultValue;
+      control.checked = control.defaultChecked;
+      if (control.options?.length) control.options.forEach((option) => { option.selected = option.defaultSelected; });
+    }
+  }
+}
+
+class Task5FormData {
+  constructor(form) {
+    if (form.throwFormData) throw new Error('FormData construction failed');
+    this.values = [];
+    for (const control of form.elements) {
+      if (!control.name || control.disabled) continue;
+      if (['checkbox', 'radio'].includes(control.type) && !control.checked) continue;
+      this.values.push([control.name, String(control.value ?? '')]);
+    }
+  }
+  [Symbol.iterator]() { return this.values[Symbol.iterator](); }
+}
+
+function task5NativeSnapshot(runtime) {
+  const form = runtime.form;
+  return {
+    stepHidden: form.steps.map((step) => step.hidden),
+    progressHidden: form.progress?.hidden ?? null,
+    counterHidden: form.counter.hidden,
+    navHidden: form.nav.hidden,
+    backHidden: form.back.hidden,
+    nextType: form.next.type,
+    nextLabel: form.nextLabel?.textContent ?? form.next.textContent,
+    ready: form.getAttribute('data-stepper-ready'),
+    formListeners: [...form.listeners.values()].reduce((sum, list) => sum + list.length, 0),
+    nextListeners: [...form.next.listeners.values()].reduce((sum, list) => sum + list.length, 0),
+    storageCalls: { ...runtime.storageCalls },
+    events: runtime.events.length,
+    focus: runtime.document.activeElement?.getAttribute?.('id') || null,
+    scrolls: runtime.scrolls.length,
+    resets: form.resetCalls,
+    requests: runtime.requests.length
+  };
+}
+
+function task5StateSnapshot(runtime) {
+  const form = runtime.form;
+  const current = form.steps.findIndex((step) => !step.hidden);
+  return {
+    current,
+    formHidden: form.hidden,
+    busy: form.getAttribute('aria-busy'),
+    busyClass: form.classList.contains('nc-form-busy'),
+    nextDisabled: form.next.disabled,
+    backDisabled: form.back.disabled,
+    nextLabel: form.nextLabel?.textContent ?? form.next.textContent,
+    errorHidden: form.errorReceipt.hidden,
+    summaryHidden: form.errorSummary?.hidden ?? null,
+    successHidden: runtime.success.hidden,
+    active: runtime.document.activeElement?.getAttribute?.('id') || runtime.document.activeElement?.getAttribute?.('data-step-id') || runtime.document.activeElement?.tagName || null,
+    resetCalls: form.resetCalls,
+    requests: runtime.requests.length,
+    values: Object.fromEntries(form.visibleControls.map((control) => [control.getAttribute('id'), control.value])),
+    hiddenName: form.formName.value,
+    reviewText: form.reviewList.textContent
+  };
+}
+
+function applyTask5MissingCapability(runtime, capability) {
+  const form = runtime.form;
+  const control = form.visibleControls[0];
+  const node = form.steps[0];
+  const targets = {
+    'form.requestSubmit': [form, 'requestSubmit'], 'form.reset': [form, 'reset'], 'form.addEventListener': [form, 'addEventListener'], 'form.removeEventListener': [form, 'removeEventListener'],
+    'node.querySelector': [node, 'querySelector'], 'node.querySelectorAll': [node, 'querySelectorAll'], 'node.closest': [control, 'closest'], 'node.getAttribute': [control, 'getAttribute'],
+    'node.setAttribute': [control, 'setAttribute'], 'node.removeAttribute': [control, 'removeAttribute'], 'node.hasAttribute': [control, 'hasAttribute'],
+    'classList.add': [form.classList, 'add'], 'classList.remove': [form.classList, 'remove'], 'control.checkValidity': [control, 'checkValidity'],
+    'target.focus': [form.steps[0].heading, 'focus'], 'target.getBoundingClientRect': [form.steps[0].heading, 'getBoundingClientRect'], 'window.scrollTo': [runtime.window, 'scrollTo'],
+    'document.createElement': [runtime.document, 'createElement'], 'node.appendChild': [form.reviewList, 'appendChild'], 'node.removeChild': [form.reviewList, 'removeChild'], 'node.replaceChildren': [form.reviewList, 'replaceChildren'],
+    fetch: [runtime.contextGlobals, 'fetch'], FormData: [runtime.contextGlobals, 'FormData'], URLSearchParams: [runtime.contextGlobals, 'URLSearchParams'], CustomEvent: [runtime.contextGlobals, 'CustomEvent'],
+    'window.dispatchEvent': [runtime.window, 'dispatchEvent']
+  };
+  if (targets[capability]) targets[capability][0][targets[capability][1]] = undefined;
+  else if (capability === 'window.location.pathname') runtime.window.location.pathname = null;
+  else if (capability === 'state.hidden') delete form.steps[0].hidden;
+  else if (capability === 'state.type') delete form.next.type;
+  else if (capability === 'state.disabled') delete form.back.disabled;
+  else if (capability === 'state.value') delete control.value;
+  else if (capability === 'state.checked') delete form.visibleControls.find((candidate) => ['radio', 'checkbox'].includes(candidate.type)).checked;
+  else if (capability === 'state.name') delete control.name;
+  else if (capability === 'state.elements') delete form.elements;
+  else if (capability === 'state.textContent') delete form.nextLabel._textContent;
+}
+
+function runTask5Module(modeKey, options = {}) {
+  const config = formModes[modeKey];
+  const sourceHtml = modeKey === 'private' ? privateApplicationHtml : modeKey === 'fractional' ? fractionalInquiryHtml : speakingInquiryHtml;
+  const authored = extractFormByName(sourceHtml, config.name);
+  const fixture = options.fixture || authored;
+  const storageCalls = { get: 0, set: 0, remove: 0 };
+  const sessionStorage = {
+    getItem() { storageCalls.get += 1; return null; },
+    setItem() { storageCalls.set += 1; },
+    removeItem() { storageCalls.remove += 1; }
+  };
+  const localStorage = {
+    getItem() { throw new Error('localStorage is forbidden'); },
+    setItem() { throw new Error('localStorage is forbidden'); },
+    removeItem() { throw new Error('localStorage is forbidden'); }
+  };
+  const document = {
+    readyState: 'complete',
+    activeElement: new Task5Node('div', { id: 'initial-focus' }),
+    createElement(tag) { return new Task5Node(tag, {}, '', document); },
+    querySelectorAll(selector) { return selector === 'form[data-stepper]' ? [form] : []; },
+    querySelector(selector) { return selector === '[data-success]' ? success : null; },
+    getElementById(id) { return [form, success, ...form.descendants()].find((node) => node.getAttribute?.('id') === id) || null; },
+    addEventListener() {}
+  };
+  const form = new Task5Form(modeKey, fixture, options, document);
+  const success = new Task5Node('div', { 'data-success': '', tabindex: '-1', role: 'status', id: `${config.name}-success` }, '', document);
+  success.hidden = true;
+  const successHeading = new Task5Node('h2', {}, modeKey === 'speaking' ? 'Inquiry received.' : config.successHeading, document);
+  const successBody = new Task5Node('p', {}, modeKey === 'speaking' ? 'Nick’s team reviews every speaking inquiry personally and replies either way, with availability, fit, and next steps when the room is right.' : config.successBody, document);
+  success.appendChild(successHeading); success.appendChild(successBody);
+  const events = [];
+  const eventSnapshots = [];
+  const scrolls = [];
+  const history = { length: 4, state: { route: config.route }, calls: 0, pushState() { this.calls += 1; }, replaceState() { this.calls += 1; }, back() { this.calls += 1; } };
+  const requests = [];
+  const pending = [];
+  const fetchPlan = [...(options.fetchPlan || [])];
+  function fetch(url, requestOptions) {
+    requests.push({ url, options: requestOptions });
+    const result = fetchPlan.length ? fetchPlan.shift() : { ok: true, status: 200 };
+    if (result === 'throw') throw new Error('fetch failed synchronously');
+    if (result === 'missing') return undefined;
+    if (result === 'reject') return Promise.reject(new Error('request rejected'));
+    if (result === 'pending') {
+      let resolve;
+      let reject;
+      const promise = new Promise((resolvePromise, rejectPromise) => { resolve = resolvePromise; reject = rejectPromise; });
+      pending.push({ resolve, reject });
+      return promise;
+    }
+    return Promise.resolve(result);
+  }
+  const runtime = { form, success, document, storageCalls, events, eventSnapshots, scrolls, history, requests, pending };
+  const window = {
+    location: { pathname: config.route, href: `http://127.0.0.1${config.route}`, hash: options.hash || '', search: '' },
+    history,
+    scrollY: 120,
+    scrollTo(optionsValue) { scrolls.push(plain(optionsValue)); },
+    dispatchEvent(event) { events.push(event); eventSnapshots.push({ detail: plain(event.detail), state: task5StateSnapshot(runtime) }); return true; }
+  };
+  runtime.window = window;
+  const contextGlobals = { window, document, CustomEvent: FakeCustomEvent, FormData: Task5FormData, URLSearchParams, fetch, sessionStorage, localStorage, location: window.location, console: { log() { throw new Error('console output forbidden'); }, warn() { throw new Error('console output forbidden'); }, error() { throw new Error('console output forbidden'); } } };
+  runtime.contextGlobals = contextGlobals;
+  if (options.throwFormData) form.throwFormData = true;
+  if (options.missingCapability) applyTask5MissingCapability(runtime, options.missingCapability);
+  runtime.preSnapshot = task5NativeSnapshot(runtime);
+  const context = vm.createContext(contextGlobals);
+  runtime.context = context;
+  try { vm.runInContext(formStepperSource, context); } catch (error) { runtime.bootError = error; }
+  return runtime;
+}
+
+async function settleTask5Runtime() {
+  for (let index = 0; index < 10; index += 1) await Promise.resolve();
+}
+
+function setTask5Value(runtime, id, value, eventType = 'input') {
+  const control = runtime.form.visibleControls.find((candidate) => candidate.getAttribute('id') === id);
+  assert.ok(control, `missing controlled field ${id}`);
+  if (['checkbox', 'radio'].includes(control.type)) control.checked = Boolean(value);
+  else control.value = String(value);
+  runtime.form.fire(eventType, control);
+  return control;
+}
+
+function fillTask5Required(runtime) {
+  const values = runtime.form.modeKey === 'private'
+    ? { 'paa-name': 'Test Owner', 'paa-email': 'owner@example.invalid', 'paa-business': 'Example Company', 'paa-what_you_sell': 'Synthetic product context.', 'paa-top_problems': 'Synthetic constraint context.' }
+    : runtime.form.modeKey === 'fractional'
+      ? { 'fei-name': 'Test Sponsor', 'fei-company': 'Example Company', 'fei-email': 'sponsor@example.invalid', 'fei-outcome_needed': 'Synthetic mandate context.' }
+      : { 'spk-name': 'Test Organizer', 'spk-organization': 'Example Event', 'spk-email': 'organizer@example.invalid' };
+  for (const [id, value] of Object.entries(values)) setTask5Value(runtime, id, value);
+}
+
+function advanceToReview(runtime) {
+  fillTask5Required(runtime);
+  while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+}
+
+check('Task 5 Private source preserves the focused shell and exposes the exact five-step native-first contract', () => {
+  assert.match(privateApplicationHtml, /<title>Apply for Private 1:1 Advisory \| Nick Cavuoto<\/title>/);
+  assert.match(privateApplicationHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/private-advisory-application\/">/);
+  assert.match(privateApplicationHtml, /<h1 class="cine-h1 in-2">Tell the truth\. <span class="lift">Do not try to impress\.<\/span><\/h1>/);
+  assert.match(privateApplicationHtml, /href="#form" class="button button--primary">Start the application/);
+  assert.match(privateApplicationHtml, /<footer class="site-footer" id="contact">/);
+  assert.equal((privateApplicationHtml.match(/<h1\b/g) || []).length, 1);
+  assert.equal((privateApplicationHtml.match(/<footer\b/g) || []).length, 1);
+  assert.deepEqual(extractStylesheetHrefs(privateApplicationHtml), [
+    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/enhance.css', '/assets/css/cine-hero.css', '/assets/css/forms.css'
+  ]);
+  assert.deepEqual(extractScriptSources(privateApplicationHtml), ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+  const form = extractFormByName(privateApplicationHtml, formModes.private.name);
+  const opening = form.match(/^<form\b[^>]*>/)?.[0] || '';
+  for (const token of ['method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"', 'data-stepper', 'data-persist="none"', 'class="nc-form"', 'aria-busy="false"']) assert.ok(opening.includes(token), `Private form missing ${token}`);
+  assert.doesNotMatch(opening, /\s(?:action|enctype|target|novalidate|autocomplete)\s*=/i);
+  const steps = stepSlices(form);
+  assert.equal(steps.length, 5);
+  assert.deepEqual(steps.map((step) => [attributeValue(step.match(/^<[^>]+>/)?.[0] || '', 'data-step-id'), attributeValue(step.match(/^<[^>]+>/)?.[0] || '', 'data-step-title')]), formModes.private.steps);
+  assert.match(form, /<[^>]+(?=[^>]*\bdata-stepper-progress)(?=[^>]*\bhidden)[^>]*>/);
+  assert.match(form, /<[^>]+(?=[^>]*\bdata-error-summary)(?=[^>]*\bhidden)(?=[^>]*\btabindex="-1")(?=[^>]*\brole="alert")[^>]*>/);
+  assert.match(form, /<div\b(?=[^>]*\bdata-fnav)[^>]*>/);
+  assert.match(form, /<span\b(?=[^>]*\bdata-counter)(?=[^>]*\bhidden)[^>]*>/);
+  assert.match(form, /<button\b(?=[^>]*\bdata-back)(?=[^>]*\bhidden)(?=[^>]*\btype="button")[^>]*>Back<\/button>/);
+  assert.match(form, /<button\b(?=[^>]*\bdata-next)(?=[^>]*\btype="submit")(?=[^>]*\bdata-submit-label="Submit application")[^>]*>\s*<span data-next-label>Submit application<\/span>\s*<\/button>/);
+  assert.doesNotMatch(form, /<noscript>[\s\S]*?<button\b[^>]*type="submit"/);
+  assert.doesNotMatch(privateApplicationHtml, /data-sx-dock|class="[^"]*sx-progress|data-dock-protect|\/assets\/js\/menu\.js/);
+});
+
+check('Task 5 Fractional source preserves the focused shell and exposes the exact four-step native-first contract', () => {
+  assert.match(fractionalInquiryHtml, /<title>Start an Executive Conversation \| Nick Cavuoto<\/title>/);
+  assert.match(fractionalInquiryHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/fractional-executive-inquiry\/">/);
+  assert.match(fractionalInquiryHtml, /<h1 class="cine-h1 in-2">Is there a meaningful initiative, <span class="lift">a sponsor, and a mandate\?<\/span><\/h1>/);
+  assert.match(fractionalInquiryHtml, /href="#form" class="button button--primary">Start the inquiry/);
+  assert.match(fractionalInquiryHtml, /<footer class="site-footer" id="contact">/);
+  assert.equal((fractionalInquiryHtml.match(/<h1\b/g) || []).length, 1);
+  assert.equal((fractionalInquiryHtml.match(/<footer\b/g) || []).length, 1);
+  assert.deepEqual(extractStylesheetHrefs(fractionalInquiryHtml), [
+    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/enhance.css', '/assets/css/cine-hero.css', '/assets/css/forms.css'
+  ]);
+  assert.deepEqual(extractScriptSources(fractionalInquiryHtml), ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+  const form = extractFormByName(fractionalInquiryHtml, formModes.fractional.name);
+  const opening = form.match(/^<form\b[^>]*>/)?.[0] || '';
+  for (const token of ['method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"', 'data-stepper', 'data-persist="none"', 'class="nc-form"', 'aria-busy="false"']) assert.ok(opening.includes(token), `Fractional form missing ${token}`);
+  assert.doesNotMatch(opening, /\s(?:action|enctype|target|novalidate|autocomplete)\s*=/i);
+  const steps = stepSlices(form);
+  assert.equal(steps.length, 4);
+  assert.deepEqual(steps.map((step) => [attributeValue(step.match(/^<[^>]+>/)?.[0] || '', 'data-step-id'), attributeValue(step.match(/^<[^>]+>/)?.[0] || '', 'data-step-title')]), formModes.fractional.steps);
+  assert.match(form, /<[^>]+(?=[^>]*\bdata-stepper-progress)(?=[^>]*\bhidden)[^>]*>/);
+  assert.match(form, /<[^>]+(?=[^>]*\bdata-error-summary)(?=[^>]*\bhidden)(?=[^>]*\btabindex="-1")(?=[^>]*\brole="alert")[^>]*>/);
+  assert.match(form, /<div\b(?=[^>]*\bdata-fnav)[^>]*>/);
+  assert.match(form, /<span\b(?=[^>]*\bdata-counter)(?=[^>]*\bhidden)[^>]*>/);
+  assert.match(form, /<button\b(?=[^>]*\bdata-back)(?=[^>]*\bhidden)(?=[^>]*\btype="button")[^>]*>Back<\/button>/);
+  assert.match(form, /<button\b(?=[^>]*\bdata-next)(?=[^>]*\btype="submit")(?=[^>]*\bdata-submit-label="Submit inquiry")[^>]*>\s*<span data-next-label>Submit inquiry<\/span>\s*<\/button>/);
+  assert.doesNotMatch(form, /<noscript>[\s\S]*?<button\b[^>]*type="submit"/);
+  assert.doesNotMatch(fractionalInquiryHtml, /data-sx-dock|class="[^"]*sx-progress|data-dock-protect|\/assets\/js\/menu\.js/);
+});
+
+check('Task 5 preserves the exact 38-control Private and 29-control Fractional manifests byte for byte', () => {
+  const privateActual = manifestFromAuthoredForm(privateApplicationHtml, formModes.private.name);
+  const fractionalActual = manifestFromAuthoredForm(fractionalInquiryHtml, formModes.fractional.name);
+  assert.equal(privateActual.length, 38);
+  assert.equal(fractionalActual.length, 29);
+  assert.deepEqual(privateActual, expectedManifest(privateManifest));
+  assert.deepEqual(fractionalActual, expectedManifest(fractionalManifest));
+  for (const [html, mode, manifest] of [[privateApplicationHtml, formModes.private, privateManifest], [fractionalInquiryHtml, formModes.fractional, fractionalManifest]]) {
+    const slices = stepSlices(extractFormByName(html, mode.name));
+    for (const record of manifest) {
+      const opening = slices[record[0]].match(/^<[^>]+>/)?.[0] || '';
+      assert.equal(attributeValue(opening, 'data-step-id'), mode.steps[record[0]][0], `${record[2]} lost durable step membership`);
+      assert.equal(attributeValue(opening, 'data-step-title'), mode.steps[record[0]][1], `${record[2]} lost durable step title`);
+    }
+  }
+  for (const [html, mode] of [[privateApplicationHtml, formModes.private], [fractionalInquiryHtml, formModes.fractional]]) {
+    const form = extractFormByName(html, mode.name);
+    assert.match(form, new RegExp(`<input type="hidden" name="form-name" value="${escapeRegex(mode.name)}">`));
+    assert.match(form, /<input name="bot-field" tabindex="-1" autocomplete="off">/);
+    assert.equal(new Set(idsIn(form)).size, idsIn(form).length, `${mode.name} has duplicate IDs`);
+  }
+});
+
+check('Task 5 preserves exact privacy failure success back-link and submit copy on both forms', () => {
+  const privacy = 'By submitting, you confirm the information is accurate. It goes directly to Nick’s team, is used only to evaluate fit, and is handled per the privacy policy.';
+  for (const [html, mode] of [[privateApplicationHtml, formModes.private], [fractionalInquiryHtml, formModes.fractional]]) {
+    const form = extractFormByName(html, mode.name);
+    assert.equal(countText(textOf(form).replace(/\s+([.!?,])/g, '$1'), privacy), 1);
+    assert.match(form, /href="\/privacy-policy\/">privacy policy<\/a>/);
+    assert.equal(countText(textOf(form), 'Your submission did not send. Everything you entered is still here. Please try again.'), 1);
+    const receipt = html.match(/<div\b(?=[^>]*\bdata-success)[^>]*>[\s\S]*?<\/div>/)?.[0] || '';
+    assert.equal(countText(textOf(receipt), mode.successHeading), 1);
+    assert.equal(countText(textOf(receipt), mode.successBody), 1);
+    assert.match(receipt, new RegExp(`href="${escapeRegex(mode.successHref)}"[^>]*>${escapeRegex(mode.successLink)}<\/a>`));
+    assert.match(form, new RegExp(`data-submit-label="${escapeRegex(mode.submitLabel)}"`));
+    assert.match(form, new RegExp(`<span data-next-label>${escapeRegex(mode.submitLabel)}<\/span>`));
+    assert.match(form, /<button\b[^>]*data-back[^>]*>Back<\/button>/);
+    assert.match(form, /<h2>Review your answers<\/h2>/);
+  }
+});
+
+check('Task 5 adds only approved editorial subgroups and Why this question disclosures with exact copy', () => {
+  const expected = [
+    [privateApplicationHtml, ['Your details', 'Business profile', 'Business context', 'Constraint', 'Desired result', 'Decision delayed', 'Decision environment', 'Working readiness', 'Support sought', 'Fit context'], [
+      ['paa-revenue', 'Used to understand the business context behind your answers.'],
+      ['paa-personal_meaning', 'Used to understand why the result named above matters to you.'],
+      ['share_financials', 'Used to understand whether the working relationship can include the information named in this question.']
+    ]],
+    [fractionalInquiryHtml, ['Your details', 'Company profile', 'Executive sponsor', 'Outcome', 'Functions and role', 'Mandate', 'Timing and resources', 'Success and context'], [
+      ['fei-revenue', 'Used to understand the company context behind your answers.'],
+      ['fei-authority', 'Used to understand the decision rights available inside the proposed mandate.'],
+      ['fei-budget', 'Used to understand the resources available for the proposed scope.']
+    ]]
+  ];
+  for (const [html, subgroupLabels, disclosures] of expected) {
+    const subgroupActual = [...html.matchAll(/<h3\b[^>]*\bdata-form-subgroup[^>]*>([\s\S]*?)<\/h3>/g)].map((match) => textOf(match[1]));
+    assert.deepEqual(subgroupActual, subgroupLabels);
+    const help = [...html.matchAll(/<details\b[^>]*\bclass="nc-form-help"[^>]*\bdata-help-for="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)];
+    assert.deepEqual(help.map((item) => [item[1], textOf(item[2].match(/<p>([\s\S]*?)<\/p>/)?.[1] || '')]), disclosures);
+    for (const item of help) assert.equal(textOf(item[2].match(/<summary>([\s\S]*?)<\/summary>/)?.[1] || ''), 'Why this question');
+    assert.equal((html.match(/<details\b[^>]*\bclass="nc-form-help"/g) || []).length, 3);
+  }
+});
+
+check('Task 5 shared forms CSS owns the complete tokenized responsive form system', () => {
+  assert.ok(formsCss, 'assets/css/forms.css is missing');
+  for (const selector of ['.nc-form', '.nc-form-progress', '.nc-form-step', '.nc-form-help', '.nc-form-error-summary', '.nc-form-field-error', '.nc-form-group', '.nc-form-grid', '.rev-group', '.rev-edit', '.nc-form-busy', '.nc-form-success']) assert.match(formsCss, new RegExp(escapeRegex(selector)));
+  assert.doesNotMatch(formsCss, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|font-style:\s*italic|font-weight:\s*(?:[126-9]00|[67]00)|position:\s*(?:fixed|sticky)/i);
+  assert.match(formsCss, /textarea[^}]*resize:\s*vertical[^}]*min-height:\s*120px/s);
+  assert.match(formsCss, /\[aria-invalid="true"\][^}]*border/s);
+  assert.match(formsCss, /\.nc-form-field-error[^}]*color:/s);
+  assert.match(formsCss, /\.rev-group[\s\S]*?dd[^}]*white-space:\s*pre-wrap[^}]*overflow-wrap:\s*anywhere/s);
+  assert.doesNotMatch(formsCss, /text-overflow:\s*ellipsis|-webkit-line-clamp|line-clamp|overflow:\s*hidden/);
+  assert.match(formsCss, /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s);
+  assert.match(formsCss, /\[data-stepper-progress\][^}]*display:\s*none/s);
+  assert.match(formsCss, /\[data-stepper-ready="true"\][\s\S]*?\[data-stepper-progress\]/s);
+  assert.match(formsCss, /@media\s*\(min-width:\s*48rem\)[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(formsCss, /@media\s*\(max-width:\s*47\.999rem\)[\s\S]*?grid-template-columns:\s*1fr/s);
+  assert.match(formsCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?transition:\s*none[\s\S]*?scroll-behavior:\s*auto/s);
+  for (const selector of ['.field', '.optrow', '.rangerow input', '.nc-form-help summary', '.nc-form-error-summary a', '.privacy-note a', '.rev-edit', '[data-back]', '[data-next]']) assert.ok(hasMinimumPixelHeight(formsCss, selector, 44), `${selector} needs a 44px target`);
+  for (const html of [privateApplicationHtml, fractionalInquiryHtml]) assert.doesNotMatch(html.match(/<style>[\s\S]*?<\/style>/)?.[0] || '', /\.(?:fstep|frow|field|group|optrow|fnav|ferror|fsuccess|rev-group|rev-edit)\b/);
+});
+
+check('Task 5 author state and initialization are atomic idempotent and fail open', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    assert.equal(runtime.bootError, undefined);
+    assert.equal(runtime.form.getAttribute('data-stepper-ready'), 'true');
+    assert.deepEqual(runtime.form.steps.map((step) => step.hidden), runtime.form.steps.map((_, index) => index !== 0));
+    assert.equal(runtime.form.progress.hidden, false);
+    assert.equal(runtime.form.counter.hidden, false);
+    assert.equal(runtime.form.nav.hidden, false);
+    assert.equal(runtime.form.back.hidden, true);
+    assert.equal(runtime.form.next.type, 'button');
+    assert.equal(runtime.form.nextLabel.textContent, 'Continue');
+    assert.equal(runtime.document.activeElement.getAttribute('id'), 'initial-focus');
+    assert.equal(runtime.scrolls.length, 0);
+    const listeners = task5NativeSnapshot(runtime);
+    vm.runInContext(formStepperSource, runtime.context);
+    assert.deepEqual(task5NativeSnapshot(runtime), listeners, 'double load must not duplicate listeners or mutate state');
+
+    for (const malformed of [{ badName: true }, { badMethod: true }, { badPersist: true }, { badHiddenName: true }]) {
+      const failed = runTask5Module(modeKey, malformed);
+      assert.deepEqual(task5NativeSnapshot(failed), failed.preSnapshot, `Malformed ${modeKey} setup mutated the native form: ${JSON.stringify(malformed)}`);
+    }
+  }
+  assert.doesNotMatch(formStepperSource, /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment/);
+});
+
+check('Task 5 complete Private and Fractional capability matrices leave native authored forms untouched', () => {
+  const capabilities = [
+    'form.requestSubmit', 'form.reset', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.querySelectorAll', 'node.closest', 'node.getAttribute', 'node.setAttribute', 'node.removeAttribute', 'node.hasAttribute',
+    'classList.add', 'classList.remove', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.appendChild', 'node.removeChild', 'node.replaceChildren',
+    'fetch', 'FormData', 'URLSearchParams', 'CustomEvent', 'window.dispatchEvent', 'window.location.pathname', 'state.hidden', 'state.type', 'state.disabled', 'state.value', 'state.checked', 'state.name', 'state.elements', 'state.textContent'
+  ];
+  for (const modeKey of ['private', 'fractional']) {
+    for (const capability of capabilities) {
+      const runtime = runTask5Module(modeKey, { missingCapability: capability });
+      assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, `${modeKey} mutated before proving ${capability}`);
+      assert.equal(runtime.requests.length, 0);
+      assert.equal(runtime.events.length, 0);
+      assert.equal(runtime.scrolls.length, 0);
+      assert.equal(runtime.form.resetCalls, 0);
+    }
+  }
+});
+
+check('Task 5 defaults all three production modes to zero storage with one dormant explicit session gate', () => {
+  assert.match(formStepperSource, /var persistInSession = form\.getAttribute\('data-persist'\) === 'session';/);
+  assert.doesNotMatch(formStepperSource, /localStorage|document\.cookie|indexedDB|caches\.|serviceWorker|history\.(?:pushState|replaceState)|window\.name|clipboard|console\./);
+  for (const modeKey of ['private', 'fractional', 'speaking']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+    fillTask5Required(runtime);
+    if (modeKey !== 'speaking') advanceToReview(runtime);
+    else {
+      while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+    }
+    runtime.form.next.click();
+    runtime.form.fire('pagehide', runtime.form);
+    runtime.form.fire('pageshow', runtime.form);
+    assert.deepEqual(runtime.storageCalls, { get: 0, set: 0, remove: 0 }, `${modeKey} touched sessionStorage`);
+  }
+});
+
+check('Task 5 Private authored and transformed runtimes preserve exact navigation focus range and live DOM values', () => {
+  const authored = extractFormByName(privateApplicationHtml, formModes.private.name);
+  const transformed = authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, '');
+  assert.equal(transformed, authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, ''));
+  for (const fixture of [authored, transformed]) {
+    const runtime = runTask5Module('private', { fixture, hash: '#form' });
+    fillTask5Required(runtime);
+    setTask5Value(runtime, 'paa-openness', '9');
+    assert.equal(runtime.form.querySelector('output[for="paa-openness"]')?.textContent || '9', '9');
+    runtime.form.next.click();
+    assert.equal(runtime.form.steps[1].hidden, false);
+    assert.equal(runtime.form.counter.textContent, 'Step 2 of 5');
+    assert.equal(runtime.form.currentName.textContent, 'Current state');
+    assert.equal(runtime.document.activeElement, runtime.form.steps[1].heading);
+    runtime.form.back.click();
+    assert.equal(runtime.form.steps[0].hidden, false);
+    assert.equal(runtime.form.visibleControls.find((control) => control.getAttribute('id') === 'paa-name').value, 'Test Owner');
+    assert.equal(runtime.window.location.hash, '#form');
+    assert.equal(runtime.history.calls, 0);
+    assert.equal(runtime.storageCalls.get + runtime.storageCalls.set + runtime.storageCalls.remove, 0);
+  }
+});
+
+check('Task 5 Fractional authored and transformed runtimes preserve exact navigation focus and live DOM values', () => {
+  const authored = extractFormByName(fractionalInquiryHtml, formModes.fractional.name);
+  const transformed = authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, '');
+  for (const fixture of [authored, transformed]) {
+    const runtime = runTask5Module('fractional', { fixture });
+    fillTask5Required(runtime);
+    runtime.form.next.click();
+    assert.equal(runtime.form.steps[1].hidden, false);
+    assert.equal(runtime.form.counter.textContent, 'Step 2 of 4');
+    assert.equal(runtime.form.currentName.textContent, 'The outcome and the obstacle');
+    assert.equal(runtime.document.activeElement, runtime.form.steps[1].heading);
+    runtime.form.back.click();
+    assert.equal(runtime.form.steps[0].hidden, false);
+    assert.equal(runtime.form.visibleControls.find((control) => control.getAttribute('id') === 'fei-company').value, 'Example Company');
+    assert.equal(runtime.history.calls, 0);
+    assert.deepEqual(runtime.storageCalls, { get: 0, set: 0, remove: 0 });
+  }
+});
+
+check('Task 5 full and per-step validation create linked value-free summaries and reveal the owning step', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    const required = runtime.form.visibleControls.filter((control) => control.required);
+    runtime.form.next.click();
+    const firstStepRequired = required.filter((control) => control.stepIndex === 0);
+    assert.equal(runtime.form.errorSummary.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.form.errorSummary);
+    assert.equal(runtime.form.errorSummary.querySelectorAll('a').length, firstStepRequired.length);
+    for (const control of firstStepRequired) {
+      assert.equal(control.getAttribute('aria-invalid'), 'true');
+      const error = runtime.form.querySelector(`[data-stepper-error-for="${control.getAttribute('id')}"]`);
+      const summary = runtime.form.querySelector(`[data-stepper-summary-for="${control.getAttribute('id')}"]`);
+      assert.ok(error && summary);
+      assert.doesNotMatch(error.textContent + summary.textContent, /Test Owner|Example Company|example\.invalid/);
+      assert.match(control.getAttribute('aria-describedby'), new RegExp(error.getAttribute('id')));
+    }
+    const link = runtime.form.errorSummary.querySelector('a');
+    link.click();
+    assert.equal(runtime.document.activeElement.getAttribute('id'), firstStepRequired[0].getAttribute('id'));
+    assert.equal(runtime.form.steps[0].hidden, false);
+    assert.equal(runtime.form.requestSubmitCalls, 0);
+    assert.equal(runtime.requests.length, 0);
+  }
+});
+
+check('Task 5 incremental correction removes only controller-owned errors and preserves authored ARIA tokens', () => {
+  const runtime = runTask5Module('private');
+  const name = runtime.form.visibleControls.find((control) => control.getAttribute('id') === 'paa-name');
+  name.setAttribute('aria-describedby', 'authored-help');
+  runtime.form.next.click();
+  const generated = runtime.form.querySelector('[data-stepper-error-for="paa-name"]');
+  assert.ok(generated);
+  assert.equal(name.getAttribute('aria-describedby'), `authored-help ${generated.getAttribute('id')}`);
+  setTask5Value(runtime, 'paa-name', 'Test Owner');
+  assert.equal(runtime.form.querySelector('[data-stepper-error-for="paa-name"]'), null);
+  assert.equal(runtime.form.querySelector('[data-stepper-summary-for="paa-name"]'), null);
+  assert.equal(name.getAttribute('aria-describedby'), 'authored-help');
+  assert.equal(name.getAttribute('aria-invalid'), null);
+  for (const control of runtime.form.visibleControls.filter((candidate) => candidate.required && candidate.stepIndex === 0 && candidate !== name)) setTask5Value(runtime, control.getAttribute('id'), control.type === 'email' ? 'owner@example.invalid' : 'Synthetic answer');
+  assert.equal(runtime.form.errorSummary.hidden, true);
+  assert.equal(runtime.form.errorSummary.children.length, 0);
+});
+
+check('Task 5 review is safely built in exact step order with labels selected text multiline values and Edit focus', () => {
+  assert.doesNotMatch(formStepperSource, /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write/);
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey);
+    fillTask5Required(runtime);
+    const longValue = `Line one\n${'LongUnbrokenValue'.repeat(24)}`;
+    const optional = runtime.form.visibleControls.find((control) => control.type === 'textarea' && !control.required);
+    setTask5Value(runtime, optional.getAttribute('id'), longValue);
+    const checkbox = runtime.form.visibleControls.find((control) => control.type === 'checkbox');
+    setTask5Value(runtime, checkbox.getAttribute('id'), true, 'change');
+    advanceToReview(runtime);
+    const groups = runtime.form.reviewList.querySelectorAll('.rev-group');
+    assert.equal(groups.length, runtime.form.steps.length - 1);
+    assert.deepEqual(groups.map((group) => group.querySelector('.rev-head')?.textContent.replace(/^Edit\s*/, '').trim() || group.querySelector('h3')?.textContent), runtime.form.config.steps.slice(0, -1).map((step) => step[1]));
+    assert.match(runtime.form.reviewList.textContent, /Test (?:Owner|Sponsor)/);
+    assert.match(runtime.form.reviewList.textContent, /Line one\nLongUnbrokenValue/);
+    assert.match(runtime.form.reviewList.textContent, new RegExp(escapeRegex(checkbox.optionLabel)));
+    assert.doesNotMatch(runtime.form.reviewList.textContent, /form-name|bot-field|paa-|fei-|\(required\)|\(optional\)/);
+    const edit = groups[0].querySelector('.rev-edit');
+    assert.equal(edit.textContent, `Edit ${runtime.form.config.steps[0][1]}`);
+    edit.click();
+    assert.equal(runtime.form.steps[0].hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.form.steps[0].heading);
+  }
+});
+
+await checkAsync('Task 5 enhanced transport is one exact same-origin URL-encoded POST with no alternate network path', async () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    assert.equal(runtime.form.next.type, 'button');
+    assert.equal(runtime.form.nextLabel.parentNode, runtime.form.next);
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    assert.equal(runtime.form.requestSubmitCalls, 1);
+    assert.equal(runtime.requests.length, 1);
+    const request = runtime.requests[0];
+    assert.equal(request.url, '/');
+    assert.deepEqual(plain({ method: request.options.method, headers: request.options.headers }), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    assert.match(request.options.body, new RegExp(`^form-name=${escapeRegex(formModes[modeKey].name)}&bot-field=`));
+    assert.doesNotMatch(formStepperSource, /XMLHttpRequest|sendBeacon|new Image|location\.(?:assign|replace)|getAttribute\(['"]action|form\.action/);
+  }
+});
+
+check('Task 5 Private and Fractional busy states are committed before events and duplicate submits are inert', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: ['pending'] });
+    advanceToReview(runtime);
+    runtime.form.next.click();
+    assert.equal(runtime.requests.length, 1);
+    assert.equal(runtime.form.getAttribute('aria-busy'), 'true');
+    assert.equal(runtime.form.classList.contains('nc-form-busy'), true);
+    assert.equal(runtime.form.next.disabled, true);
+    assert.equal(runtime.form.back.disabled, true);
+    assert.equal(runtime.form.nextLabel.textContent, 'Sending…');
+    assert.ok(runtime.form.reviewList.querySelectorAll('.rev-edit').every((edit) => edit.disabled));
+    assert.equal(runtime.events.at(-1).detail.state, 'submitting');
+    assert.equal(runtime.eventSnapshots.at(-1).state.busy, 'true');
+    runtime.form.next.click();
+    runtime.form.requestSubmit();
+    assert.equal(runtime.requests.length, 1);
+    assert.equal(runtime.events.filter((event) => event.detail.state === 'submitting').length, 1);
+  }
+});
+
+await checkAsync('Task 5 failure paths retain values support post-failure edits and retry current data', async () => {
+  for (const modeKey of ['private', 'fractional']) {
+    for (const outcome of ['throw', 'reject', 'missing', { ok: false, status: 503 }]) {
+      const runtime = runTask5Module(modeKey, { fetchPlan: [outcome] });
+      advanceToReview(runtime);
+      const before = Object.fromEntries(runtime.form.visibleControls.map((control) => [control.getAttribute('id'), control.value]));
+      runtime.form.next.click();
+      await settleTask5Runtime();
+      assert.equal(runtime.form.getAttribute('aria-busy'), 'false');
+      assert.equal(runtime.form.errorReceipt.hidden, false);
+      assert.equal(runtime.document.activeElement, runtime.form.errorReceipt);
+      assert.deepEqual(Object.fromEntries(runtime.form.visibleControls.map((control) => [control.getAttribute('id'), control.value])), before);
+      assert.equal(runtime.form.resetCalls, 0);
+    }
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    runtime.form.next.click(); await settleTask5Runtime();
+    const editable = runtime.form.visibleControls.find((control) => control.type === 'text' && !control.required);
+    setTask5Value(runtime, editable.getAttribute('id'), 'Updated synthetic value');
+    runtime.form.next.click(); await settleTask5Runtime();
+    assert.equal(runtime.requests.length, 2);
+    assert.doesNotMatch(runtime.requests[0].options.body, /Updated\+synthetic\+value/);
+    assert.match(runtime.requests[1].options.body, /Updated\+synthetic\+value/);
+  }
+});
+
+await checkAsync('Task 5 2xx success resets once clears editable PII restores defaults and focuses exact receipt', async () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    if (modeKey === 'private') setTask5Value(runtime, 'paa-openness', '9');
+    runtime.form.next.click(); await settleTask5Runtime();
+    assert.equal(runtime.form.resetCalls, 1);
+    assert.equal(runtime.form.hidden, true);
+    assert.equal(runtime.success.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.success);
+    assert.equal(runtime.form.formName.value, formModes[modeKey].name);
+    assert.equal(runtime.form.honeypot.value, '');
+    for (const control of runtime.form.visibleControls) {
+      const expected = ['radio', 'checkbox', 'range'].includes(control.type) ? control.defaultValue : '';
+      assert.equal(control.value, expected, `${control.getAttribute('id')} retained PII/default drift`);
+      assert.equal(control.checked, false);
+    }
+    assert.equal(runtime.form.reviewList.children.length, 0);
+    assert.equal(runtime.form.errorSummary.children.length, 0);
+    assert.equal(runtime.form.errorReceipt.hidden, true);
+    assert.match(runtime.success.textContent, new RegExp(escapeRegex(formModes[modeKey].successHeading)));
+    assert.equal(runtime.events.at(-1).detail.state, 'succeeded');
+    assert.equal(runtime.eventSnapshots.at(-1).state.formHidden, true);
+    assert.doesNotMatch(runtime.eventSnapshots.at(-1).state.reviewText, /Test Owner|Test Sponsor|Example Company|example\.invalid/);
+  }
+});
+
+check('Task 5 emits exact post-state PII-free Private and Fractional experience events only', () => {
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: false, status: 503 }] });
+    runtime.form.next.click();
+    fillTask5Required(runtime);
+    runtime.form.next.click();
+    runtime.form.back.click();
+    runtime.form.next.click();
+    while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+    runtime.form.next.click();
+    const allowedStates = new Set(['step_completed', 'validation_failed', 'submitting', 'failed', 'succeeded']);
+    const allowedActions = new Set([...runtime.form.config.steps.slice(0, -1).map((step) => step[0]), 'full-form', 'submit']);
+    for (const event of runtime.events) {
+      assert.deepEqual(Object.keys(event.detail).sort(), ['action', 'event', 'mode', 'route', 'state']);
+      assert.equal(event.detail.event, 'private_form_flow');
+      assert.equal(event.detail.route, runtime.form.config.route);
+      assert.equal(event.detail.mode, runtime.form.config.mode);
+      assert.ok(allowedStates.has(event.detail.state));
+      assert.ok(allowedActions.has(event.detail.action));
+      assert.doesNotMatch(JSON.stringify(event.detail), /Test Owner|Test Sponsor|Example Company|example\.invalid|paa-|fei-|status|attempt/i);
+    }
+    assert.equal(runtime.events[0].detail.state, 'validation_failed');
+    assert.equal(runtime.events.filter((event) => event.detail.state === 'step_completed').length, runtime.form.steps.length - 1);
+    assert.equal(runtime.events.filter((event) => event.detail.state === 'submitting').length, 1);
+  }
+});
+
+await checkAsync('Task 5 preserves byte-identical Speaking source and its complete authored and transformed compatibility flow', async () => {
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216');
+  assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
+  assert.match(formStepperSource, /'speaking-inquiry'\s*:\s*'speaking-compat'/);
+  const authored = extractFormByName(speakingInquiryHtml, formModes.speaking.name);
+  const transformed = authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, '');
+  for (const fixture of [authored, transformed]) {
+    const runtime = runTask5Module('speaking', { fixture, fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+    assert.equal(runtime.form.nav.hidden, false);
+    assert.equal(runtime.form.steps[0].hidden, false);
+    assert.equal(runtime.form.counter.textContent, 'Step 1 of 4');
+    assert.equal(runtime.form.next.textContent, 'Continue');
+    fillTask5Required(runtime);
+    while (runtime.form.steps.findIndex((step) => !step.hidden) < runtime.form.steps.length - 1) runtime.form.next.click();
+    assert.match(runtime.form.reviewList.textContent, /Test Organizer/);
+    runtime.form.next.click(); await settleTask5Runtime();
+    assert.equal(runtime.form.errorReceipt.hidden, false);
+    assert.equal(runtime.document.activeElement, runtime.form.errorReceipt);
+    runtime.form.next.click(); await settleTask5Runtime();
+    assert.equal(runtime.form.hidden, true);
+    assert.equal(runtime.success.hidden, false);
+    assert.equal(runtime.form.resetCalls, 0);
+    assert.deepEqual(runtime.storageCalls, { get: 0, set: 0, remove: 0 });
+    assert.equal(runtime.events.length, 0);
+    assert.deepEqual(runtime.requests.map((request) => request.url), ['/', '/']);
+  }
+  for (const capability of ['form.requestSubmit', 'form.addEventListener', 'form.removeEventListener', 'node.querySelector', 'node.querySelectorAll', 'node.closest', 'node.getAttribute', 'node.setAttribute', 'node.hasAttribute', 'control.checkValidity', 'target.focus', 'target.getBoundingClientRect', 'window.scrollTo', 'document.createElement', 'node.appendChild', 'node.removeChild', 'node.replaceChildren', 'fetch', 'FormData', 'URLSearchParams']) {
+    const failed = runTask5Module('speaking', { missingCapability: capability });
+    assert.deepEqual(task5NativeSnapshot(failed), failed.preSnapshot, `Speaking mutated before proving ${capability}`);
+  }
+  for (const capability of ['form.reset', 'CustomEvent', 'window.dispatchEvent']) {
+    const compatible = runTask5Module('speaking', { missingCapability: capability });
+    assert.equal(compatible.form.nav.hidden, false, `Speaking incorrectly requires Task 5-only ${capability}`);
+  }
+});
+
+check('Task 5 preserves task-route no-dock global shell accessibility and exact source-only Netlify boundaries', () => {
+  for (const [html, mode] of [[privateApplicationHtml, formModes.private], [fractionalInquiryHtml, formModes.fractional]]) {
+    assert.equal((html.match(/data-netlify="true"/g) || []).length, 1);
+    assert.equal((html.match(/netlify-honeypot="bot-field"/g) || []).length, 1);
+    assert.doesNotMatch(formStepperSource, /data-netlify|netlify-honeypot/);
+    assert.doesNotMatch(html, /data-sx-dock|class="[^"]*sx-progress|data-dock-protect|position:\s*(?:fixed|sticky)[^}]*\b(?:fnav|nc-form)/i);
+    assert.match(routeContextSource, new RegExp(`'${escapeRegex(mode.route)}':[\\s\\S]*?family:\\s*'task'[\\s\\S]*?progress:\\s*false[\\s\\S]*?dock:\\s*null`));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    const form = extractFormByName(html, mode.name);
+    assert.match(form, /<fieldset\b[^>]*data-step[^>]*><legend>/);
+    assert.match(form, /<div\b(?=[^>]*\bdata-error-summary)(?=[^>]*\baria-labelledby=)[^>]*>/);
+    assert.match(form, /<section\b(?=[^>]*\bdata-review)(?=[^>]*\baria-label="Review your answers")[^>]*>/);
+    assert.match(html, /<div\b(?=[^>]*\bdata-success)(?=[^>]*\btabindex="-1")(?=[^>]*\brole="status")[^>]*>/);
+  }
+  assert.equal((routeGateSource.match(/node scripts\/qa-offers-forms\.mjs \|\| fail=1/g) || []).length, 1);
 });
 
 check('Offer-family gate is invoked exactly once by the full route harness', () => {
