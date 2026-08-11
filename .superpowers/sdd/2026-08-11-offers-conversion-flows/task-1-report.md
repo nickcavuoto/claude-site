@@ -10,9 +10,11 @@ Task authority: `.superpowers/sdd/2026-08-11-offers-conversion-flows/task-1-brie
 
 Implementation commit: `27b8a90`
 
+Review Fix Round 1 commit: `e24bd5b`
+
 ## Outcome
 
-Task 1 implementation is complete and ready for independent read-only review. Private 1:1 Advisory now reads as a page-specific editorial system rather than a repeated card page. The preserved cinematic hero leads into a four-lens owner-load ledger, a fair program-versus-partnership contrast sheet, an interactive six-pressure field, a four-chapter method movement, a measured 90-day timeline, a three-layer outcome ledger, a two-sided fit boundary, a source-aware Glass Therapy evidence receipt, the native FAQ, and the quiet application close.
+Task 1 implementation and Review Fix Round 1 are complete and ready for independent read-only re-review. Private 1:1 Advisory now reads as a page-specific editorial system rather than a repeated card page. The preserved cinematic hero leads into a four-lens owner-load ledger, a fair program-versus-partnership contrast sheet, an interactive six-pressure field, a four-chapter method movement, a measured 90-day timeline, a three-layer outcome ledger, a two-sided fit boundary, a source-aware Glass Therapy evidence receipt, the native FAQ, and the quiet application close.
 
 The interactive field is an orientation surface only. It does not score, rank, diagnose, infer, personalize, persist, navigate, or define engagement scope. Every explicit choice shows one selected pressure and two non-exclusive `Inspect next` paths from the approved symmetric graph. JavaScript absence or any malformed initialization leaves the complete authored fallback visible and dead controls hidden.
 
@@ -64,6 +66,16 @@ The first production GREEN implemented the route composition, exact graph, modul
 
 The finished focused gate passes all 16 categories.
 
+## Review Fix Round 1
+
+The independent review identified two valid production findings and one invalid evidence artifact. The fix was developed with a strict test-only RED before production edits. All inherited gates remained green during RED.
+
+1. Owner-load truth: the unapproved sentence pair `Success created a business. It did not automatically create a business that can carry its own weight.` was removed. The exact approved pair `Nothing is catastrophically broken. That is what makes the problem difficult to explain.` moved to the aside, and Owner cost now contains only its remaining approved pair. A normalized paragraph-sentence multiset contract now fails on any extra substantive owner-load prose while leaving structural labels outside the narrative comparison.
+2. Route-local dock protection: `data-dock-protect` was added only to the owner-load content block, partnership sheet, partnership quote, method movement, timeline grid, timeline uncertainty note, outcome ledger, and outcome conclusion. The five owning sections and their section heads remain unprotected so honest transition restoration remains possible. No shared dock code changed.
+3. Evidence correction: `1440x1000-owner-v2.jpg` is invalid and is excluded from all evidence and all broad screenshot claims. It is replaced by `1440x1000-owner-review-r1.jpg`, rendered after the prose and protection fix and inspected at original resolution.
+
+The focused gate now passes 17 categories. Review Fix Round 1 changed only `private-advisory/index.html` and `scripts/qa-offers-forms.mjs` in production and test scope.
+
 ## Connected pressure graph
 
 Canonical DOM, visual, and tab order:
@@ -102,109 +114,123 @@ action: <pressure id>
 
 Repeat selections and invalid targets are silent. The module does not use storage, networking, scoring arithmetic, history APIs, focus movement, scrolling, unsafe authored HTML construction, or route mutation.
 
-## Rendered five-viewport matrix
+## Review Fix Round 1 rendered five-viewport matrix
 
-The in-app Browser was available and used as the primary rendered QA surface. All retained screenshots were reopened and inspected at original resolution.
+The required in-app Browser was attempted first. Its existing binding was stale, a fresh tab returned `Browser is not available`, and the documented recovery check exposed only the Chrome extension surface. With parent approval, Browser-controlled Chrome became the rendered fallback on the same normal localhost route. Exact viewport overrides were applied, reset at the end, and the browser tabs were finalized.
 
-| Viewport | Map geometry | Document result | Dock result |
-| --- | --- | --- | --- |
-| 1440x1000 | 2-column controls, about 341px by 135px; stage 591.75px by 430px | all sections inspected; one H1; no overflow, clipping, overlay, or console output | hidden through map, fit/evidence, FAQ, and close; visible in safe sections |
-| 768x1024 | 2-column controls, 346px by 132px; stacked stage 704px by 430px | all signature sections inspected; natural tablet stacking; no overflow or clipping | suppression and safe editorial visibility preserved |
-| 390x844 | 1-column controls, 350px by 112px; stage 350px by 440px | every section inspected; selected and neutral map states inspected; no overflow or clipping | expanded, compact, protected, and restored states verified |
-| 320x568 | 1-column controls, 280px by 112px; stage 280px by 440px | narrow headings, comparison, map, method, fit, FAQ, close, and stage remain readable in natural flow | initially hidden on fresh navigation; protected zones remain clear |
-| 844x390 | 2-column controls, 384px by 132px; stacked stage 780px by 430px | every section entry inspected; short-height continuation is ordinary document scroll, not clipping | initially hidden on fresh navigation; protected zones remain clear |
+All coordinates below are `[left, top, right, bottom]` in CSS pixels. Each restoration capture sits in the honest whitespace immediately after the protected timeline note and before the Outcomes section label. The full visible-copy check covered visible `h1`, `h2`, `h3`, `p`, `li`, `blockquote`, `dt`, `dd`, `cite`, `summary`, `a`, `button`, `strong`, and `span` rectangles. Both expanded and compact states had zero copy intersections.
 
-At every viewport, document and body scroll width equaled client width, the page had exactly one H1, all six controls remained in canonical order, the enhancement was visible, the fallback was hidden only after successful validation, and framework overlay count was zero. Warn/error console output was empty.
+| Viewport | Scroll Y | Expanded dock | Compact dock | Last protected bottom | Result |
+| --- | ---: | --- | --- | ---: | --- |
+| 1440x1000 | 5143 | `[1110, 844, 1422, 982]` | `[1181, 927, 1422, 982]` | 840 | zero visible-copy intersections |
+| 768x1024 | 5521 | `[438, 868, 750, 1006]` | `[509, 951, 750, 1006]` | 864 | zero visible-copy intersections |
+| 390x844 | 6862 | `[14, 688, 376, 826]` | `[135, 771, 376, 826]` | 684 | zero visible-copy intersections |
+| 320x568 | 7624 | `[14, 391, 306, 550]` | `[65, 495, 306, 550]` | 390 | zero visible-copy intersections |
+| 844x390 | 6211 | `[514, 234, 826, 372]` | `[585, 317, 826, 372]` | 230 | zero visible-copy intersections |
+
+At every viewport, the page was nonblank, document scroll width equaled client width, the page had exactly one H1, the URL remained the normal Private Advisory route, framework overlay count was zero, and app-origin warn/error console output was empty. Browser-extension warnings from the local Chrome profile were excluded by URL and are not claimed as application output.
+
+### Dense editorial geometry
+
+For each viewport, the dock was first revealed and timed into compact state in the safe transition. Each named copy rectangle was then positioned to intersect both the recorded expanded and compact dock bounds. The owning protected surface hid the dock for nine successive 30ms samples, with zero visible-overlap frames, unchanged URL, and preserved body focus. Returning to the transition restored the dock. The selected evidence rectangles were:
+
+| Viewport | Owner cost | Responsibility | Method | Timeline | Outcome conclusion |
+| --- | --- | --- | --- | --- | --- |
+| 1440x1000 | `[758, 930, 1392, 988]` | `[876, 930, 1392, 979]` | `[725, 930, 1392, 971]` | `[667, 930, 1239, 979]` | `[590, 930, 1392, 1093]` |
+| 768x1024 | `[236, 954, 736, 1008]` | `[228, 954, 736, 1021]` | `[181, 954, 736, 995]` | `[397, 954, 736, 1027]` | `[79, 954, 736, 1087]` |
+| 390x844 | `[20, 774, 370, 852]` | `[20, 774, 370, 879]` | `[110, 774, 370, 839]` | `[20, 774, 370, 822]` | `[20, 774, 370, 948]` |
+| 320x568 | `[20, 498, 300, 601]` | `[20, 498, 300, 602]` | `[110, 498, 300, 563]` | `[20, 498, 300, 571]` | `[20, 498, 300, 701]` |
+| 844x390 | `[256, 320, 812, 375]` | `[249, 320, 812, 387]` | `[197, 320, 812, 361]` | `[404, 320, 812, 369]` | `[137, 320, 812, 457]` |
+
+The exact requested 390x844 Responsibility reproduction used scroll Y 2332. Its paragraph was `[20, 774, 370, 879]`; predicted expanded and compact dock bounds were `[14, 688, 376, 826]` and `[135, 771, 376, 826]`. The paragraph intersected both predictions, the real dock stayed hidden for all nine samples, and no visible overlap frame occurred.
 
 ## Six rendered interaction states
 
-At 1440x1000, all six controls were exercised with direct coordinate input while the complete map was visible. For every state:
+At 1440x1000, all six controls were exercised again with direct coordinate input while the complete map was visible. For every state:
 
 - exactly one control had `aria-pressed="true"` and `.is-selected`;
 - exactly two controls had `.is-related`;
 - visible cues read `Selected` and `Related` with distinct text-and-shape treatment;
 - title, exact description, and both neighbor names matched the approved record;
 - focus remained on the chosen native button;
-- scroll stayed at 2723.5px;
-- URL stayed `http://127.0.0.1:8317/private-advisory/`;
-- stage geometry stayed 591.75px by 430px at the same coordinates; and
+- scroll stayed at 2720px;
+- URL stayed `http://127.0.0.1:8361/private-advisory/`;
+- stage geometry stayed 592px by 430px at `[800, 390]`; and
 - the adaptive dock remained hidden.
 
-The selected mobile Revenue state was also inspected at 390x844. Revenue, Profit, and Marketing showed the correct selected/related cues; the 440px detail stage showed the exact Revenue description and Profit/Marketing paths; and the dock remained hidden.
+The six titles, exact descriptions, and non-exclusive neighbors were Revenue to Profit/Marketing, Profit to Revenue/Operations, Marketing to Revenue/AI & leverage, People to Operations/AI & leverage, Operations to Profit/People, and AI & leverage to Marketing/People. No selection moved the route or the stable stage.
 
 ## Fallback, shell, disclosure, and conversion QA
 
-A controlled local server on port 8329 served the real page and deliberately withheld only `assets/js/advisory-constraint-map.js`. No production file was changed. In that rendered failed-init state:
+A controlled local server on port 8371 served the real page and deliberately withheld only `assets/js/advisory-constraint-map.js`. No production file was changed. The server log confirmed the intended script-only 404 and was stopped after capture. In that rendered failed-init state at 390x844:
 
 - controls remained hidden;
 - the interactive root was not enhanced;
 - the fallback remained visible and styled;
 - all six canonical records were present;
 - every exact description and both exact neighbor names were readable;
-- document width remained 390px with no overflow; and
+- document width remained 390px with no overflow or framework overlay; and
 - the dock remained suppressed over the fallback map.
-
-The controlled server was stopped after capture.
 
 The normal rendered route also passed:
 
-- full menu open/close, Strategic Lens entry, dock suppression, and focus restoration to the menu opener;
-- native FAQ open and close with focus retained on the 350px by 64px summary;
-- application and Contact actions at 350px by 52px with exact route destinations;
+- full menu open/close, dock suppression, focus restoration to the menu opener, and settled restoration to scroll Y 2720;
+- native FAQ open and close with focus retained on the 780px by 64px desktop summary;
+- application and Contact actions at 52px height with exact `/private-advisory-application/` and `/contact/` destinations;
 - initial dock hidden on a fresh navigation;
-- mobile expanded dock at 362px by 137.789px;
-- timed compact dock at 241.227px by 55px;
+- mobile expanded dock at 362px by 138px;
+- timed compact dock at 241px by 55px;
 - map, fit/evidence, FAQ, and final suppression;
-- compact restoration in Method and Timeline safe content; and
+- compact restoration in the verified timeline-to-Outcomes whitespace band; and
 - no shell, footer, dock, menu, or framework overlay collision.
+
+Nine successive settled restoration samples remained visible, compact, nonblank, and free of copy intersection. The dock also stayed hidden through nine successive samples in every selected dense editorial case, so no flicker or transient body-copy collision was observed.
 
 ## Original-resolution screenshot evidence
 
-Valid evidence is under `/tmp/offers-task1-rendered-qa/`.
+The only screenshot set cited for Review Fix Round 1 is under `/tmp/offers-task1-review-r1-qa/`. Every retained file was confirmed as a correctly dimensioned JPEG and reopened at original resolution.
 
 Desktop:
 
-- `1440x1000-hero-v2.jpg`
-- `1440x1000-owner-v2.jpg`
-- `1440x1000-comparison-v2.jpg`
-- `1440x1000-map-v2.jpg`
-- `1440x1000-map-ai-selected.jpg`
-- `1440x1000-method-v2.jpg`
-- `1440x1000-timeline-v2.jpg`
-- `1440x1000-outcomes-v2.jpg`
-- `1440x1000-fit-evidence-v2.jpg`
-- `1440x1000-faq-v2.jpg`
-- `1440x1000-close-v2.jpg`
+- `1440x1000-owner-review-r1.jpg`
+- `1440x1000-transition-expanded-review-r1.jpg`
+- `1440x1000-transition-compact-review-r1.jpg`
+- `1440x1000-map-ai-selected-review-r1.jpg`
+- `1440x1000-menu-open-review-r1.jpg`
+- `1440x1000-faq-open-review-r1.jpg`
 
 Tablet:
 
-- `768x1024-owner.jpg`
-- `768x1024-comparison.jpg`
-- `768x1024-map.jpg`
-- `768x1024-method.jpg`
-- `768x1024-timeline.jpg`
-- `768x1024-outcomes.jpg`
-- `768x1024-fit-evidence.jpg`
-- `768x1024-close.jpg`
+- `768x1024-transition-expanded-review-r1.jpg`
+- `768x1024-transition-compact-review-r1.jpg`
+- `768x1024-responsibility-protected-review-r1.jpg`
 
 Mobile and landscape:
 
-- all `390x844-*.jpg` section captures, including neutral/selected map stages and `menu-open`;
-- all `320x568-*.jpg` focused section captures; and
-- all `844x390-*.jpg` section captures.
+- `390x844-transition-expanded-review-r1.jpg`
+- `390x844-transition-compact-review-r1.jpg`
+- `390x844-responsibility-protected-review-r1.jpg`
+- `320x568-transition-expanded-review-r1.jpg`
+- `320x568-transition-compact-review-r1.jpg`
+- `320x568-responsibility-protected-review-r1.jpg`
+- `844x390-transition-expanded-review-r1.jpg`
+- `844x390-transition-compact-review-r1.jpg`
+- `844x390-responsibility-protected-review-r1.jpg`
 
-Fallback:
+Controlled fallback:
 
-- `390x844-fallback-top.jpg`
-- `390x844-fallback-bottom.jpg`
+- `390x844-fallback-top-review-r1.jpg`
+- `390x844-fallback-bottom-review-r1.jpg`
 
-The initial full-page baseline attempt was malformed because it repeated partial page segments and is explicitly discarded. The first 1440px section batch was also discarded because smooth scrolling left several files mid-transition and mislabeled. Only the stable `-v2` desktop captures above are cited as evidence. A JPEG temporarily saved with a `.png` extension was likewise excluded.
+Excluded evidence is explicit. `1440x1000-owner-v2.jpg` is invalid and is not cited. The first desktop transition attempt compacted before capture, one desktop candidate remained suppressed, one tablet candidate touched an eyebrow by one pixel, and initial tablet/390 transition placements overlapped an unprotected H2 when inspected at original resolution. Those candidates were discarded or overwritten. The final five expanded and five compact transition files above use the stricter full-copy geometry and have zero intersections.
 
 ## Evidence limitations and residual risk
 
+- The required in-app Browser could not be recovered during Review Fix Round 1. Browser-controlled Chrome was used only after parent approval, with exact viewport overrides and the same normal localhost route. This is a tooling substitution, not inferred in-app Browser evidence.
 - The Browser evaluation surface did not expose live `history.length` or a mutable event-observer surface. Live focus, scroll, URL, stage geometry, state, and copy were verified. No-history mutation and the exact changed-only event payload remain covered by the executable module gate.
 - Locator-level and physical keyboard transports focused the native buttons but did not deliver native Enter/Space activation in this Browser runtime. Native `button` semantics, canonical tab order, visible focus, 44px-plus targets, and pointer behavior were rendered; the limitation is in the available automation evidence, not an observed custom-widget defect.
-- The Browser exposed only viewport and page-asset capabilities, not operating-system reduced-motion emulation. The current rendered surface reported `prefers-reduced-motion: false`. Both local and shared reduced-motion branches are enforced by the focused CSS contract.
+- Browser-controlled Chrome exposed only a browser-level viewport capability and a tab-level page-assets capability, not operating-system reduced-motion emulation. The rendered surface reported `prefers-reduced-motion: false`. Both local and shared reduced-motion branches are enforced by the focused CSS contract.
+- The local Chrome profile emitted browser-extension warnings. URL-filtered application-origin warn/error output was empty; no claim is made that the unrelated extension console was silent.
 - A screen-reader traversal was not directly available. The named native group, native buttons, pressed state, polite atomic status, heading relationships, native disclosures, and complete authored fallback were inspected through the accessibility snapshot and executable contracts.
 - Screenshot artifacts in `/tmp` are intentionally ephemeral.
 
@@ -212,16 +238,16 @@ No known production defect remains from Task 1.
 
 ## Fresh completion gates
 
-All commands were rerun after the final implementation and visual fixes:
+All commands were rerun after Review Fix Round 1 and the final rendered evidence corrections:
 
-- `node scripts/qa-offers-forms.mjs` - pass, 16 categories.
+- `node scripts/qa-offers-forms.mjs` - pass, 17 categories.
 - `node --check assets/js/advisory-constraint-map.js` - pass.
 - `node scripts/qa-section-foundations.mjs` - pass.
 - `node scripts/qa-global-shell.mjs` - pass.
 - `node scripts/qa-core-journey.mjs` - pass, 55 contracts.
 - `node scripts/qa-strategic-lens.mjs` - pass, 6 outcomes.
 - `node scripts/qa-conversion-dock.mjs` - pass.
-- `scripts/qa-routes.sh 8339` - `RESULT: PASS`, all 29 production routes.
+- `scripts/qa-routes.sh 8379` - `RESULT: PASS`, all 29 production routes.
 - `git diff --check` - pass.
 
 ## Ownership and closeout
@@ -239,3 +265,5 @@ Task 1 SDD records only:
 - `.superpowers/sdd/2026-08-11-offers-conversion-flows/progress.md`
 
 No other route, shared stylesheet, shared module, offer form, design-system fixture, or unrelated working-tree file was changed.
+
+Review Fix Round 1 production/test ownership was narrower: only `private-advisory/index.html` and `scripts/qa-offers-forms.mjs` changed at `e24bd5b`. `assets/js/advisory-constraint-map.js` and `scripts/qa-routes.sh` were verified but not modified.
