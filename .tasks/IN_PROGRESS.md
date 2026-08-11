@@ -40,7 +40,8 @@ Audit every production page section by section, preserve the established typogra
 - Section Foundations + Global Shell completed and independently reviewed through commit `087e725`.
 - Core Decision Journey Home completed and independently approved through commit `7a7f846`; evidence cleanup completed at `13f0717`.
 - Work With Nick decision field completed and independently approved through commit `e3d9ef7`, including truthful path orientation, stable shared detail stage, responsive order, and dock-safe closing sections.
-- Current implementation wave: Owner's Bottleneck Score, followed by Contact and the complete Core Decision Journey gate.
+- Owner's Bottleneck operating map completed and independently approved through commit `81510b9`, including the six-area relationship field, no-score safeguards, grouped recognition ledger, Lens handoff, and dock-safe close.
+- Current implementation wave: Contact, followed by the complete Core Decision Journey gate.
 
 ### Specification
 
