@@ -103,8 +103,8 @@
 
   /* evidence rail */
   .rail { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--ink-950); }
-  .nc-home-proof-rail { position: relative; }
-  .nc-home-proof-rail::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--signal-on-dark); }
+  .nc-home-proof-rail .trust-track { animation-duration: 60s; }
+  .nc-home-proof-rail .trust-set img { opacity: .54; }
   .rail-inner { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); align-items: baseline; padding: var(--space-20) 0; }
   .rail-item { font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
   .rail-label { font: 500 .6875rem/1.4 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; }
@@ -129,6 +129,7 @@
   /* signature constraint map */
   .nc-home-constraint { margin-top: clamp(32px, 4.8vw, 60px); padding: clamp(22px, 3.2vw, 40px); border-inline: 1px solid var(--border-subtle); background: linear-gradient(145deg, rgba(20,33,50,.64), rgba(10,18,28,.18) 62%); }
   .nc-home-constraint-layout { display: grid; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); gap: clamp(28px, 4vw, 64px); align-items: stretch; }
+  .nc-home-constraint-layout[hidden] { display: none; }
   .nc-home-constraint-controls { display: grid; align-content: start; gap: 0; counter-reset: nc-constraint; }
   .nc-home-constraint-controls .nc-instrument__option { counter-increment: nc-constraint; width: 100%; min-height: 56px; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-width: 0 0 1px; color: var(--text-secondary); text-align: left; line-height: 1.4; cursor: pointer; }
   .nc-home-constraint-controls .nc-instrument__option:first-child { border-top-width: 1px; }
@@ -152,7 +153,7 @@
   .nc-home-constraint-fallback dt { color: #7A8492; font: 500 .6875rem/1.4 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
   .nc-home-constraint-fallback dd { margin: 0; color: var(--text-secondary); font: 400 .9375rem/1.55 var(--font-sans); }
   .nc-home-constraint-fallback ul { margin: 0; padding-left: 1.1rem; }
-  .nc-home-constraint.is-enhanced .nc-home-constraint-fallback { display: none; }
+  .nc-home-constraint-fallback[hidden] { display: none; }
   @media (max-width: 63.99rem) { .nc-home-constraint-layout { grid-template-columns: 1fr; } .nc-home-constraint-stage { border-left: 0; border-top: 1px solid var(--signal-on-dark); } }
   @media (max-width: 37.5rem) { .nc-home-constraint { padding-inline: var(--space-16); } .nc-home-constraint-stage { padding: var(--space-20); } .nc-home-constraint-fallback > li { grid-template-columns: 1fr; } .nc-home-constraint-fallback dl { grid-template-columns: 1fr; gap: var(--space-8); } }
 
@@ -405,7 +406,7 @@
       <p class="prose">A company can have smart people, a strong product, active marketing, and more opportunity than it can absorb, and still feel stuck. The owner thinks the problem is hiring. The CEO thinks it is execution. Marketing thinks it needs more budget. Sales thinks it needs better leads. A lead-generation problem can actually be an offer problem. A sales problem can actually be a trust problem. A team problem can actually be an ownership problem. This is why narrow advice so often disappoints.</p>
       <p class="prose">Most of the time, each person is seeing a true part of the problem. Very few people are seeing the relationship between them. That is where Nick does his best work: he enters the whole situation: the numbers, the people, the priorities, the message, the market, the decisions nobody has made. Then he finds the leverage point. Not another idea. Not another slide deck. The move that changes what happens next.</p>
       <section class="nc-instrument nc-home-constraint" data-nc-instrument="home-constraint-map" data-constraint-map aria-labelledby="constraint-map-title" data-dock-protect>
-        <div class="nc-home-constraint-layout">
+        <div class="nc-home-constraint-layout" data-constraint-interactive hidden>
           <div class="nc-instrument__controls nc-home-constraint-controls" role="group" aria-label="Choose a visible problem">
             <button class="nc-instrument__option" type="button" data-constraint-option="hiring" aria-pressed="true"><span>The owner thinks the problem is hiring.</span></button>
             <button class="nc-instrument__option" type="button" data-constraint-option="lead-generation" aria-pressed="false"><span>Sales thinks it needs better leads.</span></button>
@@ -429,7 +430,7 @@
             <p class="nc-home-constraint-source" data-constraint-source hidden>From a client engagement that began May 2025; team and market context contributed. Full record on the <a href="/results/">Results page</a>.</p>
           </div>
         </div>
-        <ol class="nc-instrument__fallback nc-home-constraint-fallback" aria-label="Complete constraint map">
+        <ol class="nc-instrument__fallback nc-home-constraint-fallback" data-constraint-fallback aria-label="Complete constraint map">
           <li data-constraint-fallback-record="hiring">
             <div>
               <h3>The owner thinks the problem is hiring.</h3>
@@ -571,7 +572,7 @@
       <div style="margin-top:var(--space-24);">
         <a class="button button--secondary" href="/work-with-nick/" data-sx-lens-open>Find your next move <span aria-hidden="true">&#8594;</span></a>
       </div>
-      <div class="nc-comparison nc-home-work-comparison">
+      <div class="nc-comparison nc-home-work-comparison" data-dock-protect>
         <article class="nc-home-work-path">
           <header><span class="tag">One session</span><h3>The Emergency Room</h3></header>
           <dl class="nc-ledger nc-home-path-ledger">
@@ -629,7 +630,7 @@
   </section>
 
   <!-- GIVE BACK: SERIF MANIFESTO -->
-  <section class="rule-top manifesto nc-pause" style="background:var(--ink-900);" aria-label="What the business is for">
+  <section class="rule-top manifesto nc-pause" style="background:var(--ink-900);" aria-label="What the business is for" data-dock-protect>
     <div class="halo" aria-hidden="true"></div>
     <div class="shell" data-reveal>
       <p class="eyebrow">What it&rsquo;s for</p>

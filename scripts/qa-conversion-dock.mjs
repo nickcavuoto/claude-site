@@ -57,7 +57,8 @@ for (const token of [
   'scheduleDockRevealCheck',
   'syncFooterSuppression',
   "querySelector('.site-footer')",
-  "querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]')",
+  'dockProtectedContentSelector',
+  'protectedContentOverlapsDockBounds',
   'prefers-reduced-motion'
 ]) assert.ok(source.includes(token), `missing ${token}`);
 assert.doesNotMatch(styles, /\.sx-lens-launch(?:-label)?\b/, 'retired Strategic Lens launcher CSS must not return');
@@ -234,6 +235,22 @@ assert.equal(context.setDockContentSuppression(contentSuppression, 'focus', fals
 assert.equal(context.setDockContentSuppression(contentSuppression, 'geometry', false), false, 'clearing the final suppression source restores the dock');
 assert.equal(context.isDockFocusProtectedTarget({ closest: (selector) => selector === 'form, [data-dock-protect]' ? {} : null }), true, 'form and protected-content focus suppresses the dock');
 assert.equal(context.isDockFocusProtectedTarget({ closest: () => null }), false, 'ordinary focus leaves dock visibility to geometry');
+
+const homeProtectedSelector = context.dockProtectedContentSelector(context.resolveDockRouteContext('/'));
+assert.equal(homeProtectedSelector, '[data-dock-protect]', 'eligible non-case routes suppress geometry only for explicit protected zones');
+const caseProtectedSelector = context.dockProtectedContentSelector(context.resolveDockRouteContext('/results/west-bay-pools/'));
+for (const selector of ['[data-dock-protect]', '.case-evidence', '.case-quote', '.case-close', '[data-accordion]', '[data-agents]']) {
+  assert.ok(caseProtectedSelector.split(', ').includes(selector), `case geometry retains ${selector}`);
+}
+const dockBounds = { top: 691, right: 372, bottom: 812, left: 26 };
+assert.equal(context.protectedContentOverlapsDockBounds([
+  { getBoundingClientRect: () => ({ top: 700, right: 390, bottom: 820, left: 0 }) }
+], dockBounds), true, 'an explicit protected zone overlapping the dock suppresses it');
+assert.equal(context.protectedContentOverlapsDockBounds([
+  { getBoundingClientRect: () => ({ top: 400, right: 390, bottom: 650, left: 0 }) },
+  { getBoundingClientRect: () => ({ top: 700, right: 20, bottom: 820, left: 0 }) }
+], dockBounds), false, 'zones above or horizontally outside the dock do not suppress it');
+assert.equal(context.protectedContentOverlapsDockBounds([], dockBounds), false, 'routes without protected zones remain unaffected');
 
 const revealThresholds = [
   ['/', 0.30], ['/about/', 0.30], ['/results/', 0.30], ['/insights/', 0.30], ['/speaking/', 0.30], ['/second-to-none/', 0.30], ['/media-inquiries/', 0.30],

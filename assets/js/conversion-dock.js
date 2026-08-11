@@ -33,6 +33,23 @@
     return Boolean(context && context.family === 'case');
   }
 
+  function dockProtectedContentSelector(context) {
+    var selectors = ['[data-dock-protect]'];
+    if (isCaseDockRoute(context)) {
+      selectors.push('.case-evidence', '.case-quote', '.case-close', '[data-accordion]', '[data-agents]');
+    }
+    return selectors.join(', ');
+  }
+
+  function protectedContentOverlapsDockBounds(targets, dockBounds) {
+    if (!targets || !dockBounds) return false;
+    return Array.prototype.some.call(targets, function (target) {
+      var bounds = target.getBoundingClientRect();
+      return bounds.right > dockBounds.left && bounds.left < dockBounds.right &&
+        bounds.bottom > dockBounds.top && bounds.top < dockBounds.bottom;
+    });
+  }
+
   function shouldRevealDock(config, state, threshold) {
     return Boolean(config && (state.markerReached || state.progress >= (threshold === undefined ? 0.30 : threshold)));
   }
@@ -520,7 +537,8 @@
   }
 
   function protectedContentOverlapsDock() {
-    if (!isCaseDockRoute(routeContext)) return false;
+    var protectedTargets = document.querySelectorAll(dockProtectedContentSelector(routeContext));
+    if (!protectedTargets.length) return false;
     var wasHidden = dock.hidden;
     var previousVisibility = dock.style.visibility;
     var previousPointerEvents = dock.style.pointerEvents;
@@ -545,12 +563,7 @@
       { width: window.innerWidth, height: window.innerHeight },
       resolvedGeometry
     );
-    var protectedTargets = document.querySelectorAll('.case-evidence, .case-quote, .case-close, [data-accordion], [data-agents]');
-    return Array.prototype.some.call(protectedTargets, function (target) {
-      var bounds = target.getBoundingClientRect();
-      return bounds.right > dockBounds.left && bounds.left < dockBounds.right &&
-        bounds.bottom > dockBounds.top && bounds.top < dockBounds.bottom;
-    });
+    return protectedContentOverlapsDockBounds(protectedTargets, dockBounds);
   }
 
   function compactDock(reason) {

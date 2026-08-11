@@ -100,10 +100,60 @@ The viewport override was reset and all verification tabs were finalized.
 
 ## Typography and ownership audit
 
-No shared CSS/JS, font file, font token, foundation token, other route, hero, footer, or shell file changed. Existing type roles were preserved: the shared-center emphasized sentence remains 500; gift headings remain 500 and body copy 400; work headings remain 300; stage/body copy remains 400; labels remain 500. Newly introduced fallback labels and record copy reuse those same established roles. There is no novel weight or type hierarchy.
+The original Task 1 implementation changed no shared CSS/JS, font file, font token, foundation token, other route, hero, footer, or shell file. Review Fix Round 1 explicitly widened ownership to the shared conversion dock and its QA; no other shared asset changed. Existing type roles were preserved: the shared-center emphasized sentence remains 500; gift headings remain 500 and body copy 400; work headings remain 300; stage/body copy remains 400; labels remain 500. Newly introduced fallback labels and record copy reuse those same established roles. There is no novel weight or type hierarchy.
 
-Scoped repository files are limited to `index.html`, `assets/js/constraint-map.js`, `scripts/qa-core-journey.mjs`, `scripts/qa-routes.sh`, this report, and the Task 1 ledger.
+Scoped repository files across Task 1 and Review Fix Round 1 are limited to `index.html`, `assets/js/constraint-map.js`, `assets/js/conversion-dock.js`, `scripts/qa-core-journey.mjs`, `scripts/qa-conversion-dock.mjs`, `scripts/qa-routes.sh`, this report, and the Task 1 ledger.
 
 ## Residual risk
 
 Rendered keyboard activation, no-JS mode, and reduced-motion mode could not be emulated with the available Browser capability surface, so those behaviors rely on native semantics plus executable/static contracts. No other known Task 1 defects remain.
+
+## Review Fix Round 1 — 2026-08-10
+
+### Findings resolved
+
+- The interactive constraint layout is now author-hidden with a real `hidden` contract and an authoritative CSS guard. Only the semantic ordered fallback is exposed before or after failed initialization. Successful full validation silently formats the selected record, reveals the interactive layout, and hides the fallback in the same branch.
+- Home relationship arrays are formatted at render time with sentence boundaries. Existing `.`, `?`, and `!` endings are preserved without double punctuation; the approved JSON island is unchanged.
+- Dock geometry protection now applies to explicit `[data-dock-protect]` zones on every route that already has an eligible dock config. Case routes retain `.case-evidence`, `.case-quote`, `.case-close`, `[data-accordion]`, and `[data-agents]`. Home protects exactly the constraint map, work comparison, and manifesto pause.
+- The proof rail refinement is now lower-dominance rather than accented: the added signal stripe was removed, resting logo opacity is `0.54`, and the existing marquee cycle is slowed to `60s`. No new interaction or motion mode was added.
+- The premature 1440 × 1000 hero capture and mislabeled 390 × 844 Speaking capture were replaced after layout, animation, and image settlement. Their file contents were visually reopened and verified, not inferred from dimensions.
+
+### RED → GREEN evidence
+
+RED before production edits:
+
+- `node scripts/qa-core-journey.mjs` — six intended failures covering the missing relationship formatter, author-visible dead controls/stage, missing hidden-state guards, accent-stripe proof rail, missing work/pause protection, and missing successful visibility swap.
+- `node scripts/qa-conversion-dock.mjs` — failed on the missing generalized protected-zone selector and rectangle-overlap behavior.
+
+GREEN after the minimal fixes:
+
+```text
+node scripts/qa-core-journey.mjs
+node --check assets/js/constraint-map.js
+node --check assets/js/conversion-dock.js
+node scripts/qa-section-foundations.mjs
+node scripts/qa-global-shell.mjs
+node scripts/qa-strategic-lens.mjs
+node scripts/qa-conversion-dock.mjs
+git diff --check
+scripts/qa-routes.sh 8272
+```
+
+Core QA passed all 13 contracts. The dock route, geometry, lifecycle, timer, overlay, focus, gesture, visibility, and BFCache contracts passed. The fresh-port 29-route gate returned `RESULT: PASS`.
+
+### Rendered evidence
+
+Browser plugin available; its URL selection used the connected Chrome browser against `http://127.0.0.1:8271/`.
+
+- At 1440 × 1000, successful initialization produced `interactiveHidden: false`, `fallbackHidden: true`, a punctuated initial relationship, no overflow, one `h1`, no framework overlay, `60s` proof duration, and `0.54` proof-logo opacity.
+- At 390 × 844, successful initialization produced the same visibility and relationship state with no overflow. Pointer checks across all five options preserved the correct selection, punctuation, client-note visibility, and map dock suppression.
+- Desktop dock checks showed the dock visible before the work ledger, hidden when the ledger and its CTA intersected its bounds, restored between protected zones, hidden over the manifesto, and hidden over the constraint map after the dock had already revealed.
+- Mobile checks showed the dock visible before the work ledger, hidden when the ledger entered its bounds, restored between the ledger and pause, and hidden as the pause entered its bounds.
+- Chrome extension-origin warnings were present; filtering to `http://127.0.0.1:8271/` returned zero app-origin warnings or errors.
+
+Corrected and content-verified viewport captures:
+
+- `/tmp/core-journey-task-1/home-1440x1000-hero.png` — settled hero at scroll position zero.
+- `/tmp/core-journey-task-1/home-390x844-speaking-scene.png` — visible `Speaking` eyebrow, `Bring the conversation into the room.` heading, complete loaded stage image (`naturalWidth: 389`).
+
+The Browser surface still did not provide JavaScript-disablement or reduced-motion emulation. Failed/missing/empty initialization is therefore verified by executing the production module against controlled DOM states and by the author/CSS hidden contract; the existing shared reduced-motion contract remains unchanged. The temporary viewport override was reset and all review tabs were finalized.
