@@ -22,7 +22,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 3. Emergency Room bounded decision triage: independently approved through evidence correction `51b5557` after implementation `24d8cdc`.
 4. Shoulder to Shoulder founding-room experience: independently approved through Review Fix Round 1 (documentation-only) after implementation `2d39cb7`.
 5. Private Advisory and Fractional Executive form system: complete and independently approved `READY` at reviewed HEAD `274068b` after implementation `c9d4e71` and Review Fix Rounds 1 through 3 at `96d7350`, `d658096`, and `12e90b6`.
-6. Offer-family integration, static reference, and rendered closeout: pending.
+6. Offer-family integration, static reference, and rendered closeout: implementation pending; authoritative brief independently reviewed and READY.
 
 ## Review rule
 
@@ -77,6 +77,7 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Emergency Room Task 3 planning review returned READY after correcting the closing-copy preservation rule, limiting the prohibition to newly added guarantees, scoping configuration/panel/fallback repetition, making fallback corruption fail safely without an impossible runtime promise, requiring neutral plus three selected states, and distinguishing the preserved `A pricing decision` symptom from prohibited price disclosure. The approved authority is `task-3-brief.md`.
 - Shoulder to Shoulder Task 4 planning review returned READY after separating Netlify authored-source markers from durable served-runtime validation, pinning the sole enhanced request to an exact same-origin URL-encoded POST, constraining fair-comparison connective language to existing claims, preserving the submit arrow through a dedicated text hook, clearing editable PII only after confirmed success, and requiring per-category approval for any browser fallback. The approved authority is `task-4-brief.md`.
 - Unified forms Task 5 planning review returned READY after pinning complete Private, Fractional, and Speaking compatibility manifests; making persistence opt-in and unreachable for production forms; author-hiding progress until atomic enhancement; preserving native fail-open submission; requiring safe linked errors and review DOM; validating platform capabilities before mutation; separating authored and Netlify-transformed runtime contracts; and defining a post-READY documentation closeout. The approved authority is `task-5-brief.md`.
+- Offer-family closeout Task 6 planning review returned READY after making all production and route-harness files immutable; mechanically freezing the first 92 offer categories; defining an isolated six-example, script-free fixture; preserving exact public proof context and zero-value form examples; pinning loaded shared dependencies; and requiring fresh keyboard plus four-state Fractional accessibility evidence before READY. The approved authority is `task-6-brief.md`.
 
 ## Task 3 implementation evidence
 
