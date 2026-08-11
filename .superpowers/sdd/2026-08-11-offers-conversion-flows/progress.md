@@ -18,7 +18,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 ## Task status
 
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
-2. Fractional Executive delegated mandate map: authoritative brief independently approved; implementation pending.
+2. Fractional Executive delegated mandate map: implemented at `261a9d7`; required code gates and supported rendered checks pass; bounded adaptive-dock sweep and independent review remain pending.
 3. Emergency Room bounded decision triage: pending.
 4. Shoulder to Shoulder founding-room experience: pending.
 5. Private Advisory and Fractional Executive form system: pending.
@@ -56,3 +56,15 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Fresh Review Fix Round 2 completion: the 17-category focused offer gate, module syntax, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8398` all pass.
 - Independent Task 1 re-review returned READY with no Critical or Important findings. The only Minor evidence-label mismatch was corrected at `3f79a07` by renaming two JPEG artifacts and updating the report.
 - Fractional Executive Task 2 planning review returned READY after tightening delegated-authority provenance, Leadership horizon/transfer boundaries, the concise live announcement, intentional receipt/readout/fallback repetition, inner-only dock protection, one-pixel chart encoding tolerance, strict schema precedence, and the no-italics gate. The approved authority is `task-2-brief.md`.
+
+## Task 2 implementation evidence
+
+- The pre-edit section audit found no authority conflict. Hero, media, metadata, claims, routes, PP Neue Montreal and Anton, weight roles, palette, shell, menu, footer, route context, Strategic Lens, shared adaptive dock, inquiry form, and other routes remain unchanged.
+- Strict test-only RED kept all 17 Advisory categories green and failed 14 intended Fractional categories. GREEN brings the focused offer gate to 31 passing categories with exactly one route-harness invocation.
+- The page now uses a source-aware proportional proof, five-row role boundary, definition bridge, non-causal concept spine, accessible five-state mandate field, See/Judge/Lead capability dossier, trigger ledger, permanent mandate receipts, operating movement, fair three-way decision table, sponsor fit split, role portfolio, native FAQ, and quiet close.
+- `assets/js/fractional-mandate-map.js` validates the exact five-record/eight-field schema, initializes neutrally, uses safe text assignment, emits one changed-only PII-free event, and actively restores the complete author fallback for any missing or invalid setup.
+- Rendered defect cycles fixed a collapsed inline chart track, responsive field-height drift, and a 26.875px mobile full-stage drift caused by two-line titles. Each fix followed a focused RED. The final IAB footprint matrix records 0px stage drift for all five states at all five viewports.
+- Final primary in-app Browser evidence covers 70 current section captures across 1440x1000, 768x1024, 390x844, 320x568, and 844x390. Every viewport has 0px body overflow, at least 64px mandate controls, exact chart proportion, stable normal route, and zero application-origin warn/error output.
+- Approved small local Playwright checks independently pass native Enter/Space behavior, visible focus, changed-only events, full no-JavaScript fallback, a deliberately blocked module, and reduced-motion behavior. Actual capture encodings and exact dimensions were verified.
+- All required code gates pass, and `scripts/qa-routes.sh 8467` passes on a fresh port after the final fix. Full evidence, exclusions, and surface boundaries are recorded in `task-2-report.md`.
+- The required expanded-and-compact at-most-8px dock sweep is not complete. The first approved attempt was terminated without an artifact; a later small planning row failed because its analytically selected transition still intersected protected-container padding. No dock-sweep result, dock lifecycle, menu/Lens coordination, footer suppression, or destination activation is claimed. This remains the Task 2 rendered verification gap before independent READY review.
