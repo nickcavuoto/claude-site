@@ -16,12 +16,12 @@ The scoped implementation is complete and every required static, executable, syn
 
 The controller approved local Playwright 1.62 with installed Chrome for seven finite categories the in-app Browser could not safely or reliably support. Valid retained fallback evidence passes normal no-JavaScript native submission, deliberately blocked-module native submission, desktop and mobile accessibility trees, reduced motion, native FAQ focus, hero and dock fragment actions, and keyboard flow.
 
-Two approved rendered categories are explicitly unclaimable under the required bounded-stop rule:
+At implementation handoff, two approved rendered categories were explicitly unclaimed under the required bounded-stop rule:
 
 1. The complete enhanced form transport matrix stopped after its one corrected rerun because the temporary harness classified Chrome's expected console message for an intentionally fulfilled local 500 response as an application error. No final matrix artifact was retained.
 2. The ten-row at-most-8px dock sweep stopped after the first optimized row timed out while the temporary harness waited for an offscreen lazy image. No row or aggregate artifact was retained.
 
-The executable offer gate proves both authored and post-Netlify transformed form contracts and the full enhanced state machine, but this report does not substitute that executable result for the missing rendered categories.
+The executable offer gate proves both authored and post-Netlify transformed form contracts and the full enhanced state machine, but the implementation evidence did not substitute that executable result for the missing rendered categories. Independent read-only review subsequently exercised both categories, returned READY with no Critical or Important findings, and reported the ephemeral results recorded below. The reviewer created no retained JSON or screenshots for those checks.
 
 ## Authority and preservation audit
 
@@ -104,7 +104,7 @@ The authored form retains:
 - hidden `form-name=shoulder-to-shoulder`;
 - required Name and Email controls;
 - optional Business name;
-- author-visible error and success receipts;
+- author-hidden error and success receipts;
 - dedicated submit-label and arrow hooks; and
 - complete consent and native fallback.
 
@@ -158,7 +158,7 @@ The table renders across the full desktop and tablet width and becomes readable 
 
 The menu opens with `aria-current="page"` only on Shoulder to Shoulder. Insights is no longer current. The unchanged Strategic Lens utility remains a normal `/work-with-nick/` fallback. Menu open/close and keyboard focus return pass, but a live Lens flow was not activated during Task 4.
 
-Route-native spot checks establish exact `#founding-interest` href, expanded dock visibility in honest transition space, quote/form/status/hero protection where measured, and footer suppression. The complete compact lifecycle and full-document collision result are not claimed because the required sweep is unclaimable.
+Route-native spot checks establish exact `#founding-interest` href, expanded dock visibility in honest transition space, quote/form/status/hero protection where measured, and footer suppression. The implementer did not claim the complete compact lifecycle or full-document collision result at handoff; the subsequent independent read-only sweep is recorded separately below.
 
 Primary retained directory:
 
@@ -216,17 +216,31 @@ Specialized screenshots:
 - `/tmp/offers-task4-playwright-qa/runtime/dock-anchor-foundation-1440x1000.png`
 - `/tmp/offers-task4-playwright-qa/runtime/keyboard-final-focus-390x844.png`
 
-### Enhanced rendered matrix limitation
+### Implementer enhanced rendered matrix limitation
 
 The first bounded command stopped on a temporary order-sensitive event-object comparison after authored invalid submission had passed. The controller authorized one corrected rerun with exact field and key-set equality. That rerun passed authored invalid, synchronous failure, rejected failure, and all non-2xx UI, request, encoding, and event assertions, then stopped because the temporary harness treated Chrome's expected `Failed to load resource: 500` line from the intentionally fulfilled local failure as an application-origin error.
 
-Per the controller's limit, the category stopped. No final JSON or partial result is retained, and no rendered claim is made for the full authored/transformed enhanced matrix. No real or external submission occurred. The 60-category executable gate remains the only complete evidence for transformed initialization, exact enhanced POST, busy duplicate handling, failure, retained retry, success, reset, focus, arrow integrity, and UI-committed events.
+Per the controller's limit, the category stopped. No final JSON or partial result was retained, and the implementer made no rendered claim for the full authored/transformed enhanced matrix. No real or external submission occurred. The 60-category executable gate was the only complete evidence at implementation handoff for transformed initialization, exact enhanced POST, busy duplicate handling, failure, retained retry, success, reset, focus, arrow integrity, and UI-committed events.
 
-### Ten-row dock sweep limitation
+### Implementer ten-row dock sweep limitation
 
 The first approved 1440x1000 expanded attempt exceeded 59 seconds without producing an artifact. The exact orphaned process was terminated. The controller authorized one optimized attempt that would still use a fresh context/page and every real <=8px scroll position while precomputing static document-space rectangles. Its first 1440x1000 expanded row hit a 25-second hard stop before reaching the sweep because the temporary setup awaited an offscreen lazy image.
 
 The full category then stopped as required. No row JSON, aggregate, or representative is retained. This is a harness setup limitation, not a dock pass or failure. Focused in-app Browser protection observations and the passing shared dock gates are reported separately and are not presented as a substitute for the missing ten-row result.
+
+## Independent read-only review
+
+The independent reviewer returned READY with no Critical or Important findings. Its authored and transformed form browser checks passed the full relevant lifecycle.
+
+The reviewer also completed a ten-row, fresh-context, at-most-8px dock sweep across 10,972 positions:
+
+- 1,633 honest restore positions;
+- 8,179 protected positions; and
+- 1,160 footer positions.
+
+Visible-copy collision, protection-leak, unexpected-visibility, unexpected-hiding, mode-drift, flicker, wrong-href, overflow, and application-log counters were all zero.
+
+These form and sweep results are ephemeral read-only reviewer evidence. The reviewer created no retained JSON or screenshots, and this report does not invent artifact paths for them. The two Minor review findings were documentation-only: the authored receipt visibility wording and the accounting for byte-identical anchor screenshots. Both are corrected in this round.
 
 ## Artifact encoding and exclusions
 
@@ -237,7 +251,9 @@ The full category then stopped as required. No row JSON, aggregate, or represent
 - zero format or extension mismatches; and
 - zero dimension mismatches.
 
-Every retained image was reopened at original resolution. The quarantine contains the original JPEG-byte files that were first given `.png` names, superseded comparison and quote candidates, and three mid-entry scroll captures. Correctly labeled JPEG copies of the valid desktop captures are retained. No malformed, wrong-size, mislabeled, duplicated, mid-entry, or superseded image remains in the current set.
+Every retained image was reopened at original resolution. The quarantine contains the original JPEG-byte files that were first given `.png` names, superseded comparison and quote candidates, and three mid-entry scroll captures. Correctly labeled JPEG copies of the valid desktop captures are retained. No malformed, wrong-size, mislabeled, mid-entry, or superseded image remains in the current set.
+
+The hero-anchor and dock-anchor screenshots are intentionally byte-identical because the two distinct actions converge on the same final fragment state. The retained set therefore contains 35 image files representing 34 unique bitmaps. `/tmp/offers-task4-playwright-qa/runtime/anchors-interaction.json` remains the distinct action-path proof for the separate hero and dock activations.
 
 ## Required final gates
 
@@ -276,6 +292,6 @@ The report and `progress.md` are the only documentation changes. `scripts/qa-rou
 
 ## Residual risk and review handoff
 
-Production code and all required code gates are green. Current rendered evidence establishes the complete visual redesign, responsive geometry, exact semantic table, explicit prelaunch truth, native fallback, reduced motion, FAQ focus, keyboard flow, canonical fragment behavior, and representative dock protection within the stated surfaces.
+Production code and all required code gates are green. Retained rendered evidence establishes the complete visual redesign, responsive geometry, exact semantic table, explicit prelaunch truth, native fallback, reduced motion, FAQ focus, keyboard flow, canonical fragment behavior, and representative dock protection within the stated surfaces. Ephemeral independent read-only evidence additionally establishes the authored/transformed form lifecycle and the complete ten-row dock sweep described above.
 
-Residual rendered risk is limited to the unclaimable full authored/transformed enhanced form matrix and the unclaimable ten-row expanded/compact dock sweep. Live Strategic Lens coordination was not exercised. Five-viewport application console output is not claimed beyond the supported IAB observations and isolated fallback contexts. Static and executable contracts pass, but independent review must keep those exact boundaries rather than infer missing live behavior.
+The residual evidence boundary is that the independent form and sweep checks produced no retained JSON or screenshots. Live Strategic Lens coordination was not exercised. Five-viewport application console output is not claimed beyond the supported IAB observations and isolated fallback contexts. Independent review is READY with no Critical or Important findings; this documentation-only correction changes no production code, tests, or rendered artifacts.
