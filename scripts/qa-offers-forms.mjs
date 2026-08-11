@@ -4625,6 +4625,487 @@ check('Task 5 preserves task-route no-dock global shell accessibility and exact 
 check('Offer-family gate is invoked exactly once by the full route harness', () => {
   assert.equal((routeGateSource.match(/node scripts\/qa-offers-forms\.mjs \|\| fail=1/g) || []).length, 1);
 });
+// TASK6_OFFER_FAMILY_APPEND_START
+const task6GateSource = fs.readFileSync(new URL('../scripts/qa-offers-forms.mjs', import.meta.url), 'utf8');
+const task6DesignSystemHtml = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
+const task6PinnedHashes = Object.freeze({
+  'private-advisory/index.html': 'b8516c4f2253f1253a916043a5c17391c6834e49e47d6c496ccdd128fe747d3c',
+  'fractional-executive/index.html': '30e0ebc512ab521cf2dea4f8f058e5409433e4e80a31b22f10a7bc9adda2cb84',
+  'emergency-room/index.html': '865384c5647bb428e4b59e2e71b0954269ebcf54473fc5813be82a8059ea1b6a',
+  'shoulder-to-shoulder/index.html': 'ecc473fc9d283786f9ec5e8185716d7b0abd87701d3422b5c2a88667fee3422b',
+  'private-advisory-application/index.html': '4aa8d0e8eaa8deaffe23ca99c1eb4fd7cf69da8bc6f4576789224967385b4c26',
+  'fractional-executive-inquiry/index.html': '3f8302f945d39425daca22897fbb6e477e14d3e323207e09366ac73c0cef100d',
+  'speaking-inquiry/index.html': 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216',
+  'assets/js/advisory-constraint-map.js': 'be8f0c436e0f1ca1cbf6b8cb1c5e818944268272ed3b386bacc035cdf8b53732',
+  'assets/js/fractional-mandate-map.js': '4d2f79bc4bbe23b85557eb91408af52330a7403c986c02a5d648ddf4a050b59f',
+  'assets/js/emergency-triage.js': '7b3fa1b6b5a672613306ce7724266a4812b18135588241d429fe8541591a9479',
+  'assets/js/shoulder-interest.js': '45a1d73687e2f1e58401d19dc938f5bf13ed18852f02a0056cbf4f59bd361a3c',
+  'assets/js/form-stepper.js': '5fe2823591501d04f8d80ed184814e7035c0b6855a5db655f32b112268f7214e',
+  'assets/js/route-context.js': 'f156a482352832263ee76cf820f362ee86fecca835186d45ec2b6d11b27cef8f',
+  'assets/js/conversion-dock.js': '3bbeee8d0bf30e58fcbc5d4bdf6404a87c32811c449d0b5a6d1a9f2422a290dd',
+  'assets/js/menu.js': '3c9fed3ff806c09408d52204ef6e29afe0d6e52a2e44b922fd1e7b182f065b9e',
+  'assets/js/enhance.js': 'bd11a58d399dd96a78cc5e2b599f315777bee212880dfe4352a72663cee513c1',
+  'assets/css/forms.css': 'e93bb375a3d59a4ac6e01a2b3abba63ac7a826ab5fac85c36cc70dd1494ccb1f',
+  'assets/css/fonts.css': 'b47433a1c515849f0c4befa2875b4c3a208367c33c8115111651480bb37cca3f',
+  'assets/css/foundations.css': '20ccbbbd8c82af1cdc7306769554a20a1fbacab8e0f881321bbc9611aa61b4cd',
+  'assets/css/section-patterns.css': 'd026f1d97e315c7a31a78a9ee37f265c3a7852848636ed9a7c7a23b293d7e051',
+  'assets/css/instruments.css': '022b914928735a605e812caca5c36cef6615afb110f7439137d6b4dd14b809a1',
+  'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
+  'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
+  'scripts/qa-routes.sh': '892b665130bd8982f78dc690cb3652f5b52d15ee425413949f4bbd1de672f307'
+});
+
+const task6ExistingFixtureHashes = Object.freeze({
+  'Color tokens': '0ade93967482a72011c5bf6ff294b10a4e796190dbf7955d42e25dc4e480234e',
+  'Type roles': '1f3e542d2d48d7733170d47574280e6124e3ae960e159c31c2e8d9c1c50476a7',
+  'Buttons and links': '50ed7fac92eef73ca3d13e7d313001a47a8ea7236607105f2dd11d9a3757524a',
+  'Form fields': 'e784cf2572027af9a5a90fe62eb2cd2faff3073ef3a3c15da41587c9c9074bc0',
+  'Surfaces and spacing': '12dcbab7d72e664fc812d3bc69af4577cca3e9e5aa3b225a79fe5c3b6a16e400',
+  'Editorial section patterns': 'cbc6409751b60e7b31e6e79714dff0bc97a753f7544cb5741d6ee987a5e57949',
+  'Instrument states': '0d0dbcb9ca5edefe2237c7b49127ac64cd7ff5c18a6cc2140edc6ec16e26194d',
+  'Core decision journey instruments': '068b6d637d762e16e292b4810e2731149aa889e4019de0812c349975d1f56634',
+  'Global shell documentation': '085ea4c4c9fcdd054fc3d70895fea08ac9906306156adb35a84030684266b1d6'
+});
+
+function task6Sha256(value) {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+function task6Normalize(value) {
+  return value.replace(/\r\n?/g, '\n').replace(/[\t ]+/g, ' ').replace(/\n+/g, '\n').trim();
+}
+
+function task6NormalizedSha256(value) {
+  return task6Sha256(task6Normalize(value));
+}
+
+function task6Read(path) {
+  return fs.readFileSync(new URL(`../${path}`, import.meta.url));
+}
+
+function task6AssertPinnedHashes() {
+  assert.equal(Object.keys(task6PinnedHashes).length, 24, 'Task 6 must pin all 24 production and route-harness files');
+  for (const [path, expected] of Object.entries(task6PinnedHashes)) {
+    assert.equal(task6Sha256(task6Read(path)), expected, `${path} changed outside Task 6 ownership`);
+  }
+}
+
+function task6BalancedSection(html, label) {
+  const opening = `<section class="ds-section" aria-label="${label}">`;
+  const start = html.indexOf(opening);
+  assert.notEqual(start, -1, `Existing fixture section missing: ${label}`);
+  const tokens = /<section\b|<\/section>/g;
+  tokens.lastIndex = start;
+  let depth = 0;
+  for (let match = tokens.exec(html); match; match = tokens.exec(html)) {
+    depth += match[0] === '<section' ? 1 : -1;
+    if (depth === 0) return html.slice(start, tokens.lastIndex);
+  }
+  assert.fail(`Existing fixture section is unclosed: ${label}`);
+}
+
+function task6Between(source, startMarker, endMarker, label) {
+  const starts = source.split(startMarker).length - 1;
+  const ends = source.split(endMarker).length - 1;
+  assert.equal(starts, 1, `${label} start marker must occur exactly once`);
+  assert.equal(ends, 1, `${label} end marker must occur exactly once`);
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.ok(start >= 0 && end > start, `${label} marker order is invalid`);
+  return source.slice(start + startMarker.length, end);
+}
+
+function task6FixtureMarkup() {
+  return task6Between(
+    task6DesignSystemHtml,
+    '<!-- OFFERS_' + 'PRIVATE_FORMS_DOCS_START -->',
+    '<!-- OFFERS_' + 'PRIVATE_FORMS_DOCS_END -->',
+    'Task 6 fixture markup'
+  );
+}
+
+function task6FixtureCss() {
+  return task6Between(
+    task6DesignSystemHtml,
+    '/* OFFERS_' + 'PRIVATE_FORMS_DOCS_START */',
+    '/* OFFERS_' + 'PRIVATE_FORMS_DOCS_END */',
+    'Task 6 fixture CSS'
+  );
+}
+
+function task6OfferArticles(markup) {
+  return [...markup.matchAll(/<article\b([^>]*\bdata-ds-offer-example="([^"]+)"[^>]*)>([\s\S]*?)<\/article>/g)];
+}
+
+function task6Article(markup, id) {
+  return task6OfferArticles(markup).find((article) => article[2] === id)?.[0] || '';
+}
+
+function task6InternalDocument(href) {
+  const parsed = new URL(href, 'https://nickcavuoto.com/');
+  if (parsed.origin !== 'https://nickcavuoto.com') return null;
+  const relative = parsed.pathname === '/404.html'
+    ? '404.html'
+    : `${parsed.pathname.replace(/^\//, '').replace(/\/$/, '')}/index.html`;
+  const url = new URL(`../${relative}`, import.meta.url);
+  assert.ok(fs.existsSync(url), `Internal route does not resolve: ${href}`);
+  if (parsed.hash) {
+    const destination = fs.readFileSync(url, 'utf8');
+    const id = decodeURIComponent(parsed.hash.slice(1));
+    assert.equal((destination.match(new RegExp(`\\bid="${escapeRegex(id)}"`, 'g')) || []).length, 1, `Internal fragment must resolve once: ${href}`);
+  }
+  return url;
+}
+
+check('Task 6 joins the exact six-route offer family and canonical CTA fragments', () => {
+  task6AssertPinnedHashes();
+  const calendly = 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session';
+  const routes = [
+    ['/private-advisory/', advisoryHtml, 'offer', true, '/assets/js/advisory-constraint-map.js', '/private-advisory-application/', 'advisory', 'link'],
+    ['/fractional-executive/', fractionalHtml, 'offer', true, '/assets/js/fractional-mandate-map.js', '/fractional-executive-inquiry/', 'fractional', 'link'],
+    ['/emergency-room/', emergencyHtml, 'offer', true, '/assets/js/emergency-triage.js', calendly, 'emergency', 'link'],
+    ['/shoulder-to-shoulder/', shoulderHtml, 'offer', true, '/assets/js/shoulder-interest.js', '#founding-interest', 'shoulder', 'anchor'],
+    ['/private-advisory-application/', privateApplicationHtml, 'task', false, '/assets/js/form-stepper.js', null, null, null],
+    ['/fractional-executive-inquiry/', fractionalInquiryHtml, 'task', false, '/assets/js/form-stepper.js', null, null, null]
+  ];
+  for (const [route, html, family, progress, ownedModule, action, mode, kind] of routes) {
+    const routePattern = new RegExp(`'${escapeRegex(route)}':\\s*\\{\\s*family:\\s*'${family}',\\s*progress:\\s*${progress}`);
+    assert.match(routeContextSource, routePattern, `${route} RouteContext family or progress drifted`);
+    const expectedScripts = family === 'offer'
+      ? ['/assets/js/menu.js', ownedModule, '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
+      : ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js'];
+    assert.deepEqual(extractScriptSources(html), expectedScripts, `${route} script family drifted`);
+    if (family === 'offer') {
+      assert.match(routeContextSource, new RegExp(`'${escapeRegex(route)}':[\\s\\S]*?dock\\('${mode}'[\\s\\S]*?'${escapeRegex(action)}',\\s*'${kind}'\\)`));
+      assert.match(html, new RegExp(`href="${escapeRegex(action)}"`), `${route} canonical action is missing`);
+      if (action.startsWith('/')) task6InternalDocument(action);
+    } else {
+      assert.match(routeContextSource, new RegExp(`'${escapeRegex(route)}':\\s*\\{\\s*family:\\s*'task',\\s*progress:\\s*false,\\s*dock:\\s*null\\s*\\}`));
+      assert.doesNotMatch(html, /data-sx-dock/);
+    }
+  }
+  assert.equal((shoulderHtml.match(/\bid="founding-interest"/g) || []).length, 1);
+  assert.match(shoulderHtml, /<section\b(?=[^>]*\bid="founding-interest")[^>]*>[\s\S]*?<form\b(?=[^>]*\bdata-shoulder-interest)/);
+  assert.match(emergencyHtml, /href="\/fractional-executive\/"/);
+  assert.match(emergencyHtml, /href="\/disclaimer\/"/);
+  task6InternalDocument('/fractional-executive/');
+  task6InternalDocument('/disclaimer/');
+  task6InternalDocument('/shoulder-to-shoulder/#founding-interest');
+});
+
+await checkAsync('Task 6 preserves route-specific modules events storage and transport boundaries', async () => {
+  task6AssertPinnedHashes();
+  const advisory = runAdvisoryModule();
+  advisory.root.click(advisory.root.buttons[0]);
+  assert.deepEqual(plain(advisory.events.map((event) => event.detail)), [{ event: 'advisory_pressure_select', route: '/private-advisory/', mode: 'advisory', state: 'selected', action: 'revenue' }]);
+  const fractional = runFractionalModule();
+  fractional.root.click(fractional.root.buttons[0]);
+  assert.deepEqual(plain(fractional.events.map((event) => event.detail)), [{ event: 'fractional_mandate_select', route: '/fractional-executive/', mode: 'fractional', state: 'selected', action: 'revenue' }]);
+  const emergency = runEmergencyModule();
+  emergency.root.click(emergency.root.buttons[2]);
+  assert.deepEqual(plain(emergency.events.map((event) => event.detail)), [{ event: 'emergency_triage_select', route: '/emergency-room/', mode: 'emergency', state: 'selected', action: 'legal' }]);
+
+  const shoulder = runShoulderModule({ fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+  shoulder.form.nameControl.value = 'Synthetic Owner';
+  shoulder.form.emailControl.value = 'synthetic@example.invalid';
+  shoulder.form.businessControl.value = 'Synthetic Business';
+  shoulder.form.submit();
+  await settleShoulderRuntime();
+  shoulder.form.submit();
+  await settleShoulderRuntime();
+  assert.deepEqual(shoulder.events.map((event) => plain(event.detail)), [
+    { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'submitting', action: 'founding-interest' },
+    { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'failed', action: 'founding-interest' },
+    { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'submitting', action: 'founding-interest' },
+    { event: 'shoulder_interest_form', route: '/shoulder-to-shoulder/', mode: 'shoulder', state: 'succeeded', action: 'founding-interest' }
+  ]);
+  assert.deepEqual(shoulder.requests.map((request) => [request.url, request.options.method, request.options.headers['Content-Type']]), [
+    ['/', 'POST', 'application/x-www-form-urlencoded'],
+    ['/', 'POST', 'application/x-www-form-urlencoded']
+  ]);
+
+  for (const modeKey of ['private', 'fractional']) {
+    const runtime = runTask5Module(modeKey, { fetchPlan: [{ ok: false, status: 503 }, { ok: true, status: 204 }] });
+    advanceToReview(runtime);
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    runtime.form.next.click();
+    await settleTask5Runtime();
+    assert.deepEqual(runtime.storageCalls, { get: 0, set: 0, remove: 0 });
+    assert.deepEqual(runtime.requests.map((request) => [request.url, request.options.method, request.options.headers['Content-Type']]), [
+      ['/', 'POST', 'application/x-www-form-urlencoded'],
+      ['/', 'POST', 'application/x-www-form-urlencoded']
+    ]);
+    const allowedStates = new Set(['step_completed', 'submitting', 'failed', 'succeeded']);
+    for (const event of runtime.events) {
+      assert.equal(event.type, 'nc:experience');
+      assert.deepEqual(Object.keys(event.detail).sort(), ['action', 'event', 'mode', 'route', 'state']);
+      assert.equal(event.detail.event, 'private_form_flow');
+      assert.ok(allowedStates.has(event.detail.state));
+      assert.doesNotMatch(JSON.stringify(event.detail), /Synthetic|example\.invalid|form-name|bot-field|status code|error object/i);
+    }
+  }
+
+  for (const source of [advisorySource, fractionalSource, emergencySource]) {
+    assert.doesNotMatch(source, /fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie|indexedDB|serviceWorker|history\.(?:pushState|replaceState)|window\.name|clipboard/i);
+  }
+  assert.doesNotMatch(shoulderSource + formStepperSource, /localStorage|document\.cookie|indexedDB|caches\.|serviceWorker|history\.(?:pushState|replaceState)|window\.name|clipboard|sendBeacon/i);
+  assert.match(formStepperSource, /var persistInSession = form\.getAttribute\('data-persist'\) === 'session';/);
+  assert.match(dockSource, /sessionStorage[\s\S]*?ncDockDismissed/);
+});
+
+check('Task 6 preserves exact Private Fractional and Speaking manifests and compatibility', () => {
+  task6AssertPinnedHashes();
+  assert.deepEqual(manifestFromAuthoredForm(privateApplicationHtml, formModes.private.name), expectedManifest(privateManifest));
+  assert.deepEqual(manifestFromAuthoredForm(fractionalInquiryHtml, formModes.fractional.name), expectedManifest(fractionalManifest));
+  assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
+  assert.equal(privateManifest.length, 38);
+  assert.equal(fractionalManifest.length, 29);
+  assert.equal(speakingManifest.length, 19);
+  assert.equal(task6Sha256(Buffer.from(speakingInquiryHtml)), task6PinnedHashes['speaking-inquiry/index.html']);
+  for (const [modeKey, html] of [['private', privateApplicationHtml], ['fractional', fractionalInquiryHtml], ['speaking', speakingInquiryHtml]]) {
+    const name = formModes[modeKey].name;
+    const authored = extractFormByName(html, name);
+    const transformed = authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, '');
+    assert.equal(transformed, authored.replace(/\sdata-netlify="true"/, '').replace(/\snetlify-honeypot="bot-field"/, ''));
+    for (const fixture of [authored, transformed]) {
+      const runtime = runTask5Module(modeKey, { fixture });
+      assert.equal(runtime.bootError, undefined, `${modeKey} compatibility boot failed`);
+      assert.equal(runtime.form.nav.hidden, false, `${modeKey} navigation did not initialize`);
+      assert.equal(runtime.form.steps[0].hidden, false, `${modeKey} first step is unavailable`);
+      assert.deepEqual(runtime.storageCalls, { get: 0, set: 0, remove: 0 });
+    }
+  }
+});
+
+check('Task 6 preserves every existing isolated design-system fixture contract', () => {
+  task6AssertPinnedHashes();
+  const startMarker = '// TASK6_' + 'OFFER_FAMILY_APPEND_START';
+  const endMarker = '// TASK6_' + 'OFFER_FAMILY_APPEND_END';
+  assert.equal(task6GateSource.split('\n').filter((line) => line === startMarker).length, 1);
+  assert.equal(task6GateSource.split('\n').filter((line) => line === endMarker).length, 1);
+  const startNeedle = `${startMarker}\n`;
+  const endNeedle = `${endMarker}\n`;
+  const start = task6GateSource.indexOf(startNeedle);
+  const end = task6GateSource.indexOf(endNeedle, start + startNeedle.length);
+  assert.ok(start >= 0 && end > start);
+  assert.equal(task6Sha256(task6GateSource.slice(0, start)), 'dd82070cae215f9573c90665002ef1fa070480a690fe136e8c707549db4c25ff');
+  const stripped = task6GateSource.slice(0, start) + task6GateSource.slice(end + endNeedle.length);
+  assert.equal(task6Sha256(stripped), '67a9fabf0454d7a305cceb79ae705a64b6e20246e0ca1ac42c6c49b1c4e84f53');
+  assert.equal(stripped.includes(startMarker) || stripped.includes(endMarker), false);
+  const names = [...task6GateSource.matchAll(/^(?:await\s+)?(?:check|checkAsync)\('([^']+)'/gm)].map((match) => match[1]);
+  assert.equal(names.slice(0, 92).length, 92);
+  assert.equal(task6Sha256(JSON.stringify(names.slice(0, 92))), 'c798f8ef7ca6b33181277618a6a9cd539a5a87e2945b47930d28529b8dbead62');
+  assert.equal(names.length, 104);
+  assert.equal(task6Sha256(JSON.stringify(names)), '72463243432eb64d7083b39b03ade5c0fc7032cb75f1abcbf0d3f7542c53f70d');
+
+  assert.equal((task6DesignSystemHtml.match(/<meta name="robots" content="noindex, nofollow">/g) || []).length, 1);
+  assert.equal((task6DesignSystemHtml.match(/<script\b/g) || []).length, 0);
+  assert.deepEqual(extractStylesheetHrefs(task6DesignSystemHtml), [
+    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css'
+  ]);
+  assert.equal((task6DesignSystemHtml.match(/<link rel="preload"/g) || []).length, 2);
+  assert.equal((task6DesignSystemHtml.match(/<h1\b/g) || []).length, 1);
+  assert.match(task6DesignSystemHtml, /<a class="skip-link" href="#main-content">Skip to main content<\/a>/);
+  for (const [label, expected] of Object.entries(task6ExistingFixtureHashes)) {
+    assert.equal(task6NormalizedSha256(task6BalancedSection(task6DesignSystemHtml, label)), expected, `Existing fixture section drifted: ${label}`);
+  }
+  const coreOpening = '<section class="ds-section" aria-label="Core decision journey instruments">';
+  const coreStart = task6DesignSystemHtml.indexOf(coreOpening);
+  const nextFixtureSection = task6DesignSystemHtml.indexOf('\n  <section class="ds-section"', coreStart + coreOpening.length);
+  assert.ok(coreStart >= 0 && nextFixtureSection > coreStart, 'Core fixture needs an intact next-section boundary');
+  assert.equal((task6DesignSystemHtml.slice(coreStart, nextFixtureSection).match(/<article\b/g) || []).length, 4, 'Task 6 must not widen the existing Core fixture extraction boundary');
+  const coreCss = task6Between(task6DesignSystemHtml, '/* CORE_' + 'DECISION_JOURNEY_DOCS_START */', '/* CORE_' + 'DECISION_JOURNEY_DOCS_END */', 'Core fixture CSS');
+  assert.equal(task6NormalizedSha256(`/* CORE_DECISION_JOURNEY_DOCS_START */${coreCss}/* CORE_DECISION_JOURNEY_DOCS_END */`), '209d458250d1baef04527f0a2784aa9ccbd58ab2c6aa183d2c563d196be1cf86');
+  const globalCssStart = task6DesignSystemHtml.indexOf('  .global-shell-doc {');
+  const globalCssEnd = task6DesignSystemHtml.indexOf('\n</style>', globalCssStart);
+  assert.ok(globalCssStart >= 0 && globalCssEnd > globalCssStart);
+  assert.equal(task6NormalizedSha256(task6DesignSystemHtml.slice(globalCssStart, globalCssEnd)), '161edd78a453aea14c36b130687f71717e28597d0c27d8faf62e7a70d5011656');
+});
+
+check('Task 6 adds exactly one static Offers and private forms reference', () => {
+  const markup = task6FixtureMarkup();
+  assert.equal((task6DesignSystemHtml.match(/<section\b(?=[^>]*\baria-label="Offers and private forms")/g) || []).length, 1);
+  assert.match(markup, /<section\b(?=[^>]*\bclass="[^"]*\bds-section\b[^"]*")(?=[^>]*\bdata-ds-offer-reference)(?=[^>]*\baria-label="Offers and private forms")[^>]*>/);
+  assert.match(markup, /<h2\b(?=[^>]*\bid="ds-offer-title")(?=[^>]*\bclass="[^"]*\bt-eyebrow\b[^"]*")[^>]*>Offers &amp; private forms<\/h2>/);
+  const visible = textOf(markup);
+  assert.match(visible, /All examples are static references and do not change\./);
+  assert.match(visible, /The two form examples contain no visitor-entered values\./);
+  const articles = task6OfferArticles(markup);
+  assert.deepEqual(articles.map((article) => article[2]), ['advisory', 'fractional', 'emergency', 'shoulder', 'private-form', 'fractional-form']);
+  for (const article of articles) {
+    assert.equal(countText(textOf(article[0]), 'Static reference'), 1, `${article[2]} needs one visible Static reference label`);
+    const heading = article[3].match(/<h3\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h3>/);
+    assert.ok(heading, `${article[2]} needs one unique H3`);
+    assert.match(article[1], new RegExp(`\\baria-labelledby="${escapeRegex(heading[1])}"`));
+  }
+  assert.equal(new Set(idsIn(markup)).size, idsIn(markup).length);
+  assert.ok(idsIn(markup).every((id) => id.startsWith('ds-offer-')));
+  assert.doesNotMatch(markup, /<(?:script|form|input|select|textarea|button|details|dialog|img|svg|canvas|meter|progress|iframe|video|audio|template)\b|contenteditable=/i);
+  assert.doesNotMatch(markup, /\b(?:role="(?:status|alert)"|aria-live|aria-busy|aria-current|aria-pressed|disabled|inert)(?:\s|=|>)|(?:^|\s)hidden(?:\s|=|>)/i);
+});
+
+check('Task 6 documents Advisory selected related fallback and live-status semantics', () => {
+  const article = task6Article(task6FixtureMarkup(), 'advisory');
+  assert.ok(article, 'Task 6 Advisory static example is missing');
+  const text = textOf(article);
+  for (const value of [
+    'Selected example', 'Revenue', approvedPressures[0].description, 'Inspect next', 'Profit', 'Marketing',
+    'Authored fallback', 'All six areas remain available.',
+    'The relationships are navigation prompts, not causation, frequency, scope, diagnosis, or importance claims.',
+    'Live status behavior', 'This static reference does not announce or change state.'
+  ]) assert.match(text, new RegExp(escapeRegex(value)));
+  assert.equal(countText(text, approvedPressures[0].description), 2, 'Revenue description must appear in selected and fallback records');
+  assert.equal((article.match(/Related example/g) || []).length, 4, 'Selected and fallback records each need two Related example labels');
+  assert.match(text, /On the live route, an explicit changed selection announces Revenue, the exact description, and Inspect next: Profit and Marketing without moving focus\./);
+  assert.match(article, /<a\b(?=[^>]*\bdata-ds-offer-route)(?=[^>]*\bhref="\/private-advisory\/")[^>]*>View Private 1:1 Advisory<\/a>/);
+  assert.doesNotMatch(article, /aria-live|role="status"|causes|most important|recommended scope/i);
+});
+
+check('Task 6 documents Fractional proportional proof mandate and table semantics', () => {
+  const article = task6Article(task6FixtureMarkup(), 'fractional');
+  assert.ok(article, 'Task 6 Fractional static example is missing');
+  const text = textOf(article);
+  const proof = [
+    ['Engagement context', 'Abundant Mines, a hosted bitcoin-mining company, brought Nick in to own demand.'],
+    ['Start', '$282K/mo'], ['End', '$1.29M/mo'], ['Unit', 'Company-reported monthly revenue'],
+    ['Period', 'Four months during the engagement'], ['Record context', 'Four consecutive company-record months'],
+    ['Spend context', '$3.18M in revenue associated with $144K in ad spend'],
+    ['Contribution', 'Team, market, and product contributed.'], ['Source', 'Monthly revenue reported by the company']
+  ];
+  for (const [term, value] of proof) {
+    assert.match(article, new RegExp(`<dt[^>]*>${escapeRegex(term)}<\\/dt>\\s*<dd[^>]*>${escapeRegex(value)}<\\/dd>`));
+  }
+  assert.match(article, /href="\/results\/"[^>]*>View the Results page<\/a>/);
+  assert.equal((article.match(/\bdata-ds-offer-proof="(?:start|end)"/g) || []).length, 2);
+  const css = task6FixtureCss();
+  const startPercent = Number(css.match(/\.ds-offer-proof-bar--start\s*\{[^}]*inline-size:\s*([\d.]+)%/s)?.[1]);
+  const endPercent = Number(css.match(/\.ds-offer-proof-bar--end\s*\{[^}]*inline-size:\s*([\d.]+)%/s)?.[1]);
+  assert.ok(Math.abs((startPercent / endPercent) - (282 / 1290)) < 0.000001);
+  assert.equal(endPercent, 100);
+  for (const [term, value] of [
+    ['Initiative', 'Revenue strategy'], ['Authority', 'Holds delegated executive authority within an agreed mandate'],
+    ['Measures', 'One commercial system with a measurable revenue cadence'], ['Transfer', 'The cadence and scorecard transfer to internal leadership']
+  ]) assert.match(article, new RegExp(`<dt[^>]*>${escapeRegex(term)}<\\/dt>\\s*<dd[^>]*>${escapeRegex(value)}<\\/dd>`));
+  assert.match(article, /<table\b[^>]*>[\s\S]*?<caption>Fractional decision boundary<\/caption>[\s\S]*?<thead>[\s\S]*?<th scope="col">Decision boundary<\/th>[\s\S]*?<th scope="col">Fractional executive<\/th>[\s\S]*?<tbody>/);
+  assert.match(article, /<th scope="row">Authority<\/th>\s*<td>Executive authority within an agreed mandate<\/td>/);
+  assert.match(article, /<th scope="row">Transfer<\/th>\s*<td>Ends with the result delivered or transferred to a permanent owner<\/td>/);
+  assert.doesNotMatch(text, /\b\d+(?:\.\d+)?%\b|forecast|projection|attribution ratio|caused by Nick|intermediate month/i);
+  assert.doesNotMatch(article, /dashboard|sparkline|kpi|metric tile|stat card/i);
+});
+
+check('Task 6 documents Emergency neutral selected and licensed boundaries', () => {
+  const article = task6Article(task6FixtureMarkup(), 'emergency');
+  assert.ok(article, 'Task 6 Emergency static example is missing');
+  const records = [...article.matchAll(/<div\b([^>]*\bdata-ds-offer-state="([^"]+)"[^>]*)>([\s\S]*?)<\/div>/g)];
+  assert.deepEqual(records.map((record) => record[2]), ['neutral', 'selected', 'licensed']);
+  const expected = [
+    ['Neutral', 'Nothing is selected. Choose the boundary that matches your own question.'],
+    ['Selected example', 'One defined business problem or decision', 'One focused session', 'It fits whenever there is a defined problem that can be meaningfully advanced in one focused session.'],
+    ['Licensed boundary', 'Legal, tax, medical, or licensed financial advice', 'Use the appropriate licensed professional', 'The Emergency Room is not a substitute for legal, tax, medical, or licensed financial advice. Engage the appropriate licensed professional for those questions.']
+  ];
+  for (const [index, values] of expected.entries()) for (const value of values) assert.match(textOf(records[index][3]), new RegExp(escapeRegex(value)));
+  assert.match(article, /href="\/emergency-room\/"/);
+  assert.match(article, /href="\/disclaimer\/"/);
+  assert.doesNotMatch(article, /patient monitor|severity|countdown|triage score|urgency|red warning|promise of resolution|personalized recommendation/i);
+});
+
+check('Task 6 documents Shoulder Confirmed Open and prelaunch truth', () => {
+  const article = task6Article(task6FixtureMarkup(), 'shoulder');
+  assert.ok(article, 'Task 6 Shoulder static example is missing');
+  const text = textOf(article);
+  for (const label of ['Prelaunch truth', 'Confirmed', 'Open', 'Open items are not settled.']) assert.match(text, new RegExp(escapeRegex(label)));
+  for (const statement of shoulderConfirmed) assert.equal(countText(text, statement), 1);
+  for (const statement of shoulderOpen) assert.equal(countText(text, statement), 1);
+  assert.match(article, /href="\/shoulder-to-shoulder\/#founding-interest"[^>]*>View founding interest<\/a>/);
+  assert.doesNotMatch(article, /member profile|avatar|active members|recent activity|online|timestamp|attendance|social feed|chat|message|founding rate|launch date|capacity:\s*\d/i);
+});
+
+check('Task 6 documents static Private and Fractional form states without visitor-entered values', () => {
+  const markup = task6FixtureMarkup();
+  const expected = {
+    'private-form': {
+      progress: formModes.private.steps.map((step) => step[1]),
+      success: 'Application received.',
+      link: ['/private-advisory-application/', 'Open the Private Advisory application']
+    },
+    'fractional-form': {
+      progress: formModes.fractional.steps.map((step) => step[1]),
+      success: 'Inquiry received.',
+      link: ['/fractional-executive-inquiry/', 'Open the Fractional Executive inquiry']
+    }
+  };
+  const live = 'The live form exposes exactly one current step. Validation reveals and focuses a linked alert. Submission commits the busy state before its event. An enhanced send failure reveals and focuses the failure alert, preserves every answer, and leaves retry available. Only a 2xx response reveals and focuses the success status. This static reference has no live ARIA.';
+  for (const [id, contract] of Object.entries(expected)) {
+    const article = task6Article(markup, id);
+    assert.ok(article, `Task 6 ${id} static example is missing`);
+    const states = [...article.matchAll(/<section\b[^>]*\bdata-ds-offer-state="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+    assert.deepEqual(states.map((state) => state[1]), ['progress', 'error', 'review', 'busy', 'success', 'native-fallback']);
+    assert.deepEqual(states.map((state) => textOf(state[2]).match(/^(Progress|Error|Review|Busy|Success|Native fallback)/)?.[1]), ['Progress', 'Error', 'Review', 'Busy', 'Success', 'Native fallback']);
+    assert.deepEqual([...states[0][2].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((item) => textOf(item[1])), contract.progress);
+    for (const value of [
+      'Validation', 'Check the following answers', 'Some answers need your attention before you continue.',
+      'Send failure', 'Your submission did not send. Everything you entered is still here. Please try again.',
+      'Answers appear in step order. Edit returns to the original step and focuses its heading. Visitor-entered values are intentionally omitted from this reference.',
+      'Sending…', contract.success, 'All questions are visible and the native submit remains available when enhancement is unavailable.',
+      'Live production behavior', live
+    ]) assert.match(textOf(article), new RegExp(escapeRegex(value)));
+    assert.match(article, new RegExp(`href="${escapeRegex(contract.link[0])}"[^>]*>${escapeRegex(contract.link[1])}<\\/a>`));
+    assert.doesNotMatch(article, /<(?:form|input|select|textarea|button)\b|aria-live|role="(?:status|alert)"|aria-busy|aria-current|disabled/i);
+    assert.doesNotMatch(article, /@[A-Za-z0-9.-]+|\b(?:phone|mobile|email address|business name|company name|annual revenue|budget range|form-name|bot-field|serialized body)\b/i);
+  }
+});
+
+check('Task 6 fixture uses only isolated tokenized static hooks and styles', () => {
+  const markup = task6FixtureMarkup();
+  const css = task6FixtureCss();
+  const hooks = [...markup.matchAll(/\b(data-[a-z0-9-]+)(?:="[^"]*")?/g)].map((match) => match[1]);
+  assert.ok(hooks.length > 0);
+  assert.ok(hooks.every((hook) => hook.startsWith('data-ds-offer-')));
+  const allowedHooks = new Set(['data-ds-offer-reference', 'data-ds-offer-example', 'data-ds-offer-state', 'data-ds-offer-proof', 'data-ds-offer-route']);
+  assert.ok(hooks.every((hook) => allowedHooks.has(hook)));
+  const allowedExistingClasses = new Set(['ds-section', 't-eyebrow', 't-body-sm', 't-h3', 't-card', 't-caption', 't-body']);
+  const classes = [...markup.matchAll(/\bclass="([^"]+)"/g)].flatMap((match) => match[1].split(/\s+/));
+  assert.ok(classes.every((name) => name.startsWith('ds-offer-') || allowedExistingClasses.has(name)), `Unowned Task 6 class: ${classes.find((name) => !name.startsWith('ds-offer-') && !allowedExistingClasses.has(name))}`);
+  const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const match of cssWithoutComments.matchAll(/([^{}]+)\{/g)) {
+    const header = match[1].trim();
+    if (!header || header.startsWith('@')) continue;
+    for (const selector of header.split(',')) assert.match(selector.trim(), /^\.ds-offer-/, `Task 6 selector must be local: ${selector.trim()}`);
+  }
+  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|\b(?:red|green|blue|black|white|transparent)\b|gradient|url\(|filter\s*:|--(?:color|ink|surface|text|signal|border|error|warning|info)[a-z0-9-]*\s*:/i);
+  assert.doesNotMatch(css, /\b(?:font|font-family|font-face|font-size|font-weight|font-style|letter-spacing|text-transform)\s*:|@(font-face|keyframes)|animation|transition|transform\s*:|scroll-behavior|position\s*:\s*(?:fixed|sticky)|z-index|box-shadow|text-shadow|backdrop|opacity\s*:/i);
+  assert.doesNotMatch(markup, /<(?:em|i)\b|\b(?:role="(?:status|alert)"|aria-live|aria-busy|aria-current|aria-pressed|disabled|inert)(?:\s|=|>)|(?:^|\s)hidden(?:\s|=|>)/i);
+  assert.doesNotMatch(markup + css, /dashboard(?:-grid)?|\bkpi\b|metric tiles?|stat cards?|executive-summary panels?|sparklines?|gauges?|dials?|score widgets?|rankings?|leaderboards?|trend arrows?|traffic-light indicators?|live tickers?|progress rings?|member profiles?|social feeds?/i);
+  assert.match(markup, /The cadence and scorecard transfer to internal leadership/);
+});
+
+check('Task 6 fixture is semantic linked responsive and intrinsically ordered', () => {
+  const markup = task6FixtureMarkup();
+  const css = task6FixtureCss();
+  const articles = task6OfferArticles(markup);
+  assert.deepEqual(articles.map((article) => article[2]), ['advisory', 'fractional', 'emergency', 'shoulder', 'private-form', 'fractional-form']);
+  const allIds = idsIn(task6DesignSystemHtml);
+  assert.equal(new Set(allIds).size, allIds.length, 'Design-system fixture contains duplicate IDs');
+  for (const labelled of markup.matchAll(/\baria-labelledby="([^"]+)"/g)) assert.ok(allIds.includes(labelled[1]), `Broken aria-labelledby target: ${labelled[1]}`);
+  const links = [...markup.matchAll(/<a\b([^>]*\bdata-ds-offer-route[^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.equal(links.length, 8);
+  for (const link of links) {
+    const href = attributeValue(link[1], 'href');
+    assert.ok(href, 'Task 6 route link is missing href');
+    task6InternalDocument(href);
+  }
+  assert.match(css, /\.ds-offer-grid\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*30rem\),\s*1fr\)\)/s);
+  assert.match(css, /\.ds-offer-example\s*\{[^}]*min-width:\s*0/s);
+  assert.match(css, /\.ds-offer-route\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(css, /\.ds-offer-table\s*\{[^}]*inline-size:\s*100%[^}]*table-layout:\s*fixed/s);
+  assert.match(css, /@media\s*\(max-width:\s*48rem\)[\s\S]*?\.ds-offer-state-grid--three\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  assert.doesNotMatch(css, /(?:min-|max-)?width:\s*\d+(?:\.\d+)?px|overflow-x:\s*(?:auto|scroll)|white-space:\s*nowrap/i);
+  const fractional = task6Article(markup, 'fractional');
+  assert.match(fractional, /<table\b[^>]*>[\s\S]*?<caption>[\s\S]*?<thead>[\s\S]*?<tbody>/);
+  assert.equal((markup.match(/<section\b[^>]*\baria-label="Offers and private forms"/g) || []).length, 1);
+});
+// TASK6_OFFER_FAMILY_APPEND_END
 
 if (failures.length) {
   console.error(`\nOffer and form QA failed (${failures.length}):`);

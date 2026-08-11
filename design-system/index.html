@@ -66,6 +66,60 @@
     .ds-core-example { padding: var(--space-16); }
   }
   /* CORE_DECISION_JOURNEY_DOCS_END */
+  /* OFFERS_PRIVATE_FORMS_DOCS_START */
+  .ds-offer-title { margin: 0; color: var(--text-muted); }
+  .ds-offer-intro { max-inline-size: 68ch; margin: var(--space-16) 0 0; color: var(--text-muted); }
+  .ds-offer-grid { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--space-24); margin-top: var(--space-24); }
+  .ds-offer-example { min-width: 0; display: grid; align-content: start; gap: var(--space-24); padding: var(--space-24); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+  .ds-offer-head { min-width: 0; display: grid; gap: var(--space-8); }
+  .ds-offer-head h3 { margin: 0; }
+  .ds-offer-label { justify-self: start; margin: 0; padding: var(--space-4) var(--space-8); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-muted); }
+  .ds-offer-state-grid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+  .ds-offer-state-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ds-offer-state { min-width: 0; display: grid; align-content: start; gap: var(--space-12); padding: var(--space-16); border-left: 2px solid var(--border-strong); background: var(--ink-950); overflow-wrap: anywhere; }
+  .ds-offer-state--fallback { border-style: dashed; }
+  .ds-offer-state-label { margin: 0; color: var(--signal-on-dark); }
+  .ds-offer-state h4 { margin: 0; }
+  .ds-offer-state p { margin: 0; }
+  .ds-offer-related { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .ds-offer-related li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); }
+  .ds-offer-related-label { color: var(--text-muted); }
+  .ds-offer-ledger { min-width: 0; display: grid; gap: 0; margin: 0; border-top: 1px solid var(--border-subtle); }
+  .ds-offer-ledger > div { min-width: 0; display: grid; grid-template-columns: minmax(8rem, .65fr) minmax(0, 1.35fr); gap: var(--space-16); padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+  .ds-offer-ledger dt { color: var(--text-muted); }
+  .ds-offer-ledger dd { min-width: 0; margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .ds-offer-proof-bars { min-width: 0; display: grid; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--ink-950); }
+  .ds-offer-proof-track { min-width: 0; inline-size: 100%; block-size: var(--space-8); border: 1px solid var(--border-strong); }
+  .ds-offer-proof-bar { display: block; block-size: 100%; background: var(--signal-solid); }
+  .ds-offer-proof-bar--start { inline-size: 21.86046511627907%; }
+  .ds-offer-proof-bar--end { inline-size: 100%; }
+  .ds-offer-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
+  .ds-offer-table caption { padding-bottom: var(--space-12); color: var(--text-muted); text-align: left; }
+  .ds-offer-table th { color: var(--text-primary); text-align: left; }
+  .ds-offer-table th,
+  .ds-offer-table td { min-width: 0; padding: var(--space-12); border: 1px solid var(--border-subtle); vertical-align: top; overflow-wrap: anywhere; }
+  .ds-offer-truth-grid { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+  .ds-offer-truth-group { min-width: 0; padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--ink-950); }
+  .ds-offer-truth-group h4 { margin: 0 0 var(--space-12); }
+  .ds-offer-truth-group ol,
+  .ds-offer-truth-group ul { margin: 0; padding-left: var(--space-24); }
+  .ds-offer-truth-group li + li { margin-top: var(--space-8); }
+  .ds-offer-state-list { display: grid; gap: var(--space-12); }
+  .ds-offer-state-list ol { margin: 0; padding-left: var(--space-24); }
+  .ds-offer-substate { display: grid; gap: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); }
+  .ds-offer-note { padding: var(--space-16); border: 1px dashed var(--border-strong); border-radius: var(--radius-card); }
+  .ds-offer-note p { margin: 0; }
+  .ds-offer-route { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-8) var(--space-16); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
+  .ds-offer-route:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
+  @media (max-width: 48rem) {
+    .ds-offer-grid { grid-template-columns: minmax(0, 1fr); }
+    .ds-offer-state-grid { grid-template-columns: minmax(0, 1fr); }
+    .ds-offer-state-grid--three { grid-template-columns: minmax(0, 1fr); }
+    .ds-offer-truth-grid { grid-template-columns: minmax(0, 1fr); }
+    .ds-offer-ledger > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    .ds-offer-example { padding: var(--space-16); }
+  }
+  /* OFFERS_PRIVATE_FORMS_DOCS_END */
   .global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
   .global-shell-doc .ds-shell-menu { appearance: none; display: inline-flex; align-items: center; gap: 20px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
   .global-shell-doc .ds-shell-menu:focus-visible,
@@ -352,6 +406,226 @@
       </article>
     </div>
   </section>
+
+  <!-- OFFERS_PRIVATE_FORMS_DOCS_START -->
+  <section class="ds-section" aria-label="Offers and private forms" data-ds-offer-reference>
+    <h2 id="ds-offer-title" class="ds-offer-title t-eyebrow">Offers &amp; private forms</h2>
+    <p class="ds-offer-intro t-body-sm">All examples are static references and do not change. The two form examples contain no visitor-entered values.</p>
+
+    <div class="ds-offer-grid">
+      <article class="ds-offer-example" data-ds-offer-example="advisory" aria-labelledby="ds-offer-advisory-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-advisory-title" class="t-h3">Advisory connected field</h3>
+        </div>
+        <div class="ds-offer-state-grid">
+          <div class="ds-offer-state" data-ds-offer-state="selected">
+            <p class="ds-offer-state-label t-eyebrow">Selected example</p>
+            <h4 class="t-card">Revenue</h4>
+            <p class="t-body-sm">Strategy, new and recurring revenue, sales process, pipeline, conversion, partnerships.</p>
+            <p class="ds-offer-state-label t-caption">Inspect next</p>
+            <ul class="ds-offer-related t-body-sm">
+              <li><span class="ds-offer-related-label t-caption">Related example</span><span>Profit</span></li>
+              <li><span class="ds-offer-related-label t-caption">Related example</span><span>Marketing</span></li>
+            </ul>
+          </div>
+          <div class="ds-offer-state ds-offer-state--fallback" data-ds-offer-state="fallback">
+            <p class="ds-offer-state-label t-eyebrow">Authored fallback</p>
+            <h4 class="t-card">Revenue</h4>
+            <p class="t-body-sm">Strategy, new and recurring revenue, sales process, pipeline, conversion, partnerships.</p>
+            <p class="ds-offer-state-label t-caption">Inspect next</p>
+            <ul class="ds-offer-related t-body-sm">
+              <li><span class="ds-offer-related-label t-caption">Related example</span><span>Profit</span></li>
+              <li><span class="ds-offer-related-label t-caption">Related example</span><span>Marketing</span></li>
+            </ul>
+            <p class="t-body-sm">All six areas remain available. The relationships are navigation prompts, not causation, frequency, scope, diagnosis, or importance claims.</p>
+          </div>
+        </div>
+        <div class="ds-offer-note" data-ds-offer-state="live-status">
+          <p class="ds-offer-state-label t-eyebrow">Live status behavior</p>
+          <p class="t-body-sm">On the live route, an explicit changed selection announces Revenue, the exact description, and Inspect next: Profit and Marketing without moving focus. This static reference does not announce or change state.</p>
+        </div>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/private-advisory/">View Private 1:1 Advisory</a>
+      </article>
+
+      <article class="ds-offer-example" data-ds-offer-example="fractional" aria-labelledby="ds-offer-fractional-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-fractional-title" class="t-h3">Fractional proof and mandate</h3>
+        </div>
+        <section class="ds-offer-state" data-ds-offer-state="proof">
+          <p class="ds-offer-state-label t-eyebrow">Source-backed proof</p>
+          <dl class="ds-offer-ledger t-body-sm">
+            <div><dt>Engagement context</dt><dd>Abundant Mines, a hosted bitcoin-mining company, brought Nick in to own demand.</dd></div>
+            <div><dt>Start</dt><dd>$282K/mo</dd></div>
+            <div><dt>End</dt><dd>$1.29M/mo</dd></div>
+            <div><dt>Unit</dt><dd>Company-reported monthly revenue</dd></div>
+            <div><dt>Period</dt><dd>Four months during the engagement</dd></div>
+            <div><dt>Record context</dt><dd>Four consecutive company-record months</dd></div>
+            <div><dt>Spend context</dt><dd>$3.18M in revenue associated with $144K in ad spend</dd></div>
+            <div><dt>Contribution</dt><dd>Team, market, and product contributed.</dd></div>
+            <div><dt>Source</dt><dd>Monthly revenue reported by the company</dd></div>
+          </dl>
+          <div class="ds-offer-proof-bars" aria-hidden="true">
+            <div class="ds-offer-proof-track"><span class="ds-offer-proof-bar ds-offer-proof-bar--start" data-ds-offer-proof="start"></span></div>
+            <div class="ds-offer-proof-track"><span class="ds-offer-proof-bar ds-offer-proof-bar--end" data-ds-offer-proof="end"></span></div>
+          </div>
+          <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/results/">View the Results page</a>
+        </section>
+        <section class="ds-offer-state" data-ds-offer-state="mandate">
+          <p class="ds-offer-state-label t-eyebrow">Selected mandate</p>
+          <dl class="ds-offer-ledger t-body-sm">
+            <div><dt>Initiative</dt><dd>Revenue strategy</dd></div>
+            <div><dt>Authority</dt><dd>Holds delegated executive authority within an agreed mandate</dd></div>
+            <div><dt>Measures</dt><dd>One commercial system with a measurable revenue cadence</dd></div>
+            <div><dt>Transfer</dt><dd>The cadence and scorecard transfer to internal leadership</dd></div>
+          </dl>
+        </section>
+        <section class="ds-offer-state" data-ds-offer-state="comparison">
+          <p class="ds-offer-state-label t-eyebrow">Comparison table</p>
+          <table class="ds-offer-table t-body-sm">
+            <caption>Fractional decision boundary</caption>
+            <thead><tr><th scope="col">Decision boundary</th><th scope="col">Fractional executive</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Authority</th><td>Executive authority within an agreed mandate</td></tr>
+              <tr><th scope="row">Transfer</th><td>Ends with the result delivered or transferred to a permanent owner</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/fractional-executive/">View Fractional Executive</a>
+      </article>
+
+      <article class="ds-offer-example" data-ds-offer-example="emergency" aria-labelledby="ds-offer-emergency-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-emergency-title" class="t-h3">Emergency decision boundaries</h3>
+        </div>
+        <div class="ds-offer-state-grid ds-offer-state-grid--three">
+          <div class="ds-offer-state" data-ds-offer-state="neutral">
+            <p class="ds-offer-state-label t-eyebrow">Neutral</p>
+            <p class="t-body-sm">Nothing is selected. Choose the boundary that matches your own question.</p>
+          </div>
+          <div class="ds-offer-state" data-ds-offer-state="selected">
+            <p class="ds-offer-state-label t-eyebrow">Selected example</p>
+            <p class="t-caption">One defined business problem or decision</p>
+            <h4 class="t-card">One focused session</h4>
+            <p class="t-body-sm">It fits whenever there is a defined problem that can be meaningfully advanced in one focused session.</p>
+          </div>
+          <div class="ds-offer-state" data-ds-offer-state="licensed">
+            <p class="ds-offer-state-label t-eyebrow">Licensed boundary</p>
+            <p class="t-caption">Legal, tax, medical, or licensed financial advice</p>
+            <h4 class="t-card">Use the appropriate licensed professional</h4>
+            <p class="t-body-sm">The Emergency Room is not a substitute for legal, tax, medical, or licensed financial advice. Engage the appropriate licensed professional for those questions.</p>
+          </div>
+        </div>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/emergency-room/">View The Emergency Room</a>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/disclaimer/">Read the Disclaimer</a>
+      </article>
+
+      <article class="ds-offer-example" data-ds-offer-example="shoulder" aria-labelledby="ds-offer-shoulder-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-shoulder-title" class="t-h3">Shoulder founding truth</h3>
+        </div>
+        <div class="ds-offer-note" data-ds-offer-state="prelaunch">
+          <p class="ds-offer-state-label t-eyebrow">Prelaunch truth</p>
+          <p class="t-body-sm">Open items are not settled.</p>
+        </div>
+        <div class="ds-offer-truth-grid">
+          <section class="ds-offer-truth-group" data-ds-offer-state="confirmed">
+            <h4 class="t-card">Confirmed</h4>
+            <ol class="t-body-sm">
+              <li>A high-trust owner community and advisory room, not a traditional short-term cohort</li>
+              <li>Direct access to Nick inside the defined community format</li>
+              <li>Founding members hear final details first, with no obligation to join</li>
+            </ol>
+          </section>
+          <section class="ds-offer-truth-group" data-ds-offer-state="open">
+            <h4 class="t-card">Open</h4>
+            <ol class="t-body-sm">
+              <li>Format and call cadence</li>
+              <li>Capacity and boundaries</li>
+              <li>Launch timing</li>
+              <li>Founding pricing: pricing has not been finalized</li>
+            </ol>
+          </section>
+        </div>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/shoulder-to-shoulder/#founding-interest">View founding interest</a>
+      </article>
+
+      <article class="ds-offer-example" data-ds-offer-example="private-form" aria-labelledby="ds-offer-private-form-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-private-form-title" class="t-h3">Private Advisory application states</h3>
+        </div>
+        <div class="ds-offer-state-list">
+          <section class="ds-offer-state" data-ds-offer-state="progress">
+            <h4 class="t-card">Progress</h4>
+            <ol class="t-body-sm">
+              <li>You and the business</li>
+              <li>Current state</li>
+              <li>The primary constraint</li>
+              <li>Readiness</li>
+              <li>Review and submit</li>
+            </ol>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="error">
+            <h4 class="t-card">Error</h4>
+            <div class="ds-offer-substate"><span class="ds-offer-state-label t-caption">Validation</span><strong>Check the following answers</strong><p class="t-body-sm">Some answers need your attention before you continue.</p></div>
+            <div class="ds-offer-substate"><span class="ds-offer-state-label t-caption">Send failure</span><p class="t-body-sm">Your submission did not send. Everything you entered is still here. Please try again.</p></div>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="review">
+            <h4 class="t-card">Review</h4>
+            <p class="t-body-sm">Answers appear in step order. Edit returns to the original step and focuses its heading. Visitor-entered values are intentionally omitted from this reference.</p>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="busy"><h4 class="t-card">Busy</h4><p class="t-body-sm">Sending…</p></section>
+          <section class="ds-offer-state" data-ds-offer-state="success"><h4 class="t-card">Success</h4><p class="t-body-sm">Application received.</p></section>
+          <section class="ds-offer-state ds-offer-state--fallback" data-ds-offer-state="native-fallback"><h4 class="t-card">Native fallback</h4><p class="t-body-sm">All questions are visible and the native submit remains available when enhancement is unavailable.</p></section>
+        </div>
+        <aside class="ds-offer-note">
+          <p class="ds-offer-state-label t-eyebrow">Live production behavior</p>
+          <p class="t-body-sm">The live form exposes exactly one current step. Validation reveals and focuses a linked alert. Submission commits the busy state before its event. An enhanced send failure reveals and focuses the failure alert, preserves every answer, and leaves retry available. Only a 2xx response reveals and focuses the success status. This static reference has no live ARIA.</p>
+        </aside>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/private-advisory-application/">Open the Private Advisory application</a>
+      </article>
+
+      <article class="ds-offer-example" data-ds-offer-example="fractional-form" aria-labelledby="ds-offer-fractional-form-title">
+        <div class="ds-offer-head">
+          <p class="ds-offer-label t-caption">Static reference</p>
+          <h3 id="ds-offer-fractional-form-title" class="t-h3">Fractional Executive inquiry states</h3>
+        </div>
+        <div class="ds-offer-state-list">
+          <section class="ds-offer-state" data-ds-offer-state="progress">
+            <h4 class="t-card">Progress</h4>
+            <ol class="t-body-sm">
+              <li>Company and executive sponsor</li>
+              <li>The outcome and the obstacle</li>
+              <li>Scope, authority, and timing</li>
+              <li>Review and submit</li>
+            </ol>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="error">
+            <h4 class="t-card">Error</h4>
+            <div class="ds-offer-substate"><span class="ds-offer-state-label t-caption">Validation</span><strong>Check the following answers</strong><p class="t-body-sm">Some answers need your attention before you continue.</p></div>
+            <div class="ds-offer-substate"><span class="ds-offer-state-label t-caption">Send failure</span><p class="t-body-sm">Your submission did not send. Everything you entered is still here. Please try again.</p></div>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="review">
+            <h4 class="t-card">Review</h4>
+            <p class="t-body-sm">Answers appear in step order. Edit returns to the original step and focuses its heading. Visitor-entered values are intentionally omitted from this reference.</p>
+          </section>
+          <section class="ds-offer-state" data-ds-offer-state="busy"><h4 class="t-card">Busy</h4><p class="t-body-sm">Sending…</p></section>
+          <section class="ds-offer-state" data-ds-offer-state="success"><h4 class="t-card">Success</h4><p class="t-body-sm">Inquiry received.</p></section>
+          <section class="ds-offer-state ds-offer-state--fallback" data-ds-offer-state="native-fallback"><h4 class="t-card">Native fallback</h4><p class="t-body-sm">All questions are visible and the native submit remains available when enhancement is unavailable.</p></section>
+        </div>
+        <aside class="ds-offer-note">
+          <p class="ds-offer-state-label t-eyebrow">Live production behavior</p>
+          <p class="t-body-sm">The live form exposes exactly one current step. Validation reveals and focuses a linked alert. Submission commits the busy state before its event. An enhanced send failure reveals and focuses the failure alert, preserves every answer, and leaves retry available. Only a 2xx response reveals and focuses the success status. This static reference has no live ARIA.</p>
+        </aside>
+        <a class="ds-offer-route t-body-sm" data-ds-offer-route href="/fractional-executive-inquiry/">Open the Fractional Executive inquiry</a>
+      </article>
+    </div>
+  </section>
+  <!-- OFFERS_PRIVATE_FORMS_DOCS_END -->
 
   <section class="ds-section" aria-label="Global shell documentation">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Global shell</h2>
