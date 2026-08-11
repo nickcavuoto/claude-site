@@ -82,52 +82,159 @@
   .in-3 { animation: rise var(--motion-slow) var(--ease-enter) .105s backwards; }
   @media (max-width: 479px) { .hero-acts .button, .final .acts .button { width: 100%; } }
 
-  .pull { margin: var(--space-32) 0 0; padding-left: var(--space-20); border-left: 2px solid var(--signal-on-dark); font: 300 clamp(1.25rem, calc(1.05rem + 1vw), 1.75rem)/1.35 var(--font-sans); letter-spacing: -.015em; color: var(--text-primary); max-width: 30ch; }
-  .pull cite { display: block; margin-top: 12px; font: 500 .75rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #7A8492; font-style: normal; }
+  .section-head { display: grid; grid-template-columns: minmax(9rem, .34fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: end; }
+  .section-head .sec-h2 { margin-top: 0; }
+  .section-note { margin: var(--space-16) 0 0; font: 400 .875rem/1.6 var(--font-sans); color: var(--text-muted); max-width: 62ch; }
 
-  .areas { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); overflow: hidden; }
-  .area { background: var(--ink-950); padding: clamp(18px, 2.6vw, 30px); }
-  .area h3 { margin: 0; font: 500 1rem/1.3 var(--font-sans); color: var(--text-primary); }
-  .area p { margin: 10px 0 0; font: 400 .875rem/1.55 var(--font-sans); color: var(--text-muted); }
-  .areas-note { margin-top: var(--space-16); font: 400 .8125rem/1.6 var(--font-sans); color: #7A8492; max-width: 70ch; }
-  @media (max-width: 900px) { .areas { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .areas { grid-template-columns: 1fr; } }
+  .owner-load { margin-top: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(10rem, .42fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .owner-load__aside { position: sticky; top: calc(var(--header-h) + var(--space-24)); }
+  .owner-load__aside p { margin: var(--space-16) 0 0; font: 300 clamp(1.25rem, calc(1.05rem + .8vw), 1.75rem)/1.35 var(--font-sans); color: var(--text-secondary); max-width: 19ch; }
+  .owner-load__ledger { padding: 0; }
+  .owner-load__row { display: grid; grid-template-columns: minmax(8.5rem, .36fr) minmax(0, 1fr); gap: var(--space-24); padding: clamp(22px, 3vw, 34px) 0; }
+  .owner-load__row:first-child { border-top: 1px solid var(--border-strong); }
+  .owner-load__row h3 { margin: 0; font: 500 .75rem/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .owner-load__row p { margin: 0; font: 400 clamp(1rem, calc(.96rem + .18vw), 1.125rem)/1.62 var(--font-sans); color: var(--text-secondary); max-width: 62ch; }
 
-  .method { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); }
-  .stage { border-top: 1px solid var(--border-strong); padding-top: var(--space-20); }
-  .stage .k { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--signal-on-dark); }
-  .stage h3 { margin: var(--space-12) 0 0; font: 500 1.0625rem/1.35 var(--font-sans); color: var(--text-primary); }
-  .stage ul { margin: var(--space-12) 0 0; padding: 0; list-style: none; }
-  .stage li { font: 400 .875rem/1.6 var(--font-sans); color: var(--text-muted); padding: 4px 0; }
-  @media (max-width: 1023px) { .method { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 599px) { .method { grid-template-columns: 1fr; } }
+  .partnership-sheet { margin-top: clamp(32px, 5vw, 64px); border-top: 1px solid var(--border-strong); }
+  .partnership-sheet__head,
+  .partnership-row { display: grid; grid-template-columns: minmax(9rem, .44fr) repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 42px); }
+  .partnership-sheet__head { padding: 0 0 var(--space-16); color: #7A8492; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
+  .partnership-sheet__head span:first-child { color: transparent; }
+  .partnership-row { padding: clamp(20px, 2.8vw, 30px) 0; border-bottom: 1px solid var(--border-subtle); }
+  .partnership-row h3 { margin: 0; font: 500 .75rem/1.35 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+  .partnership-row p { margin: 0; font: 400 .9375rem/1.62 var(--font-sans); color: var(--text-muted); }
+  .partnership-row [data-comparison-partnership] { padding-left: var(--space-20); border-left: 2px solid var(--signal-on-dark); color: var(--text-secondary); }
+  .partnership-label { display: none; }
+  .partnership-quote { margin: clamp(40px, 6vw, 80px) 0 0 auto; padding: clamp(28px, 4vw, 48px) 0 0; border-top: 1px solid var(--border-strong); font: 300 clamp(1.5rem, calc(1.16rem + 1.25vw), 2.25rem)/1.3 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); max-width: 29ch; }
+  .partnership-quote cite { display: block; margin-top: var(--space-16); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; font-style: normal; }
 
-  .seq { margin-top: clamp(28px, 4vw, 48px); border-top: 1px solid var(--border-strong); }
-  .phase { display: grid; grid-template-columns: minmax(110px, 180px) 1fr; gap: clamp(16px, 2.6vw, 40px); padding: clamp(20px, 2.8vw, 30px) 0; border-bottom: 1px solid var(--border-subtle); }
-  .phase .when { font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #7A8492; }
-  .phase h3 { margin: 0; font: 500 1.0625rem/1.3 var(--font-sans); color: var(--text-primary); }
-  .phase p { margin: 8px 0 0; font: 400 .9060rem/1.6 var(--font-sans); color: var(--text-muted); max-width: 62ch; }
-  .seq-note { margin-top: var(--space-16); font: 400 .8125rem/1.6 var(--font-sans); color: #7A8492; }
-  @media (max-width: 599px) { .phase { grid-template-columns: 1fr; gap: 8px; } }
+  .advisory-system { margin-top: clamp(32px, 5vw, 64px); }
+  .advisory-interactive[hidden] { display: none; }
+  .advisory-fallback[hidden] { display: none; }
+  .advisory-system__layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(20rem, .92fr); gap: clamp(24px, 4vw, 64px); align-items: stretch; }
+  .advisory-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+  .advisory-control { min-height: 132px; position: relative; display: grid; align-content: space-between; gap: var(--space-16); padding: clamp(20px, 2.5vw, 30px); text-align: left; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: rgba(8, 13, 21, .28); color: var(--text-primary); cursor: pointer; transition: border-color var(--motion-base) var(--ease-standard), background-color var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard); }
+  .advisory-control[aria-pressed="true"]::before { content: none; }
+  .advisory-control__number { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; color: #7A8492; }
+  .advisory-control__name { font: 400 clamp(1.125rem, calc(1rem + .45vw), 1.5rem)/1.15 var(--font-sans); letter-spacing: -.015em; }
+  .advisory-control__cue { position: absolute; top: var(--space-16); right: var(--space-16); display: inline-flex; align-items: center; gap: 6px; font: 500 .625rem/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+  .advisory-control__cue::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
+  .advisory-control__cue[hidden] { display: none; }
+  .advisory-control.is-selected { border-color: var(--signal-on-dark); background: rgba(42, 174, 112, .1); }
+  .advisory-control.is-selected .advisory-control__cue::before { background: var(--signal-on-dark); box-shadow: inset 0 0 0 2px var(--ink-950); }
+  .advisory-control.is-related { border-color: var(--border-strong); background: rgba(234, 238, 245, .03); }
+  .advisory-control.is-related .advisory-control__cue::before { border-radius: 1px; transform: rotate(45deg); }
+  .advisory-control:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(52, 200, 132, .28); }
+  @media (hover:hover) and (pointer:fine) { .advisory-control:hover { border-color: var(--border-strong); transform: translateY(-2px); } }
+  .advisory-detail { height: 430px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(28px, 4vw, 48px); border-left: 1px solid var(--signal-on-dark); background: var(--ink-950); }
+  .advisory-detail__state { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .advisory-detail h3 { margin: var(--space-20) 0 0; font: 300 clamp(1.75rem, calc(1.3rem + 1.7vw), 2.875rem)/1.05 var(--font-sans); letter-spacing: -.025em; color: var(--text-primary); }
+  .advisory-detail__description { margin: var(--space-20) 0 0; font: 400 1rem/1.65 var(--font-sans); color: var(--text-secondary); max-width: 48ch; }
+  .advisory-detail__next { margin-top: var(--space-32); padding-top: var(--space-20); border-top: 1px solid var(--border-subtle); }
+  .advisory-detail__next-label { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; }
+  .advisory-detail__neighbors { margin-top: var(--space-12); display: flex; flex-wrap: wrap; gap: var(--space-8); }
+  .advisory-detail__neighbor { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); font: 500 .8125rem/1.2 var(--font-sans); color: var(--text-secondary); }
+  .advisory-system__truth { margin: var(--space-20) 0 0; font: 400 .8125rem/1.6 var(--font-sans); color: #7A8492; max-width: 72ch; }
+  .advisory-fallback { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-strong); }
+  .advisory-fallback__record { display: grid; grid-template-columns: minmax(8rem, .34fr) minmax(0, 1fr) minmax(12rem, .48fr); gap: clamp(18px, 3vw, 40px); padding: clamp(22px, 3vw, 34px) 0; border-bottom: 1px solid var(--border-subtle); }
+  .advisory-fallback__name { font: 500 1rem/1.3 var(--font-sans); color: var(--text-primary); }
+  .advisory-fallback__description { margin: 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-muted); }
+  .advisory-fallback__next { margin: 0; font: 400 .8125rem/1.55 var(--font-sans); color: var(--text-secondary); }
+  .advisory-fallback__next strong { display: block; margin-bottom: 6px; font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #7A8492; }
 
-  .ledger3 { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
-  .ledger3 .col { border-top: 1px solid var(--border-strong); padding-top: var(--space-20); }
-  .ledger3 h3 { margin: 0; font: 500 .8125rem/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--signal-on-dark); }
-  .ledger3 ul { margin: var(--space-12) 0 0; padding: 0; list-style: none; }
-  .ledger3 li { font: 400 .9060rem/1.6 var(--font-sans); color: var(--text-secondary); padding: 5px 0; border-bottom: 1px solid var(--border-subtle); }
-  @media (max-width: 767px) { .ledger3 { grid-template-columns: 1fr; } }
+  .method-movement { margin-top: clamp(36px, 6vw, 80px); position: relative; }
+  .method-movement::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(46px, 7vw, 94px); width: 1px; background: linear-gradient(var(--signal-on-dark), var(--border-subtle) 82%, transparent); }
+  .method-chapter { position: relative; display: grid; grid-template-columns: minmax(6rem, .24fr) minmax(13rem, .56fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); padding: clamp(34px, 5vw, 64px) 0; border-bottom: 1px solid var(--border-subtle); }
+  .method-chapter__number { position: relative; z-index: 1; width: clamp(64px, 9vw, 112px); height: clamp(64px, 9vw, 112px); display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--ink-950); font: 300 clamp(1.5rem, 3vw, 2.5rem)/1 var(--font-sans); color: var(--signal-on-dark); }
+  .method-chapter__title .eyebrow { color: var(--signal-on-dark); }
+  .method-chapter h3 { margin: var(--space-16) 0 0; font: 300 clamp(1.5rem, calc(1.2rem + 1vw), 2.25rem)/1.16 var(--font-sans); letter-spacing: -.02em; color: var(--text-primary); }
+  .method-chapter h3 span { display: block; }
+  .method-chapter__copy { margin: 0; padding: 0; list-style: none; align-self: center; }
+  .method-chapter__copy li { padding: 8px 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
 
-  .fit { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
-  .fit .col { border: 1px solid var(--border-subtle); border-radius: var(--radius-card); padding: clamp(20px, 3vw, 32px); }
-  .fit .col.yes { box-shadow: inset 0 2px 0 var(--signal-on-dark); }
-  .fit h3 { margin: 0; font: 500 1.0625rem/1.3 var(--font-sans); color: var(--text-primary); }
-  .fit p { margin: var(--space-12) 0 0; font: 400 .9060rem/1.65 var(--font-sans); color: var(--text-muted); }
-  @media (max-width: 767px) { .fit { grid-template-columns: 1fr; } }
+  .timeline-grid { margin-top: clamp(32px, 5vw, 64px); border-top: 1px solid var(--border-strong); }
+  .timeline-grid__head,
+  .timeline-record { display: grid; grid-template-columns: minmax(9rem, .32fr) minmax(10rem, .38fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); }
+  .timeline-grid__head { padding: 0 0 var(--space-16); font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; }
+  .timeline-record { padding: clamp(26px, 4vw, 42px) 0; border-bottom: 1px solid var(--border-subtle); }
+  .timeline-record__period { font: 500 .8125rem/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .timeline-record__focus { font: 400 clamp(1.125rem, calc(1rem + .4vw), 1.375rem)/1.3 var(--font-sans); color: var(--text-primary); }
+  .timeline-record__output { margin: 0; font: 400 .9375rem/1.62 var(--font-sans); color: var(--text-muted); max-width: 62ch; }
+  .timeline-note { margin: var(--space-20) 0 0; padding-left: var(--space-20); border-left: 2px solid var(--warning); font: 400 .8125rem/1.6 var(--font-sans); color: var(--text-secondary); max-width: 70ch; }
 
-  .case { margin-top: clamp(28px, 4vw, 48px); border: 1px solid var(--border-subtle); border-radius: 14px; padding: clamp(24px, 3.4vw, 44px); box-shadow: inset 0 2px 0 var(--signal-on-dark); }
-  .case .k { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--signal-on-dark); }
-  .case .v { margin: var(--space-16) 0 0; font: 300 clamp(1.75rem, calc(1.3rem + 1.6vw), 2.75rem)/1 var(--font-sans); letter-spacing: -.025em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-  .case p { margin: var(--space-12) 0 0; font: 400 .9375rem/1.6 var(--font-sans); color: var(--text-muted); max-width: 62ch; }
+  .outcome-ledger { margin-top: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+  .outcome-layer { padding: clamp(24px, 3vw, 40px); border-right: 1px solid var(--border-subtle); }
+  .outcome-layer:last-child { border-right: 0; }
+  .outcome-layer__number { font: 300 clamp(2.5rem, 5vw, 4.75rem)/1 var(--font-sans); color: rgba(234, 238, 245, .14); }
+  .outcome-layer h3 { margin: var(--space-20) 0 0; font: 500 .75rem/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .outcome-layer ul { margin: var(--space-20) 0 0; padding: 0; list-style: none; }
+  .outcome-layer li { padding: 10px 0; border-top: 1px solid var(--border-subtle); font: 400 .9375rem/1.55 var(--font-sans); color: var(--text-secondary); }
+  .outcome-conclusion { margin: clamp(32px, 5vw, 64px) 0 0 auto; font: 300 clamp(1.25rem, calc(1.05rem + .8vw), 1.75rem)/1.45 var(--font-sans); color: var(--text-secondary); max-width: 48ch; }
+  .outcome-conclusion strong { color: var(--text-primary); font-weight: 500; }
+
+  .fit-boundary { margin-top: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+  .fit-boundary__side { padding: clamp(28px, 4vw, 48px) clamp(0px, 3vw, 44px); }
+  .fit-boundary__side + .fit-boundary__side { border-left: 1px solid var(--border-subtle); }
+  .fit-boundary__side:first-child { padding-left: 0; }
+  .fit-boundary__side:last-child { padding-right: 0; }
+  .fit-boundary h3 { margin: 0; font: 400 clamp(1.125rem, calc(1rem + .45vw), 1.5rem)/1.3 var(--font-sans); color: var(--text-primary); }
+  .fit-boundary p { margin: var(--space-16) 0 0; font: 400 .9375rem/1.65 var(--font-sans); color: var(--text-muted); max-width: 55ch; }
+  .fit-boundary__side:first-child h3::before { content: "Fits"; display: block; margin-bottom: var(--space-12); font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--signal-on-dark); }
+  .fit-boundary__side:last-child h3::before { content: "Boundary"; display: block; margin-bottom: var(--space-12); font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: #7A8492; }
+  .evidence-receipt { margin-top: clamp(40px, 6vw, 80px); display: grid; grid-template-columns: minmax(15rem, .72fr) minmax(0, 1.28fr); gap: clamp(32px, 6vw, 88px); padding: clamp(28px, 4vw, 48px) 0; border-top: 1px solid var(--signal-on-dark); border-bottom: 1px solid var(--border-subtle); }
+  .evidence-receipt__metric { margin: var(--space-20) 0 0; font: 300 clamp(2.5rem, calc(1.6rem + 3.8vw), 5rem)/.96 var(--font-sans); letter-spacing: -.03em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .evidence-receipt__company { margin: var(--space-16) 0 0; font: 400 .9375rem/1.5 var(--font-sans); color: var(--text-secondary); }
+  .evidence-receipt__records { margin: 0; }
+  .evidence-receipt__row { display: grid; grid-template-columns: minmax(9rem, .34fr) minmax(0, 1fr); gap: var(--space-24); padding: var(--space-16) 0; border-bottom: 1px solid var(--border-subtle); }
+  .evidence-receipt__row dt { font: 500 .625rem/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #7A8492; }
+  .evidence-receipt__row dd { margin: 0; font: 400 .9375rem/1.55 var(--font-sans); color: var(--text-secondary); }
+  .evidence-receipt a { color: var(--text-primary); text-underline-offset: 4px; }
+
+  @media (max-width: 900px) {
+    .section-head,
+    .owner-load,
+    .advisory-system__layout,
+    .evidence-receipt { grid-template-columns: 1fr; }
+    .owner-load__aside { position: static; }
+    .owner-load__aside p { max-width: 34ch; }
+    .partnership-sheet__head { display: none; }
+    .partnership-row { grid-template-columns: minmax(8rem, .34fr) minmax(0, 1fr); }
+    .partnership-row h3 { grid-row: span 2; }
+    .partnership-label { display: block; margin-bottom: 6px; font: 500 .625rem/1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: #7A8492; }
+    .method-chapter { grid-template-columns: minmax(5rem, .2fr) minmax(0, 1fr); }
+    .method-chapter__copy { grid-column: 2; }
+  }
+  @media (max-width: 700px) {
+    .owner-load__row,
+    .partnership-row,
+    .advisory-fallback__record,
+    .timeline-grid__head,
+    .timeline-record,
+    .evidence-receipt__row { grid-template-columns: 1fr; }
+    .partnership-row h3 { grid-row: auto; }
+    .partnership-row [data-comparison-partnership] { padding-left: 0; border-left: 0; }
+    .partnership-row [data-comparison-partnership]::before { content: ""; display: block; width: 36px; height: 2px; margin-bottom: var(--space-12); background: var(--signal-on-dark); }
+    .advisory-controls { grid-template-columns: 1fr; }
+    .advisory-control { min-height: 112px; }
+    .method-movement::before { left: 35px; }
+    .method-chapter { grid-template-columns: 70px minmax(0, 1fr); gap: var(--space-20); }
+    .method-chapter__number { width: 70px; height: 70px; }
+    .timeline-grid__head { display: none; }
+    .timeline-record { gap: 8px; }
+    .outcome-ledger,
+    .fit-boundary { grid-template-columns: 1fr; }
+    .outcome-layer { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+    .outcome-layer:last-child { border-bottom: 0; }
+    .fit-boundary__side { padding: var(--space-28) 0; }
+    .fit-boundary__side + .fit-boundary__side { border-left: 0; border-top: 1px solid var(--border-subtle); }
+  }
+  @media (max-width: 400px) {
+    .advisory-detail { height: 440px; min-height: 440px; padding: var(--space-28) var(--space-20); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .advisory-control { transition: none; }
+    .advisory-control:hover { transform: none; }
+  }
 
   .faq { margin-top: clamp(24px, 3.4vw, 40px); max-width: 780px; }
   .faq details { border-top: 1px solid var(--border-subtle); }
@@ -245,102 +352,216 @@
     </div>
   </section>
 
-  <section class="rule-top" style="background:var(--surface-1);" aria-label="The situation">
+  <section class="rule-top" style="background:var(--surface-1);" aria-label="The situation" data-owner-load>
     <div class="shell">
-      <h2 class="sec-h2">The business is working. <span class="dim">It should be working better.</span></h2>
-      <p class="prose">You have customers. Revenue comes in. You have built something most people never will. But the company still feels heavier than it should. Too many decisions run through you. The team can complete tasks but struggles to own outcomes. Revenue grows, but profit does not always follow.</p>
-      <p class="prose">Nothing is catastrophically broken. That is what makes the problem difficult to explain. The company is successful enough to keep going. It is not yet strong enough to give you what you thought success would create.</p>
-    </div>
-  </section>
-
-  <section class="rule-top" aria-label="Not a coaching program">
-    <div class="shell">
-      <p class="eyebrow accent">Not a program</p>
-      <h2 class="sec-h2">This is not a coaching program.</h2>
-      <p class="prose">No generic curriculum. No module you complete because it worked for someone else. No advisor standing at a safe distance while you carry the consequences. This is a private strategic partnership. We look at the numbers, the offer, sales, marketing, people, leadership, systems, capacity, AI, and execution, and the decisions you keep avoiding.</p>
-      <p class="prose">Then we identify what matters now. Make the move. Measure the result. Adjust. And solve the next thing affecting everything else.</p>
-      <blockquote class="pull">&ldquo;The goal is not to give the owner more information. The goal is to help the business move.&rdquo;<cite>Nick Cavuoto</cite></blockquote>
-    </div>
-  </section>
-
-  <section class="rule-top" style="background:var(--surface-1);" aria-label="What we work on">
-    <div class="shell">
-      <p class="eyebrow">The whole system</p>
-      <h2 class="sec-h2">What we may work on.</h2>
-      <div class="areas">
-        <div class="area"><h3>Revenue</h3><p>Strategy, new and recurring revenue, sales process, pipeline, conversion, partnerships.</p></div>
-        <div class="area"><h3>Profit</h3><p>Pricing, offer economics, margin, cost structure, capacity, resource allocation.</p></div>
-        <div class="area"><h3>Marketing</h3><p>Positioning, messaging, demand generation, paid media, marketing-to-sales alignment.</p></div>
-        <div class="area"><h3>People</h3><p>Hiring, role clarity, team structure, leadership, accountability, delegation.</p></div>
-        <div class="area"><h3>Operations</h3><p>Workflow, SOP extraction, project ownership, operating rhythm, removing owner intervention.</p></div>
-        <div class="area"><h3>AI &amp; leverage</h3><p>Practical AI adoption, automation, workflow redesign, knowledge capture, decision support.</p></div>
+      <div class="section-head">
+        <p class="eyebrow accent">Owner load</p>
+        <h2 class="sec-h2">The business is working. <span class="dim">It should be working better.</span></h2>
       </div>
-      <p class="areas-note">These are not separate engagements. The business experiences them as one connected system. The work moves to whichever area is constraining the rest.</p>
-    </div>
-  </section>
-
-  <section class="rule-top" aria-label="The method">
-    <div class="shell">
-      <p class="eyebrow accent">The method</p>
-      <h2 class="sec-h2">Diagnose. Decide. Move. <span class="dim">Transfer.</span></h2>
-      <div class="method">
-        <div class="stage"><span class="k">Diagnose</span><h3>See the whole business.</h3><ul><li>The real current state, not the polished version.</li></ul></div>
-        <div class="stage"><span class="k">Decide</span><h3>Find the leverage point. Choose the priority.</h3><ul><li>The issue affecting multiple outcomes at once.</li><li>Everything cannot matter equally.</li></ul></div>
-        <div class="stage"><span class="k">Move</span><h3>Make the move. Create momentum.</h3><ul><li>Actions, owners, conversations, numbers, deadlines.</li><li>Relief creates space. Space creates execution.</li></ul></div>
-        <div class="stage"><span class="k">Transfer</span><h3>Transfer capability. Solve the next constraint.</h3><ul><li>Strengthen the owner and team so progress continues.</li><li>As the business changes, the limiting issue changes.</li></ul></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="rule-top" style="background:var(--surface-1);" aria-label="A typical working sequence">
-    <div class="shell">
-      <p class="eyebrow">A typical working sequence</p>
-      <h2 class="sec-h2">What the early months <span class="dim">tend to look like.</span></h2>
-      <div class="seq">
-        <div class="phase"><span class="when">Days 1&ndash;30</span><div><h3>The truth</h3><p>Establish the current state, review the numbers, identify the primary constraint, and create immediate priorities.</p></div></div>
-        <div class="phase"><span class="when">Days 31&ndash;60</span><div><h3>The move</h3><p>Implement the highest-leverage decision, clarify roles, build the operating rhythm, remove work trapping the owner.</p></div></div>
-        <div class="phase"><span class="when">Days 61&ndash;90</span><div><h3>The evidence</h3><p>Measure the result, identify where execution is breaking, adjust the strategy, establish the next constraint.</p></div></div>
-      </div>
-      <p class="seq-note">A typical sequence, not a guaranteed schedule. Every business starts from a different baseline.</p>
-    </div>
-  </section>
-
-  <section class="rule-top" aria-label="What success looks like">
-    <div class="shell">
-      <p class="eyebrow accent">What success looks like</p>
-      <h2 class="sec-h2">A stronger business, <span class="dim">and a stronger position for the person who built it.</span></h2>
-      <div class="ledger3">
-        <div class="col"><h3>Commercial</h3><ul><li>More profitable revenue</li><li>Stronger pricing and offers</li><li>Margin that survives growth</li></ul></div>
-        <div class="col"><h3>Organizational</h3><ul><li>Faster decisions</li><li>More capable team members</li><li>Work leaving the owner&rsquo;s head</li><li>A company that keeps moving when the owner steps away</li></ul></div>
-        <div class="col"><h3>Human</h3><ul><li>More time and stability</li><li>Confidence in the next decision</li><li>Options for the owner and family</li></ul></div>
-      </div>
-      <p class="prose" style="margin-top:var(--space-32);">The goal is not growth at any cost. <strong>The goal is a stronger business: one that makes more money, keeps more of what it creates, develops better people, and gives something back to the person who built it.</strong></p>
-    </div>
-  </section>
-
-  <section class="rule-top" style="background:var(--surface-1);" aria-label="Fit">
-    <div class="shell">
-      <p class="eyebrow">Fit</p>
-      <h2 class="sec-h2">Who this is for, <span class="dim">and who it is not.</span></h2>
-      <div class="fit">
-        <div class="col yes">
-          <h3>This is for you if&hellip;</h3>
-          <p>You are an owner with a real business and revenue, willing to share financial and operational reality, who wants an advisor who will be direct, can act on recommendations, and wants ongoing support rather than another isolated conversation.</p>
+      <div class="owner-load">
+        <div class="owner-load__aside">
+          <p>Success created a business. It did not automatically create a business that can carry its own weight.</p>
         </div>
-        <div class="col">
-          <h3>This is not for&hellip;</h3>
-          <p>An owner still searching for a first viable idea, unwilling to share the numbers, wanting Nick to become the permanent operator of every function, or who collects advice without implementation.</p>
+        <div class="owner-load__ledger nc-ledger">
+          <article class="owner-load__row" data-owner-load-lens="performance">
+            <h3>Business performance</h3>
+            <p>You have customers. Revenue comes in. You have built something most people never will.</p>
+          </article>
+          <article class="owner-load__row" data-owner-load-lens="team-ownership">
+            <h3>Team ownership</h3>
+            <p>But the company still feels heavier than it should. Too many decisions run through you. The team can complete tasks but struggles to own outcomes.</p>
+          </article>
+          <article class="owner-load__row" data-owner-load-lens="profit">
+            <h3>Profit</h3>
+            <p>Revenue grows, but profit does not always follow.</p>
+          </article>
+          <article class="owner-load__row" data-owner-load-lens="owner-cost">
+            <h3>Owner cost</h3>
+            <p>Nothing is catastrophically broken. That is what makes the problem difficult to explain. The company is successful enough to keep going. It is not yet strong enough to give you what you thought success would create.</p>
+          </article>
         </div>
       </div>
-      <div class="case">
-        <span class="k">From an advisory engagement</span>
-        <div class="v">+21% year over year</div>
-        <p>Glass Therapy, January&ndash;May 2026: revenue up 21% against the prior year, including a record April, during the advisory engagement. Team and market context contributed. Full record on the <a href="/results/" style="color:var(--text-secondary);">Results page</a>.</p>
+    </div>
+  </section>
+
+  <section class="rule-top" aria-label="Not a coaching program" data-partnership-comparison>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow accent">Program versus partnership</p>
+        <h2 class="sec-h2">This is not a coaching program.</h2>
+      </div>
+      <div class="partnership-sheet">
+        <div class="partnership-sheet__head" aria-hidden="true"><span>Dimension</span><span>Generic program model</span><span>Private strategic partnership</span></div>
+        <article class="partnership-row" data-comparison-dimension="curriculum">
+          <h3>Curriculum</h3>
+          <p data-comparison-program><span class="partnership-label">Generic program model</span>A defined curriculum and repeatable module sequence.</p>
+          <p data-comparison-partnership><span class="partnership-label">Private strategic partnership</span>No generic curriculum. No module you complete because it worked for someone else. This is a private strategic partnership.</p>
+        </article>
+        <article class="partnership-row" data-comparison-dimension="proximity">
+          <h3>Proximity</h3>
+          <p data-comparison-program><span class="partnership-label">Generic program model</span>Advice can remain separate from the live decision and its consequences.</p>
+          <p data-comparison-partnership><span class="partnership-label">Private strategic partnership</span>No advisor standing at a safe distance while you carry the consequences.</p>
+        </article>
+        <article class="partnership-row" data-comparison-dimension="breadth">
+          <h3>Breadth</h3>
+          <p data-comparison-program><span class="partnership-label">Generic program model</span>The work stays inside the program&rsquo;s chosen subject.</p>
+          <p data-comparison-partnership><span class="partnership-label">Private strategic partnership</span>We look at the numbers, the offer, sales, marketing, people, leadership, systems, capacity, AI, and execution, and the decisions you keep avoiding.</p>
+        </article>
+        <article class="partnership-row" data-comparison-dimension="decision-loop">
+          <h3>Decision loop</h3>
+          <p data-comparison-program><span class="partnership-label">Generic program model</span>A set sequence determines what comes next.</p>
+          <p data-comparison-partnership><span class="partnership-label">Private strategic partnership</span>Then we identify what matters now. Make the move. Measure the result. Adjust. And solve the next thing affecting everything else.</p>
+        </article>
+        <article class="partnership-row" data-comparison-dimension="responsibility">
+          <h3>Responsibility</h3>
+          <p data-comparison-program><span class="partnership-label">Generic program model</span>The program supplies material; the owner applies it after the session.</p>
+          <p data-comparison-partnership><span class="partnership-label">Private strategic partnership</span>The relationship stays close to the decision and its consequences. The owner and team keep building the capability.</p>
+        </article>
+      </div>
+      <blockquote class="partnership-quote">&ldquo;The goal is not to give the owner more information. The goal is to help the business move.&rdquo;<cite>Nick Cavuoto</cite></blockquote>
+    </div>
+  </section>
+
+  <section class="rule-top" style="background:var(--surface-1);" aria-label="What we work on" data-advisory-map data-dock-protect>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">The connected system</p>
+        <div>
+          <h2 class="sec-h2" id="advisory-map-title">What we may work on.</h2>
+          <p class="section-note">Choose one pressure to inspect its current description and two authored paths through the field. This orients attention. It does not diagnose the business or define engagement scope.</p>
+        </div>
+      </div>
+
+      <div class="advisory-system nc-instrument">
+        <div class="advisory-interactive" data-advisory-interactive hidden>
+          <div class="advisory-system__layout">
+            <div class="advisory-controls nc-instrument__controls" role="group" aria-labelledby="advisory-map-title">
+              <button class="advisory-control nc-instrument__option" id="advisory-control-revenue" type="button" data-advisory-pressure="revenue" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">01</span><span class="advisory-control__name">Revenue</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+              <button class="advisory-control nc-instrument__option" id="advisory-control-profit" type="button" data-advisory-pressure="profit" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">02</span><span class="advisory-control__name">Profit</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+              <button class="advisory-control nc-instrument__option" id="advisory-control-marketing" type="button" data-advisory-pressure="marketing" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">03</span><span class="advisory-control__name">Marketing</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+              <button class="advisory-control nc-instrument__option" id="advisory-control-people" type="button" data-advisory-pressure="people" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">04</span><span class="advisory-control__name">People</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+              <button class="advisory-control nc-instrument__option" id="advisory-control-operations" type="button" data-advisory-pressure="operations" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">05</span><span class="advisory-control__name">Operations</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+              <button class="advisory-control nc-instrument__option" id="advisory-control-ai" type="button" data-advisory-pressure="ai" aria-pressed="false" aria-controls="advisory-detail"><span class="advisory-control__number">06</span><span class="advisory-control__name">AI &amp; leverage</span><span class="advisory-control__cue" data-advisory-cue hidden></span></button>
+            </div>
+            <div class="advisory-detail nc-instrument__stage" id="advisory-detail" data-advisory-detail data-dock-protect role="status" aria-live="polite" aria-atomic="true" aria-labelledby="advisory-detail-title">
+              <div>
+                <span class="advisory-detail__state">Selected pressure</span>
+                <h3 id="advisory-detail-title" data-advisory-detail-title>No pressure selected</h3>
+                <p class="advisory-detail__description" data-advisory-detail-description>Choose any area to inspect the authored connections. This does not diagnose your business or define an engagement.</p>
+              </div>
+              <div class="advisory-detail__next">
+                <span class="advisory-detail__next-label">Inspect next</span>
+                <div class="advisory-detail__neighbors"><span class="advisory-detail__neighbor" data-advisory-detail-neighbor="first">Every area remains available.</span><span class="advisory-detail__neighbor" data-advisory-detail-neighbor="second">Any of the other areas may matter.</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="advisory-system__truth">These relationships are navigation prompts, not claims about causation, frequency, scope, or what matters most. All six areas remain available.</p>
+        </div>
+
+        <ol class="advisory-fallback nc-instrument__fallback" data-advisory-fallback>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="revenue"><strong class="advisory-fallback__name" data-advisory-fallback-name>Revenue</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Strategy, new and recurring revenue, sales process, pipeline, conversion, partnerships.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="profit">Profit</span> and <span data-advisory-fallback-neighbor="marketing">Marketing</span></p></li>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="profit"><strong class="advisory-fallback__name" data-advisory-fallback-name>Profit</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Pricing, offer economics, margin, cost structure, capacity, resource allocation.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="revenue">Revenue</span> and <span data-advisory-fallback-neighbor="operations">Operations</span></p></li>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="marketing"><strong class="advisory-fallback__name" data-advisory-fallback-name>Marketing</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Positioning, messaging, demand generation, paid media, marketing-to-sales alignment.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="revenue">Revenue</span> and <span data-advisory-fallback-neighbor="ai">AI &amp; leverage</span></p></li>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="people"><strong class="advisory-fallback__name" data-advisory-fallback-name>People</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Hiring, role clarity, team structure, leadership, accountability, delegation.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="operations">Operations</span> and <span data-advisory-fallback-neighbor="ai">AI &amp; leverage</span></p></li>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="operations"><strong class="advisory-fallback__name" data-advisory-fallback-name>Operations</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Workflow, SOP extraction, project ownership, operating rhythm, removing owner intervention.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="profit">Profit</span> and <span data-advisory-fallback-neighbor="people">People</span></p></li>
+          <li class="advisory-fallback__record" data-advisory-fallback-record="ai"><strong class="advisory-fallback__name" data-advisory-fallback-name>AI &amp; leverage</strong><p class="advisory-fallback__description" data-advisory-fallback-description>Practical AI adoption, automation, workflow redesign, knowledge capture, decision support.</p><p class="advisory-fallback__next"><strong>Inspect next</strong><span data-advisory-fallback-neighbor="marketing">Marketing</span> and <span data-advisory-fallback-neighbor="people">People</span></p></li>
+        </ol>
+      </div>
+
+      <script type="application/json" id="advisory-constraint-data">[{"id":"revenue","number":"01","name":"Revenue","description":"Strategy, new and recurring revenue, sales process, pipeline, conversion, partnerships.","adjacent":["profit","marketing"]},{"id":"profit","number":"02","name":"Profit","description":"Pricing, offer economics, margin, cost structure, capacity, resource allocation.","adjacent":["revenue","operations"]},{"id":"marketing","number":"03","name":"Marketing","description":"Positioning, messaging, demand generation, paid media, marketing-to-sales alignment.","adjacent":["revenue","ai"]},{"id":"people","number":"04","name":"People","description":"Hiring, role clarity, team structure, leadership, accountability, delegation.","adjacent":["operations","ai"]},{"id":"operations","number":"05","name":"Operations","description":"Workflow, SOP extraction, project ownership, operating rhythm, removing owner intervention.","adjacent":["profit","people"]},{"id":"ai","number":"06","name":"AI & leverage","description":"Practical AI adoption, automation, workflow redesign, knowledge capture, decision support.","adjacent":["marketing","people"]}]</script>
+    </div>
+  </section>
+
+  <section class="rule-top" aria-label="The method" data-advisory-method>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow accent">The method</p>
+        <h2 class="sec-h2">Diagnose. Decide. Move. <span class="dim">Transfer.</span></h2>
+      </div>
+      <div class="method-movement nc-sequence">
+        <article class="method-chapter" data-method-chapter="diagnose">
+          <span class="method-chapter__number" aria-hidden="true">01</span>
+          <div class="method-chapter__title"><p class="eyebrow">Diagnose</p><h3>See the whole business.</h3></div>
+          <ul class="method-chapter__copy"><li>The real current state, not the polished version.</li></ul>
+        </article>
+        <article class="method-chapter" data-method-chapter="decide">
+          <span class="method-chapter__number" aria-hidden="true">02</span>
+          <div class="method-chapter__title"><p class="eyebrow">Decide</p><h3><span>Find the leverage point.</span><span>Choose the priority.</span></h3></div>
+          <ul class="method-chapter__copy"><li>The issue affecting multiple outcomes at once.</li><li>Everything cannot matter equally.</li></ul>
+        </article>
+        <article class="method-chapter" data-method-chapter="move">
+          <span class="method-chapter__number" aria-hidden="true">03</span>
+          <div class="method-chapter__title"><p class="eyebrow">Move</p><h3><span>Make the move.</span><span>Create momentum.</span></h3></div>
+          <ul class="method-chapter__copy"><li>Actions, owners, conversations, numbers, deadlines.</li><li>Relief creates space. Space creates execution.</li></ul>
+        </article>
+        <article class="method-chapter" data-method-chapter="transfer">
+          <span class="method-chapter__number" aria-hidden="true">04</span>
+          <div class="method-chapter__title"><p class="eyebrow">Transfer</p><h3><span>Transfer capability.</span><span>Solve the next constraint.</span></h3></div>
+          <ul class="method-chapter__copy"><li>Strengthen the owner and team so progress continues.</li><li>As the business changes, the limiting issue changes.</li></ul>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="rule-top" aria-label="Frequently asked questions">
+  <section class="rule-top" style="background:var(--surface-1);" aria-label="A typical working sequence" data-advisory-timeline>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">A typical working sequence</p>
+        <h2 class="sec-h2">What the early months <span class="dim">tend to look like.</span></h2>
+      </div>
+      <div class="timeline-grid">
+        <div class="timeline-grid__head" aria-hidden="true"><span>Period</span><span>Focus</span><span>Likely output</span></div>
+        <article class="timeline-record" data-timeline-period="days-1-30"><span class="timeline-record__period">Days 1&ndash;30</span><span class="timeline-record__focus" data-timeline-focus>The truth</span><p class="timeline-record__output" data-timeline-output>Establish the current state, review the numbers, identify the primary constraint, and create immediate priorities.</p></article>
+        <article class="timeline-record" data-timeline-period="days-31-60"><span class="timeline-record__period">Days 31&ndash;60</span><span class="timeline-record__focus" data-timeline-focus>The move</span><p class="timeline-record__output" data-timeline-output>Implement the highest-leverage decision, clarify roles, build the operating rhythm, remove work trapping the owner.</p></article>
+        <article class="timeline-record" data-timeline-period="days-61-90"><span class="timeline-record__period">Days 61&ndash;90</span><span class="timeline-record__focus" data-timeline-focus>The evidence</span><p class="timeline-record__output" data-timeline-output>Measure the result, identify where execution is breaking, adjust the strategy, establish the next constraint.</p></article>
+      </div>
+      <p class="timeline-note">A typical sequence, not a guaranteed schedule. Every business starts from a different baseline.</p>
+    </div>
+  </section>
+
+  <section class="rule-top" aria-label="What success looks like" data-advisory-outcomes>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow accent">What success looks like</p>
+        <h2 class="sec-h2">A stronger business, <span class="dim">and a stronger position for the person who built it.</span></h2>
+      </div>
+      <div class="outcome-ledger">
+        <div class="outcome-layer" data-outcome-layer="commercial"><span class="outcome-layer__number" aria-hidden="true">01</span><h3>Commercial</h3><ul><li>More profitable revenue</li><li>Stronger pricing and offers</li><li>Margin that survives growth</li></ul></div>
+        <div class="outcome-layer" data-outcome-layer="organizational"><span class="outcome-layer__number" aria-hidden="true">02</span><h3>Organizational</h3><ul><li>Faster decisions</li><li>More capable team members</li><li>Work leaving the owner&rsquo;s head</li><li>A company that keeps moving when the owner steps away</li></ul></div>
+        <div class="outcome-layer" data-outcome-layer="human"><span class="outcome-layer__number" aria-hidden="true">03</span><h3>Human</h3><ul><li>More time and stability</li><li>Confidence in the next decision</li><li>Options for the owner and family</li></ul></div>
+      </div>
+      <p class="outcome-conclusion">The goal is not growth at any cost. <strong>The goal is a stronger business: one that makes more money, keeps more of what it creates, develops better people, and gives something back to the person who built it.</strong></p>
+    </div>
+  </section>
+
+  <section class="rule-top" style="background:var(--surface-1);" aria-label="Fit" data-advisory-fit-evidence>
+    <div class="shell">
+      <div class="section-head">
+        <p class="eyebrow">Fit</p>
+        <h2 class="sec-h2">Who this is for, <span class="dim">and who it is not.</span></h2>
+      </div>
+      <div class="fit-boundary">
+        <article class="fit-boundary__side"><h3>This is for you if&hellip;</h3><p>You are an owner with a real business and revenue, willing to share financial and operational reality, who wants an advisor who will be direct, can act on recommendations, and wants ongoing support rather than another isolated conversation.</p></article>
+        <article class="fit-boundary__side"><h3>This is not for&hellip;</h3><p>An owner still searching for a first viable idea, unwilling to share the numbers, wanting Nick to become the permanent operator of every function, or who collects advice without implementation.</p></article>
+      </div>
+      <article class="evidence-receipt" data-evidence-receipt data-dock-protect aria-label="Glass Therapy advisory evidence">
+        <div>
+          <p class="eyebrow accent">Metric</p>
+          <div class="evidence-receipt__metric">+21% year over year</div>
+          <p class="evidence-receipt__company">Glass Therapy</p>
+        </div>
+        <dl class="evidence-receipt__records">
+          <div class="evidence-receipt__row"><dt>Baseline</dt><dd>Prior year</dd></div>
+          <div class="evidence-receipt__row"><dt>Period</dt><dd>January&ndash;May 2026</dd></div>
+          <div class="evidence-receipt__row"><dt>Engagement context</dt><dd>During the advisory engagement, including a record April.</dd></div>
+          <div class="evidence-receipt__row"><dt>Contribution context</dt><dd>Team and market context contributed.</dd></div>
+          <div class="evidence-receipt__row"><dt>Source</dt><dd>Full record on the <a href="/results/">Results page</a>.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="rule-top" aria-label="Frequently asked questions" data-advisory-faq data-dock-protect>
     <div class="shell">
       <p class="eyebrow accent">FAQ</p>
       <div class="faq">
@@ -364,7 +585,7 @@
     </div>
   </section>
 
-  <section class="rule-top final" style="background:var(--surface-1);" aria-label="Apply">
+  <section class="rule-top final" style="background:var(--surface-1);" aria-label="Apply" data-advisory-close data-dock-protect>
     <div class="shell">
       <h2 class="sec-h2">You have already proven you can build a business. <span class="dim">Now build one stronger than your ability to rescue it.</span></h2>
       <div class="acts">
@@ -414,6 +635,7 @@
 </footer>
 
 <script src="/assets/js/menu.js" defer></script>
+<script src="/assets/js/advisory-constraint-map.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

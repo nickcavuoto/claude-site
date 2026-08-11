@@ -79,6 +79,9 @@ node scripts/qa-strategic-lens.mjs || fail=1
 note "== core decision journey =="
 node scripts/qa-core-journey.mjs || fail=1
 
+note "== offers and conversion flows =="
+node scripts/qa-offers-forms.mjs || fail=1
+
 note "== route-aware conversion dock =="
 node scripts/qa-global-shell.mjs || fail=1
 node scripts/qa-conversion-dock.mjs || fail=1
