@@ -12,22 +12,27 @@ Implementation/test commit: `c9d4e71`
 
 Review Fix Round 1 implementation/test commit: `96d7350`
 
+Review Fix Round 2 implementation/test commit: `d658096`
+
 Independent review: Pending
 
 ## Status
 
-The scoped production and executable-test implementation plus Review Fix Round 1 are committed. The focused gate passes 88 categories: all 60 inherited offer categories, the 21 initial Task 5 categories, and seven focused Review Fix categories. Every mandatory syntax, shared, route, and diff gate passes, and `scripts/qa-routes.sh` invokes the focused offer gate exactly once.
+The scoped production and executable-test implementation plus Review Fix Rounds 1 and 2 are committed. The focused gate passes 91 categories: all 60 inherited offer categories, the 21 initial Task 5 categories, seven Round 1 categories, and three Round 2 categories. Every mandatory syntax, shared, route, and diff gate passes, and `scripts/qa-routes.sh` invokes the focused offer gate exactly once.
 
 Independent Review Round 1 reproduced seven Important findings. The strict review-fix RED kept all 81 existing categories green and failed exactly seven new regressions. GREEN corrects the vendor-neutral event envelope, exact validation copy, active-step semantics, exhaustive pre-mutation capability validation and atomic rollback, Speaking receipt focusability, target-route success-link size, and complete hidden-state reset before the success event. Independent review remains pending after these fixes.
 
+Independent Review Round 2 reproduced three remaining Important findings. Strict RED kept all 88 existing categories green and failed exactly three new regressions. GREEN now validates and pre-resolves every reached concrete metadata node plus detached generated-node API, removes unused Speaking control and generated-node requirements, validates the complete hidden target form before `requestSubmit`, contains every late observability failure, and transactionally restores entered data and the prior review state when reset or success-receipt commit work fails. Independent review remains pending after these fixes.
+
 The in-app Browser is the primary rendered tool. It passes the complete 1440x1000 authored flows for Private and Fractional, authored and transformed enhanced behavior, no-JavaScript and blocked-module native submissions, malformed fail-open behavior, controlled local failure/retry/success, reset and PII clearing, accessibility roles and names where captured, zero-storage instrumentation, route stability, no dock, no horizontal overflow, and the 1440x1000 Speaking compatibility flow. A forced-media fixture passes reduced-motion behavior for both target forms without changing production.
 
-Two rendered categories remain explicitly unverified before independent review:
+Three current-production rendered evidence boundaries remain explicitly unverified before independent review:
 
 1. The exact five-viewport responsive matrix. The in-app Browser viewport override did not apply reliably. The controller approved a bounded local Playwright fallback and one corrected rerun. Both runs stopped on temporary harness false positives before the matrix completed.
 2. Keyboard-only rendered completion. The in-app Browser did not activate a focused button through its locator or native keypress surfaces. The approved one-run local Playwright fallback stopped when its header-clearance assertion incorrectly treated the intentional top-of-page skip link as clipped.
+3. The Round 2 affected runtime rerun. The in-app Browser was unavailable, and the single approved Chrome fallback stopped on its first evidence read because the temporary recorder object was absent.
 
-No partial result from those two incomplete fallback matrices is used as a pass. No final responsive or keyboard artifact was retained. These are evidence gaps, not reproduced production failures. The separately approved Review Fix fallback is scoped and reported below. This preliminary report makes no READY, final reviewer disposition, or Task 5 completion claim.
+No partial result from the two incomplete matrices or the affected Round 2 rerun is used as a pass. No final responsive or keyboard artifact was retained. These are evidence gaps, not reproduced production failures. The separately approved Round 1 fallback is scoped below. The approved Round 2 affected rerun stopped on its first recorder read and is explicitly unverified. This preliminary report makes no READY, final reviewer disposition, or Task 5 completion claim.
 
 ## Authority, preservation, and file audit
 
@@ -44,6 +49,11 @@ The implementation/test commit contains only:
 The Review Fix Round 1 production/test commit contains only:
 
 - `assets/css/forms.css`
+- `assets/js/form-stepper.js`
+- `scripts/qa-offers-forms.mjs`
+
+The Review Fix Round 2 production/test commit contains only:
+
 - `assets/js/form-stepper.js`
 - `scripts/qa-offers-forms.mjs`
 
@@ -91,6 +101,20 @@ The independently reproduced review findings received seven focused real-module 
 
 The validation regression also reproduces and protects the realistic transition from an existing required error to a malformed email or URL, so the controller-owned message and linked summary do not remain stale. GREEN is 88/88 categories with all seven findings resolved.
 
+### Review Fix Round 2 RED to GREEN
+
+The three remaining independently reproduced findings received three focused real-module categories. Before production changes, all 88 existing categories remained green and only these categories failed:
+
+1. Exhaustive concrete/generated capability validation, recoverable detached construction, and a narrowly exact Speaking profile.
+2. Complete DOM-order validation of hidden earlier controls before the final enhanced `requestSubmit` boundary.
+3. Non-leaking `CustomEvent` constructibility, best-effort event delivery, and transactional rollback for late reset/receipt/focus failures.
+
+GREEN is 91/91. The capability category covers nested groups, legends, every label, outputs, steps/headings/progress/receipts/nav/review/error surfaces, all indexed controls and select options, and every generated review/error tag API. It also proves late generated summary and review construction cannot expose partial live DOM. Speaking continues to initialize and submit when unused control `setAttribute`, `focus`, or geometry APIs, unused review text, unused select-option selection state, or unused generated-button disabled state are absent.
+
+The final-activation regression makes an earlier hidden email invalid only after review is reached. Both target modes reveal the owning step, commit the exact linked field/summary UI, focus the summary, emit the post-state `validation_failed` / `full-form` event, issue zero requests, and keep `requestSubmit` at zero. Direct/native submit still retains its full-form validation guard.
+
+Late-constructor and throwing-dispatch fixtures cover navigation, submitting, failure, retry, and success without an uncaught exception or stuck busy state. Throwing reset, receipt reveal, and success focus fixtures restore every value, checked state, selected option, range output, error/review node, current step, progress/nav state, and usable controls before exposing and focusing one failure receipt and emitting only the coherent failed outcome.
+
 ## Source and progressive-enhancement contract
 
 Private keeps exactly 38 editable controls across five durable steps. Fractional keeps exactly 29 editable controls across four durable steps. Both forms author:
@@ -108,23 +132,17 @@ After complete validation, Private and Fractional expose one current step, named
 
 ## Capability matrices and fail-open proof
 
-The initial real-production-module matrix removed each required capability class from authored fixtures. Review Fix Round 1 expands that proof beyond representative nodes: every indexed step, heading, progress item, visible control, select option, control parent, receipt, nav control, review/error node, identity control, and honeypot is independently tested for every method and property the mode reaches. Both target modes and Speaking remain completely native when any required member is unavailable.
+The real-production-module matrix removes each required member from authored fixtures. Round 2 supersedes representative traversal with pre-resolved metadata and exhaustive concrete-node checks: every indexed step, heading, nested group, legend, label, output, progress item/list/current name, visible control, select option, control parent, receipt, nav control, review/error node, identity control, and honeypot is validated before listener-owned mutation. Detached representative `p`, `h2`, `ul`, `li`, `a`, `section`, `h3`, `button`, `div`, `dl`, `dt`, and `dd` nodes prove every generated review/error method, property, and class-list operation before the live form changes.
 
-The original capability classes remain:
+Private and Fractional validate only the APIs their enhanced path reaches, including reset, control error/focus/geometry, progress, linked summaries, review Edit state, complete submission, and the event surface. `CustomEvent` is constructed once during detection without dispatching or leaking an experience event. Form labels, group legends, output references, owner-step indexes, option labels, and select display text are resolved once before enhancement, so validation and review do not perform unvalidated dynamic queries.
 
-- form: `requestSubmit`, `reset`, `addEventListener`, and `removeEventListener`;
-- traversal/attributes: `querySelector`, `querySelectorAll`, `closest`, `getAttribute`, `setAttribute`, `removeAttribute`, and `hasAttribute`;
-- class and validation: `classList.add`, `classList.remove`, and control `checkValidity`;
-- focus/geometry: target `focus`, target `getBoundingClientRect`, and `window.scrollTo`;
-- DOM construction: `document.createElement`, `appendChild`, `removeChild`, and `replaceChildren`;
-- transport/events: `fetch`, constructible `FormData`, constructible `URLSearchParams`, constructible `CustomEvent`, and callable `window.dispatchEvent`;
-- route/state: readable string `window.location.pathname`, plus readable/writable `hidden`, `type`, `disabled`, `value`, `checked`, `name`, `elements`, and `textContent`.
+Speaking uses a separate narrow profile. It requires its actual traversal, step-heading focus/geometry, native `checkValidity` and `reportValidity`, review construction, request, failure, and success APIs, but does not require Task 5 reset/event/progress/error-summary APIs or unused control focus, control geometry, control `setAttribute`, review text, select-option selected state, or generated Edit disabled state.
 
 For every failed row, the pre-initialization native snapshot remains exact: all questions visible, enhanced progress/counter/completion hidden, native nav/submit visible with exact type and label, no ready marker, no listener-owned state, and zero request, event, storage, focus, scroll, or reset side effect.
 
 Speaking now requires `reportValidity` on every one of its 19 reachable controls before any mutation, in addition to its narrower compatibility profile. Its pre-initialization authored DOM stays unchanged for every missing required compatibility capability. Separate executable rows prove Speaking still initializes when Task 5-only `form.reset`, `CustomEvent`, or `window.dispatchEvent` is absent. The unchanged success receipt receives `tabindex="-1"` immediately before confirmed-success focus.
 
-Review Fix commit-failure fixtures also make the Task 5 form `setAttribute` capability disappear between validation and commit and make a later progress-item mutation throw. Listener ownership, step visibility, progress/current/completion attributes, nav state, counter, labels, and ready state all roll back to the exact authored snapshot with no request, event, focus, scroll, storage, or reset side effect.
+Commit-failure fixtures make a Task 5 form capability disappear between validation and commit and make a later progress mutation throw. Listener ownership, step visibility, progress/current/completion attributes, nav state, counter, labels, and ready state all roll back to the exact authored snapshot with no request, event, focus, scroll, storage, or reset side effect. Later generated-node failures roll back only the attempted action and leave the already enhanced form coherent and usable.
 
 Malformed name, method, persistence value, hidden identity, durable step metadata, duplicate/missing hooks, and unknown-form fixtures also retain their mode-appropriate authored baseline. Speaking is never made to satisfy the new Task 5 markup contract.
 
@@ -194,6 +212,12 @@ At an exact inner viewport of 390x844, Private and Fractional pass the exact lin
 
 At 390x844, the unchanged Speaking page begins without a receipt `tabindex`, completes one local 2xx flow, then exposes `tabindex="-1"` and real receipt focus while emitting zero Task 5 events. This affected check does not claim the complete mobile Speaking compatibility matrix.
 
+### Review Fix Round 2 affected rendered check
+
+The in-app Browser runtime connected, but its first local tab action returned `Browser is not available`. The controller approved one bounded local Chrome/Playwright fallback for only the Round 2 affected behaviors. The target route loaded from the temporary local server, but the first evidence read found the injected in-memory recorder object absent and raised a clear harness failure. Per the one-run stop rule, the category stopped immediately before any assertion or submission.
+
+Round 2 rendered evidence is therefore unverified. No Round 1 browser result is presented as proof for the changed Round 2 controller. The local server log recorded only GET requests and zero POST requests; no request reached Netlify or another external endpoint. The 390x844 override was reset, the browser session was finalized, the stdin-served local recorder was stopped, and no screenshot, JSON, body, log artifact, trace, profile, or temporary file was retained.
+
 ## Reduced-motion forced-media fixture
 
 The IAB could not emulate the operating-system media setting directly. The controller approved one temporary served fixture that changed only:
@@ -236,10 +260,10 @@ The only production persistence gate is exact and dormant: `form.getAttribute('d
 | Fractional | 1440x1000 | IAB primary | default, required error, optional URL error, correction, all four steps, help/native controls/date, long review, every Edit, busy, 503 failure, edit-after-failure, 204 retry, success/reset | pass |
 | Speaking | 1440x1000 | IAB primary | required validation, four steps, Back/Continue, long review, every Edit, 503 failure, 204 retry/success | pass |
 | Private/Fractional | 768x1024 | IAB attempt plus approved fallback | no completed responsive matrix claim | unverified |
-| Private/Fractional | 390x844 | IAB unavailable; approved Review Fix fallback | exact Review Fix validation/current-step/event/success-link states pass; complete responsive matrix remains unverified | bounded pass only |
+| Private/Fractional | 390x844 | Round 1 approved fallback; Round 2 affected rerun stopped on recorder failure | Round 1 findings passed on `96d7350`; current Round 2 affected rendered behavior is unverified | historical bounded pass; current unverified |
 | Private/Fractional | 320x568 | IAB attempt plus approved fallback | no completed responsive matrix claim | unverified |
 | Private/Fractional | 844x390 | IAB attempt plus approved fallback | no completed responsive matrix claim | unverified |
-| Speaking | 390x844 | approved Review Fix fallback | receipt tabindex/focus and zero-event success pass; complete responsive compatibility remains unverified | bounded pass only |
+| Speaking | 390x844 | Round 1 approved fallback; Round 2 affected rerun stopped on recorder failure | Round 1 receipt focus passed on `96d7350`; current Round 2 affected rendered behavior is unverified | historical bounded pass; current unverified |
 
 The IAB viewport capability was asked for 768x1024, but the existing tab remained 1440x1000. Reapplying the override and opening a fresh tab produced the backend default 1280x720 with the tablet media query false. The category stopped in IAB after that clear capability failure.
 
@@ -261,13 +285,13 @@ No Task 5 screenshot, JSON result, encoded body, trace, video, browser profile, 
 - `/tmp/task5-review-server.mjs` - approved Review Fix local-only recorder; and
 - `/tmp/task5-review-fallback.mjs` - approved bounded Review Fix rendered harness.
 
-All five were removed. The servers on ports 8631 and 53863 were stopped, the listeners were confirmed absent, IAB synthetic state was cleared through page replacement/closure, the earlier temporary viewport override was reset, and all owned QA tabs were closed. The Review Fix IAB attempt opened no page or tab because the browser binding was unavailable. Screenshots viewed inside the IAB tool were ephemeral and were not written to disk. No evidence file is promised to remain available.
+All five were removed. The servers on ports 8631 and 53863 were stopped, the listeners were confirmed absent, IAB synthetic state was cleared through page replacement/closure, the earlier temporary viewport override was reset, and all owned QA tabs were closed. The Round 1 Review Fix IAB attempt opened no page or tab because the browser binding was unavailable. Round 2 used no temporary file: its recorder was served from stdin on port 41755, then stopped after the bounded harness failure; the viewport override was reset and the Chrome session was finalized. Screenshots viewed inside the IAB tool were ephemeral and were not written to disk. No evidence file is promised to remain available.
 
 ## Mandatory gates
 
-Fresh results after Review Fix Round 1:
+Fresh results after Review Fix Round 2:
 
-- `node scripts/qa-offers-forms.mjs`: PASS, 88/88 categories.
+- `node scripts/qa-offers-forms.mjs`: PASS, 91/91 categories.
 - `node --check assets/js/form-stepper.js`: PASS.
 - `node --check assets/js/advisory-constraint-map.js`: PASS.
 - `node --check assets/js/fractional-mandate-map.js`: PASS.
@@ -281,7 +305,7 @@ Fresh results after Review Fix Round 1:
 - `node scripts/qa-strategic-lens.mjs`: PASS.
 - `node scripts/qa-conversion-dock.mjs`: PASS.
 - `git diff --check`: PASS.
-- `scripts/qa-routes.sh 53864`: PASS.
+- `scripts/qa-routes.sh 53911`: PASS.
 - Focused offer-family invocation count inside `scripts/qa-routes.sh`: exactly 1.
 - Speaking SHA-256: `a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216`.
 
@@ -292,6 +316,7 @@ Fresh results after Review Fix Round 1:
 - Native keyboard-only rendered flow for Private, Fractional, and Speaking.
 - A separate full rendered Fractional accessibility-tree capture.
 - Native OS reduced-motion emulation, if the reviewer has a reliable media-emulation surface. The implementer evidence is explicitly the approved forced-media fixture.
+- Current-production rendered verification of the Round 2 hidden-invalid, success-transaction, Speaking receipt-focus, and 390x844 success-link behaviors; the single approved fallback stopped on its recorder harness before assertions.
 - Speaking's blocked-module native-submit migration remains intentionally outside Task 5 and must remain unclaimed.
 
 Independent review: Pending
