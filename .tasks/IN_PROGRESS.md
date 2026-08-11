@@ -43,7 +43,8 @@ Audit every production page section by section, preserve the established typogra
 - Owner's Bottleneck operating map completed and independently approved through commit `81510b9`, including the six-area relationship field, no-score safeguards, grouped recognition ledger, Lens handoff, and dock-safe close.
 - Contact routing experience completed and independently approved through commit `229e2fb`, including the six-route switchboard, safe context suggestions, explicit General disclosure, failure-preserving retry, and permanent no-dock behavior.
 - Core Decision Journey integration and design-reference closeout completed and independently approved through commit `b8723e9`, including 55 executable contracts, a full desktop/mobile production journey, five-viewport static reference coverage, and strict 44px target-boundary enforcement.
-- Current implementation wave: build and independently review the four offer identities and their attached application or inquiry flows, beginning with Private 1:1 Advisory.
+- Private 1:1 Advisory completed and independently approved through commit `7db0c63`, with evidence-label cleanup at `3f79a07`; the route now has a connected constraint field, distinct editorial sections, complete fallback, and five-viewport dock-occlusion coverage.
+- Current implementation wave: build Fractional Executive around delegated ownership, a contextual evidence chart, and a complete mandate map.
 
 ### Specification
 

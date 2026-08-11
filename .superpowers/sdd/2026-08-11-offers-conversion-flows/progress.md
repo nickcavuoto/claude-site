@@ -17,8 +17,8 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 
 ## Task status
 
-1. Private 1:1 Advisory connected constraint system: implementation complete at `27b8a90`; Review Fix Round 1 complete at `e24bd5b`; Review Fix Round 2 complete in the final review-fix commit; focused and rendered gates pass; ready for independent read-only re-review.
-2. Fractional Executive delegated mandate map: pending.
+1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
+2. Fractional Executive delegated mandate map: authoritative brief independently approved; implementation pending.
 3. Emergency Room bounded decision triage: pending.
 4. Shoulder to Shoulder founding-room experience: pending.
 5. Private Advisory and Fractional Executive form system: pending.
@@ -54,3 +54,5 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - The exact 390x844 Outcomes failure and fix are retained at the same requested interval. The prior Responsibility case at scroll Y 2332 again stayed suppressed for nine compact samples. All six map states, fail-closed fallback, menu lifecycle, FAQ, and both CTA routes passed rendered smoke.
 - Round 2 began in the in-app Browser; after that browser disconnected and its recovery check exposed only the approved Chrome fallback, the dense animation-frame sweep used the known local Playwright runtime with installed Chrome. Exact tooling boundaries and original-resolution evidence are recorded in `task-1-report.md`.
 - Fresh Review Fix Round 2 completion: the 17-category focused offer gate, module syntax, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8398` all pass.
+- Independent Task 1 re-review returned READY with no Critical or Important findings. The only Minor evidence-label mismatch was corrected at `3f79a07` by renaming two JPEG artifacts and updating the report.
+- Fractional Executive Task 2 planning review returned READY after tightening delegated-authority provenance, Leadership horizon/transfer boundaries, the concise live announcement, intentional receipt/readout/fallback repetition, inner-only dock protection, one-pixel chart encoding tolerance, strict schema precedence, and the no-italics gate. The approved authority is `task-2-brief.md`.
