@@ -26,6 +26,10 @@
   if (!root) return;
 
   var controls = root.querySelector('[data-work-controls]');
+  var stage = root.querySelector('[data-work-detail-stage]');
+  var panelHost = stage && stage.querySelector('[data-work-detail-panels]');
+  var neutral = stage && stage.querySelector('[data-work-detail-neutral]');
+  var stageTitle = stage && stage.querySelector('[data-work-detail-title]');
   var buttons = Array.prototype.slice.call(root.querySelectorAll('[data-work-path]'));
   var dossiers = Array.prototype.slice.call(root.querySelectorAll('[data-work-dossier]'));
   var speaking = document.querySelector('[data-work-secondary="speaking"]');
@@ -34,29 +38,52 @@
   var paths = [];
   var selectionOwner = null;
 
-  var complete = Boolean(controls && controls.hidden && speaking && speakingNote && speakingNote.hidden) &&
+  function uniqueByAttribute(items, attribute, value) {
+    var matches = items.filter(function (item) {
+      return item && item.getAttribute(attribute) === value;
+    });
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  var complete = Boolean(
+    controls && controls.hidden &&
+    stage && stage.hidden && panelHost && neutral && stageTitle &&
+    stageTitle.textContent.trim() === 'No path selected' &&
+    speaking && speakingNote && speakingNote.hidden
+  ) &&
     buttons.length === WORK_PATH_IDS.length &&
     dossiers.length === WORK_PATH_IDS.length;
 
   if (complete) {
-    complete = WORK_PATH_IDS.every(function (id, index) {
-      var button = buttons[index];
-      var dossier = dossiers[index];
+    complete = WORK_PATH_IDS.every(function (id) {
+      var button = uniqueByAttribute(buttons, 'data-work-path', id);
+      var dossier = uniqueByAttribute(dossiers, 'data-work-dossier', id);
+      var panel = dossier && dossier.querySelector('[data-work-panel]');
       var details = dossier && dossier.querySelector('[data-work-details]');
+      var offer = dossier && dossier.querySelector('[data-work-offer]');
       var route = dossier && dossier.querySelector('a[href]');
-      var valid = button && dossier && details && route &&
-        button.getAttribute('data-work-path') === id &&
+      var valid = button && dossier && panel && details && offer && route &&
         button.getAttribute('type') === 'button' &&
         button.getAttribute('aria-pressed') === 'false' &&
-        button.getAttribute('aria-controls') === 'work-dossier-' + id &&
-        dossier.getAttribute('data-work-dossier') === id &&
+        button.getAttribute('aria-controls') === 'work-panel-' + id &&
         dossier.getAttribute('id') === 'work-dossier-' + id &&
+        panel.getAttribute('data-work-panel') === id &&
+        panel.getAttribute('id') === 'work-panel-' + id &&
+        details.parentNode === panel &&
+        !panel.hidden &&
         !details.hidden &&
+        Boolean(offer.textContent.trim()) &&
         route.getAttribute('href') === WORK_PATH_DESTINATIONS[id] &&
         requiredFields.every(function (field) {
           return Boolean(dossier.querySelector('[data-work-field-name="' + field + '"]'));
         });
-      if (valid) paths.push({ id: id, button: button, dossier: dossier, details: details });
+      if (valid) paths.push({
+        id: id,
+        button: button,
+        dossier: dossier,
+        panel: panel,
+        label: offer.textContent.trim()
+      });
       return Boolean(valid);
     });
   }
@@ -68,13 +95,21 @@
     speakingNote.hidden = !active;
   }
 
+  function setPanelState(panel, active) {
+    panel.hidden = !active;
+    panel.inert = !active;
+    if (active) panel.removeAttribute('aria-hidden');
+    else panel.setAttribute('aria-hidden', 'true');
+  }
+
   function clearPathSelection() {
     buttons.forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
     paths.forEach(function (path) {
       path.dossier.classList.remove('is-active');
-      path.dossier.classList.remove('is-condensed');
-      path.details.hidden = false;
+      setPanelState(path.panel, false);
     });
+    neutral.hidden = false;
+    stageTitle.textContent = 'No path selected';
     root.removeAttribute('data-work-selection');
     selectionOwner = null;
   }
@@ -88,8 +123,10 @@
     paths.forEach(function (candidate) {
       var active = candidate === path;
       candidate.dossier.classList.toggle('is-active', active);
-      candidate.dossier.classList.toggle('is-condensed', !active);
+      setPanelState(candidate.panel, active);
     });
+    neutral.hidden = true;
+    stageTitle.textContent = path.label;
     root.setAttribute('data-work-selection', path.id);
     if (owner === 'visitor' || changed || !selectionOwner) selectionOwner = owner;
     return changed;
@@ -131,6 +168,11 @@
     setPathSelection(path, 'lens');
   });
 
-  controls.hidden = false;
+  paths.forEach(function (path) {
+    panelHost.appendChild(path.panel);
+    setPanelState(path.panel, false);
+  });
   root.classList.add('is-enhanced');
+  stage.hidden = false;
+  controls.hidden = false;
 })();

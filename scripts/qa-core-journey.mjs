@@ -23,6 +23,8 @@ const approvedWorkPaths = [
     ownership: 'A focused 60-minute strategy session, direct with Nick',
     horizon: 'One session',
     outcome: 'A clear read on what is actually happening, and the move that changes what happens next',
+    orientationHorizon: 'Urgent & defined',
+    orientationRelationship: 'Advice beside you',
     href: '/emergency-room/',
     action: 'Enter the Emergency Room'
   },
@@ -36,6 +38,8 @@ const approvedWorkPaths = [
     ownership: "Nick's private advisory relationship for owners",
     horizon: 'Ongoing',
     outcome: 'Clearer priorities, better decisions, and a strategic partner beside you',
+    orientationHorizon: 'Ongoing & connected',
+    orientationRelationship: 'Advice beside you',
     href: '/private-advisory/',
     action: 'Explore Private 1:1 Advisory'
   },
@@ -49,6 +53,8 @@ const approvedWorkPaths = [
     ownership: 'Direct executive leadership for established companies',
     horizon: '12–18 months',
     outcome: 'Commercial ownership of sales and marketing alignment, AI implementation, or a high-value initiative',
+    orientationHorizon: '12–18 months',
+    orientationRelationship: 'Direct ownership',
     href: '/fractional-executive/',
     action: 'Explore Fractional Executive'
   },
@@ -62,6 +68,8 @@ const approvedWorkPaths = [
     ownership: 'A private community of owners, currently forming',
     horizon: 'Founding list',
     outcome: 'Honest conversation, strategic support, and relationships with people carrying similar responsibility',
+    orientationHorizon: 'Ongoing & connected',
+    orientationRelationship: 'Peer room',
     href: '/shoulder-to-shoulder/',
     action: 'Join the founding list'
   }
@@ -501,14 +509,24 @@ check('Work decision field has four equal author-hidden controls in approved sou
   for (const [index, button] of buttons.entries()) {
     assert.match(button[1], /\btype="button"/);
     assert.match(button[1], /\baria-pressed="false"/, 'no path may be selected in author markup');
-    assert.match(button[1], new RegExp(`\\baria-controls="work-dossier-${approvedWorkPaths[index].id}"`));
+    assert.match(button[1], new RegExp(`\\baria-controls="work-panel-${approvedWorkPaths[index].id}"`));
     assert.ok(button[1].includes('nc-instrument__option'), 'path buttons must inherit the shared 44px and focus contract');
     assert.ok(textOf(button[2]).includes(approvedWorkPaths[index].offer));
+    assert.match(button[2], /\bdata-work-orientation\b/);
+    assert.match(button[2], /data-work-orientation-key="horizon"/);
+    assert.match(button[2], /data-work-orientation-key="relationship"/);
+    assert.ok(textOf(button[2]).includes(`Horizon ${approvedWorkPaths[index].orientationHorizon}`));
+    assert.ok(textOf(button[2]).includes(`Relationship ${approvedWorkPaths[index].orientationRelationship}`));
   }
   assert.equal(buttons.filter((button) => /\baria-pressed="true"/.test(button[1])).length, 0, 'initial markup must not imply a flagship');
   assert.match(instrumentCss, /\.nc-instrument__option\s*\{[^}]*min-height:\s*44px/s);
   assert.match(instrumentCss, /\.nc-instrument__option\[aria-pressed="true"\]::before[\s\S]{0,200}content:\s*["']✓["']/);
+  assert.match(workHtml, /\.work-path-control\[aria-pressed="true"\]::before\s*\{[^}]*position:\s*absolute[^}]*margin:\s*0/s, 'the visible selected checkmark must not change a path control or page height');
   assert.match(workHtml, /\.work-decision-controls\[hidden\]\s*\{[^}]*display:\s*none/s, 'author-hidden controls need an authoritative CSS guard');
+  const pathGroupRule = workHtml.match(/\.work-path-group\s*\{([^}]*)\}/s)?.[1] || '';
+  assert.match(pathGroupRule, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'wide controls need one flat two-column field');
+  assert.doesNotMatch(pathGroupRule, /grid-template-areas|grid-auto-flow:\s*column/, 'visual placement may not contradict DOM and tab order');
+  assert.doesNotMatch(workHtml, /class="work-axis-[xy]"|\.work-axis-[xy]\b/, 'misleading outer quadrant axes must be removed at every breakpoint');
 });
 
 check('Work dossiers preserve complete approved content, routes, fields, and equal source order', () => {
@@ -541,23 +559,20 @@ check('Work dossiers preserve complete approved content, routes, fields, and equ
     assert.match(dossier[3], /\bdata-work-route-action\b[^>]*\bdata-dock-protect\b|\bdata-dock-protect\b[^>]*\bdata-work-route-action\b/, `${expected.id} route action must protect itself from the dock`);
   }
 
-  assert.match(workHtml, /\.work-dossier-details\[hidden\]\s*\{[^}]*display:\s*none/s, 'enhanced concise dossiers need an authoritative hidden guard');
-  const conciseDetailsRule = workHtml.match(/\.work-dossier\.is-condensed \.work-dossier-details\s*\{([^}]*)\}/s)?.[1] || '';
-  assert.match(conciseDetailsRule, /clip-path:\s*inset\(/, 'inactive dossiers need a genuine layout-stable concise treatment');
-  assert.doesNotMatch(conciseDetailsRule, /(?:display:\s*none|visibility:\s*hidden)/, 'concise detail must remain available to assistive technology and preserve its layout box');
+  const stage = field.match(/<div\b(?=[^>]*\bdata-work-detail-stage)(?=[^>]*\bdata-dock-protect)(?=[^>]*\bhidden(?:\s|>|=""))[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/)?.[0] || '';
+  assert.ok(stage, 'enhancement needs one author-hidden, dock-protected shared detail stage');
+  assert.match(stage, /data-work-detail-neutral/);
+  assert.match(stage, /data-work-detail-panels/);
+  assert.match(workHtml, /\.work-detail-stage\[hidden\]\s*\{[^}]*display:\s*none/s, 'the enhancement-only stage needs an authoritative hidden guard');
+  assert.match(workHtml, /\.work-detail-panels\s*\{[^}]*display:\s*grid/s, 'detail panels need one shared grid footprint');
+  assert.match(workHtml, /\.is-enhanced \.work-detail-panel\[hidden\]\s*\{[^}]*display:\s*block[^}]*visibility:\s*hidden[^}]*pointer-events:\s*none/s, 'inactive panels must be non-visible and non-interactive while contributing to one stable shared footprint');
+  assert.doesNotMatch(workHtml, /\.work-dossier\.is-condensed|clip-path:\s*inset|mask-image:/, 'enhancement may not leave masked full-height dossier rows');
   assert.doesNotMatch(textOf(field), /\b(?:flagship|ranking|ranked|fifth offer|your score|\d+\s*%)\b/i);
   assert.match(textOf(field), /Advice beside you/);
   assert.match(textOf(field), /Direct ownership/);
   assert.match(textOf(field), /Urgent & defined/);
   assert.match(textOf(field), /Ongoing & connected/);
-  assert.match(field, /class="work-axis-y"/);
-  assert.match(field, /class="work-axis-x"/);
-  assert.match(workHtml, /\.work-path-group\s*\{[^}]*grid-template-columns:\s*repeat\(2,[^}]*grid-template-areas:\s*"emergency advisory"\s*"shoulder fractional"/s, 'desktop must retain the genuine two-axis 2x2 field');
-  for (const id of ['emergency', 'advisory', 'fractional', 'shoulder']) {
-    assert.match(workHtml, new RegExp(`\\.work-path-control\\[data-work-path="${id}"\\]\\s*\\{[^}]*grid-area:\\s*${id}`));
-  }
-  assert.match(workHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.work-path-group\s*\{[^}]*grid-template-areas:\s*none/s, 'narrow field must return to DOM order');
-  assert.match(workHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.work-path-control\[data-work-path\]\s*\{[^}]*grid-area:\s*auto;[^}]*min-height:\s*14\.25rem/s, 'narrow controls need an equal-specificity override and equal supported-width footprint in DOM order');
+  assert.match(workHtml, /@media \(max-width:\s*700px\)[\s\S]*?\.work-path-group\s*\{[^}]*grid-template-columns:\s*1fr[^}]*grid-auto-rows:\s*1fr/s, 'narrow controls must retain DOM order in one column with one intrinsic equal row size');
 });
 
 check('Work composition preserves the settled hero, shell, Lens entries, and secondary routes', () => {
@@ -573,6 +588,9 @@ check('Work composition preserves the settled hero, shell, Lens entries, and sec
   assert.match(workHtml, /data-work-secondary="speaking"/);
   assert.match(workHtml, /data-work-lens-note[^>]*hidden/);
   assert.match(workHtml, /<div class="other"\s+data-dock-protect>/, 'the secondary route ledger must suppress the fixed dock before it can cover a route');
+  assert.match(workHtml, /<div class="bridge"\s+data-dock-protect>/, 'the complete duplicate-Lens bridge must suppress the dock');
+  assert.match(workHtml, /<section\b(?=[^>]*aria-label="What all four paths share")(?=[^>]*data-dock-protect)[^>]*>/, 'the complete shared-principle reset must suppress the dock');
+  assert.match(workHtml, /<section\b(?=[^>]*class="[^"]*\bfinal\b[^"]*")(?=[^>]*data-dock-protect)[^>]*>/, 'the final H2 and actions must share one dock-protected section');
   for (const route of ['/speaking/', '/media-inquiries/', '/second-to-none/', '/contact/', '/owners-bottleneck-score/']) {
     assert.ok(workHtml.includes(`href="${route}"`), `Work With Nick must preserve ${route}`);
   }
@@ -601,12 +619,25 @@ class FakeWorkElement {
     this.attributes = new Map(Object.entries(attributes).map(([name, value]) => [name, String(value)]));
     this.classList = new WorkClassList();
     this.hidden = false;
+    this.inert = false;
+    this.textContent = '';
+    this.children = [];
+    this.parentNode = null;
     this.focusCalls = 0;
     this.scrollCalls = 0;
   }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   removeAttribute(name) { this.attributes.delete(name); }
+  appendChild(child) {
+    if (child.parentNode?.children) {
+      const index = child.parentNode.children.indexOf(child);
+      if (index !== -1) child.parentNode.children.splice(index, 1);
+    }
+    this.children.push(child);
+    child.parentNode = this;
+    return child;
+  }
   focus() { this.focusCalls += 1; }
   scrollIntoView() { this.scrollCalls += 1; }
 }
@@ -616,7 +647,7 @@ class FakeWorkButton extends FakeWorkElement {
     super({
       'data-work-path': path.id,
       'aria-pressed': String(pressed),
-      'aria-controls': `work-dossier-${path.id}`,
+      'aria-controls': `work-panel-${path.id}`,
       type: 'button'
     });
   }
@@ -627,14 +658,40 @@ class FakeWorkDossier extends FakeWorkElement {
   constructor(path, options = {}) {
     super({ 'data-work-dossier': path.id, id: `work-dossier-${path.id}` });
     this.details = new FakeWorkElement({ 'data-work-details': '' });
+    this.panel = new FakeWorkElement({ 'data-work-panel': path.id, id: `work-panel-${path.id}` });
+    this.panel.children = [this.details];
+    this.details.parentNode = this.panel;
+    this.panel.parentNode = this;
+    this.children = [this.panel];
+    this.offer = new FakeWorkElement({ 'data-work-offer': '' });
+    this.offer.textContent = path.offer;
     this.link = new FakeWorkElement({ href: options.href || path.href });
     this.fields = new Map(['situation', 'ownership', 'horizon', 'outcome', 'route'].map((name) => [name, new FakeWorkElement({ 'data-work-field-name': name })]));
   }
   querySelector(selector) {
+    if (selector === '[data-work-panel]') return this.panel;
     if (selector === '[data-work-details]') return this.details;
+    if (selector === '[data-work-offer]') return this.offer;
     if (selector === 'a[href]') return this.link;
     const field = selector.match(/^\[data-work-field-name="([^"]+)"\]$/)?.[1];
     return field ? this.fields.get(field) || null : null;
+  }
+}
+
+class FakeWorkStage extends FakeWorkElement {
+  constructor() {
+    super({ 'data-work-detail-stage': '' });
+    this.hidden = true;
+    this.panels = new FakeWorkElement({ 'data-work-detail-panels': '' });
+    this.neutral = new FakeWorkElement({ 'data-work-detail-neutral': '' });
+    this.title = new FakeWorkElement({ 'data-work-detail-title': '' });
+    this.title.textContent = 'No path selected';
+  }
+  querySelector(selector) {
+    if (selector === '[data-work-detail-panels]') return this.panels;
+    if (selector === '[data-work-detail-neutral]') return this.neutral;
+    if (selector === '[data-work-detail-title]') return this.title;
+    return null;
   }
 }
 
@@ -652,15 +709,22 @@ class FakeWorkRoot extends FakeWorkElement {
     super({ 'data-work-field': '' });
     this.controls = new FakeWorkElement({ 'data-work-controls': '' });
     this.controls.hidden = options.controlsHidden !== false;
-    this.buttons = approvedWorkPaths.map((path, index) => new FakeWorkButton(path, options.initialPressed === index));
-    this.dossiers = approvedWorkPaths.map((path, index) => new FakeWorkDossier(path, { href: options.invalidHref === index ? '/wrong/' : path.href }));
+    this.stage = new FakeWorkStage();
+    const buttonPaths = (options.buttonOrder || approvedWorkPaths.map((path) => path.id)).map((id) => approvedWorkPaths.find((path) => path.id === id));
+    const dossierPaths = (options.dossierOrder || approvedWorkPaths.map((path) => path.id)).map((id) => approvedWorkPaths.find((path) => path.id === id));
+    this.buttons = buttonPaths.map((path, index) => new FakeWorkButton(path, options.initialPressed === index));
+    this.dossiers = dossierPaths.map((path, index) => new FakeWorkDossier(path, { href: options.invalidHref === index ? '/wrong/' : path.href }));
     if (Number.isInteger(options.omitButton)) this.buttons.splice(options.omitButton, 1);
     if (Number.isInteger(options.omitDossier)) this.dossiers.splice(options.omitDossier, 1);
     if (options.malformedId) this.buttons[0].setAttribute('data-work-path', '<script>');
     if (options.omitField) this.dossiers[0].fields.delete(options.omitField);
     this.listeners = new Map();
   }
-  querySelector(selector) { return selector === '[data-work-controls]' ? this.controls : null; }
+  querySelector(selector) {
+    if (selector === '[data-work-controls]') return this.controls;
+    if (selector === '[data-work-detail-stage]') return this.stage;
+    return null;
+  }
   querySelectorAll(selector) {
     if (selector === '[data-work-path]') return this.buttons;
     if (selector === '[data-work-dossier]') return this.dossiers;
@@ -714,6 +778,7 @@ function runWorkModule(options = {}) {
     window,
     document,
     root: fakeRoot,
+    stage: fakeRoot?.stage || null,
     speaking,
     listeners,
     events,
@@ -726,12 +791,19 @@ function runWorkModule(options = {}) {
 }
 
 function selectedWorkState(runtime) {
+  const buttonFor = (id) => runtime.root.buttons.find((button) => button.getAttribute('data-work-path') === id);
+  const dossierFor = (id) => runtime.root.dossiers.find((dossier) => dossier.getAttribute('data-work-dossier') === id);
   return {
     root: runtime.root.getAttribute('data-work-selection'),
-    pressed: runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')),
-    active: runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-active')),
-    condensed: runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-condensed')),
-    detailsHidden: runtime.root.dossiers.map((dossier) => dossier.details.hidden),
+    pressed: approvedWorkPaths.map((path) => buttonFor(path.id)?.getAttribute('aria-pressed')),
+    active: approvedWorkPaths.map((path) => dossierFor(path.id)?.classList.contains('is-active')),
+    condensed: approvedWorkPaths.map((path) => dossierFor(path.id)?.classList.contains('is-condensed')),
+    panelHidden: approvedWorkPaths.map((path) => dossierFor(path.id)?.panel.hidden),
+    panelInert: approvedWorkPaths.map((path) => dossierFor(path.id)?.panel.inert),
+    panelAriaHidden: approvedWorkPaths.map((path) => dossierFor(path.id)?.panel.getAttribute('aria-hidden')),
+    stageHidden: runtime.stage.hidden,
+    neutralHidden: runtime.stage.neutral.hidden,
+    stageTitle: runtime.stage.title.textContent,
     speaking: runtime.speaking.classList.contains('is-lens-emphasized'),
     speakingNoteHidden: runtime.speaking.note.hidden
   };
@@ -742,6 +814,7 @@ check('Work module initializes once without choosing a path or emitting an event
   const runtime = runWorkModule();
   assert.equal(runtime.root.controls.hidden, false, 'validated native controls should become visible');
   assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.equal(runtime.stage.hidden, false, 'validated shared stage should become visible');
   assert.equal(runtime.root.listeners.get('click')?.length, 1);
   assert.equal(runtime.listeners.get('nc:lens-result')?.length, 1);
   assert.deepEqual(selectedWorkState(runtime), {
@@ -749,10 +822,20 @@ check('Work module initializes once without choosing a path or emitting an event
     pressed: ['false', 'false', 'false', 'false'],
     active: [false, false, false, false],
     condensed: [false, false, false, false],
-    detailsHidden: [false, false, false, false],
+    panelHidden: [true, true, true, true],
+    panelInert: [true, true, true, true],
+    panelAriaHidden: ['true', 'true', 'true', 'true'],
+    stageHidden: false,
+    neutralHidden: false,
+    stageTitle: 'No path selected',
     speaking: false,
     speakingNoteHidden: true
   });
+  assert.deepEqual(
+    runtime.stage.panels.children.map((panel) => panel.getAttribute('data-work-panel')),
+    approvedWorkPaths.map((path) => path.id),
+    'complete panels should move into one shared stage in approved source order'
+  );
   assert.equal(runtime.events.length, 0, 'initialization must remain analytics-silent');
 
   vm.runInContext(workSource, runtime.context);
@@ -777,7 +860,11 @@ check('explicit Work selection is stable, visible, non-navigating, and emits onc
     assert.equal(runtime.root.getAttribute('data-work-selection'), path.id);
     assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), approvedWorkPaths.map((_, buttonIndex) => String(buttonIndex === index)));
     assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.classList.contains('is-active')), approvedWorkPaths.map((_, dossierIndex) => dossierIndex === index));
-    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.details.hidden), [false, false, false, false], 'selection emphasis may not collapse authored detail and move the page');
+    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.panel.hidden), approvedWorkPaths.map((_, dossierIndex) => dossierIndex !== index), 'exactly one complete panel should be visible');
+    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.panel.inert), approvedWorkPaths.map((_, dossierIndex) => dossierIndex !== index), 'inactive panels should be non-interactive');
+    assert.deepEqual(runtime.root.dossiers.map((dossier) => dossier.panel.getAttribute('aria-hidden')), approvedWorkPaths.map((_, dossierIndex) => dossierIndex === index ? null : 'true'));
+    assert.equal(runtime.stage.neutral.hidden, true);
+    assert.equal(runtime.stage.title.textContent, path.offer);
     assert.ok(runtime.root.dossiers.every((dossier) => dossier.hidden === false), 'selection may not remove a dossier');
   }
 
@@ -820,11 +907,39 @@ check('incomplete or malformed Work markup leaves full dossiers visible and dead
       continue;
     }
     assert.equal(runtime.root.controls.hidden, options.controlsHidden === false ? false : true);
+    assert.equal(runtime.stage.hidden, true, 'failed initialization must leave the enhancement-only stage hidden');
     assert.equal(runtime.root.classList.contains('is-enhanced'), false);
     assert.equal(runtime.root.listeners.size, 0);
-    assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.hidden));
+    assert.ok(runtime.root.dossiers.every((dossier) => !dossier.panel.hidden && !dossier.panel.inert && !dossier.hidden));
+    assert.ok(runtime.root.dossiers.every((dossier) => dossier.panel.parentNode === dossier), 'failed initialization must preserve authored in-dossier panels');
     assert.equal(runtime.events.length, 0);
   }
+});
+
+check('Work runtime maps controls and dossiers by approved ID, independent of shared array index', () => {
+  assert.ok(workSource, 'Work decision module is unavailable');
+  const runtime = runWorkModule({
+    buttonOrder: ['shoulder', 'emergency', 'fractional', 'advisory'],
+    dossierOrder: ['advisory', 'shoulder', 'emergency', 'fractional']
+  });
+  assert.equal(runtime.root.classList.contains('is-enhanced'), true);
+  assert.deepEqual(
+    runtime.stage.panels.children.map((panel) => panel.getAttribute('data-work-panel')),
+    approvedWorkPaths.map((path) => path.id),
+    'stage order must be defined by approved IDs rather than incidental arrays'
+  );
+  const fractionalButton = runtime.root.buttons.find((button) => button.getAttribute('data-work-path') === 'fractional');
+  runtime.root.click(fractionalButton);
+  const state = selectedWorkState(runtime);
+  assert.equal(state.root, 'fractional');
+  assert.deepEqual(state.pressed, ['false', 'false', 'true', 'false']);
+  assert.deepEqual(state.active, [false, false, true, false]);
+  assert.deepEqual(state.panelHidden, [true, true, false, true]);
+  assert.equal(state.stageTitle, 'Fractional Executive');
+  assert.deepEqual(plain(runtime.events), [{
+    type: 'nc:experience',
+    detail: { event: 'work_path_select', route: '/work-with-nick/', mode: 'work', state: 'selected', action: 'fractional' }
+  }]);
 });
 
 check('all six Lens outcomes synchronize without analytics, focus, scroll, or history movement', () => {
@@ -835,7 +950,8 @@ check('all six Lens outcomes synchronize without analytics, focus, scroll, or hi
     runtime.lens(id);
     assert.equal(runtime.root.getAttribute('data-work-selection'), id);
     assert.equal(runtime.root.buttons.find((button) => button.getAttribute('data-work-path') === id).getAttribute('aria-pressed'), 'true');
-    assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden), 'Lens emphasis must remain layout-stable');
+    assert.equal(runtime.root.dossiers.filter((dossier) => !dossier.panel.hidden).length, 1, 'Lens service result must reveal exactly one complete panel');
+    assert.equal(runtime.stage.neutral.hidden, true);
     assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), false);
   }
   assert.equal(runtime.events.length, 0, 'Lens synchronization may not emit work_path_select');
@@ -843,12 +959,15 @@ check('all six Lens outcomes synchronize without analytics, focus, scroll, or hi
   runtime.lens('bottleneck');
   assert.equal(runtime.root.getAttribute('data-work-selection'), null, 'Bottleneck must clear the prior Lens-owned offer without selecting another');
   assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
-  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.classList.contains('is-condensed')));
+  assert.ok(runtime.root.dossiers.every((dossier) => dossier.panel.hidden && dossier.panel.inert && !dossier.classList.contains('is-condensed')));
+  assert.equal(runtime.stage.neutral.hidden, false);
+  assert.equal(runtime.stage.title.textContent, 'No path selected');
 
   runtime.lens('speaking');
   assert.equal(runtime.root.getAttribute('data-work-selection'), null, 'Speaking must clear Lens-owned offer emphasis');
   assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
-  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.hidden));
+  assert.ok(runtime.root.dossiers.every((dossier) => dossier.panel.hidden && dossier.panel.inert && !dossier.hidden));
+  assert.equal(runtime.stage.neutral.hidden, false);
   assert.equal(runtime.speaking.classList.contains('is-lens-emphasized'), true);
   assert.equal(runtime.speaking.note.hidden, false);
 
@@ -898,7 +1017,8 @@ check('a restarted Lens clears stale Lens-owned service emphasis when Bottleneck
   runtime.lens('bottleneck');
   assert.equal(runtime.root.getAttribute('data-work-selection'), null);
   assert.deepEqual(runtime.root.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'false', 'false', 'false']);
-  assert.ok(runtime.root.dossiers.every((dossier) => !dossier.details.hidden && !dossier.classList.contains('is-condensed')));
+  assert.ok(runtime.root.dossiers.every((dossier) => dossier.panel.hidden && dossier.panel.inert && !dossier.classList.contains('is-condensed')));
+  assert.equal(runtime.stage.neutral.hidden, false);
   assert.equal(runtime.events.length, 0);
 });
 
