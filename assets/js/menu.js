@@ -13,7 +13,7 @@
   window.__ncMenuMachine = true;
 
   var OPEN_MS = 240, CLOSE_MS = 160;
-  var isOpen = false, opener = null, closing = null, scrollY = 0;
+  var isOpen = false, opener = null, closing = null, closingGeneration = 0, closeGeneration = 0, scrollY = 0;
 
   function getMenu() { return document.getElementById('nc-menu'); }
   function reduced() {
@@ -64,8 +64,17 @@
   function open(fromEl) {
     var m = getMenu();
     if (isOpen || !m) return;
-    if (closing) { clearTimeout(closing); closing = null; }
+    var cancelledGeneration = 0;
+    if (closing) {
+      clearTimeout(closing);
+      closing = null;
+      cancelledGeneration = closingGeneration;
+      closingGeneration = 0;
+    }
     window.dispatchEvent(new CustomEvent('nc:menu-request-open'));
+    if (cancelledGeneration) {
+      window.dispatchEvent(new CustomEvent('nc:menu-close-cancelled', { detail: { generation: cancelledGeneration } }));
+    }
     isOpen = true;
     opener = fromEl || document.querySelector('[data-menu-toggle]');
     m.hidden = false;
@@ -104,13 +113,18 @@
     m.style.pointerEvents = 'none';
     m.setAttribute('aria-hidden', 'true');
     var wait = reduced() ? 0 : CLOSE_MS;
+    var generation = ++closeGeneration;
+    closingGeneration = generation;
     closing = setTimeout(function () {
       var mm = getMenu();
-      if (mm && !isOpen) {
+      if (mm && !isOpen && closingGeneration === generation) {
         enforceClosed(mm);
-        window.dispatchEvent(new CustomEvent('nc:menu-closed'));
+        window.dispatchEvent(new CustomEvent('nc:menu-closed', { detail: { generation: generation } }));
       }
-      closing = null;
+      if (closingGeneration === generation) {
+        closing = null;
+        closingGeneration = 0;
+      }
     }, wait);
   }
 

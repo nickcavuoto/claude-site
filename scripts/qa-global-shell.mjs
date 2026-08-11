@@ -328,7 +328,307 @@ for (const token of [
 
 const menuSource = fs.readFileSync(new URL('../assets/js/menu.js', import.meta.url), 'utf8');
 assert.match(menuSource, /dispatchEvent\(new CustomEvent\('nc:menu-request-open'\)\)[\s\S]{0,400}isOpen = true[\s\S]{0,500}background\(\)\.forEach/, 'Menu must synchronously request competing overlays to close before it owns isolation');
-assert.match(menuSource, /enforceClosed\(mm\)[\s\S]{0,180}new CustomEvent\('nc:menu-closed'\)/, 'Menu must announce closure only after hidden and inert state is committed');
+assert.match(menuSource, /enforceClosed\(mm\)[\s\S]{0,300}new CustomEvent\('nc:menu-closed'/, 'Menu must announce closure only after hidden and inert state is committed');
+
+const conversionDockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
+const conversionDockEngine = conversionDockSource.match(/\/\* CONVERSION_DOCK_ENGINE_START \*\/([\s\S]*?)\/\* CONVERSION_DOCK_ENGINE_END \*\//)?.[1];
+assert.ok(conversionDockEngine, 'conversion-dock engine markers missing');
+
+const requestQuickNavDefinition = enhance.match(/function requestQuickNav\(trigger\) \{[\s\S]*?\n  \}\n  document\.addEventListener\('click'/)?.[0]
+  .replace(/\n  document\.addEventListener\('click'$/, '');
+const requestLensDefinition = enhance.match(/function requestLens\(opener\) \{[\s\S]*?\n  \}\n\n  function onLensClick/)?.[0]
+  .replace(/\n\n  function onLensClick$/, '');
+const menuHandoffEngine = enhance.match(/\/\* MENU_OVERLAY_HANDOFF_ENGINE_START \*\/([\s\S]*?)\/\* MENU_OVERLAY_HANDOFF_ENGINE_END \*\//)?.[1] || '';
+const handoffQuickNavEngine = enhance.match(/\/\* QUICK_NAV_ENGINE_START \*\/([\s\S]*?)\/\* QUICK_NAV_ENGINE_END \*\//)?.[1] || '';
+assert.ok(requestQuickNavDefinition && requestLensDefinition, 'production Menu handoff request functions are missing');
+
+function createFakeClock() {
+  let now = 0;
+  let nextId = 1;
+  const tasks = new Map();
+  return {
+    setTimeout(callback, delay) {
+      const id = nextId++;
+      tasks.set(id, { callback, due: now + delay });
+      return id;
+    },
+    clearTimeout(id) { tasks.delete(id); },
+    advance(milliseconds) {
+      const destination = now + milliseconds;
+      while (true) {
+        const due = [...tasks.entries()]
+          .filter(([, task]) => task.due <= destination)
+          .sort((a, b) => a[1].due - b[1].due)[0];
+        if (!due) break;
+        now = due[1].due;
+        tasks.delete(due[0]);
+        due[1].callback();
+      }
+      now = destination;
+    }
+  };
+}
+
+function createEventHub() {
+  const listeners = new Map();
+  return {
+    addEventListener(type, listener, options) {
+      const entries = listeners.get(type) || [];
+      entries.push({ listener, once: Boolean(options && options.once) });
+      listeners.set(type, entries);
+    },
+    removeEventListener(type, listener) {
+      listeners.set(type, (listeners.get(type) || []).filter((entry) => entry.listener !== listener));
+    },
+    dispatchEvent(event) {
+      event.target ||= this;
+      const entries = [...(listeners.get(event.type) || [])];
+      for (const entry of entries) {
+        entry.listener.call(this, event);
+        if (entry.once) this.removeEventListener(event.type, entry.listener);
+      }
+      return !event.defaultPrevented;
+    },
+    listenerCount(type) { return (listeners.get(type) || []).length; }
+  };
+}
+
+function createHandoffNode(options = {}) {
+  const attributes = new Map(Object.entries(options.attributes || {}));
+  return {
+    hidden: Boolean(options.hidden),
+    inert: Boolean(options.inert),
+    style: {},
+    focused: false,
+    offsetHeight: 1,
+    parentElement: options.parentElement || null,
+    getAttribute(name) { return attributes.has(name) ? attributes.get(name) : null; },
+    hasAttribute(name) { return attributes.has(name); },
+    setAttribute(name, value) { attributes.set(name, String(value)); },
+    removeAttribute(name) { attributes.delete(name); },
+    closest(selector) {
+      if (attributes.has('data-menu-toggle') && selector.includes('[data-menu-toggle]')) return this;
+      if (attributes.has('data-menu-close') && selector.includes('[data-menu-close]')) return this;
+      return this.parentElement?.closest ? this.parentElement.closest(selector) : null;
+    },
+    getClientRects() { return [{}]; },
+    contains(node) { return node === this || node?.parentElement === this; },
+    focus() { this.focused = true; }
+  };
+}
+
+function runProductionMenuHandoff(target, options = {}) {
+  const clock = createFakeClock();
+  const windowHub = createEventHub();
+  const documentHub = createEventHub();
+  const menu = createHandoffNode({ hidden: true, inert: true, attributes: { inert: '', 'aria-hidden': 'true' } });
+  const toggle = createHandoffNode({ attributes: { 'data-menu-toggle': '', 'aria-expanded': 'false' } });
+  const close = createHandoffNode({ parentElement: menu, attributes: { 'data-menu-close': '' } });
+  const trigger = createHandoffNode({ parentElement: menu });
+  const background = [createHandoffNode(), createHandoffNode(), createHandoffNode(), createHandoffNode()];
+  menu.querySelector = (selector) => selector === '[data-menu-close]' ? close : null;
+  menu.querySelectorAll = () => [close];
+
+  const document = Object.assign(documentHub, {
+    readyState: 'complete',
+    body: { style: {} },
+    documentElement: { scrollTop: 0 },
+    activeElement: toggle,
+    getElementById(id) { return id === 'nc-menu' ? menu : null; },
+    querySelector(selector) {
+      if (selector === '[data-menu-toggle]') return toggle;
+      if (selector === '[data-menu-toggle][aria-expanded="true"]') return toggle.getAttribute('aria-expanded') === 'true' ? toggle : null;
+      if (selector === '[data-menu-close]') return close;
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (selector === '[data-menu-toggle]') return [toggle];
+      if (selector === 'header, main, footer, .skip-link') return background;
+      return [];
+    },
+    contains(node) { return Boolean(node); }
+  });
+  toggle.click = () => document.dispatchEvent({ type: 'click', target: toggle, preventDefault() {} });
+  close.click = () => document.dispatchEvent({ type: 'click', target: close, preventDefault() {} });
+
+  class FakeEvent {
+    constructor(type, init = {}) {
+      this.type = type;
+      this.detail = init.detail;
+      this.cancelable = Boolean(init.cancelable);
+      this.defaultPrevented = false;
+    }
+    preventDefault() { if (this.cancelable) this.defaultPrevented = true; }
+  }
+
+  const window = Object.assign(windowHub, {
+    scrollY: 0,
+    matchMedia() { return { matches: Boolean(options.reducedMotion) }; },
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    scrollTo() {}
+  });
+  const runtime = vm.createContext({
+    window,
+    document,
+    CustomEvent: FakeEvent,
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    console
+  });
+  vm.runInContext(menuSource, runtime);
+  vm.runInContext(conversionDockEngine, runtime);
+
+  const dockState = runtime.createDockLifecycleState();
+  runtime.updateDockLifecycle(dockState, 'reveal');
+  runtime.registerDockOverlaySuppression(window, (reason, value) => {
+    runtime.updateDockLifecycle(dockState, 'suppress', { reason, value });
+  });
+
+  runtime.quickNavOpens = 0;
+  runtime.lensOpens = 0;
+  runtime.openK = () => {
+    runtime.quickNavOpens += 1;
+    window.dispatchEvent(new FakeEvent('nc:quicknav-open'));
+  };
+  runtime.openLens = () => {
+    runtime.lensOpens += 1;
+    window.dispatchEvent(new FakeEvent('nc:lens-open'));
+  };
+  const targetScopeEngine = target === 'quicknav' ? handoffQuickNavEngine : '';
+  vm.runInContext(`${targetScopeEngine}\n${menuHandoffEngine}\nvar menuOverlayHandoff = typeof createMenuOverlayHandoff === 'function' ? createMenuOverlayHandoff(window, document) : null;\n${requestQuickNavDefinition}\n${requestLensDefinition}`, runtime);
+
+  function request() {
+    if (target === 'quicknav') runtime.requestQuickNav(trigger);
+    else {
+      window.dispatchEvent(new FakeEvent('nc:lens-request-open', { cancelable: true, detail: { returnFocus: trigger } }));
+      runtime.requestLens(trigger);
+    }
+  }
+  function targetSuppressed() { return dockState.suppression[target]; }
+  function openCount() { return target === 'quicknav' ? runtime.quickNavOpens : runtime.lensOpens; }
+
+  toggle.click();
+  request();
+  if (options.repeat) request();
+  if (options.prematureClosed) {
+    window.dispatchEvent(new FakeEvent('nc:menu-closed', { detail: { generation: 999 } }));
+    const beforeCommittedState = {
+      opens: openCount(),
+      pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+      targetSuppressed: targetSuppressed(),
+      menuHidden: menu.hidden,
+      menuInert: menu.inert
+    };
+    clock.advance(options.reducedMotion ? 0 : 160);
+    return {
+      beforeCommittedState,
+      afterRealCommit: { opens: openCount(), pendingClosedListeners: window.listenerCount('nc:menu-closed') }
+    };
+  }
+  if (options.pagehide) {
+    window.dispatchEvent(new FakeEvent('pagehide'));
+    clock.advance(options.reducedMotion ? 0 : 160);
+    return {
+      afterPagehide: {
+        opens: openCount(),
+        pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+        targetSuppressed: targetSuppressed()
+      }
+    };
+  }
+  if (options.normal) {
+    clock.advance(options.reducedMotion ? 0 : 160);
+    const committed = {
+      opens: openCount(),
+      menuSuppressed: dockState.suppression.menu,
+      targetSuppressed: targetSuppressed(),
+      menuHidden: menu.hidden,
+      menuInert: menu.inert
+    };
+    window.dispatchEvent(new FakeEvent(target === 'quicknav' ? 'nc:quicknav-close' : 'nc:lens-close'));
+    return { committed, renderableAfterTargetClose: runtime.isDockRenderable(dockState) };
+  }
+  if (options.repeat) {
+    const beforeCommit = {
+      opens: openCount(),
+      pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+      targetSuppressed: targetSuppressed()
+    };
+    clock.advance(options.reducedMotion ? 0 : 160);
+    return {
+      beforeCommit,
+      afterCommit: {
+        opens: openCount(),
+        pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+        targetSuppressed: targetSuppressed()
+      }
+    };
+  }
+
+  clock.advance(80);
+  toggle.click();
+  const afterReopen = {
+    opens: openCount(),
+    pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+    targetSuppressed: targetSuppressed(),
+    menuSuppressed: dockState.suppression.menu,
+    menuExpanded: toggle.getAttribute('aria-expanded')
+  };
+  clock.advance(200);
+  toggle.click();
+  clock.advance(options.reducedMotion ? 0 : 160);
+  return {
+    afterReopen,
+    afterLaterClose: {
+      opens: openCount(),
+      pendingClosedListeners: window.listenerCount('nc:menu-closed'),
+      targetSuppressed: targetSuppressed(),
+      menuSuppressed: dockState.suppression.menu,
+      dockRenderable: runtime.isDockRenderable(dockState)
+    }
+  };
+}
+
+const cancelledHandoffs = ['quicknav', 'lens'].map((target) => [target, runProductionMenuHandoff(target)]);
+assert.deepEqual(Object.fromEntries(cancelledHandoffs), Object.fromEntries(['quicknav', 'lens'].map((target) => [target, {
+    afterReopen: {
+      opens: 0,
+      pendingClosedListeners: 1,
+      targetSuppressed: false,
+      menuSuppressed: true,
+      menuExpanded: 'true'
+    },
+    afterLaterClose: {
+      opens: 0,
+      pendingClosedListeners: 1,
+      targetSuppressed: false,
+      menuSuppressed: false,
+      dockRenderable: true
+    }
+  }])), 'Quick Navigation and Lens Menu handoffs must cancel when Menu reopening interrupts its close');
+
+for (const target of ['quicknav', 'lens']) {
+  const normal = runProductionMenuHandoff(target, { normal: true });
+  assert.deepEqual(normal, {
+    committed: { opens: 1, menuSuppressed: false, targetSuppressed: true, menuHidden: true, menuInert: true },
+    renderableAfterTargetClose: true
+  }, `${target} normal Menu handoff must commit exactly once`);
+  const reduced = runProductionMenuHandoff(target, { normal: true, reducedMotion: true });
+  assert.deepEqual(reduced, normal, `${target} reduced-motion Menu handoff must commit immediately with the same ownership`);
+  assert.deepEqual(runProductionMenuHandoff(target, { repeat: true }), {
+    beforeCommit: { opens: 0, pendingClosedListeners: 2, targetSuppressed: true },
+    afterCommit: { opens: 1, pendingClosedListeners: 1, targetSuppressed: true }
+  }, `${target} repeated rapid requests must retain only the current handoff`);
+  assert.deepEqual(runProductionMenuHandoff(target, { pagehide: true }), {
+    afterPagehide: { opens: 0, pendingClosedListeners: 1, targetSuppressed: false }
+  }, `${target} pending Menu handoff must cancel on pagehide`);
+  assert.deepEqual(runProductionMenuHandoff(target, { prematureClosed: true }), {
+    beforeCommittedState: { opens: 0, pendingClosedListeners: 1, targetSuppressed: false, menuHidden: false, menuInert: false },
+    afterRealCommit: { opens: 0, pendingClosedListeners: 1 }
+  }, `${target} handoff must reject a menu-closed signal before hidden and inert state commits`);
+}
 
 const quickNavEngine = enhance.match(/\/\* QUICK_NAV_ENGINE_START \*\/([\s\S]*?)\/\* QUICK_NAV_ENGINE_END \*\//)?.[1];
 assert.ok(quickNavEngine, 'quick-navigation engine markers missing');

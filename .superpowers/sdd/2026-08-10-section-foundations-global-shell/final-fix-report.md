@@ -111,3 +111,57 @@ Quick Navigation remains author-hidden in every full-menu document. `assets/js/e
 - The PNG and JSON evidence is machine-local under `/tmp`; this report preserves the exact paths and observed results, but `/tmp` cleanup can remove those binary artifacts.
 
 No other open production-path issue was observed in this fix wave.
+
+## User-authorized residual round: canceled Menu handoffs
+
+Authorization: after the final review, the owner explicitly authorized one narrowly scoped exception pass for the canceled Menu-to-overlay handoff race. This round started from clean commit `55edcebb9dcaa11b2a72a08caaa3d54499040174` and changed only the assigned Menu, overlay, dock, executable shell QA, and existing SDD record surfaces. It did not change fonts, weights, copy, HTML, CSS, route mapping, claims, or design.
+
+### Residual finding and production fix
+
+`requestQuickNav()` and `requestLens()` previously left one-shot `nc:menu-closed` callbacks armed when a visitor reopened Menu during its 160ms closing transition. The later ordinary Menu close could therefore open a stale overlay. Because the initial request event also owned dock suppression, removing only the callback would have left the dock suppressed.
+
+The focused fix now provides:
+
+- a generated Menu-close identity plus `nc:menu-close-cancelled` when reopening clears the active close timer;
+- one shared generation-based Menu-overlay handoff controller for Quick Navigation and Strategic Lens;
+- at most one pending handoff, with explicit listener removal on replacement, Menu close cancellation, invalid committed state, and `pagehide`;
+- a committed-closed guard requiring Menu to be hidden, inert, `aria-hidden="true"`, and all Menu toggles collapsed before the target overlay may open;
+- target-specific `nc:quicknav-request-cancel` and `nc:lens-request-cancel` events, consumed by the existing dock suppression registry so a canceled request releases only its matching ownership;
+- unchanged normal handoffs, direct openings, reduced-motion behavior, nested dock suppression, focus return, and exact readable-time timer behavior.
+
+### Test-driven evidence
+
+RED was captured before production changes with an executable VM harness using the real `menu.js` state machine, extracted production `requestQuickNav()` and `requestLens()`, the real dock suppression registration, and a controlled fake clock.
+
+Both required sequences failed identically at baseline:
+
+- after Menu reopened at 80ms, the target suppression remained `true` and one extra `nc:menu-closed` listener remained above the permanent dock listener baseline;
+- after the later ordinary Menu close, the stale target opened once, target suppression remained `true`, and the otherwise eligible dock was not renderable.
+
+GREEN now covers Quick Navigation and Lens cancellation, normal 160ms handoff, reduced-motion zero-delay commit, repeated rapid requests, `pagehide` cancellation, listener cleanup, dock ownership reconciliation, and rejection of a premature `nc:menu-closed` signal before hidden/inert state commits. `node scripts/qa-global-shell.mjs` reports `Global shell QA passed.`
+
+### Browser-rendered evidence and timing limitation
+
+The in-app Browser rendered Home from `http://127.0.0.1:8461/` and exercised both normal production flows on a fresh tab:
+
+- Menu to Quick Navigation committed Menu hidden/inert, opened the named Quick Navigation dialog, expanded and focused the combobox, and kept Lens closed;
+- Menu to Strategic Lens committed Menu hidden/inert, kept Quick Navigation closed, opened Lens, focused `#sx-lens-title`, and returned focus to the visible header Menu control on Escape;
+- the fresh verification tab reported the intended page title/content and zero console errors or warnings.
+
+The Browser surface exposes each semantic click as a separate awaited action and therefore cannot deterministically prove that a second click landed inside the 160ms interruption window. The exact rapid-input timing is proven by the executable production-path fake clock; Browser evidence covers the corresponding normal rendered flows. During Browser QA, a cross-IIFE Lens helper reference was caught, reproduced with a scope-faithful RED, fixed locally, and reverified on a clean tab.
+
+### Residual-round gate
+
+The complete required gate passed after the residual-round documentation update:
+
+| Command | Result |
+| --- | --- |
+| `node scripts/qa-global-shell.mjs` | PASS |
+| `node scripts/qa-conversion-dock.mjs` | PASS |
+| `node scripts/qa-strategic-lens.mjs` | PASS |
+| `node scripts/qa-section-foundations.mjs` | PASS |
+| syntax checks for `enhance.js`, `menu.js`, `conversion-dock.js`, and `qa-global-shell.mjs` | PASS |
+| `scripts/qa-routes.sh 8466` | PASS, `RESULT: PASS` for the complete route gate |
+| `git diff --check` | PASS |
+
+Remaining limitation: rendered rapid interruption is timing-nondeterministic in the Browser API, so the fake-clock regression remains the authoritative proof for the sub-160ms race. No other production-path risk was introduced or observed in this authorized residual round.

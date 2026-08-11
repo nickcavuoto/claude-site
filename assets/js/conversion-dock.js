@@ -66,8 +66,8 @@
   function registerDockOverlaySuppression(eventTarget, setSuppression) {
     [
       ['nc:menu-request-open', 'menu', true], ['nc:menu-open', 'menu', true], ['nc:menu-closed', 'menu', false],
-      ['nc:lens-request-open', 'lens', true], ['nc:lens-open', 'lens', true], ['nc:lens-close', 'lens', false],
-      ['nc:quicknav-request-open', 'quicknav', true], ['nc:quicknav-open', 'quicknav', true], ['nc:quicknav-close', 'quicknav', false]
+      ['nc:lens-request-open', 'lens', true], ['nc:lens-request-cancel', 'lens', false], ['nc:lens-open', 'lens', true], ['nc:lens-close', 'lens', false],
+      ['nc:quicknav-request-open', 'quicknav', true], ['nc:quicknav-request-cancel', 'quicknav', false], ['nc:quicknav-open', 'quicknav', true], ['nc:quicknav-close', 'quicknav', false]
     ].forEach(function (binding) {
       eventTarget.addEventListener(binding[0], function () { setSuppression(binding[1], binding[2]); });
     });

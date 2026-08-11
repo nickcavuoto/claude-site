@@ -45,6 +45,77 @@
   ];
   var kbar = null, kinput = null, klist = null, kstatus = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null, quickNavIsolated = [], quickNavIsolationObserver = null;
 
+  /* MENU_OVERLAY_HANDOFF_ENGINE_START */
+  function createMenuOverlayHandoff(eventTarget, documentLike) {
+    var generation = 0;
+    var pending = null;
+
+    function menuIsCommittedClosed() {
+      var menu = documentLike.getElementById('nc-menu');
+      if (!menu) return true;
+      var toggles = documentLike.querySelectorAll('[data-menu-toggle]');
+      var togglesClosed = Array.prototype.every.call(toggles, function (toggle) {
+        return toggle.getAttribute('aria-expanded') === 'false';
+      });
+      return Boolean(menu.hidden && menu.inert && menu.getAttribute('aria-hidden') === 'true' && togglesClosed);
+    }
+
+    function removePending(entry) {
+      eventTarget.removeEventListener('nc:menu-closed', entry.onClosed);
+      eventTarget.removeEventListener('nc:menu-close-cancelled', entry.onCancelled);
+    }
+
+    function cancelPending(replacementTarget) {
+      if (!pending) return false;
+      var entry = pending;
+      pending = null;
+      removePending(entry);
+      if (entry.target !== replacementTarget) eventTarget.dispatchEvent(new CustomEvent(entry.cancelEvent));
+      return true;
+    }
+
+    function begin(entry) {
+      cancelPending(entry.target);
+      entry.generation = ++generation;
+      entry.onClosed = function () {
+        if (!pending || pending.generation !== entry.generation) return;
+        if (!menuIsCommittedClosed()) {
+          cancelPending();
+          return;
+        }
+        pending = null;
+        removePending(entry);
+        entry.open(entry.returnFocus);
+      };
+      entry.onCancelled = function () {
+        if (pending && pending.generation === entry.generation) cancelPending();
+      };
+
+      var menu = documentLike.getElementById('nc-menu');
+      if (!menu || menu.hidden) {
+        if (menuIsCommittedClosed()) entry.open(entry.returnFocus);
+        else eventTarget.dispatchEvent(new CustomEvent(entry.cancelEvent));
+        return entry.generation;
+      }
+
+      pending = entry;
+      eventTarget.addEventListener('nc:menu-closed', entry.onClosed);
+      eventTarget.addEventListener('nc:menu-close-cancelled', entry.onCancelled);
+      var menuToggle = documentLike.querySelector('[data-menu-toggle][aria-expanded="true"]');
+      var menuClose = documentLike.querySelector('[data-menu-close]');
+      if (menuToggle && menuClose) menuClose.click();
+      else if (menu.getAttribute('aria-hidden') !== 'true') cancelPending();
+      return entry.generation;
+    }
+
+    eventTarget.addEventListener('pagehide', function () { cancelPending(); });
+    return { begin: begin, cancel: cancelPending, isCommittedClosed: menuIsCommittedClosed };
+  }
+  /* MENU_OVERLAY_HANDOFF_ENGINE_END */
+
+  var menuOverlayHandoff = createMenuOverlayHandoff(window, document);
+  window.__ncMenuOverlayHandoff = menuOverlayHandoff;
+
   /* QUICK_NAV_ENGINE_START */
   function quickNavTargetIsUsable(target) {
     if (!target || !document.contains(target) || !target.getClientRects || !target.getClientRects().length) return false;
@@ -225,17 +296,15 @@
   }
   function requestQuickNav(trigger) {
     window.dispatchEvent(new CustomEvent('nc:quicknav-request-open'));
-    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
-    var menuClose = document.querySelector('[data-menu-close]');
-    if (menuToggle && menuClose) {
-      var returnTarget = quickNavChooseReturnTarget(menuToggle, trigger);
-      window.addEventListener('nc:menu-closed', function openAfterMenuClose() {
-        openK(returnTarget);
-      }, { once: true });
-      menuClose.click();
-      return;
-    }
-    openK(trigger);
+    var menu = document.getElementById('nc-menu');
+    var headerToggle = document.querySelector('[data-menu-toggle]');
+    var returnTarget = menu && !menu.hidden ? quickNavChooseReturnTarget(headerToggle, trigger) : trigger;
+    menuOverlayHandoff.begin({
+      target: 'quicknav',
+      cancelEvent: 'nc:quicknav-request-cancel',
+      returnFocus: returnTarget,
+      open: openK
+    });
   }
   document.addEventListener('click', function (event) {
     var trigger = event.target.closest && event.target.closest('[data-nc-quicknav-open]');
@@ -542,6 +611,7 @@
   var lensDialog = null;
   var lensView = null;
   var lensLive = null;
+  var menuOverlayHandoff = window.__ncMenuOverlayHandoff;
 
   function lensFocusable() {
     if (!lensDialog) return [];
@@ -684,16 +754,19 @@
   }
 
   function requestLens(opener) {
-    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
-    var menuClose = document.querySelector('[data-menu-close]');
-    if (menuToggle && menuClose) {
-      window.addEventListener('nc:menu-closed', function openLensAfterMenuClose() {
-        openLens(menuToggle);
-      }, { once: true });
-      menuClose.click();
+    if (!menuOverlayHandoff) {
+      openLens(opener);
       return;
     }
-    openLens(opener);
+    var menu = document.getElementById('nc-menu');
+    var headerToggle = document.querySelector('[data-menu-toggle]');
+    var returnTarget = menu && !menu.hidden && headerToggle ? headerToggle : opener;
+    menuOverlayHandoff.begin({
+      target: 'lens',
+      cancelEvent: 'nc:lens-request-cancel',
+      returnFocus: returnTarget,
+      open: openLens
+    });
   }
 
   function onLensClick(event) {
