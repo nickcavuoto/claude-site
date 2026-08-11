@@ -10,9 +10,11 @@ Task authority: `.superpowers/sdd/2026-08-11-offers-conversion-flows/task-3-brie
 
 Implementation commit: `24d8cdc`
 
+Review Fix Round 1: evidence-only correction; no production or test change
+
 ## Status
 
-The scoped implementation is complete and all required static, executable, syntax, and route gates pass. Primary in-app Browser acceptance covers the final Emergency Room page at all five required viewports, every redesigned section, the neutral triage state, all three explicit selected states, native FAQ behavior, responsive geometry, and application-origin console output. Approved bounded local Chrome checks cover native keyboard activation, no-JavaScript and deliberately blocked-module fallback, reduced motion, artifact encoding, and the ten-row adaptive-dock sweep.
+The scoped implementation and Review Fix Round 1 evidence correction are complete, and all required static, executable, syntax, and route gates pass. Primary in-app Browser acceptance covers the Emergency Room page at all five required viewports, every redesigned section, the neutral triage state, all three explicit selected states, native FAQ behavior, responsive geometry, and application-origin console output. Approved bounded local Chrome checks cover native keyboard activation, no-JavaScript and deliberately blocked-module fallback, reduced motion, artifact encoding, the ten-row adaptive-dock sweep, and four settled replacement hero captures after the in-app Browser recovery returned unavailable.
 
 The final dock sweep is clean across 8,416 sampled positions. A bounded route-specific menu and Strategic Lens smoke established mutually exclusive overlays and menu focus return, but it did not establish a stable visible-dock precondition. Live menu/Lens dock suppression is therefore not claimed. The exact limitation and the remaining navigation boundary are recorded below.
 
@@ -119,13 +121,43 @@ Primary JSON:
 
 Final correctly encoded primary capture set:
 
-- `/tmp/offers-task3-iab-final/`
+- `/tmp/offers-task3-primary-final/`
 
-The final set contains 29 actual JPEG files with exact filename-declared dimensions. It covers all five viewports, every redesigned section across the matrix, the neutral instrument, all three selected states, native FAQ, and the direct close. All 29 were reopened and inspected at original resolution after the final selected-state fix.
+The final set contains 29 actual JPEG files with exact filename-declared dimensions. Twenty-five are the settled primary in-app Browser captures. Four hero files were replaced during Review Fix Round 1 through the approved local Chrome fallback, as documented below. The set covers all five viewports, every redesigned section across the matrix, the neutral instrument, all three selected states, native FAQ, and the direct close.
+
+## Review Fix Round 1 evidence correction
+
+Independent review found that four retained primary hero JPEGs were visibly captured during the route's entry animation even though the report said transitional candidates were excluded:
+
+- `1440x1000-hero.jpg`
+- `390x844-hero.jpg`
+- `320x568-hero.jpg`
+- `844x390-hero.jpg`
+
+Original-resolution inspection confirmed translucent or incomplete entry content in all four files. The settled expanded and compact sweep representatives already showed the production hero correctly, so no production defect reproduced and no production or test file changed.
+
+The existing in-app Browser binding returned a disconnected error. The required fresh in-app Browser recovery then returned `Browser is not available: iab`. The already approved local Playwright 1.62 and installed Chrome fallback was therefore used only to replace these four evidence files. Each viewport ran in its own bounded command.
+
+The first combined temporary capture command timed out without producing an artifact. Diagnosis showed that its evidence-only harness awaited `decode()` on the desktop-hidden, lazy mobile hero image. Because the hidden image had a zero rectangle, the initial viewport-adjacency filter included it even though it never loaded. A one-page diagnostic reproduced that exact condition. The temporary harness was corrected to await only images with a rendered client rectangle, and every separate viewport command then completed in about two seconds.
+
+Every replacement waited for fonts, visible hero media, and all seven entry surfaces to settle at opacity 1 with no transform before capture. Each record confirms scroll Y 0, one H1, body width equal to viewport width, and zero application-origin warnings or errors:
+
+- `/tmp/offers-task3-playwright-qa/review-r1-hero-1440x1000.json`
+- `/tmp/offers-task3-playwright-qa/review-r1-hero-390x844.json`
+- `/tmp/offers-task3-playwright-qa/review-r1-hero-320x568.json`
+- `/tmp/offers-task3-playwright-qa/review-r1-hero-844x390.json`
+
+All four replacement JPEGs were reopened from `/tmp/offers-task3-primary-final/` at original resolution. They show fully settled hero copy and the complete content appropriate to each viewport. The unchanged settled `768x1024-hero.jpg` remains the fifth hero representative.
+
+The superseded mid-entry files were removed from the retained set and quarantined at:
+
+- `/tmp/offers-task3-superseded-evidence/review-r1-mid-entry/`
+
+No replacement or superseded file remains under the old `/tmp/offers-task3-iab-final/` path. The renamed primary directory makes the mixed evidence surface explicit and prevents the four approved fallback captures from being mislabeled as in-app Browser output.
 
 ## Approved specialized fallback surface
 
-The in-app Browser could focus the native triage buttons but did not dispatch their native Enter or Space activation through its supported keyboard surface. The controller approved local Playwright 1.62 with installed Chrome only for native keyboard, controlled fallback, reduced motion, encoding, and the dock sweep. Each category ran as a separate bounded command and none timed out.
+The in-app Browser could focus the native triage buttons but did not dispatch their native Enter or Space activation through its supported keyboard surface. The controller approved local Playwright 1.62 with installed Chrome for native keyboard, controlled fallback, reduced motion, encoding, and the dock sweep. Review Fix Round 1 separately authorized the same fallback for settled hero recapture if in-app Browser recovery failed. The original implementation categories ran as separate bounded commands and did not time out; the Review Fix harness timeout and correction are disclosed above.
 
 ### Native keyboard
 
@@ -206,9 +238,9 @@ One bounded primary-browser smoke established that menu and Lens overlays were m
 
 ## Artifact encoding and exclusions
 
-`/tmp/offers-task3-playwright-qa/encoding-dimensions-check.json` verifies:
+`/tmp/offers-task3-playwright-qa/encoding-dimensions-check.json` was rerun after the four replacements and verifies:
 
-- 29 final in-app Browser JPEGs;
+- 29 final primary JPEGs: 25 in-app Browser captures and 4 approved local Chrome replacements;
 - 6 specialized PNGs;
 - 30 dock-sweep PNGs;
 - 65 total current images;
@@ -217,13 +249,13 @@ One bounded primary-browser smoke established that menu and Lens overlays were m
 - all six required JSON files present; and
 - zero audit failures.
 
-All 65 current images were inspected at original resolution. Misleading `.png`-named primary candidates whose bytes were JPEG, calibration files, mid-transition candidates, invalid menu/Lens precondition screenshots, and superseded selected-state captures are excluded from the current evidence set.
+All 65 current images were inspected at original resolution. The four identified mid-entry hero files are quarantined outside the retained primary directory. Misleading `.png`-named primary candidates whose bytes were JPEG, calibration files, other mid-transition candidates, invalid menu/Lens precondition screenshots, and superseded selected-state captures are excluded from the current evidence set.
 
 No external message, form submission, deployment, push, or other external side effect occurred.
 
 ## Required final gates
 
-All required gates passed fresh after the final fixes:
+All required gates passed fresh after Review Fix Round 1:
 
 ```text
 PASS node scripts/qa-offers-forms.mjs
@@ -236,7 +268,7 @@ PASS node scripts/qa-core-journey.mjs
 PASS node scripts/qa-strategic-lens.mjs
 PASS node scripts/qa-conversion-dock.mjs
 PASS git diff --check
-PASS scripts/qa-routes.sh 8537
+PASS scripts/qa-routes.sh 8557
 ```
 
 The fresh-port route harness passed all production routes, title/H1 checks, forbidden strings, Strategic Lens, Core journey, the 46-category offer gate, global shell, conversion dock, case studies, forms, foundations, semantic shell, menu state machine, design contract, design-system fixture, and sitemap checks. The offer-family gate remains invoked exactly once.
@@ -249,10 +281,10 @@ Implementation commit `24d8cdc` changes only:
 - `assets/js/emergency-triage.js`
 - `scripts/qa-offers-forms.mjs`
 
-This report and `progress.md` are the only SDD ledger changes. `scripts/qa-routes.sh` did not require modification. Shared foundations, typography, weights, tokens, palettes, route context, shell, footer, menu, Lens, adaptive dock, other routes, pricing policy, booking policy, and form systems remain untouched.
+Review Fix Round 1 changes only this report and `progress.md`. The four corrected hero images and their verification JSON remain temporary review evidence outside the repository. `scripts/qa-routes.sh` did not require modification. Shared foundations, typography, weights, tokens, palettes, route context, shell, footer, menu, Lens, adaptive dock, other routes, pricing policy, booking policy, tests, and form systems remain untouched.
 
 ## Residual risk and review handoff
 
-The production implementation and every required code gate are green. Current rendered evidence establishes final section composition, responsive geometry, neutral plus three selected states, active/inactive semantics, stable stage geometry, pointer behavior, native keyboard behavior, complete progressive fallback, reduced motion, native FAQ behavior, exact destinations and attributes, footer suppression/restoration, zero body overflow, zero application-origin logs, and the full clean ten-row dock sweep within the stated surfaces.
+The production implementation and every required code gate are green. Current rendered evidence establishes settled hero identity at all five viewports, final section composition, responsive geometry, neutral plus three selected states, active/inactive semantics, stable stage geometry, pointer behavior, native keyboard behavior, complete progressive fallback, reduced motion, native FAQ behavior, exact destinations and attributes, footer suppression/restoration, zero body overflow, zero application-origin logs, and the full clean ten-row dock sweep within the stated surfaces.
 
 The residual live verification gap is limited to route-specific menu/Lens dock suppression and restoration, activation of the direct external Calendly action, activation of the two internal result actions, and activation of the dock action. Native link semantics, exact attributes, route existence, and shared executable contracts pass, but no live navigation or menu/Lens dock claim is inferred from them. Independent review should use this exact boundary.

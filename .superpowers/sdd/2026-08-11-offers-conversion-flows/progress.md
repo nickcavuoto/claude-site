@@ -19,7 +19,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
 2. Fractional Executive delegated mandate map: independently approved through `009d4ad` after Review Fix Round 1 at `68cf548`.
-3. Emergency Room bounded decision triage: implementation complete at `24d8cdc`; independent review pending.
+3. Emergency Room bounded decision triage: implementation complete at `24d8cdc`; Review Fix Round 1 evidence correction complete; independent re-review pending.
 4. Shoulder to Shoulder founding-room experience: pending.
 5. Private Advisory and Fractional Executive form system: pending.
 6. Offer-family integration, static reference, and rendered closeout: pending.
@@ -88,3 +88,7 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - The dock sweep covers 8,416 positions with 845 honest restorations, 6,405 protected positions, and 1,166 footer positions. Visible-copy collisions, protection leaks, unexpected hiding/visibility, mode drift, flicker, and application-origin logs are all zero.
 - All 65 current images are correctly encoded at exact dimensions and were reopened at original resolution. Full evidence, exclusions, browser limitations, and unclaimed live navigation/menu/Lens boundaries are recorded in `task-3-report.md`.
 - Fresh completion: the 46-category focused offer gate, all three module syntax checks, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8537` all pass.
+- Review Fix Round 1 confirmed four retained hero JPEGs were mid-entry evidence artifacts, not a production defect. The files at 1440x1000, 390x844, 320x568, and 844x390 were removed from the retained set and quarantined under `/tmp/offers-task3-superseded-evidence/review-r1-mid-entry/`.
+- The in-app Browser recovery returned unavailable, so the four hero files were recaptured through the explicitly approved local Chrome fallback after fonts, visible media, and all seven entry surfaces settled. Each separate viewport record has scroll Y 0, one H1, exact body width, and zero application-origin logs.
+- The retained primary directory is now `/tmp/offers-task3-primary-final/`, making its 25 in-app Browser and four fallback JPEGs explicit. All four replacements were reopened at original resolution. The complete encoding audit again passes 29 primary JPEGs, six specialized PNGs, and 30 sweep PNGs with zero encoding or dimension mismatches.
+- Review Fix Round 1 is evidence-only: production, tests, shared files, and route wiring remain unchanged. Fresh completion uses `scripts/qa-routes.sh 8557`; every mandatory gate passes.
