@@ -38,3 +38,35 @@
 ## Concerns
 
 - None for the production behavior. The only open QA limitation is the unavailable mobile viewport verification described above.
+
+## Fix Round 1: Threshold and Case-Protection Regressions
+
+### Outcome
+
+- Restored geometric protected-content suppression for all case-study routes by making the production gate use `RouteContext.family === 'case'`. Granular dock modes such as `fractional` and `advisory` no longer disable it.
+- Replaced the family default threshold shortcut with one presentation-only route threshold policy. It preserves the historical values for every dock route: discovery/public routes at `0.30`, offer routes at `0.24`, and individual case routes at `0.28`; notably `/results/` stays `0.30` while `/work-with-nick/` and `/owners-bottleneck-score/` stay `0.24`.
+
+### TDD Record
+
+- RED: the complete threshold matrix failed at `/results/`: actual `0.28`, expected `0.30`.
+- GREEN: the focused dock contract now checks every dock route just below and at its required threshold. It also invokes the actual `resolveDockRouteContext` and `isCaseDockRoute` production helpers for all seven case routes and representative non-case routes. Existing composed geometry-plus-focus suppression and direct-intent tap/drag assertions remain green.
+
+### Verification
+
+- `node scripts/qa-conversion-dock.mjs` - pass
+- `node --check assets/js/conversion-dock.js` - pass
+- `node scripts/qa-global-shell.mjs` - pass
+- `scripts/qa-routes.sh 8261` - pass
+- `git diff --check` - pass
+
+### Mobile Evidence and Fallback
+
+- Browser recovery: the in-app binding was stale; a Chrome Browser recovery reached the selected browser but timed out during its `390x844` viewport/navigation command. The permitted headless Chrome fallback then used the installed `/Applications/Google Chrome.app` binary with the DevTools protocol, no dependency installation.
+- Real `390x844` evidence: expanded dock bounds were `left=14`, `right=376`, `bottom=826`, `width=362`; compact bounds were `left=163.5`, `right=376`, `bottom=826`, `width=212.5`. Both fit the viewport and safe-area spacing without horizontal overflow. Action and dismiss controls measured `45px` high, with the dismiss target also `45px` wide. A real subsequent wheel scroll compacted the expanded dock. No framework overlay was detected.
+- Screenshots outside the repository: `/tmp/task4-mobile-expanded.png` and `/tmp/task4-mobile-compact.png`.
+- Desktop rendered proof from the initial Task 4 run remains the form-focus check: focusing Shoulder to Shoulder's visible `Name (required)` field hid the dock while the field remained active in the form.
+- The executable production contract covers the remaining mobile interaction semantics: a tap on an interactive control cancels the inherited scroll candidate; a real subsequent gesture can compact; geometry and focus suppression compose so blur restores only when geometric suppression is clear.
+
+### Residual Limitation
+
+- Do not treat mobile form-focus or tap handling as rendered proof. The headless fallback produced reliable geometry, target, overflow, and wheel-compaction evidence, but its form-focus CDP interactions did not produce a reliable rendered focus state before the bounded attempt ended. Those two mobile behaviors remain covered by the focused executable contract and the desktop rendered form-focus check.

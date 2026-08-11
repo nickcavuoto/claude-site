@@ -211,6 +211,29 @@ assert.equal(context.setDockContentSuppression(contentSuppression, 'geometry', f
 assert.equal(context.isDockFocusProtectedTarget({ closest: (selector) => selector === 'form, [data-dock-protect]' ? {} : null }), true, 'form and protected-content focus suppresses the dock');
 assert.equal(context.isDockFocusProtectedTarget({ closest: () => null }), false, 'ordinary focus leaves dock visibility to geometry');
 
+const revealThresholds = [
+  ['/', 0.30], ['/about/', 0.30], ['/results/', 0.30], ['/insights/', 0.30], ['/speaking/', 0.30], ['/second-to-none/', 0.30], ['/media-inquiries/', 0.30],
+  ['/work-with-nick/', 0.24], ['/owners-bottleneck-score/', 0.24], ['/emergency-room/', 0.24], ['/private-advisory/', 0.24], ['/fractional-executive/', 0.24], ['/shoulder-to-shoulder/', 0.24],
+  ['/results/west-bay-pools/', 0.28], ['/results/bmi-imaging/', 0.28], ['/results/abundant-mines/', 0.28], ['/results/paychex/', 0.28], ['/results/glass-therapy/', 0.28], ['/results/honey-rock/', 0.28], ['/results/lord-studio/', 0.28]
+];
+
+for (const [route, threshold] of revealThresholds) {
+  const config = context.resolveDockConfig(route);
+  assert.equal(context.dockRevealThreshold(route), threshold, `${route} retains its presentation threshold`);
+  assert.equal(context.shouldRevealDock(config, { progress: threshold - 0.01, markerReached: false }, threshold), false, `${route} does not reveal before its threshold`);
+  assert.equal(context.shouldRevealDock(config, { progress: threshold, markerReached: false }, threshold), true, `${route} reveals at its threshold`);
+}
+
+for (const route of [
+  '/results/west-bay-pools/', '/results/bmi-imaging/', '/results/abundant-mines/', '/results/paychex/',
+  '/results/glass-therapy/', '/results/honey-rock/', '/results/lord-studio/'
+]) {
+  assert.equal(context.isCaseDockRoute(context.resolveDockRouteContext(route)), true, `${route} enables geometric protected-content suppression`);
+}
+for (const route of ['/', '/work-with-nick/', '/emergency-room/', '/private-advisory/', '/speaking/', '/media-inquiries/', '/contact/']) {
+  assert.equal(context.isCaseDockRoute(context.resolveDockRouteContext(route)), false, `${route} does not enable case-only geometric suppression`);
+}
+
 assert.equal(context.shouldRevealDock(
   context.resolveDockConfig('/results/west-bay-pools/'),
   { progress: 0.1, markerReached: false }

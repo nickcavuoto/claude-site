@@ -4,15 +4,33 @@
   window.__ncConversionDock = true;
 
   /* CONVERSION_DOCK_ENGINE_START */
+  var DOCK_REVEAL_THRESHOLDS = {
+    '/': 0.30, '/about/': 0.30, '/results/': 0.30, '/insights/': 0.30,
+    '/speaking/': 0.30, '/second-to-none/': 0.30, '/media-inquiries/': 0.30,
+    '/work-with-nick/': 0.24, '/owners-bottleneck-score/': 0.24,
+    '/emergency-room/': 0.24, '/private-advisory/': 0.24,
+    '/fractional-executive/': 0.24, '/shoulder-to-shoulder/': 0.24,
+    '/results/west-bay-pools/': 0.28, '/results/bmi-imaging/': 0.28,
+    '/results/abundant-mines/': 0.28, '/results/paychex/': 0.28,
+    '/results/glass-therapy/': 0.28, '/results/honey-rock/': 0.28,
+    '/results/lord-studio/': 0.28
+  };
+
+  function resolveDockRouteContext(pathname) {
+    return window.NCRouteContext && window.NCRouteContext.resolve(pathname);
+  }
+
   function resolveDockConfig(pathname) {
-    var context = window.NCRouteContext && window.NCRouteContext.resolve(pathname);
+    var context = resolveDockRouteContext(pathname);
     return context ? context.dock : null;
   }
 
   function dockRevealThreshold(pathname) {
-    var context = window.NCRouteContext && window.NCRouteContext.resolve(pathname);
-    var thresholds = { discovery: 0.30, offer: 0.24, case: 0.28, public: 0.30 };
-    return context && thresholds[context.family] !== undefined ? thresholds[context.family] : 0.30;
+    return DOCK_REVEAL_THRESHOLDS[pathname] === undefined ? 0.30 : DOCK_REVEAL_THRESHOLDS[pathname];
+  }
+
+  function isCaseDockRoute(context) {
+    return Boolean(context && context.family === 'case');
   }
 
   function shouldRevealDock(config, state, threshold) {
@@ -375,7 +393,8 @@
   }
   /* CONVERSION_DOCK_ENGINE_END */
 
-  var config = resolveDockConfig(window.location.pathname);
+  var routeContext = resolveDockRouteContext(window.location.pathname);
+  var config = routeContext ? routeContext.dock : null;
   if (!config || !document.body) return;
 
   var dockState = createDockLifecycleState();
@@ -482,7 +501,7 @@
   }
 
   function protectedContentOverlapsDock() {
-    if (config.mode !== 'case') return false;
+    if (!isCaseDockRoute(routeContext)) return false;
     var wasHidden = dock.hidden;
     var previousVisibility = dock.style.visibility;
     var previousPointerEvents = dock.style.pointerEvents;
