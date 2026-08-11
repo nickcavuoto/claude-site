@@ -264,6 +264,18 @@ function idsIn(html) {
   return [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 }
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasMinimumPixelHeight(source, selector, minimum = 44) {
+  const declarations = source.match(new RegExp(`${escapeRegex(selector)}\\s*\\{([^}]*)\\}`, 's'))?.[1] || '';
+  const value = declarations.match(/(?:^|;)\s*min-height\s*:\s*(\d+(?:\.\d+)?)px\s*(?:;|$)/i)?.[1];
+  if (value === undefined) return false;
+  const pixels = Number(value);
+  return Number.isFinite(pixels) && pixels >= minimum;
+}
+
 function extractFixtureCoreSection(html) {
   const opening = '<section class="ds-section" aria-label="Core decision journey instruments">';
   const start = html.indexOf(opening);
@@ -2241,7 +2253,7 @@ const coreRouteManifests = [
     fallbackToken: 'data-constraint-fallback-record=',
     fallbackCount: 5,
     nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-constraint-option=/,
-    targetPattern: /\.nc-instrument__option\s*\{[^}]*min-height:\s*44px/s,
+    targetSelector: '.nc-instrument__option',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.nc-instrument \*/,
     eventName: 'constraint_select',
     scripts: ['/assets/js/menu.js', '/assets/js/constraint-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/reveal.js']
@@ -2256,7 +2268,7 @@ const coreRouteManifests = [
     fallbackToken: 'data-work-dossier=',
     fallbackCount: 4,
     nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-work-path=/,
-    targetPattern: /\.work-path-control\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    targetSelector: '.work-path-control',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.work-path-control[\s\S]*?transition:\s*none/s,
     eventName: 'work_path_select',
     scripts: ['/assets/js/menu.js', '/assets/js/decision-field.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
@@ -2271,7 +2283,7 @@ const coreRouteManifests = [
     fallbackToken: 'data-operating-fallback-record=',
     fallbackCount: 6,
     nativePattern: /<button\b[^>]*\btype="button"[^>]*\bdata-operating-area=/,
-    targetPattern: /\.obs-operating-control\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    targetSelector: '.obs-operating-control',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.obs-operating-control[\s\S]*?transition:\s*none/s,
     eventName: 'operating_area_select',
     scripts: ['/assets/js/menu.js', '/assets/js/reveal.js', '/assets/js/operating-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
@@ -2286,12 +2298,32 @@ const coreRouteManifests = [
     fallbackToken: 'data-general-inquiry',
     fallbackCount: 1,
     nativePattern: /<a\b[^>]*\bdata-contact-route="business"[^>]*\bhref="\/work-with-nick\/"/,
-    targetPattern: /\.contact-route\s*\{[^}]*min-height:\s*(?:[4-9]\d|\d{3,})px/s,
+    targetSelector: '.contact-route',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.contact-route[\s\S]*?transition:\s*none/s,
     eventName: 'contact_route_select',
     scripts: ['/assets/js/menu.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/contact-router.js']
   }
 ];
+
+check('Core route target gates reject 43px and accept 44px at the boundary', () => {
+  const actual = coreRouteManifests.map((contract) => {
+    const source = contract.name === 'Home' ? instrumentCss : contract.html;
+    const declaration = new RegExp(`(${escapeRegex(contract.targetSelector)}\\s*\\{[^}]*?\\bmin-height\\s*:\\s*)\\d+(?:\\.\\d+)?px`, 's');
+    assert.match(source, declaration, `${contract.name} boundary probe needs its target declaration`);
+    const mutate = (pixels) => source.replace(declaration, (_match, prefix) => `${prefix}${pixels}px`);
+    return {
+      name: contract.name,
+      rejects43: !hasMinimumPixelHeight(mutate(43), contract.targetSelector),
+      accepts44: hasMinimumPixelHeight(mutate(44), contract.targetSelector)
+    };
+  });
+  assert.deepEqual(actual, [
+    { name: 'Home', rejects43: true, accepts44: true },
+    { name: 'Work With Nick', rejects43: true, accepts44: true },
+    { name: "Owner's Bottleneck", rejects43: true, accepts44: true },
+    { name: 'Contact', rejects43: true, accepts44: true }
+  ]);
+});
 
 check('Core route manifest joins the exact four roots, modules, fallbacks, scripts, targets, motion branches, and events', () => {
   assert.equal(coreRouteManifests.length, 4);
@@ -2304,7 +2336,7 @@ check('Core route manifest joins the exact four roots, modules, fallbacks, scrip
     const ids = idsIn(contract.html);
     assert.equal(new Set(ids).size, ids.length, `${contract.name} contains duplicate IDs`);
     assert.match(contract.html, contract.nativePattern, `${contract.name} needs its native authored controls or links`);
-    assert.match(contract.name === 'Home' ? instrumentCss : contract.html, contract.targetPattern, `${contract.name} needs at least 44px target geometry`);
+    assert.equal(hasMinimumPixelHeight(contract.name === 'Home' ? instrumentCss : contract.html, contract.targetSelector), true, `${contract.name} needs at least 44px target geometry`);
     assert.match(contract.name === 'Home' ? instrumentCss : contract.html, contract.reducedPattern, `${contract.name} needs its reduced-motion contract`);
     assert.ok(contract.moduleSource.includes(`event: '${contract.eventName}'`), `${contract.name} experience event name drifted`);
     assert.match(contract.moduleSource, /new CustomEvent\('nc:experience'/, `${contract.name} must emit through nc:experience`);

@@ -10,7 +10,7 @@ Authority: `.superpowers/sdd/2026-08-10-core-decision-journey/task-5-brief.md`
 
 Task 5 is complete. The four production instruments now have one executable integration gate, and the noindex design-system fixture documents recognition, orientation, diagnosis, and routing as static composed examples. The closeout required no production route, production module, shared stylesheet, or route-gate wiring change.
 
-The existing 47 Core contracts stayed green throughout the focused test-first cycle. The finished gate passes 54 contracts. The in-app Browser also passed the complete desktop and mobile production journey and the five required fixture viewports. No production defect or scope conflict was found.
+The existing 47 Core contracts stayed green throughout the focused test-first cycle. The initial closeout gate passed 54 contracts; after Review Fix Round 1, the finished gate passes 55. The in-app Browser also passed the complete desktop and mobile production journey and the five required fixture viewports. No production defect or scope conflict was found.
 
 ## Scope and authority audit
 
@@ -37,6 +37,16 @@ The four failing categories were:
 4. intrinsic responsive layout and overflow protection.
 
 After adding only the static fixture markup and fixture-local `.ds-core-*` styles, the focused GREEN result was 54 of 54 contracts passing.
+
+## Review Fix Round 1
+
+The target-geometry review found that the Work With Nick, Owner's Bottleneck, and Contact integration matchers used `(?:[4-9]\d|\d{3,})`, which accepted every integer from 40 through 99 rather than enforcing a 44px minimum.
+
+- RED: a new executable boundary probe mutated each route's real target declaration to 43px and 44px. Home rejected 43px and accepted 44px; the other three routes incorrectly accepted both values. All 54 pre-existing contracts remained green while this one boundary contract failed.
+- GREEN: the four manifest entries now identify their target selectors, and one numeric CSS-declaration helper parses the matching rule's pixel value and compares it with the 44px minimum. The retained probe rejects 43px and accepts 44px for all four routes. The focused gate now passes 55 contracts.
+- Scope: only the closeout QA changed. No production route, module, fixture, shared stylesheet, or route-gate wiring changed.
+
+The screenshot evidence list was also corrected. The attempted `fixture-1440x1000-full.png` capture was reopened at original resolution and confirmed malformed: it repeats partial page segments and does not constitute a valid full-page artifact. It was discarded and is not retained evidence. The valid focused `fixture-1440x1000-top.png` and `fixture-1440x1000-bottom.png` captures jointly cover all four Core examples.
 
 ## Integration contracts
 
@@ -81,7 +91,7 @@ The existing generic Instrument states example remains present exactly once.
 
 ## Rendered production journey
 
-The required in-app Browser was available and used first. A local server on port 41873 was used for the rendered review and stopped after the session. Every retained screenshot was reopened and inspected at original resolution.
+The required in-app Browser was available and used first. A local server on port 41873 was used for the rendered review and stopped after the session. The valid focused screenshots retained below were reopened and inspected at original resolution. The malformed 1440px full-page attempt is explicitly discarded in Review Fix Round 1 and omitted from the evidence list.
 
 The exact journey was exercised at 1440x1000 and 390x844:
 
@@ -125,7 +135,7 @@ Every viewport had exactly four Core examples and 17 controls/route anchors. All
 
 ## Original-resolution screenshot evidence
 
-All retained artifacts are under `/tmp/core-task5-rendered-ra2u6a/`.
+All valid retained artifacts are under `/tmp/core-task5-rendered-ra2u6a/`.
 
 Production:
 
@@ -143,7 +153,7 @@ Production:
 
 Fixture:
 
-- `fixture-1440x1000-top.png`, `fixture-1440x1000-bottom.png`, `fixture-1440x1000-full.png`
+- `fixture-1440x1000-top.png`, `fixture-1440x1000-bottom.png`
 - `fixture-768x1024-recognition.png`, `fixture-768x1024-orientation.png`, `fixture-768x1024-diagnosis.png`, `fixture-768x1024-routing.png`
 - `fixture-390x844-recognition.png`, `fixture-390x844-orientation.png`, `fixture-390x844-diagnosis.png`, `fixture-390x844-routing.png`
 - `fixture-320x568-recognition.png`, `fixture-320x568-orientation.png`, `fixture-320x568-diagnosis.png`, `fixture-320x568-routing-final.png`
@@ -155,15 +165,16 @@ Fixture:
 - The Browser session did not expose a passive pre-initialization event interception API. Explicit-event-only behavior, exact event names, and PII-free payloads remain covered by the executable production-module contracts; this report does not claim live event capture.
 - JavaScript-disabled mode, operating-system reduced-motion mode, and a screen-reader traversal were not directly exposed by the Browser tooling. Static fallback markup, native semantics, reduced-motion branches, labels, and focus contracts were inspected or executed through the focused gate.
 - No live Netlify transport was attempted. Native invalid-form behavior was rendered here; the existing Contact module harness continues to cover failure, retry, and success with mocked transport.
+- The malformed `fixture-1440x1000-full.png` attempt is discarded rather than cited. The valid focused 1440px top/bottom captures cover all four fixture examples.
 - Screenshot evidence is stored in `/tmp` and is intentionally ephemeral.
 
 These are evidence limitations, not observed product defects. No known production defect remains from this closeout.
 
-## Fresh completion gates
+## Fresh completion and review-fix gates
 
-All commands below were run after the rendered review:
+All commands below were rerun after Review Fix Round 1:
 
-- `node scripts/qa-core-journey.mjs` - pass, 54 contracts.
+- `node scripts/qa-core-journey.mjs` - pass, 55 contracts.
 - `node --check assets/js/constraint-map.js` - pass.
 - `node --check assets/js/decision-field.js` - pass.
 - `node --check assets/js/operating-map.js` - pass.
@@ -172,7 +183,7 @@ All commands below were run after the rendered review:
 - `node scripts/qa-global-shell.mjs` - pass.
 - `node scripts/qa-strategic-lens.mjs` - pass, 6 outcomes.
 - `node scripts/qa-conversion-dock.mjs` - pass.
-- `scripts/qa-routes.sh 42719` - `RESULT: PASS`, all 29 production routes.
+- `scripts/qa-routes.sh 42833` - `RESULT: PASS`, all 29 production routes.
 - `git diff --check` - pass.
 
 ## Ownership and closeout
