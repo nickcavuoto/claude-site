@@ -43,7 +43,7 @@
     ['Honey Rock case', '/results/honey-rock/'], ['Lord Studio case', '/results/lord-studio/'],
     ['Paychex case', '/results/paychex/']
   ];
-  var kbar = null, kinput = null, klist = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null, quickNavIsolated = [], quickNavIsolationObserver = null;
+  var kbar = null, kinput = null, klist = null, kstatus = null, kidx = 0, kmatches = ROUTES, quickNavReturnFocus = null, quickNavIsolated = [], quickNavIsolationObserver = null;
 
   /* QUICK_NAV_ENGINE_START */
   function quickNavTargetIsUsable(target) {
@@ -55,6 +55,19 @@
   }
   function quickNavChooseReturnTarget(preferred, fallback) {
     return quickNavTargetIsUsable(preferred) ? preferred : (quickNavTargetIsUsable(fallback) ? fallback : null);
+  }
+  function quickNavOptionId(route) {
+    var slug = String(route && route[1] || '').replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    return 'sx-kbar-option-' + (slug || 'home');
+  }
+  function quickNavSelectionState(matches, index) {
+    if (!matches.length) return { index: 0, activeId: '', announcement: 'No matching pages.' };
+    var resolvedIndex = Math.max(0, Math.min(index, matches.length - 1));
+    return {
+      index: resolvedIndex,
+      activeId: quickNavOptionId(matches[resolvedIndex]),
+      announcement: matches.length + (matches.length === 1 ? ' page. ' : ' pages. ') + matches[resolvedIndex][0] + ' selected.'
+    };
   }
   function quickNavSnapshotIsolation(elements) {
     return Array.prototype.map.call(elements, function (element) {
@@ -138,16 +151,17 @@
     kbar.setAttribute('aria-modal', 'true');
     kbar.setAttribute('aria-hidden', 'true');
     kbar.setAttribute('aria-label', 'Quick navigation');
-    kbar.innerHTML = '<div class="panel"><input type="text" placeholder="Where to?" aria-label="Search pages"><ul></ul>' +
-      '<div class="hint"><span><b>&#8593;&#8595;</b> navigate</span><span><b>&#8629;</b> open</span><span><b>esc</b> close</span></div></div>';
+    kbar.innerHTML = '<div class="panel"><label class="sx-kbar-label" for="sx-kbar-input">Quick Navigation</label><input id="sx-kbar-input" type="text" placeholder="Where to?" role="combobox" aria-autocomplete="list" aria-controls="sx-kbar-results" aria-expanded="false"><ul id="sx-kbar-results" role="listbox" aria-label="Pages"></ul>' +
+      '<div class="sx-kbar-status" aria-live="polite" aria-atomic="true"></div><div class="hint"><span><b>&#8593;&#8595;</b> navigate</span><span><b>&#8629;</b> open</span><span><b>esc</b> close</span></div></div>';
     document.body.appendChild(kbar);
     kinput = kbar.querySelector('input');
     klist = kbar.querySelector('ul');
+    kstatus = kbar.querySelector('.sx-kbar-status');
     kinput.addEventListener('input', function () { kidx = 0; renderK(); });
     kinput.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); kidx = Math.min(kidx + 1, kmatches.length - 1); renderK(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); kidx = Math.max(kidx - 1, 0); renderK(); }
-      else if (e.key === 'Enter' && kmatches[kidx]) { closeK({ returnFocus: false }); window.location.href = kmatches[kidx][1]; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveQuickNavSelection(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveQuickNavSelection(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); followActiveQuickNav(); }
     });
     kbar.addEventListener('keydown', function (e) { quickNavWrapFocus(e, quickNavFocusable(), document.activeElement); });
     kbar.addEventListener('click', function (e) {
@@ -159,17 +173,36 @@
   function renderK() {
     var q = (kinput.value || '').trim().toLowerCase();
     kmatches = ROUTES.filter(function (r) { return r[0].toLowerCase().indexOf(q) !== -1; });
+    var selection = quickNavSelectionState(kmatches, kidx);
+    kidx = selection.index;
     klist.innerHTML = kmatches.map(function (r, i) {
-      return '<li class="' + (i === kidx ? 'on' : '') + '"><a href="' + r[1] + '"><span>' + r[0] + '</span><span class="k">' + r[1] + '</span></a></li>';
+      var selected = i === kidx;
+      return '<li class="' + (selected ? 'on' : '') + '" role="none"><a id="' + quickNavOptionId(r) + '" role="option" aria-selected="' + selected + '" href="' + r[1] + '"><span>' + r[0] + '</span><span class="k">' + r[1] + '</span></a></li>';
     }).join('');
+    if (selection.activeId) kinput.setAttribute('aria-activedescendant', selection.activeId);
+    else kinput.removeAttribute('aria-activedescendant');
+    kstatus.textContent = selection.announcement;
+  }
+  function moveQuickNavSelection(delta) {
+    if (!kmatches.length) return;
+    kidx = Math.max(0, Math.min(kidx + delta, kmatches.length - 1));
+    renderK();
+    var active = document.getElementById(quickNavOptionId(kmatches[kidx]));
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+  function followActiveQuickNav() {
+    if (!klist) return;
+    var active = klist.querySelector('[role="option"][aria-selected="true"]');
+    if (active) active.click();
   }
   function openK(fromEl) {
     if (!kbar) buildKbar();
     quickNavReturnFocus = fromEl || document.activeElement;
     kbar.classList.add('open');
     kbar.removeAttribute('aria-hidden');
-    quickNavIsolateBackground();
+    kinput.setAttribute('aria-expanded', 'true');
     window.dispatchEvent(new CustomEvent('nc:quicknav-open'));
+    quickNavIsolateBackground();
     kinput.value = '';
     kidx = 0;
     renderK();
@@ -178,9 +211,11 @@
   function closeK(options) {
     if (!kbar || !kbar.classList.contains('open')) return;
     var preserveMenuIsolation = options && options.type === 'nc:menu-open';
-    var shouldRestoreFocus = !(options && (options.returnFocus === false || options.type === 'nc:menu-open' || options.type === 'nc:lens-open'));
+    var shouldRestoreFocus = !(options && (options.returnFocus === false || options.type === 'nc:menu-open' || options.type === 'nc:menu-request-open' || options.type === 'nc:lens-open'));
     kbar.classList.remove('open');
     kbar.setAttribute('aria-hidden', 'true');
+    kinput.setAttribute('aria-expanded', 'false');
+    kinput.removeAttribute('aria-activedescendant');
     quickNavReleaseBackground(preserveMenuIsolation);
     window.dispatchEvent(new CustomEvent('nc:quicknav-close'));
     if (!shouldRestoreFocus) return;
@@ -189,14 +224,13 @@
     if (returnTarget) returnTarget.focus();
   }
   function requestQuickNav(trigger) {
+    window.dispatchEvent(new CustomEvent('nc:quicknav-request-open'));
     var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
     var menuClose = document.querySelector('[data-menu-close]');
     if (menuToggle && menuClose) {
       var returnTarget = quickNavChooseReturnTarget(menuToggle, trigger);
-      window.addEventListener('nc:menu-close', function openAfterMenuClose() {
-        // menu.js restores focus before completing its visual close; wait for
-        // that synchronous work before Quick Navigation takes focus/isolation.
-        window.setTimeout(function () { openK(returnTarget); }, 0);
+      window.addEventListener('nc:menu-closed', function openAfterMenuClose() {
+        openK(returnTarget);
       }, { once: true });
       menuClose.click();
       return;
@@ -210,15 +244,18 @@
     requestQuickNav(trigger);
   });
   document.addEventListener('keydown', function (e) {
-    if (document.documentElement.classList.contains('sx-lens-open')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); (kbar && kbar.classList.contains('open')) ? closeK() : requestQuickNav(document.activeElement); }
     else if (e.key === 'Escape') closeK();
   });
 
   if (/Mac/.test(navigator.platform || '')) document.documentElement.classList.add('nc-macos');
   window.addEventListener('pagehide', function () { closeK({ returnFocus: false }); });
+  window.addEventListener('nc:menu-request-open', closeK);
   window.addEventListener('nc:menu-open', closeK);
   window.addEventListener('nc:lens-open', closeK);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nc-quicknav-open]'), function (trigger) {
+    trigger.removeAttribute('hidden');
+  });
 
   // ---- case-study scrollspy nav (present only when markup exists) ----
   var nav = document.querySelector('.sx-casenav');
@@ -492,8 +529,8 @@
   }
   /* STRATEGIC_LENS_ENGINE_END */
 
-  var LENS_EXCLUDED = /\/(?:accessibility|privacy-policy|terms|disclaimer|contact|media-inquiries|speaking-inquiry|fractional-executive-inquiry|private-advisory-application)\/?$/;
-  if (LENS_EXCLUDED.test(window.location.pathname) || /\/404\.html$/.test(window.location.pathname)) return;
+  var LENS_EXCLUDED = /\/(?:speaking-inquiry|fractional-executive-inquiry|private-advisory-application)\/?$/;
+  if (LENS_EXCLUDED.test(window.location.pathname)) return;
 
   var lensState = {
     step: 0,
@@ -622,9 +659,6 @@
 
   function openLens(opener) {
     if (!lensDialog || !lensDialog.hidden) return;
-    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
-    var menuClose = document.querySelector('[data-menu-close]');
-    if (menuToggle && menuClose) menuClose.click();
     window.dispatchEvent(new CustomEvent('nc:lens-open'));
     document.dispatchEvent(new CustomEvent('nc:lens-open'));
     lensState.lastFocus = opener || document.activeElement;
@@ -638,7 +672,7 @@
     renderLensQuestion();
   }
 
-  function closeLens() {
+  function closeLens(options) {
     if (!lensDialog || lensDialog.hidden) return;
     lensDialog.hidden = true;
     document.documentElement.classList.remove('sx-lens-open');
@@ -646,14 +680,27 @@
     document.body.style.overflow = lensState.bodyOverflow;
     lensLive.textContent = '';
     window.dispatchEvent(new CustomEvent('nc:lens-close'));
-    if (lensState.lastFocus && document.contains(lensState.lastFocus)) lensState.lastFocus.focus();
+    if (!(options && options.returnFocus === false) && lensState.lastFocus && document.contains(lensState.lastFocus)) lensState.lastFocus.focus();
+  }
+
+  function requestLens(opener) {
+    var menuToggle = document.querySelector('[data-menu-toggle][aria-expanded="true"]');
+    var menuClose = document.querySelector('[data-menu-close]');
+    if (menuToggle && menuClose) {
+      window.addEventListener('nc:menu-closed', function openLensAfterMenuClose() {
+        openLens(menuToggle);
+      }, { once: true });
+      menuClose.click();
+      return;
+    }
+    openLens(opener);
   }
 
   function onLensClick(event) {
     var open = event.target.closest && event.target.closest('[data-sx-lens-open]');
     if (open) {
-      event.preventDefault();
-      openLens(open);
+      var request = new CustomEvent('nc:lens-request-open', { cancelable: true, detail: { returnFocus: open } });
+      if (window.dispatchEvent(request) === false) event.preventDefault();
       return;
     }
     if (!lensDialog || lensDialog.hidden) return;
@@ -730,8 +777,10 @@
   window.addEventListener('nc:lens-request-open', function (event) {
     if (!lensDialog) return;
     event.preventDefault();
-    openLens(event.detail && event.detail.returnFocus);
+    requestLens(event.detail && event.detail.returnFocus);
   });
+  window.addEventListener('nc:menu-request-open', function () { closeLens({ returnFocus: false }); });
+  window.addEventListener('nc:quicknav-open', function () { closeLens({ returnFocus: false }); });
 
   buildLens();
 })();

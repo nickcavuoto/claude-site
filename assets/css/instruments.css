@@ -27,6 +27,13 @@
   color: var(--text-primary);
 }
 
+.nc-instrument__option[aria-pressed="true"]::before,
+.nc-instrument__option[aria-selected="true"]::before {
+  content: "✓";
+  display: inline-block;
+  margin-right: var(--space-8);
+}
+
 .nc-instrument__option:focus-visible {
   outline: 2px solid var(--signal-hover);
   outline-offset: 2px;

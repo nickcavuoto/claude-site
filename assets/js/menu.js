@@ -65,6 +65,7 @@
     var m = getMenu();
     if (isOpen || !m) return;
     if (closing) { clearTimeout(closing); closing = null; }
+    window.dispatchEvent(new CustomEvent('nc:menu-request-open'));
     isOpen = true;
     opener = fromEl || document.querySelector('[data-menu-toggle]');
     m.hidden = false;
@@ -105,7 +106,10 @@
     var wait = reduced() ? 0 : CLOSE_MS;
     closing = setTimeout(function () {
       var mm = getMenu();
-      if (mm && !isOpen) { mm.hidden = true; mm.inert = true; }
+      if (mm && !isOpen) {
+        enforceClosed(mm);
+        window.dispatchEvent(new CustomEvent('nc:menu-closed'));
+      }
       closing = null;
     }, wait);
   }

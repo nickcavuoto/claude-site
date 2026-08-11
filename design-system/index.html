@@ -35,7 +35,7 @@
   .global-shell-doc .ds-shell-action:focus-visible,
   .global-shell-doc .ds-shell-dismiss:focus-visible,
   .global-shell-doc .ds-shell-foot-link:focus-visible,
-  .global-shell-doc .ds-shell-legal button:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
+  .global-shell-doc .ds-shell-legal a:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
   .global-shell-doc .ds-shell-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 22px; padding: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--ink-950); }
   .global-shell-doc .ds-shell-dock.is-compact { display: flex; align-items: center; gap: 4px; justify-self: start; width: max-content; padding: 4px; border-radius: var(--radius-pill); }
   .global-shell-doc .ds-shell-dock-copy { min-width: 0; }
@@ -59,7 +59,7 @@
   .global-shell-doc .ds-shell-foot-link { display: inline-flex; align-items: center; min-height: 44px; width: 100%; border: 0; background: transparent; padding: 0; color: var(--text-primary); font: 400 1rem/1.35 var(--font-sans); text-align: left; }
   .global-shell-doc .ds-shell-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 24px 0; color: var(--text-muted); font: 400 .71875rem/1.6 var(--font-sans); letter-spacing: .04em; }
   .global-shell-doc .ds-shell-legal nav { display: flex; flex-wrap: wrap; gap: 2px 8px; }
-  .global-shell-doc .ds-shell-legal button { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0 6px; color: var(--text-muted); font: inherit; }
+  .global-shell-doc .ds-shell-legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--text-muted); font: inherit; text-decoration: none; }
   .global-shell-doc .ds-shell-foot-mast { max-width: 100%; padding-bottom: var(--space-8); overflow: hidden; color: transparent; font-family: var(--font-display); font-size: clamp(58px, 19vw, 180px); line-height: .78; text-align: center; white-space: nowrap; user-select: none; pointer-events: none; -webkit-text-stroke: 1px rgba(234,238,245,.08); }
   @media (max-width: 48rem) {
     .global-shell-doc .ds-shell-foot-grid { grid-template-areas: "identity" "start" "public" "connect"; grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -196,12 +196,12 @@
 
   <section class="ds-section" aria-label="Instrument states">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Instrument states</h2>
-    <div class="nc-instrument" aria-labelledby="fixture-instrument-title">
+    <section class="nc-instrument" data-nc-instrument="talk-selector" aria-labelledby="fixture-instrument-title">
       <div>
         <h3 id="fixture-instrument-title" class="t-h3" style="margin: 0;">Four talks. One intent: recognition that moves.</h3>
         <p class="t-caption" style="color: var(--text-muted); margin: var(--space-8) 0 0;">Default, selected, disabled, error, loading, success, and fallback states remain legible before enhancement.</p>
       </div>
-      <div class="nc-instrument__controls" aria-label="Conversation options">
+      <div class="nc-instrument__controls" role="group" aria-label="Conversation options">
         <button class="nc-instrument__option" type="button">Default</button>
         <button class="nc-instrument__option" type="button">Hover documentation</button>
         <button class="nc-instrument__option" type="button">Focusable</button>
@@ -211,12 +211,12 @@
         <button class="nc-instrument__option" type="button" aria-busy="true">Loading</button>
       </div>
       <p class="t-caption" style="color: var(--text-muted); margin: 0;">Hover documentation: pointer hover strengthens the option border; keyboard focus keeps the signal outline.</p>
-      <div class="nc-instrument__stage" aria-live="polite">
+      <div class="nc-instrument__stage" data-nc-state="success" aria-live="polite">
         <p class="t-body-sm" style="margin: 0;">Inquiry received.</p>
       </div>
       <p class="nc-instrument__fallback t-body-sm" style="margin: 0;">Answer three quick questions and get a clearer next move. No form, no email, and no commitment.</p>
       <p class="t-caption" style="color: var(--text-muted); margin: 0;">Reduced motion: state changes do not depend on animation and transitions resolve immediately.</p>
-    </div>
+    </section>
   </section>
 
   <section class="ds-section" aria-label="Global shell documentation">
@@ -265,27 +265,27 @@
             </div>
             <nav class="ds-shell-foot-col" aria-label="Start here">
               <div class="ds-shell-foot-k">Start here</div>
-              <button class="ds-shell-foot-link" type="button">Work With Nick</button>
-              <button class="ds-shell-foot-link" type="button">Results</button>
-              <button class="ds-shell-foot-link" type="button">About</button>
+              <a class="ds-shell-foot-link" href="/work-with-nick/">Work With Nick</a>
+              <a class="ds-shell-foot-link" href="/results/">Results</a>
+              <a class="ds-shell-foot-link" href="/about/">About</a>
             </nav>
             <nav class="ds-shell-foot-col" aria-label="Public work">
               <div class="ds-shell-foot-k">Public work</div>
-              <button class="ds-shell-foot-link" type="button">Speaking</button>
-              <button class="ds-shell-foot-link" type="button">Second to None</button>
-              <button class="ds-shell-foot-link" type="button">Insights</button>
+              <a class="ds-shell-foot-link" href="/speaking/">Speaking</a>
+              <a class="ds-shell-foot-link" href="/second-to-none/">Second to None</a>
+              <a class="ds-shell-foot-link" href="/insights/">Insights</a>
             </nav>
             <nav class="ds-shell-foot-col" aria-label="Connect">
               <div class="ds-shell-foot-k">Connect</div>
-              <button class="ds-shell-foot-link" type="button">Contact</button>
-              <button class="ds-shell-foot-link" type="button">Media Inquiries</button>
-              <button class="ds-shell-foot-link" type="button">LinkedIn</button>
-              <button class="ds-shell-foot-link" type="button">X</button>
+              <a class="ds-shell-foot-link" href="/contact/">Contact</a>
+              <a class="ds-shell-foot-link" href="/media-inquiries/">Media Inquiries</a>
+              <a class="ds-shell-foot-link" href="https://www.linkedin.com/in/nickcavuoto">LinkedIn</a>
+              <a class="ds-shell-foot-link" href="https://x.com/nickcavuoto">X</a>
             </nav>
           </div>
           <div class="ds-shell-legal">
             <span>© 2026 CavuotoX, Inc. All rights reserved.</span>
-            <nav aria-label="Legal"><button type="button">Privacy</button><button type="button">Terms</button><button type="button">Disclaimer</button><button type="button">Accessibility</button></nav>
+            <nav aria-label="Legal"><a href="/privacy-policy/">Privacy</a><a href="/terms/">Terms</a><a href="/disclaimer/">Disclaimer</a><a href="/accessibility/">Accessibility</a></nav>
             <span>See what others miss. Move what matters.</span>
           </div>
         </div>

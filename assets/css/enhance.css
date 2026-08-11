@@ -18,22 +18,29 @@
 .sx-kbar input::placeholder { color: #7A8492; }
 .sx-kbar ul { list-style: none; margin: 0; padding: 8px; max-height: 46vh; overflow-y: auto; }
 .sx-kbar li { border-radius: 8px; }
-.sx-kbar li a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 12px; text-decoration: none; color: var(--text-secondary); font: 400 .9375rem/1.3 var(--font-sans); border-radius: 8px; }
+.sx-kbar li a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 11px 12px 11px 36px; text-decoration: none; color: var(--text-secondary); font: 400 .9375rem/1.3 var(--font-sans); border: 1px solid transparent; border-radius: 8px; }
 .sx-kbar li .k { font: 500 .6875rem/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #7A8492; }
-.sx-kbar li.on a, .sx-kbar li a:hover { background: rgba(234,238,245,.06); color: var(--text-primary); }
+.sx-kbar li.on a, .sx-kbar li a:hover { background: rgba(234,238,245,.06); border-color: var(--border-strong); color: var(--text-primary); }
+.sx-kbar li.on a::before { content: "→"; position: absolute; left: 12px; color: var(--signal-on-dark); }
+.sx-kbar li a:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: -2px; }
+.sx-kbar-label,
+.sx-kbar-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .sx-kbar .hint { padding: 10px 20px; border-top: 1px solid var(--border-subtle); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #7A8492; display: flex; gap: 18px; }
 .sx-kbar .hint b { font-weight: 500; color: var(--text-muted); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 2px 6px; }
 
-/* ---- visible quick-navigation menu utility ---- */
-.menu-utility { appearance: none; display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 44px; max-width: 100%; margin-top: clamp(20px, 3vw, 32px); padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); cursor: pointer; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
-.menu-utility > span:last-child { display: none; color: var(--text-muted); }
-.menu-utility:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
+/* ---- menu utilities ---- */
+.nc-menu-utility { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: fit-content; min-width: min(100%, 19rem); min-height: 44px; max-width: 100%; margin-top: clamp(20px, 3vw, 32px); padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); cursor: pointer; font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-decoration: none; text-transform: uppercase; transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.nc-menu-utility + .nc-menu-utility { margin-top: var(--space-8); }
+.nc-menu-utility > span:last-child { color: var(--text-muted); font-size: .625rem; letter-spacing: .12em; }
+.nc-menu-utility[data-nc-quicknav-open] > span:last-child { display: none; }
+.nc-menu-utility[hidden] { display: none; }
+.nc-menu-utility:focus-visible { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  html.nc-macos .menu-utility > span:last-child { display: inline; }
-  .menu-utility:hover { border-color: var(--signal-on-dark); background: rgba(234,238,245,.06); color: var(--text-primary); }
+  html.nc-macos .nc-menu-utility[data-nc-quicknav-open] > span:last-child { display: inline; }
+  .nc-menu-utility:hover { border-color: var(--signal-on-dark); background: rgba(234,238,245,.06); color: var(--text-primary); }
 }
 @media (hover: none), (pointer: coarse), (max-width: 48rem) {
-  html.nc-macos .menu-utility > span:last-child { display: none; }
+  html.nc-macos .nc-menu-utility[data-nc-quicknav-open] > span:last-child { display: none; }
 }
 
 /* ---- case-study scrollspy chip nav ---- */

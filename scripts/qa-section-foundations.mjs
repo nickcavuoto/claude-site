@@ -30,6 +30,30 @@ assert.match(
   'route-map links must provide a 44px minimum touch target'
 );
 
+assert.match(fixture, /<section class="nc-instrument" data-nc-instrument="[^"]+"/, 'instrument fixture must use the published semantic section contract');
+assert.match(fixture, /class="nc-instrument__controls" role="group" aria-label="[^"]+"/, 'instrument controls must expose a named group');
+for (const [state, pattern] of [
+  ['default', /class="nc-instrument__option" type="button">Default<\/button>/],
+  ['documented hover', />Hover documentation<\/button>/],
+  ['focusable', />Focusable<\/button>/],
+  ['selected', /class="nc-instrument__option" type="button" aria-pressed="true">Selected<\/button>/],
+  ['disabled', /class="nc-instrument__option" type="button" disabled>Disabled<\/button>/],
+  ['error', /class="nc-instrument__option" type="button" aria-invalid="true">Error<\/button>/],
+  ['loading', /class="nc-instrument__option" type="button" aria-busy="true">Loading<\/button>/],
+  ['success', /class="nc-instrument__stage" data-nc-state="success" aria-live="polite"/],
+  ['fallback', /class="nc-instrument__fallback\b/]
+]) assert.match(fixture, pattern, `fixture missing explicit ${state} state`);
+assert.match(instrumentCss, /\[aria-(?:pressed|selected)="true"\]::before\s*\{[^}]*content:\s*["']✓["']/s, 'selected instruments need an unmistakable non-color check indicator');
+
+for (const [href, label] of [
+  ['/work-with-nick/', 'Work With Nick'], ['/results/', 'Results'], ['/about/', 'About'],
+  ['/speaking/', 'Speaking'], ['/second-to-none/', 'Second to None'], ['/insights/', 'Insights'],
+  ['/contact/', 'Contact'], ['/media-inquiries/', 'Media Inquiries'],
+  ['https://www.linkedin.com/in/nickcavuoto', 'LinkedIn'], ['https://x.com/nickcavuoto', 'X'],
+  ['/privacy-policy/', 'Privacy'], ['/terms/', 'Terms'], ['/disclaimer/', 'Disclaimer'], ['/accessibility/', 'Accessibility']
+]) assert.match(fixture, new RegExp(`<a(?: class="[^"]+")? href="${href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>${label}<\\/a>`), `fixture footer must use a real ${label} anchor`);
+assert.doesNotMatch(fixture.slice(fixture.indexOf('aria-label="Orientation footer"')), /<button\b/, 'fixture footer navigation must not contain inert buttons');
+
 for (const phrase of [
   'Not another idea. Not another slide deck.',
   'The move that changes what happens next.',

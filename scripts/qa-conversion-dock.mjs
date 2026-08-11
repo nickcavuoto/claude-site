@@ -47,8 +47,12 @@ for (const token of [
   "sessionStorage.setItem('ncDockDismissed', '1')",
   "new CustomEvent('nc:lens-request-open'",
   "new CustomEvent('nc:experience'",
-  "addEventListener('nc:menu-open'",
-  "addEventListener('nc:lens-open'",
+  'registerDockOverlaySuppression',
+  "'nc:menu-request-open'",
+  "'nc:menu-closed'",
+  "'nc:lens-request-open'",
+  "'nc:quicknav-request-open'",
+  "'nc:quicknav-close'",
   "document.addEventListener('visibilitychange'",
   'scheduleDockRevealCheck',
   'syncFooterSuppression',
@@ -167,7 +171,7 @@ const expected = [
   ['/emergency-room/', 'link', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'],
   ['/private-advisory/', 'link', '/private-advisory-application/'],
   ['/fractional-executive/', 'link', '/fractional-executive-inquiry/'],
-  ['/shoulder-to-shoulder/', 'anchor', '#founding-interest'],
+  ['/shoulder-to-shoulder/', 'anchor', '#founding'],
   ['/results/', 'link', '/work-with-nick/'],
   ['/results/west-bay-pools/', 'link', '/fractional-executive/'],
   ['/results/bmi-imaging/', 'link', '/fractional-executive/'],
@@ -179,7 +183,7 @@ const expected = [
   ['/speaking/', 'link', '/speaking-inquiry/'],
   ['/second-to-none/', 'anchor', '#follow'],
   ['/insights/', 'anchor', '#subscribe'],
-  ['/media-inquiries/', 'anchor', '#angle-builder'],
+  ['/media-inquiries/', 'anchor', '#media-form'],
   ['/contact/', null, null],
   ['/private-advisory-application/', null, null],
   ['/fractional-executive-inquiry/', null, null],
@@ -200,8 +204,28 @@ for (const [route, action, href] of expected) {
 
 assert.equal(context.isExternalDockDestination('https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'), true, 'external http destinations open separately');
 assert.equal(context.isExternalDockDestination('/private-advisory-application/'), false, 'internal routes stay in the current tab');
-assert.equal(context.isExternalDockDestination('#founding-interest'), false, 'anchor routes stay in the current tab');
+assert.equal(context.isExternalDockDestination('#founding'), false, 'anchor routes stay in the current tab');
 assert.equal(context.isExternalDockDestination('/work-with-nick/'), false, 'Lens fallbacks stay in the current tab');
+
+const anchorDocuments = new Map([
+  ['/shoulder-to-shoulder/', 'shoulder-to-shoulder/index.html'],
+  ['/second-to-none/', 'second-to-none/index.html'],
+  ['/insights/', 'insights/index.html'],
+  ['/media-inquiries/', 'media-inquiries/index.html']
+]);
+for (const [route, relativeFile] of anchorDocuments) {
+  const config = context.resolveDockConfig(route);
+  const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
+  const anchorId = config.href.slice(1);
+  assert.match(html, new RegExp(`\\bid=["']${anchorId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`), `${route} dock anchor must exist in its owning document`);
+  let scrolled = null;
+  const target = { scrollIntoView(options) { scrolled = options; } };
+  const location = { hash: '' };
+  const activated = context.activateDockAnchor(config, { getElementById(id) { return id === anchorId ? target : null; } }, location);
+  assert.equal(activated, true, `${route} dock anchor must activate through the production helper`);
+  assert.equal(location.hash, config.href, `${route} activation must update the fragment`);
+  assert.deepEqual(JSON.parse(JSON.stringify(scrolled)), { block: 'start' }, `${route} activation must move the owning section into view`);
+}
 
 const contentSuppression = context.createDockContentSuppressionState();
 assert.equal(context.setDockContentSuppression(contentSuppression, 'geometry', true), true, 'geometric overlap suppresses the dock');
@@ -280,7 +304,7 @@ assert.equal(context.isDockRenderable(lifecycle), false, 'dismissed dock cannot 
 const compactLifecycle = context.createDockLifecycleState();
 context.updateDockLifecycle(compactLifecycle, 'reveal');
 context.updateDockLifecycle(compactLifecycle, 'compact');
-for (const reason of ['menu', 'lens', 'footer', 'content']) {
+for (const reason of ['menu', 'lens', 'quicknav', 'footer', 'content']) {
   context.updateDockLifecycle(compactLifecycle, 'suppress', { reason, value: true });
   assert.equal(context.isDockRenderable(compactLifecycle), false, `compact dock must suppress for ${reason}`);
   context.updateDockLifecycle(compactLifecycle, 'suppress', { reason, value: false });
@@ -490,6 +514,67 @@ timerClock.advance(3499);
 assert.equal(timerCompactions, 0, 'restored timer waits for its full readable remainder');
 timerClock.advance(1);
 assert.equal(timerCompactions, 1, 'restored timer compacts after six readable seconds total');
+
+const registeredClock = createFakeClock();
+let registeredCompactions = 0;
+const registeredLifecycle = context.createDockLifecycleState();
+const registeredReadability = context.createDockReadabilityState(true);
+context.updateDockLifecycle(registeredLifecycle, 'reveal');
+const registeredTimer = context.createDockCompactionTimer({
+  now: registeredClock.now,
+  setTimeout: registeredClock.setTimeout,
+  clearTimeout: registeredClock.clearTimeout
+}, () => { registeredCompactions += 1; });
+const registeredListeners = new Map();
+const registeredTarget = {
+  addEventListener(type, listener) { registeredListeners.set(type, listener); },
+  dispatchEvent(event) { registeredListeners.get(event.type)?.(event); }
+};
+context.registerDockOverlaySuppression(registeredTarget, (reason, value) => {
+  context.updateDockLifecycle(registeredLifecycle, 'suppress', { reason, value });
+  context.syncDockTimerForLifecycle(registeredTimer, registeredLifecycle, registeredReadability);
+});
+context.startDockTimerForLifecycle(registeredTimer, registeredLifecycle, registeredReadability);
+registeredClock.advance(2100);
+registeredTarget.dispatchEvent({ type: 'nc:menu-request-open' });
+registeredTarget.dispatchEvent({ type: 'nc:menu-open' });
+registeredTarget.dispatchEvent({ type: 'nc:quicknav-request-open' });
+registeredTarget.dispatchEvent({ type: 'nc:menu-close' });
+assert.equal(registeredLifecycle.suppression.menu, true, 'early menu-close cannot release dock suppression during the transition');
+assert.equal(registeredLifecycle.suppression.quicknav, true, 'Quick Navigation owns suppression before Menu releases it');
+registeredTarget.dispatchEvent({ type: 'nc:menu-closed' });
+assert.equal(registeredLifecycle.suppression.menu, false, 'committed menu closure releases only Menu ownership');
+assert.equal(context.isDockRenderable(registeredLifecycle), false, 'Menu to Quick Navigation handoff has no renderable gap');
+registeredTarget.dispatchEvent({ type: 'nc:quicknav-open' });
+registeredClock.advance(9000);
+assert.equal(registeredCompactions, 0, 'the registered Quick Navigation listeners pause readable time');
+assert.equal(registeredTimer.remaining(), 3900, 'Quick Navigation preserves the exact readable remainder');
+registeredTarget.dispatchEvent({ type: 'nc:quicknav-close' });
+registeredClock.advance(3899);
+assert.equal(registeredCompactions, 0, 'production listener resume waits for the full remainder');
+registeredClock.advance(1);
+assert.equal(registeredCompactions, 1, 'production listeners compact after exactly six readable seconds');
+
+const lensHandoffLifecycle = context.createDockLifecycleState();
+context.updateDockLifecycle(lensHandoffLifecycle, 'reveal');
+const lensHandoffListeners = new Map();
+const lensHandoffTarget = {
+  addEventListener(type, listener) { lensHandoffListeners.set(type, listener); },
+  dispatchEvent(event) { lensHandoffListeners.get(event.type)?.(event); }
+};
+context.registerDockOverlaySuppression(lensHandoffTarget, (reason, value) => {
+  context.updateDockLifecycle(lensHandoffLifecycle, 'suppress', { reason, value });
+});
+lensHandoffTarget.dispatchEvent({ type: 'nc:menu-request-open' });
+lensHandoffTarget.dispatchEvent({ type: 'nc:menu-open' });
+lensHandoffTarget.dispatchEvent({ type: 'nc:lens-request-open' });
+lensHandoffTarget.dispatchEvent({ type: 'nc:menu-close' });
+lensHandoffTarget.dispatchEvent({ type: 'nc:menu-closed' });
+assert.equal(lensHandoffLifecycle.suppression.lens, true, 'Lens request owns suppression before Menu releases it');
+assert.equal(context.isDockRenderable(lensHandoffLifecycle), false, 'Menu to Lens handoff has no renderable gap');
+lensHandoffTarget.dispatchEvent({ type: 'nc:lens-open' });
+lensHandoffTarget.dispatchEvent({ type: 'nc:lens-close' });
+assert.equal(context.isDockRenderable(lensHandoffLifecycle), true, 'closing Lens restores an otherwise eligible dock');
 
 const initiallySuppressedClock = createFakeClock();
 let initiallySuppressedCompactions = 0;

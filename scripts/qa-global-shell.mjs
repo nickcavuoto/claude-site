@@ -26,7 +26,7 @@ const expectedRoutes = {
   '/emergency-room/': route('offer', true, dock('emergency', 'The Emergency Room', 'Bring the live problem into the room', 'Book the session', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session', 'link')),
   '/private-advisory/': route('offer', true, dock('advisory', 'Private advisory', 'See whether this partnership fits', 'Start the application', '/private-advisory-application/', 'link')),
   '/fractional-executive/': route('offer', true, dock('fractional', 'Fractional executive', 'Put one executive behind the outcome', 'Start the inquiry', '/fractional-executive-inquiry/', 'link')),
-  '/shoulder-to-shoulder/': route('offer', true, dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding-interest', 'anchor')),
+  '/shoulder-to-shoulder/': route('offer', true, dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding', 'anchor')),
   '/results/': route('case', true, dock('results', 'Move from evidence to fit', 'Find the relevant way to work together', 'Explore the paths', '/work-with-nick/', 'link')),
   '/results/west-bay-pools/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
   '/results/bmi-imaging/': route('case', true, dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link')),
@@ -38,7 +38,7 @@ const expectedRoutes = {
   '/speaking/': route('public', true, dock('speaking', 'Bring the idea into the room', 'Planning an event?', 'Start a speaking inquiry', '/speaking-inquiry/', 'link')),
   '/second-to-none/': route('public', true, dock('show', 'Second to None', 'Follow the conversations from the beginning', 'Get launch updates', '#follow', 'anchor')),
   '/insights/': route('public', true, dock('insights', 'Ideas worth carrying', 'Get the next essay directly', 'Join the editorial list', '#subscribe', 'anchor')),
-  '/media-inquiries/': route('public', true, dock('media', 'Press and media', 'Build an approved angle for the request', 'Build a media angle', '#angle-builder', 'anchor')),
+  '/media-inquiries/': route('public', true, dock('media', 'Press and media', 'Build an approved angle for the request', 'Submit a Media Inquiry', '#media-form', 'anchor')),
   '/contact/': route('task', false, null),
   '/private-advisory-application/': route('task', false, null),
   '/fractional-executive-inquiry/': route('task', false, null),
@@ -107,6 +107,8 @@ const referrerIntents = {
 };
 for (const [pathname, [kind, value]] of Object.entries(referrerIntents)) {
   assert.deepEqual(plain(api.readIntent({ search: '', referrer: `https://nickcavuoto.com${pathname}?source=test#fragment`, lensResult: '' })), { kind, value, source: 'referrer' }, `referrer intent ${pathname}`);
+  assert.deepEqual(plain(api.readIntent({ search: '', referrer: `https://www.nickcavuoto.com${pathname}`, lensResult: '' })), { kind, value, source: 'referrer' }, `www referrer intent ${pathname}`);
+  assert.deepEqual(plain(api.readIntent({ search: '', referrer: pathname, lensResult: '' })), { kind, value, source: 'referrer' }, `relative referrer intent ${pathname}`);
 }
 
 assert.deepEqual(
@@ -127,6 +129,16 @@ for (const input of [
   { search: '', referrer: 'https://example.com/unknown/', lensResult: '' }
 ]) assert.equal(api.readIntent(input), null, `invalid route intent ${JSON.stringify(input)}`);
 
+for (const inheritedKey of ['constructor', 'toString', '__proto__']) {
+  assert.equal(api.readIntent({ search: `?intent=${inheritedKey}` }), null, `query rejects inherited key ${inheritedKey}`);
+  assert.equal(api.readIntent({ lensResult: inheritedKey }), null, `Lens intent rejects inherited key ${inheritedKey}`);
+}
+for (const externalReferrer of [
+  'https://example.com/speaking/',
+  'https://nickcavuoto.com.example/media-inquiries/',
+  'https://example.com/private-advisory/'
+]) assert.equal(api.readIntent({ referrer: externalReferrer }), null, `external same-path referrer is not trusted: ${externalReferrer}`);
+
 const root = new URL('../', import.meta.url);
 const productionDocuments = [
   'index.html', '404.html', 'about/index.html', 'accessibility/index.html',
@@ -145,6 +157,19 @@ const productionDocuments = [
 assert.equal(productionDocuments.length, 29, 'expected 29 production documents');
 for (const relativeFile of productionDocuments) {
   const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
+  const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]);
+  for (const stylesheet of ['/assets/css/section-patterns.css', '/assets/css/instruments.css']) {
+    assert.equal(stylesheets.filter((href) => href === stylesheet).length, 1, `${relativeFile} must load ${stylesheet} exactly once`);
+  }
+  const foundationsIndex = stylesheets.indexOf('/assets/css/foundations.css');
+  const sectionPatternsIndex = stylesheets.indexOf('/assets/css/section-patterns.css');
+  const instrumentsIndex = stylesheets.indexOf('/assets/css/instruments.css');
+  assert.ok(foundationsIndex >= 0 && foundationsIndex < sectionPatternsIndex, `${relativeFile} section patterns must follow foundations`);
+  assert.equal(instrumentsIndex, sectionPatternsIndex + 1, `${relativeFile} instruments must immediately follow section patterns`);
+  assert.equal(sectionPatternsIndex, foundationsIndex + 1, `${relativeFile} shared section styles must precede route and inline layers`);
+  const instrumentsSourceIndex = html.indexOf('<link rel="stylesheet" href="/assets/css/instruments.css">');
+  const firstInlineStyleIndex = html.indexOf('<style');
+  assert.ok(firstInlineStyleIndex < 0 || instrumentsSourceIndex < firstInlineStyleIndex, `${relativeFile} shared section styles must precede inline route layers`);
   assert.equal(
     (html.match(/<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>/g) || []).length,
     1,
@@ -287,11 +312,23 @@ for (const token of [
   "closest('[data-nc-quicknav-open]')",
   "new CustomEvent('nc:quicknav-open')",
   "new CustomEvent('nc:quicknav-close')",
-  "addEventListener('nc:menu-close'",
+  "addEventListener('nc:menu-closed'",
   "addEventListener('pagehide'",
+  "addEventListener('nc:menu-request-open'",
   "addEventListener('nc:menu-open', closeK)",
-  "addEventListener('nc:lens-open', closeK)"
+  "addEventListener('nc:lens-open', closeK)",
+  "new CustomEvent('nc:quicknav-request-open')",
+  'aria-autocomplete="list"',
+  'aria-activedescendant',
+  'role="listbox"',
+  'role="option"',
+  'aria-selected',
+  "scrollIntoView({ block: 'nearest' })"
 ]) assert.ok(enhance.includes(token), `missing ${token}`);
+
+const menuSource = fs.readFileSync(new URL('../assets/js/menu.js', import.meta.url), 'utf8');
+assert.match(menuSource, /dispatchEvent\(new CustomEvent\('nc:menu-request-open'\)\)[\s\S]{0,400}isOpen = true[\s\S]{0,500}background\(\)\.forEach/, 'Menu must synchronously request competing overlays to close before it owns isolation');
+assert.match(menuSource, /enforceClosed\(mm\)[\s\S]{0,180}new CustomEvent\('nc:menu-closed'\)/, 'Menu must announce closure only after hidden and inert state is committed');
 
 const quickNavEngine = enhance.match(/\/\* QUICK_NAV_ENGINE_START \*\/([\s\S]*?)\/\* QUICK_NAV_ENGINE_END \*\//)?.[1];
 assert.ok(quickNavEngine, 'quick-navigation engine markers missing');
@@ -324,6 +361,17 @@ const hiddenMenu = quickNavNode({ attributes: { 'aria-hidden': 'true' } });
 const hiddenMenuUtility = quickNavNode({ parentElement: hiddenMenu });
 assert.equal(quickNavContext.quickNavTargetIsUsable(hiddenMenuUtility), false, 'a target inside aria-hidden content is not a valid return focus target');
 assert.equal(quickNavContext.quickNavChooseReturnTarget(headerMenu, hiddenMenuUtility), headerMenu, 'menu-origin quick navigation must return to the visible header Menu control');
+assert.equal(quickNavContext.quickNavOptionId(['Results', '/results/']), 'sx-kbar-option-results', 'Quick Navigation option IDs are stable by destination');
+assert.deepEqual(
+  plain(quickNavContext.quickNavSelectionState([['Home', '/'], ['Results', '/results/']], 1)),
+  { index: 1, activeId: 'sx-kbar-option-results', announcement: '2 pages. Results selected.' },
+  'Quick Navigation exposes one active option and a restrained live status'
+);
+assert.deepEqual(
+  plain(quickNavContext.quickNavSelectionState([], 4)),
+  { index: 0, activeId: '', announcement: 'No matching pages.' },
+  'Quick Navigation clears active descendant for an empty result set'
+);
 
 const firstFocus = quickNavNode();
 const lastFocus = quickNavNode();
@@ -382,6 +430,7 @@ function integratedQuickNavRuntime() {
   const unrelatedPlain = quickNavNode();
   const kbar = quickNavNode();
   kbar.classList = { open: true, contains(name) { return name === 'open' && this.open; }, remove(name) { if (name === 'open') this.open = false; } };
+  const kinput = quickNavNode();
   const lensDialog = quickNavNode();
   const listeners = new Map();
   const window = {
@@ -398,6 +447,7 @@ function integratedQuickNavRuntime() {
     document,
     window,
     kbar,
+    kinput,
     lensDialog,
     lensState: { isolated: [] },
     quickNavReturnFocus: null,
@@ -455,11 +505,21 @@ const minimalHeaderTaskRoutes = new Set([
 for (const relativeFile of productionDocuments) {
   const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
   const quickNavTriggers = html.match(/\bdata-nc-quicknav-open\b/g) || [];
+  const lensTriggers = html.match(/\bdata-sx-lens-open\b/g) || [];
   if (minimalHeaderTaskRoutes.has(relativeFile)) {
     assert.equal(quickNavTriggers.length, 0, `${relativeFile} must not expose quick navigation`);
+    assert.equal(lensTriggers.length, 0, `${relativeFile} must not add a full-menu Lens utility`);
   } else {
     assert.equal(quickNavTriggers.length, 1, `${relativeFile} must expose one quick-navigation control`);
+    assert.equal(lensTriggers.length, relativeFile === 'index.html' || relativeFile === 'work-with-nick/index.html' ? 2 : 1, `${relativeFile} must expose one full-menu Lens utility plus any approved body trigger`);
+    assert.match(html, /<a href="\/work-with-nick\/" class="nc-menu-utility" data-sx-lens-open>\s*<span>See which kind of help fits<\/span><span>Strategic Lens<\/span>\s*<\/a>/, `${relativeFile} must provide the purpose-labeled Lens fallback anchor`);
+    assert.match(html, /<button type="button" class="nc-menu-utility" data-nc-quicknav-open hidden>/, `${relativeFile} Quick Navigation must be hidden without enhancement`);
+    assert.match(html, /data-sx-lens-open>[\s\S]{0,320}data-nc-quicknav-open hidden>[\s\S]{0,400}class="menu-social"/, `${relativeFile} menu utilities must remain before social destinations`);
   }
 }
+
+assert.doesNotMatch(enhance, /\.menu-utility\b/, 'the unnamespaced menu utility class must not return');
+assert.match(footerCss, /\.nc-menu-utility\[hidden\]\s*\{[^}]*display:\s*none/s, 'author-hidden Quick Navigation must remain hidden without JavaScript');
+assert.match(enhance, /querySelectorAll\('\[data-nc-quicknav-open\]\'\)[\s\S]{0,180}removeAttribute\('hidden'\)/, 'Quick Navigation is revealed only after production handlers bind');
 
 console.log('Global shell QA passed.');

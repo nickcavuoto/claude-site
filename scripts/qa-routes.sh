@@ -56,10 +56,23 @@ for u in 'href="https://www.linkedin.com/"' 'href="https://linkedin.com/"' 'href
 done
 
 note "== Strategic Lens entry points =="
-grep -q 'data-sx-lens-open' index.html || bad "homepage missing inline Strategic Lens entry point"
-grep -q 'data-sx-lens-open' work-with-nick/index.html || bad "Work With Nick missing inline Strategic Lens entry point"
-for f in accessibility/index.html privacy-policy/index.html terms/index.html disclaimer/index.html contact/index.html media-inquiries/index.html speaking-inquiry/index.html fractional-executive-inquiry/index.html private-advisory-application/index.html; do
-  grep -q 'data-sx-lens-open' "$f" && bad "$f must remain free of inline Strategic Lens entry points"
+MINIMAL_MENU_FILES=(speaking-inquiry/index.html fractional-executive-inquiry/index.html private-advisory-application/index.html)
+for f in "${MINIMAL_MENU_FILES[@]}"; do
+  grep -q 'data-sx-lens-open' "$f" && bad "$f must remain free of Strategic Lens entry points"
+  grep -q 'data-nc-quicknav-open' "$f" && bad "$f must remain free of Quick Navigation entry points"
+done
+for r in "${ROUTES[@]}"; do
+  case "$r" in
+    /) f=index.html ;;
+    /*.html) f="${r#/}" ;;
+    *) f="${r#/}index.html" ;;
+  esac
+  case " ${MINIMAL_MENU_FILES[*]} " in
+    *" $f "*) continue ;;
+  esac
+  [ -f "$f" ] || continue
+  grep -Fq '<a href="/work-with-nick/" class="nc-menu-utility" data-sx-lens-open>' "$f" || bad "$f missing full-menu Strategic Lens fallback anchor"
+  grep -Fq '<span>See which kind of help fits</span><span>Strategic Lens</span>' "$f" || bad "$f missing approved Strategic Lens utility copy"
 done
 node scripts/qa-strategic-lens.mjs || fail=1
 

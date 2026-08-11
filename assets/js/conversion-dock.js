@@ -54,6 +54,25 @@
     return /^https?:\/\//i.test(href || '');
   }
 
+  function activateDockAnchor(config, doc, locationLike) {
+    if (!config || config.action !== 'anchor' || !/^#[A-Za-z][\w:.-]*$/.test(config.href || '')) return false;
+    var target = doc && doc.getElementById ? doc.getElementById(config.href.slice(1)) : null;
+    if (!target) return false;
+    if (locationLike && locationLike.hash !== config.href) locationLike.hash = config.href;
+    if (target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+    return true;
+  }
+
+  function registerDockOverlaySuppression(eventTarget, setSuppression) {
+    [
+      ['nc:menu-request-open', 'menu', true], ['nc:menu-open', 'menu', true], ['nc:menu-closed', 'menu', false],
+      ['nc:lens-request-open', 'lens', true], ['nc:lens-open', 'lens', true], ['nc:lens-close', 'lens', false],
+      ['nc:quicknav-request-open', 'quicknav', true], ['nc:quicknav-open', 'quicknav', true], ['nc:quicknav-close', 'quicknav', false]
+    ].forEach(function (binding) {
+      eventTarget.addEventListener(binding[0], function () { setSuppression(binding[1], binding[2]); });
+    });
+  }
+
   function createDockContentSuppressionState() {
     return { geometry: false, focus: false };
   }
@@ -67,12 +86,12 @@
     return Boolean(target && target.closest && target.closest('form, [data-dock-protect]'));
   }
 
-  var DOCK_SUPPRESSION_REASONS = ['menu', 'lens', 'footer', 'content'];
+  var DOCK_SUPPRESSION_REASONS = ['menu', 'lens', 'quicknav', 'footer', 'content'];
 
   function createDockLifecycleState() {
     return {
       visible: false, compact: false, dismissed: false, suppressed: false, markerReached: false,
-      suppression: { menu: false, lens: false, footer: false, content: false }
+      suppression: { menu: false, lens: false, quicknav: false, footer: false, content: false }
     };
   }
 
@@ -727,15 +746,15 @@
     if (config.action === 'lens') {
       emitDockEvent('dock-action', 'strategic-lens');
       if (requestStrategicLens(window, action)) event.preventDefault();
+    } else if (config.action === 'anchor') {
+      emitDockEvent('dock-action', 'anchor');
+      if (activateDockAnchor(config, document, window.location)) event.preventDefault();
     } else {
       emitDockEvent('dock-action', config.action);
     }
   });
 
-  window.addEventListener('nc:menu-open', function () { setSuppression('menu', true); });
-  window.addEventListener('nc:menu-close', function () { setSuppression('menu', false); });
-  window.addEventListener('nc:lens-open', function () { setSuppression('lens', true); });
-  window.addEventListener('nc:lens-close', function () { setSuppression('lens', false); });
+  registerDockOverlaySuppression(window, setSuppression);
 
   document.addEventListener('focusin', function (event) {
     setDockContentSuppression(contentSuppression, 'focus', isDockFocusProtectedTarget(event.target));

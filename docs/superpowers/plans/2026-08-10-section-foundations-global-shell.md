@@ -284,7 +284,7 @@ assert.equal(context.resolveRouteContext('/private-advisory/').dock.href, '/priv
 assert.equal(context.resolveRouteContext('/results/west-bay-pools/').dock.href, '/fractional-executive/');
 assert.equal(context.resolveRouteContext('/results/glass-therapy/').dock.href, '/private-advisory/');
 assert.equal(context.resolveRouteContext('/speaking/').dock.href, '/speaking-inquiry/');
-assert.equal(context.resolveRouteContext('/media-inquiries/').dock.href, '#angle-builder');
+assert.equal(context.resolveRouteContext('/media-inquiries/').dock.href, '#media-form');
 assert.equal(context.resolveRouteContext('/contact/').dock, null);
 assert.equal(context.resolveRouteContext('/unknown/'), null);
 assert.deepEqual(
@@ -335,7 +335,7 @@ Create `assets/js/route-context.js` using this structure and include every route
     '/emergency-room/': { family: 'offer', progress: true, dock: dock('emergency', 'The Emergency Room', 'Bring the live problem into the room', 'Book the session', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session', 'link') },
     '/private-advisory/': { family: 'offer', progress: true, dock: dock('advisory', 'Private advisory', 'See whether this partnership fits', 'Start the application', '/private-advisory-application/', 'link') },
     '/fractional-executive/': { family: 'offer', progress: true, dock: dock('fractional', 'Fractional executive', 'Put one executive behind the outcome', 'Start the inquiry', '/fractional-executive-inquiry/', 'link') },
-    '/shoulder-to-shoulder/': { family: 'offer', progress: true, dock: dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding-interest', 'anchor') },
+    '/shoulder-to-shoulder/': { family: 'offer', progress: true, dock: dock('shoulder', 'Shoulder to Shoulder', 'Follow the founding path', 'Register your interest', '#founding', 'anchor') },
     '/results/': { family: 'case', progress: true, dock: dock('results', 'Move from evidence to fit', 'Find the relevant way to work together', 'Explore the paths', '/work-with-nick/', 'link') },
     '/results/west-bay-pools/': { family: 'case', progress: true, dock: dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link') },
     '/results/bmi-imaging/': { family: 'case', progress: true, dock: dock('fractional', 'Relevant service path', 'Explore direct executive ownership', 'Explore Fractional Executive', '/fractional-executive/', 'link') },
@@ -347,7 +347,7 @@ Create `assets/js/route-context.js` using this structure and include every route
     '/speaking/': { family: 'public', progress: true, dock: dock('speaking', 'Bring the idea into the room', 'Planning an event?', 'Start a speaking inquiry', '/speaking-inquiry/', 'link') },
     '/second-to-none/': { family: 'public', progress: true, dock: dock('show', 'Second to None', 'Follow the conversations from the beginning', 'Get launch updates', '#follow', 'anchor') },
     '/insights/': { family: 'public', progress: true, dock: dock('insights', 'Ideas worth carrying', 'Get the next essay directly', 'Join the editorial list', '#subscribe', 'anchor') },
-    '/media-inquiries/': { family: 'public', progress: true, dock: dock('media', 'Press and media', 'Build an approved angle for the request', 'Build a media angle', '#angle-builder', 'anchor') },
+    '/media-inquiries/': { family: 'public', progress: true, dock: dock('media', 'Press and media', 'Build an approved angle for the request', 'Submit a Media Inquiry', '#media-form', 'anchor') },
     '/contact/': { family: 'task', progress: false, dock: null },
     '/private-advisory-application/': { family: 'task', progress: false, dock: null },
     '/fractional-executive-inquiry/': { family: 'task', progress: false, dock: null },
@@ -468,7 +468,10 @@ Expected: global-shell QA fails on the missing visible trigger and events; Strat
 Add this control below the primary route list and before social links on each full-menu route:
 
 ```html
-<button type="button" class="menu-utility" data-nc-quicknav-open>
+<a href="/work-with-nick/" class="nc-menu-utility" data-sx-lens-open>
+  <span>See which kind of help fits</span><span>Strategic Lens</span>
+</a>
+<button type="button" class="nc-menu-utility" data-nc-quicknav-open hidden>
   <span>Jump to a page</span><span aria-hidden="true">⌘K</span>
 </button>
 ```
@@ -559,7 +562,7 @@ const expected = [
   ['/emergency-room/', 'link', 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session'],
   ['/private-advisory/', 'link', '/private-advisory-application/'],
   ['/fractional-executive/', 'link', '/fractional-executive-inquiry/'],
-  ['/shoulder-to-shoulder/', 'anchor', '#founding-interest'],
+  ['/shoulder-to-shoulder/', 'anchor', '#founding'],
   ['/results/', 'link', '/work-with-nick/'],
   ['/results/west-bay-pools/', 'link', '/fractional-executive/'],
   ['/results/bmi-imaging/', 'link', '/fractional-executive/'],
@@ -571,7 +574,7 @@ const expected = [
   ['/speaking/', 'link', '/speaking-inquiry/'],
   ['/second-to-none/', 'anchor', '#follow'],
   ['/insights/', 'anchor', '#subscribe'],
-  ['/media-inquiries/', 'anchor', '#angle-builder'],
+  ['/media-inquiries/', 'anchor', '#media-form'],
   ['/contact/', null, null],
   ['/private-advisory-application/', null, null],
   ['/fractional-executive-inquiry/', null, null],
