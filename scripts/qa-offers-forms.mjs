@@ -3635,21 +3635,40 @@ function runTask5Module(modeKey, options = {}) {
     removeItem() { throw new Error('localStorage is forbidden'); }
   };
   const createdNodes = [];
+  const generatedCounts = new Map();
   const document = {
     readyState: 'complete',
     activeElement: new Task5Node('div', { id: 'initial-focus' }),
     createElement(tag) {
       const node = new Task5Node(tag, {}, '', document);
       const normalized = String(tag).toLowerCase();
-      if (options.generatedCapability?.tag === normalized) {
-        Object.defineProperty(node, options.generatedCapability.member, { configurable: true, writable: true, value: undefined });
+      const occurrence = (generatedCounts.get(normalized) || 0) + 1;
+      generatedCounts.set(normalized, occurrence);
+      const applies = (spec) => spec?.tag === normalized
+        && (!Number.isInteger(spec.occurrence) || spec.occurrence === occurrence)
+        && (!Number.isInteger(spec.afterOccurrence) || occurrence > spec.afterOccurrence);
+      if (applies(options.generatedCapability)) {
+        const path = String(options.generatedCapability.member).split('.');
+        const target = path.length === 1 ? node : node[path[0]];
+        const member = path.at(-1);
+        Object.defineProperty(target, member, { configurable: true, writable: true, value: undefined });
       }
-      if (options.generatedThrows?.tag === normalized) {
-        Object.defineProperty(node, options.generatedThrows.member, {
-          configurable: true,
-          writable: true,
-          value() { throw new Error(`generated ${normalized}.${options.generatedThrows.member} failed`); }
-        });
+      if (applies(options.generatedThrows)) {
+        const member = options.generatedThrows.member;
+        if (options.generatedThrows.kind === 'getter') {
+          let stored = node[member];
+          Object.defineProperty(node, member, {
+            configurable: true,
+            get() { throw new Error(`generated ${normalized}.${member} read failed`); },
+            set(value) { stored = value; }
+          });
+        } else {
+          Object.defineProperty(node, member, {
+            configurable: true,
+            writable: true,
+            value() { throw new Error(`generated ${normalized}.${member} failed`); }
+          });
+        }
       }
       createdNodes.push(node);
       return node;
@@ -4370,6 +4389,91 @@ await checkAsync('Task 5 Review Fix 2 proves exhaustive concrete and generated c
     assert.equal(runtime.form.hidden, true);
     assert.equal(runtime.success.hidden, false);
   }
+});
+
+check('Task 5 Review Fix 3 preflights every generated field-error member and rolls back failed insertion', () => {
+  const generatedCases = [
+    { tag: 'p', member: 'setAttribute' },
+    { tag: 'p', member: 'getAttribute' },
+    { tag: 'p', member: 'textContent' },
+    { tag: 'p', member: 'parentNode' },
+    { tag: 'p', member: 'classList' },
+    { tag: 'p', member: 'classList.add' },
+    { tag: 'section', member: 'appendChild' },
+    { tag: 'section', member: 'classList' },
+    { tag: 'section', member: 'classList.add' },
+    { tag: 'h3', member: 'textContent' },
+    { tag: 'button', member: 'setAttribute' },
+    { tag: 'button', member: 'addEventListener' },
+    { tag: 'button', member: 'textContent' },
+    { tag: 'button', member: 'disabled' },
+    { tag: 'button', member: 'classList' },
+    { tag: 'button', member: 'classList.add' },
+    { tag: 'div', member: 'appendChild' },
+    { tag: 'div', member: 'classList' },
+    { tag: 'div', member: 'classList.add' },
+    { tag: 'dl', member: 'appendChild' },
+    { tag: 'dt', member: 'textContent' },
+    { tag: 'dd', member: 'textContent' },
+    { tag: 'h2', member: 'setAttribute' },
+    { tag: 'h2', member: 'textContent' },
+    { tag: 'ul', member: 'appendChild' },
+    { tag: 'li', member: 'appendChild' },
+    { tag: 'a', member: 'setAttribute' },
+    { tag: 'a', member: 'addEventListener' },
+    { tag: 'a', member: 'textContent' }
+  ];
+  const problems = [];
+  const verify = (label, operation) => {
+    try { operation(); } catch (error) { problems.push(`${label}: ${error.message}`); }
+  };
+
+  for (const modeKey of ['private', 'fractional']) {
+    for (const generatedCapability of generatedCases) {
+      verify(`${modeKey} ${generatedCapability.tag}.${generatedCapability.member}`, () => {
+        const runtime = runTask5Module(modeKey, { generatedCapability });
+        assert.equal(runtime.bootError, undefined);
+        assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, 'enhancement mutated before proving the generated member');
+        assert.equal(runtime.requests.length, 0);
+        assert.equal(runtime.events.length, 0);
+      });
+    }
+
+    verify(`${modeKey} p.parentNode throwing read`, () => {
+      const runtime = runTask5Module(modeKey, { generatedThrows: { tag: 'p', member: 'parentNode', kind: 'getter', occurrence: 1 } });
+      assert.equal(runtime.bootError, undefined);
+      assert.deepEqual(task5NativeSnapshot(runtime), runtime.preSnapshot, 'enhancement mutated after a throwing generated parentNode read');
+      assert.equal(runtime.requests.length, 0);
+      assert.equal(runtime.events.length, 0);
+    });
+
+    const runtime = runTask5Module(modeKey, { generatedThrows: { tag: 'p', member: 'getAttribute', afterOccurrence: 1 } });
+    const control = runtime.form.visibleControls.find((candidate) => candidate.required && candidate.stepIndex === 0);
+    const before = {
+      active: runtime.document.activeElement,
+      invalid: control.getAttribute('aria-invalid'),
+      describedBy: control.getAttribute('aria-describedby')
+    };
+    assert.equal(runtime.form.getAttribute('data-stepper-ready'), 'true', `${modeKey} action fixture did not enhance`);
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      verify(`${modeKey} failed insertion attempt ${attempt}`, () => {
+        assert.doesNotThrow(() => runtime.form.next.click());
+        assert.equal(runtime.form.querySelectorAll('.nc-form-field-error').length, 0, 'failed insertion leaked a live field error');
+        assert.equal(runtime.createdNodes.filter((node) => node.classList?.contains('nc-form-field-error') && node.parentNode).length, 0, 'failed insertion retained an untracked field error');
+        assert.equal(control.getAttribute('aria-invalid'), before.invalid);
+        assert.equal(control.getAttribute('aria-describedby'), before.describedBy);
+        assert.equal(runtime.form.errorSummary.hidden, true);
+        assert.equal(runtime.form.errorSummary.children.length, 0);
+        assert.equal(runtime.document.activeElement, before.active);
+        assert.equal(runtime.form.steps[0].hidden, false);
+        assert.equal(runtime.form.next.disabled, false);
+        assert.equal(runtime.form.requestSubmitCalls, 0);
+        assert.equal(runtime.requests.length, 0);
+      });
+    }
+  }
+
+  assert.deepEqual(problems, [], problems.join('\n'));
 });
 
 check('Task 5 Review Fix 2 validates the complete hidden form before requestSubmit', () => {

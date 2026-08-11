@@ -133,7 +133,7 @@
 
   function generatedNodeContract(task5) {
     var specs = [
-      ['p', task5 ? ['setAttribute'] : [], ['textContent'], ['add']],
+      ['p', task5 ? ['setAttribute', 'getAttribute'] : [], task5 ? ['textContent', 'parentNode'] : ['textContent'], ['add']],
       ['section', ['appendChild'], [], ['add']],
       ['h3', [], ['textContent'], []],
       ['button', ['setAttribute', 'addEventListener'], task5 ? ['textContent', 'disabled'] : ['textContent'], ['add']],
@@ -495,11 +495,18 @@
       node.setAttribute('id', id + '-stepper-error');
       node.setAttribute('data-stepper-error-for', id);
       node.textContent = errorMessage(control);
-      control.parentNode.appendChild(node);
-      control.setAttribute('aria-invalid', 'true');
-      control.setAttribute('aria-describedby', text((record.describedBy || '') + ' ' + node.getAttribute('id')));
+      var parent = control.parentNode;
       existing = { control: control, node: node };
       errors.push(existing);
+      try {
+        parent.appendChild(node);
+        control.setAttribute('aria-invalid', 'true');
+        control.setAttribute('aria-describedby', text((record.describedBy || '') + ' ' + node.getAttribute('id')));
+      } catch (error) {
+        errors.splice(errors.indexOf(existing), 1);
+        safely(function () { parent.removeChild(node); });
+        throw error;
+      }
       return existing;
     }
 
