@@ -666,7 +666,7 @@ check('Fractional Executive preserves the complete hero, metadata, shell, footer
   assert.match(fractionalHtml, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/fractional-executive\/">/);
   assert.match(fractionalHtml, /"@type":"Service"/);
   assert.match(fractionalHtml, /src="\/assets\/img\/hero\/fractional-executive-1440\.jpg"/);
-  assert.match(fractionalHtml, /<h1 class="cine-h1 in-2">When the strategy is clear but the company is not moving, <span class="lift">someone has to own the gap\.<\/span><\/h1>/);
+  assert.match(fractionalHtml, /<h1\b(?=[^>]*\bclass="[^"]*\bcine-h1\b[^"]*")[^>]*>When the strategy is clear but the company is not moving, <span class="lift">someone has to own the gap\.<\/span><\/h1>/);
   assert.match(fractionalHtml, /Nick Cavuoto provides fractional executive leadership for established companies that need commercial clarity, cross-functional alignment, and direct ownership of the initiatives too important to remain another discussion\./);
   assert.match(fractionalHtml, /href="\/fractional-executive-inquiry\/">Start an executive conversation<\/a>/);
   assert.match(fractionalHtml, /Revenue &middot; Marketing &middot; Sales &middot; AI &middot; Leadership &middot; Execution/);
@@ -758,6 +758,67 @@ check('Fractional capability, trigger, method, comparison, fit, and portfolio ke
   assert.match(portfolio, /\brole-portfolio\b/);
 });
 
+check('Fractional decision table exposes six semantic rows with four correctly scoped cells', () => {
+  const comparison = extractSectionByAttribute(fractionalHtml, 'data-fractional-comparison');
+  const tableStart = comparison.indexOf('<div class="decision-table__grid"');
+  const tableEnd = comparison.indexOf('<p class="decision-table__mandate"', tableStart);
+  assert.ok(tableStart >= 0 && tableEnd > tableStart, 'decision table semantic surface is missing');
+  const table = comparison.slice(tableStart, tableEnd);
+  assert.match(table, /^<div\b(?=[^>]*\bclass="[^"]*\bdecision-table__grid\b[^"]*")(?=[^>]*\brole="table")(?=[^>]*\baria-label="Consultant, fractional executive, and full-time hire comparison")[^>]*>/);
+
+  const expectedRows = [
+    [
+      ['columnheader', 'Decision boundary'],
+      ['columnheader', 'Consultant'],
+      ['columnheader', 'Fractional executive'],
+      ['columnheader', 'Full-time hire']
+    ],
+    [
+      ['rowheader', 'Authority'],
+      ['cell', 'Recommends from outside the work'],
+      ['cell', 'Executive authority within an agreed mandate'],
+      ['cell', 'Owns the function permanently']
+    ],
+    [
+      ['rowheader', 'Horizon'],
+      ['cell', 'Scoped to a project or report'],
+      ['cell', 'Scoped to an initiative, typically 12–18 months'],
+      ['cell', 'Right answer when the function needs a permanent chair']
+    ],
+    [
+      ['rowheader', 'Embeddedness'],
+      ['cell', 'You keep integration and execution'],
+      ['cell', 'Owns the outcome from inside the operating rhythm'],
+      ['cell', 'A permanent chair inside the company']
+    ],
+    [
+      ['rowheader', 'Commitment / cost shape'],
+      ['cell', 'A defined project or report commitment'],
+      ['cell', 'Part-time leadership without adding a permanent payroll seat'],
+      ['cell', 'A payroll seat, benefits, ramp time, and long-term fit risk']
+    ],
+    [
+      ['rowheader', 'Transfer'],
+      ['cell', 'Ends with the deliverable'],
+      ['cell', 'Ends with the result delivered or transferred to a permanent owner'],
+      ['cell', 'Fractional work can bridge and define that role first']
+    ]
+  ];
+
+  const rows = [...table.matchAll(/<div\b(?=[^>]*\bclass="[^"]*\bdecision-table__row\b[^"]*")(?=[^>]*\brole="row")[^>]*>([\s\S]*?)<\/div>/g)];
+  assert.equal(rows.length, 6, 'decision table must expose one header row and five body rows');
+  const actualRows = rows.map((row, rowIndex) => {
+    const cells = [...row[1].matchAll(/<span\b[^>]*\brole="(columnheader|rowheader|cell)"[^>]*>([\s\S]*?)<\/span>/g)]
+      .map((cell) => [cell[1], textOf(cell[2])]);
+    assert.equal(cells.length, 4, `decision table row ${rowIndex + 1} must contain exactly four semantic cells`);
+    return cells;
+  });
+  assert.deepEqual(actualRows, expectedRows, 'decision table row roles, source order, or approved copy changed');
+  assert.equal([...table.matchAll(/<span\b[^>]*\brole="columnheader"/g)].length, 4);
+  assert.equal([...table.matchAll(/<span\b[^>]*\brole="rowheader"/g)].length, 5);
+  assert.equal([...table.matchAll(/<span\b[^>]*\brole="cell"/g)].length, 15);
+});
+
 check('Fractional FAQ and close preserve native answers, routes, and quiet conversion', () => {
   const faq = extractSectionByAttribute(fractionalHtml, 'data-fractional-faq');
   const details = [...faq.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
@@ -772,6 +833,18 @@ check('Fractional FAQ and close preserve native answers, routes, and quiet conve
   assert.match(final, /href="\/fractional-executive-inquiry\/"/);
   assert.match(final, /href="\/results\/"/);
   assert.match(textOf(final), /Tell us the initiative, the sponsor, and the obstacle\. The conversation determines fit, scope, and shape\./);
+});
+
+check('Fractional hero protects compact-view copy and action without suppressing its layout wrappers', () => {
+  const hero = fractionalHtml.match(/<section\b[^>]*\bclass="[^"]*\bcine-hero\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)?.[0] || '';
+  assert.ok(hero, 'Fractional Executive hero is missing');
+  for (const className of ['cine-h1', 'cine-lede', 'cine-ctas', 'meta-line', 'cine-mobile-media']) {
+    assert.match(hero, new RegExp(`<[^>]+(?=[^>]*\\bclass="[^"]*\\b${className}\\b[^"]*")(?=[^>]*\\bdata-dock-protect\\b)[^>]*>`), `${className} must suppress the dock when its meaningful surface overlaps`);
+  }
+  assert.doesNotMatch(hero.match(/^<section\b[^>]*>/)?.[0] || '', /\bdata-dock-protect\b/);
+  for (const wrapper of [...hero.matchAll(/<div\b[^>]*\bclass="[^"]*\b(?:shell|cine-inner)\b[^"]*"[^>]*>/g)]) {
+    assert.doesNotMatch(wrapper[0], /\bdata-dock-protect\b/, 'hero layout wrappers must remain dock-eligible');
+  }
 });
 
 check('Fractional route protects meaningful surfaces without suppressing section transition space', () => {

@@ -285,8 +285,9 @@
 
   .decision-table { overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--border-subtle); }
   .decision-table__grid { min-width: 820px; display: grid; grid-template-columns: minmax(140px, .52fr) repeat(3, minmax(210px, 1fr)); }
-  .decision-table__grid > * { padding: clamp(16px, 2.5vw, 26px); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
-  .decision-table__grid > :nth-child(4n) { border-right: 0; }
+  .decision-table__row { display: contents; }
+  .decision-table__row > * { padding: clamp(16px, 2.5vw, 26px); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+  .decision-table__row > :last-child { border-right: 0; }
   .decision-table__corner, .decision-table__model { color: var(--text-primary); font: 500 .9rem/1.4 var(--font-sans); background: var(--ink-950); }
   .decision-table__model--fractional { box-shadow: inset 0 2px 0 var(--signal-on-dark); }
   .decision-table__dimension { color: #7A8492; font: 500 .65rem/1.35 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; background: var(--ink-950); }
@@ -466,14 +467,14 @@
     <div class="shell">
       <div class="cine-inner">
         <div class="cine-mast in-1" aria-hidden="true">Fractional Executive</div>
-        <h1 class="cine-h1 in-2">When the strategy is clear but the company is not moving, <span class="lift">someone has to own the gap.</span></h1>
-        <p class="cine-lede in-3">Nick Cavuoto provides fractional executive leadership for established companies that need commercial clarity, cross-functional alignment, and direct ownership of the initiatives too important to remain another discussion.</p>
+        <h1 class="cine-h1 in-2" data-dock-protect>When the strategy is clear but the company is not moving, <span class="lift">someone has to own the gap.</span></h1>
+        <p class="cine-lede in-3" data-dock-protect>Nick Cavuoto provides fractional executive leadership for established companies that need commercial clarity, cross-functional alignment, and direct ownership of the initiatives too important to remain another discussion.</p>
         <div class="motif motif--clock in-3" aria-hidden="true"><i></i></div>
-        <div class="cine-ctas in-3">
+        <div class="cine-ctas in-3" data-dock-protect>
           <a class="button button--primary" href="/fractional-executive-inquiry/">Start an executive conversation</a>
         </div>
-        <p class="meta-line in-3" style="margin-top:var(--space-16);">Revenue &middot; Marketing &middot; Sales &middot; AI &middot; Leadership &middot; Execution</p>
-        <div class="cine-mobile-media in-3">
+        <p class="meta-line in-3" style="margin-top:var(--space-16);" data-dock-protect>Revenue &middot; Marketing &middot; Sales &middot; AI &middot; Leadership &middot; Execution</p>
+        <div class="cine-mobile-media in-3" data-dock-protect>
           <picture>
             <source type="image/avif" srcset="/assets/img/hero/fractional-executive-card-480.avif 480w, /assets/img/hero/fractional-executive-card-768.avif 768w" sizes="100vw">
             <source type="image/webp" srcset="/assets/img/hero/fractional-executive-card-480.webp 480w, /assets/img/hero/fractional-executive-card-768.webp 768w" sizes="100vw">
@@ -766,35 +767,47 @@
       </div>
       <div class="decision-table" data-dock-protect>
         <div class="decision-table__grid" role="table" aria-label="Consultant, fractional executive, and full-time hire comparison">
-          <span class="decision-table__corner" role="columnheader">Decision boundary</span>
-          <span class="decision-table__model" role="columnheader" data-decision-model="consultant">Consultant</span>
-          <span class="decision-table__model decision-table__model--fractional" role="columnheader" data-decision-model="fractional">Fractional executive</span>
-          <span class="decision-table__model" role="columnheader" data-decision-model="full-time">Full-time hire</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__corner" role="columnheader">Decision boundary</span>
+            <span class="decision-table__model" role="columnheader" data-decision-model="consultant">Consultant</span>
+            <span class="decision-table__model decision-table__model--fractional" role="columnheader" data-decision-model="fractional">Fractional executive</span>
+            <span class="decision-table__model" role="columnheader" data-decision-model="full-time">Full-time hire</span>
+          </div>
 
-          <span class="decision-table__dimension" role="rowheader">Authority</span>
-          <span class="decision-table__value" role="cell">Recommends from outside the work</span>
-          <span class="decision-table__value" role="cell">Executive authority within an agreed mandate</span>
-          <span class="decision-table__value" role="cell">Owns the function permanently</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__dimension" role="rowheader">Authority</span>
+            <span class="decision-table__value" role="cell">Recommends from outside the work</span>
+            <span class="decision-table__value" role="cell">Executive authority within an agreed mandate</span>
+            <span class="decision-table__value" role="cell">Owns the function permanently</span>
+          </div>
 
-          <span class="decision-table__dimension" role="rowheader">Horizon</span>
-          <span class="decision-table__value" role="cell">Scoped to a project or report</span>
-          <span class="decision-table__value" role="cell">Scoped to an initiative, typically 12&ndash;18 months</span>
-          <span class="decision-table__value" role="cell">Right answer when the function needs a permanent chair</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__dimension" role="rowheader">Horizon</span>
+            <span class="decision-table__value" role="cell">Scoped to a project or report</span>
+            <span class="decision-table__value" role="cell">Scoped to an initiative, typically 12&ndash;18 months</span>
+            <span class="decision-table__value" role="cell">Right answer when the function needs a permanent chair</span>
+          </div>
 
-          <span class="decision-table__dimension" role="rowheader">Embeddedness</span>
-          <span class="decision-table__value" role="cell">You keep integration and execution</span>
-          <span class="decision-table__value" role="cell">Owns the outcome from inside the operating rhythm</span>
-          <span class="decision-table__value" role="cell">A permanent chair inside the company</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__dimension" role="rowheader">Embeddedness</span>
+            <span class="decision-table__value" role="cell">You keep integration and execution</span>
+            <span class="decision-table__value" role="cell">Owns the outcome from inside the operating rhythm</span>
+            <span class="decision-table__value" role="cell">A permanent chair inside the company</span>
+          </div>
 
-          <span class="decision-table__dimension" role="rowheader">Commitment / cost shape</span>
-          <span class="decision-table__value" role="cell">A defined project or report commitment</span>
-          <span class="decision-table__value" role="cell">Part-time leadership without adding a permanent payroll seat</span>
-          <span class="decision-table__value" role="cell">A payroll seat, benefits, ramp time, and long-term fit risk</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__dimension" role="rowheader">Commitment / cost shape</span>
+            <span class="decision-table__value" role="cell">A defined project or report commitment</span>
+            <span class="decision-table__value" role="cell">Part-time leadership without adding a permanent payroll seat</span>
+            <span class="decision-table__value" role="cell">A payroll seat, benefits, ramp time, and long-term fit risk</span>
+          </div>
 
-          <span class="decision-table__dimension" role="rowheader">Transfer</span>
-          <span class="decision-table__value" role="cell">Ends with the deliverable</span>
-          <span class="decision-table__value" role="cell">Ends with the result delivered or transferred to a permanent owner</span>
-          <span class="decision-table__value" role="cell">Fractional work can bridge and define that role first</span>
+          <div class="decision-table__row" role="row">
+            <span class="decision-table__dimension" role="rowheader">Transfer</span>
+            <span class="decision-table__value" role="cell">Ends with the deliverable</span>
+            <span class="decision-table__value" role="cell">Ends with the result delivered or transferred to a permanent owner</span>
+            <span class="decision-table__value" role="cell">Fractional work can bridge and define that role first</span>
+          </div>
         </div>
         <p class="decision-table__mandate">Every engagement runs on a defined mandate: the outcome, the metric, decision rights, reporting cadence, and the trigger that transfers ownership back to the company, agreed before the work begins. Engagements are scoped to outcome, role, access, and time commitment; terms are presented after the executive conversation.</p>
       </div>
