@@ -19,7 +19,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 
 1. Private 1:1 Advisory connected constraint system: independently approved through `7db0c63`; evidence-label cleanup complete at `3f79a07`.
 2. Fractional Executive delegated mandate map: independently approved through `009d4ad` after Review Fix Round 1 at `68cf548`.
-3. Emergency Room bounded decision triage: authoritative brief independently approved; implementation pending.
+3. Emergency Room bounded decision triage: implementation complete at `24d8cdc`; independent review pending.
 4. Shoulder to Shoulder founding-room experience: pending.
 5. Private Advisory and Fractional Executive form system: pending.
 6. Offer-family integration, static reference, and rendered closeout: pending.
@@ -75,3 +75,16 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Fresh Review Fix Round 1 completion: the 33-category offer gate, both module syntax checks, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8493` all pass. The offer gate remains invoked exactly once.
 - Independent Task 2 re-review returned READY with no Critical or Important findings. The semantic six-row comparison, narrow hero protection, ten-row dock sweep, evidence encodings, report truth, fresh shared gates, and clean worktree were independently verified through `009d4ad`.
 - Emergency Room Task 3 planning review returned READY after correcting the closing-copy preservation rule, limiting the prohibition to newly added guarantees, scoping configuration/panel/fallback repetition, making fallback corruption fail safely without an impossible runtime promise, requiring neutral plus three selected states, and distinguishing the preserved `A pricing decision` symptom from prohibited price disclosure. The approved authority is `task-3-brief.md`.
+
+## Task 3 implementation evidence
+
+- The pre-edit audit found no authority conflict. The complete cinematic hero, media, metadata, schema, copy, 60-minute policy, hidden pricing, PP Neue Montreal and Anton, existing weights, shell, footer, menu, route context, Strategic Lens, adaptive dock, destinations, licensed boundary, and other routes remain unchanged.
+- Strict test-only RED kept all 33 inherited offer categories green and failed 13 intended Emergency Room categories. GREEN brings the focused gate to 46 passing categories with exactly one route-harness invocation.
+- The page now uses a distinct editorial decision loop, four-part decision brief, three-group symptom ledger, neutral three-state boundary triage, Context/Constraint/Read/Move session movement, two-sided authority boundary, native FAQ, and direct close without medical or dashboard theater.
+- `assets/js/emergency-triage.js` validates the exact three-record/seven-field schema, initializes neutrally, uses safe text assignment, emits one changed-only PII-free event, and actively restores the complete author fallback for any missing or invalid setup.
+- Two rendered accessibility defects were proved with focused REDs and fixed route-locally: the undefined focus token now resolves to a visible 2px outline, and shared generated checkmark content no longer changes selected-button accessible names.
+- Primary in-app Browser evidence covers all five required viewports, all eight redesigned sections, neutral plus three selected states, stable stage geometry, native FAQ, direct-close hierarchy, one H1, zero overflow, and zero application-origin warnings/errors.
+- Approved bounded local Chrome evidence passes native Enter/Space activation, exact changed-only events, complete no-JavaScript and blocked-module fallback, reduced motion, encoding/dimension verification, and the ten-row at-most-8px dock sweep.
+- The dock sweep covers 8,416 positions with 845 honest restorations, 6,405 protected positions, and 1,166 footer positions. Visible-copy collisions, protection leaks, unexpected hiding/visibility, mode drift, flicker, and application-origin logs are all zero.
+- All 65 current images are correctly encoded at exact dimensions and were reopened at original resolution. Full evidence, exclusions, browser limitations, and unclaimed live navigation/menu/Lens boundaries are recorded in `task-3-report.md`.
+- Fresh completion: the 46-category focused offer gate, all three module syntax checks, Foundation, Global Shell, Core, Strategic Lens, conversion dock, `git diff --check`, and `scripts/qa-routes.sh 8537` all pass.
