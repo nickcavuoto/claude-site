@@ -72,6 +72,8 @@ assert.doesNotMatch(source, /dock-action', 'calendly'/, 'internal dock actions m
 assert.equal((source.match(/document\.addEventListener\('focusin'/g) || []).length, 1, 'dock focus protection must use one capture listener');
 assert.match(source, /document\.addEventListener\('focusout'[\s\S]{0,260}requestAnimationFrame[\s\S]{0,260}document\.activeElement/s, 'focusout must reconcile protected focus on the next frame');
 assert.match(source, /registerDockGeometryRefresh\(window, window\.location\.pathname, function \(\) \{\s*syncFooterSuppression\(\);\s*syncGeometricContentSuppression\(\);\s*\}\);/s, 'Results experience events must synchronously refresh the production footer and protected-content geometry');
+assert.match(source, /contentReleaseTimer/, 'protected-content release needs a stable idle timer');
+assert.match(source, /window\.setTimeout\([\s\S]{0,420}protectedContentOverlapsDock\(\)[\s\S]{0,420}setDockContentSuppression\(contentSuppression, 'geometry', false\)[\s\S]{0,120},\s*3\d\d\)/s, 'dock must wait for a safe settled gap before returning');
 assert.match(source, /state:\s*dockComponentState\(dockState\)/, 'dock measurement events must include component state');
 assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
 assert.match(styles, /\.sx-dock\.is-compact\[hidden\][^{]*\{[^}]*display:\s*none/s, 'compact hidden dock must authoritatively resolve to display none');

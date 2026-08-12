@@ -1,5 +1,21 @@
 # Done
 
+## TASK-005: Correct launch-polish regressions
+**Priority:** P0 | **Tags:** production, responsive, results, homepage, media
+
+Repaired the live case-study spacing, podcast imagery, mobile hero and dock behavior, homepage typography, and selective motion without weakening accessibility or the approved visual identity.
+
+### Done summary
+
+- Corrected malformed West Bay and BMI case markup and established a centered shared desktop measure for evidence and chart sections across all seven case records.
+- Rebuilt the complete Second to None responsive and social image set from the owner-approved studio photo.
+- Stabilized the adaptive dock with immediate collision suppression and a settled safe-area release, eliminating mobile boundary flicker.
+- Hardened the homepage mobile hero, restored the approved display face, moved the audience router earlier, simplified narrow cards, and introduced varied section rhythms.
+- Restored progressive metric counting while reducing repetitive scroll reveals and preserving reduced-motion and no-JavaScript behavior.
+- Passed the complete syntax, family, accessibility, image, dock, and 29-route production release gates.
+
+---
+
 ## TASK-004: Bust prelaunch immutable asset caches
 **Priority:** P0 | **Tags:** production, release, caching
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import vm from 'node:vm';
 
 const root = new URL('..', import.meta.url);
@@ -178,6 +179,15 @@ check('Second to None is an honest studio with one recoverable subscription path
   assert.match(studio, /src="\/assets\/js\/public-form\.js\?v=20260812"/);
   assert.doesNotMatch(studio, /data-episode-card|data-guest-card|data-transcript/);
   assert.equal(count(studio, /<li[^>]*data-show-question(?:\s|>)/g), 4);
+  const approvedStudioImages = {
+    './assets/img/s2n-hero-1440.jpg': 'f30b3158b95d5427eb791e971437a96793305dca89970768231555d8072b6d1d',
+    './assets/img/s2n-studio-768.jpg': '0fef2be169ca9c10af20a933ee0ecc02eb3645f9df8aef569c379ffb72260a3b',
+    './assets/img/podcast-960.jpg': '92724c261b4a193068c0ad74f94a0d6f393d6d34da409001635b11aa48a2363b',
+    './assets/img/og-s2n.jpg': '1580f00bea8cc6213ed50be5a24f429d3db30224c654b31394e3f17ca3cfef8c'
+  };
+  for (const [path, expected] of Object.entries(approvedStudioImages)) {
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(path, root))).digest('hex'), expected, `${path} must remain the owner-approved Second to None set`);
+  }
 });
 
 check('Insights is an honest editorial desk with five convictions and no fake archive', () => {

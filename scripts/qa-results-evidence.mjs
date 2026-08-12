@@ -857,6 +857,7 @@ category('Shared case evidence selection is changed-only and PII-free', () => {
 category('Shared case evidence uses accessible controls and narrow dock protection', () => {
   for (const record of CASES) {
     const html = CASE_HTML.get(record.id);
+    assert.doesNotMatch(html, /<\/?sc-for\b/, `${record.id} contains orphaned template markup that can break the rendered container tree`);
     const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*defer[^>]*><\/script>/g)].map((match) => match[1]);
     assert.deepEqual(scripts, ['/assets/js/menu.js?v=20260812', '/assets/js/case-widgets.js?v=20260812', '/assets/js/case-evidence.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']);
     assert.match(html, /data-case-evidence-controls[^>]*role="group"[^>]*aria-label="Choose an evidence view"/);
@@ -868,6 +869,7 @@ category('Shared case evidence uses accessible controls and narrow dock protecti
     }
   }
   assert.match(instrumentsCss, /\.nc-instrument__option[^}]*min-height:\s*44px/s);
+  assert.match(caseStudyCss, /\.case-evidence-stage,\s*\.case-evidence\s*\{[^}]*width:\s*min\(100%,\s*1240px\)[^}]*margin-inline:\s*auto/s, 'case evidence needs a readable shared desktop measure');
   assert.match(caseStudyCss, /\.case-evidence-stage__layout[^}]*grid-template-columns:\s*minmax\(0,\s*\.72fr\)\s+minmax\(0,\s*1\.28fr\)/s);
   assert.match(caseStudyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.case-evidence-stage__layout[^}]*grid-template-columns:\s*1fr/s);
   assert.match(caseStudyCss, /\.case-evidence-stage \[hidden\]\s*\{[^}]*display:\s*none\s*!important/s, 'enhanced evidence must not reveal hidden fallback or readout surfaces');

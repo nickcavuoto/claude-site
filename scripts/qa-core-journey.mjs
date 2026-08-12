@@ -6,6 +6,7 @@ const root = new URL('../', import.meta.url);
 const homeHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const homeModuleUrl = new URL('../assets/js/constraint-map.js', import.meta.url);
 const homeSource = fs.existsSync(homeModuleUrl) ? fs.readFileSync(homeModuleUrl, 'utf8') : '';
+const revealSource = fs.readFileSync(new URL('../assets/js/reveal.js', import.meta.url), 'utf8');
 const instrumentCss = fs.readFileSync(new URL('../assets/css/instruments.css', import.meta.url), 'utf8');
 const dockSource = fs.readFileSync(new URL('../assets/js/conversion-dock.js', import.meta.url), 'utf8');
 const workHtml = fs.readFileSync(new URL('../work-with-nick/index.html', import.meta.url), 'utf8');
@@ -439,6 +440,17 @@ check('Home composition uses the approved section contracts without altering the
   assert.match(homeHtml, /<section class="hero" aria-label="Introduction"/);
   assert.match(homeHtml, /<h1 class="mono-stack in-2" aria-label="See what others miss\.">/);
   assert.match(homeHtml, /src="\/assets\/img\/hero-wide-1600\.jpg"/);
+  assert.match(homeHtml, /\.mono-stack \.row\s*\{[^}]*line-height:\s*\.9[2-6]/s, 'mobile hero rows need their own stable line box');
+  assert.match(homeHtml, /\.nc-home-gift-center p\s*\{[^}]*font:[^;}]*var\(--font-display\)/s, 'the central gift statement must use the approved display face');
+  assert.match(homeHtml, /@media\s*\(max-width:\s*37\.5rem\)[\s\S]*?\.route\s*\{[^}]*grid-template-columns:\s*1fr/s, 'mobile audience routes must collapse to one column');
+  assert.match(homeHtml, /section\[aria-label="Find your path"\],[\s\S]*?\.nc-home-insights\s*\{[^}]*padding-block:\s*var\(--section-y-compact\)/s, 'decision sections need the compact rhythm');
+  assert.ok(homeHtml.indexOf('aria-label="Find your path"') < homeHtml.indexOf('aria-label="The differentiator"'), 'the audience router must follow the proof rail before the long diagnostic section');
+  assert.equal((homeHtml.match(/\bdata-reveal\b/g) || []).length, 1, 'Home must reserve scroll reveal for the high-value evidence transition');
+  assert.equal((homeHtml.match(/\bdata-count="/g) || []).length, 4, 'all four aggregate metrics must retain progressive number motion');
+  assert.match(revealSource, /querySelectorAll\('\[data-count\]'\)/);
+  assert.match(revealSource, /requestAnimationFrame/);
+  assert.match(revealSource, /prefers-reduced-motion:\s*reduce/);
+  assert.match(homeHtml, /<div class="trust-set" aria-hidden="true">[\s\S]*?<a\b[^>]*tabindex="-1"/s, 'the duplicated marquee set must stay out of keyboard order');
   for (const contract of ['nc-route-map', 'nc-comparison', 'nc-ledger', 'nc-pause']) assert.ok(homeHtml.includes(contract), `Home is missing ${contract}`);
   assert.equal((homeHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Home must retain its two Strategic Lens entry points');
   assert.equal((homeHtml.match(/src="\/assets\/js\/constraint-map\.js\?v=20260812"/g) || []).length, 1, 'Home must load constraint-map.js exactly once');
@@ -448,7 +460,8 @@ check('Home composition uses the approved section contracts without altering the
   assert.match(pause, /\bdata-dock-protect\b/, 'the quiet pause must suppress the conversion dock');
   const workComparison = homeHtml.match(/<div\b[^>]*\bclass="[^"]*nc-home-work-comparison[^"]*"[^>]*>/)?.[0] || '';
   assert.match(workComparison, /\bdata-dock-protect\b/, 'the Home work ledger must suppress the conversion dock');
-  assert.equal((homeHtml.match(/\bdata-dock-protect\b/g) || []).length, 3, 'Home must protect only the constraint map, work ledger, and quiet pause');
+  assert.match(homeHtml, /class="shell hero-inner" data-dock-protect/, 'the meaningful hero content must suppress a returning dock');
+  assert.equal((homeHtml.match(/\bdata-dock-protect\b/g) || []).length, 4, 'Home must protect only the hero content, constraint map, work ledger, and quiet pause');
   assert.ok(dockContext, 'conversion dock engine is unavailable to the core integration gate');
   assert.equal(dockContext.dockProtectedContentSelector({ family: 'discovery' }), '[data-dock-protect]');
   assert.equal(dockContext.protectedContentOverlapsDockBounds(
