@@ -48,7 +48,8 @@ Audit every production page section by section, preserve the established typogra
 - The Emergency Room completed and independently approved through commit `51b5557`; the route now has one bounded decision journey, a clear 60-minute sequence, truthful session/mandate/licensed routing, complete fallback, and a clean 8,416-position dock sweep.
 - Shoulder to Shoulder completed and independently approved through commit `9687ab3`; the route now has an honest prelaunch founding room, explicit Confirmed/Open status, a fair advisory comparison, a hardened native-first interest form, and a clean independent 10,972-position dock sweep.
 - The Private Advisory and Fractional Executive application forms completed and independently approved through commit `87f352d`; both now use a calmer native-first step system with zero default storage, linked errors, safe review/retry, transactional success clearing, and byte-preserved Speaking Inquiry compatibility.
-- Current implementation wave: close the offer family with one immutable integration gate, a script-free static Offers and private forms reference, and fresh cross-route keyboard, accessibility, responsive, and evidence verification without changing production routes.
+- The complete Offers and conversion-flow family closed and was independently approved through commit `4b116b2`; its immutable 104-contract gate, six-example script-free reference, cross-route keyboard and accessibility checks, fail-open paths, transport isolation, and adaptive-dock behavior all pass without production drift.
+- Current implementation wave: elevate the Results hub and seven case records into a source-aware evidence system with distinct truthful instruments, complete fallbacks, preserved narrative identity, and fresh responsive, keyboard, accessibility, and route-family verification.
 
 ### Specification
 
