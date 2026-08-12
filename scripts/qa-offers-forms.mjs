@@ -162,7 +162,8 @@ const speakingManifest = [
   [0, 'input', 'spk-event_location', 'event_location', 'text', false, null, null, null, null, 'Location / virtual (optional)'],
   [1, 'input', 'spk-audience_size', 'audience_size', 'text', false, null, null, null, null, 'Estimated audience size (optional)'],
   [1, 'textarea', 'spk-audience_description', 'audience_description', 'textarea', false, null, 3, null, null, 'Describe the audience (optional)'],
-  [1, 'select', 'spk-format', 'format', 'select-one', false, null, null, null, null, 'Desired format (optional)', [['', 'Select…'], ['Keynote', 'Keynote'], ['Workshop', 'Workshop'], ['Executive session', 'Executive session'], ['Fireside conversation', 'Fireside conversation'], ['Panel', 'Panel'], ['Event host / emcee', 'Event host / emcee'], ['Live podcast recording', 'Live podcast recording'], ['Other', 'Other']]],
+  [1, 'select', 'spk-talk', 'talk', 'select-one', false, null, null, null, null, 'Talk of interest (optional)', [['', 'No specific talk selected'], ['clarity-is-contagious', 'Clarity Is Contagious'], ['when-everything-runs-through-you', 'When Everything Runs Through You'], ['human-judgment-in-the-age-of-ai', 'Human Judgment in the Age of AI'], ['the-business-should-give-something-back', 'The Business Should Give Something Back']]],
+  [1, 'select', 'spk-format', 'format', 'select-one', false, null, null, null, null, 'Desired format (optional)', [['', 'Select…'], ['keynote', 'Keynote'], ['workshop', 'Workshop'], ['executive-session', 'Executive session'], ['fireside-conversation', 'Fireside conversation'], ['panel', 'Panel'], ['event-host-emcee', 'Event host / emcee'], ['live-podcast-recording', 'Live podcast recording'], ['other', 'Other']]],
   [1, 'input', 'spk-topic', 'topic', 'text', false, null, null, null, null, 'Topic of interest (optional)'],
   [1, 'textarea', 'spk-desired_outcome', 'desired_outcome', 'textarea', false, null, 3, null, null, 'What should the audience think, feel, or do afterward? (optional)'],
   [1, 'input', 'spk-length', 'length', 'text', false, null, null, null, null, 'Desired length (optional)'],
@@ -4281,7 +4282,7 @@ check('Task 5 Review Fix 1 validates every reachable node capability and rolls b
 });
 
 await checkAsync('Task 5 Review Fix 1 makes the unchanged Speaking success receipt programmatically focusable', async () => {
-  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216');
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c');
   const runtime = runTask5Module('speaking', { fetchPlan: [{ ok: true, status: 204 }] });
   assert.equal(runtime.success.getAttribute('tabindex'), null);
   fillTask5Required(runtime);
@@ -4570,7 +4571,7 @@ await checkAsync('Task 5 Review Fix 2 contains late observability failures and r
 });
 
 await checkAsync('Task 5 preserves byte-identical Speaking source and its complete authored and transformed compatibility flow', async () => {
-  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216');
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c');
   assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
   assert.match(formStepperSource, /'speaking-inquiry'\s*:\s*'speaking-compat'/);
   const authored = extractFormByName(speakingInquiryHtml, formModes.speaking.name);
@@ -4635,24 +4636,24 @@ const task6PinnedHashes = Object.freeze({
   'shoulder-to-shoulder/index.html': 'ecc473fc9d283786f9ec5e8185716d7b0abd87701d3422b5c2a88667fee3422b',
   'private-advisory-application/index.html': '4aa8d0e8eaa8deaffe23ca99c1eb4fd7cf69da8bc6f4576789224967385b4c26',
   'fractional-executive-inquiry/index.html': '3f8302f945d39425daca22897fbb6e477e14d3e323207e09366ac73c0cef100d',
-  'speaking-inquiry/index.html': 'a4560aee4aaa30f72cb26ddf61d4c34479d27808217cf32f49a86371e2ec2216',
+  'speaking-inquiry/index.html': '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c',
   'assets/js/advisory-constraint-map.js': 'be8f0c436e0f1ca1cbf6b8cb1c5e818944268272ed3b386bacc035cdf8b53732',
   'assets/js/fractional-mandate-map.js': '4d2f79bc4bbe23b85557eb91408af52330a7403c986c02a5d648ddf4a050b59f',
   'assets/js/emergency-triage.js': '7b3fa1b6b5a672613306ce7724266a4812b18135588241d429fe8541591a9479',
   'assets/js/shoulder-interest.js': '45a1d73687e2f1e58401d19dc938f5bf13ed18852f02a0056cbf4f59bd361a3c',
-  'assets/js/form-stepper.js': '5fe2823591501d04f8d80ed184814e7035c0b6855a5db655f32b112268f7214e',
+  'assets/js/form-stepper.js': 'ac0cae6b81b2db5e94f7f6b25b71c122259c0d43b2e2832aa8bcb54fa595f716',
   'assets/js/route-context.js': 'f156a482352832263ee76cf820f362ee86fecca835186d45ec2b6d11b27cef8f',
   'assets/js/conversion-dock.js': 'a51f56f89dc3287e1a58021f2f852d0f41fb959130ac7dab10ce63c1d3e0e4ac',
   'assets/js/menu.js': '3c9fed3ff806c09408d52204ef6e29afe0d6e52a2e44b922fd1e7b182f065b9e',
   'assets/js/enhance.js': 'bd11a58d399dd96a78cc5e2b599f315777bee212880dfe4352a72663cee513c1',
-  'assets/css/forms.css': 'e93bb375a3d59a4ac6e01a2b3abba63ac7a826ab5fac85c36cc70dd1494ccb1f',
+  'assets/css/forms.css': '3ac09f0c4406a8c94e1211205b60dcf43b0dc6236c002378dcbecddd9e8ceee9',
   'assets/css/fonts.css': 'b47433a1c515849f0c4befa2875b4c3a208367c33c8115111651480bb37cca3f',
   'assets/css/foundations.css': '20ccbbbd8c82af1cdc7306769554a20a1fbacab8e0f881321bbc9611aa61b4cd',
   'assets/css/section-patterns.css': 'd026f1d97e315c7a31a78a9ee37f265c3a7852848636ed9a7c7a23b293d7e051',
-  'assets/css/instruments.css': '0cb4f18de5c269545b4d990b7dc03529f343e4953842825f03408d132ee0d419',
+  'assets/css/instruments.css': '39d0fa54c874137e38b0a61b9d67af38af027900c4b9a33b60ea314c69ca21e6',
   'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
   'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
-  'scripts/qa-routes.sh': '73531c3338a8902a3863ac2cedfd51d9408211e0cfc3c07af360e76be4644b97'
+  'scripts/qa-routes.sh': '1abdbcf4be357f35a48397563657dcc07eb1da42da02278e84702e4347d2c647'
 });
 
 const task6ExistingFixtureHashes = Object.freeze({
@@ -4861,7 +4862,7 @@ check('Task 6 preserves exact Private Fractional and Speaking manifests and comp
   assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
   assert.equal(privateManifest.length, 38);
   assert.equal(fractionalManifest.length, 29);
-  assert.equal(speakingManifest.length, 19);
+  assert.equal(speakingManifest.length, 20);
   assert.equal(task6Sha256(Buffer.from(speakingInquiryHtml)), task6PinnedHashes['speaking-inquiry/index.html']);
   for (const [modeKey, html] of [['private', privateApplicationHtml], ['fractional', fractionalInquiryHtml], ['speaking', speakingInquiryHtml]]) {
     const name = formModes[modeKey].name;
@@ -4889,9 +4890,9 @@ check('Task 6 preserves every existing isolated design-system fixture contract',
   const start = task6GateSource.indexOf(startNeedle);
   const end = task6GateSource.indexOf(endNeedle, start + startNeedle.length);
   assert.ok(start >= 0 && end > start);
-  assert.equal(task6Sha256(task6GateSource.slice(0, start)), 'dd82070cae215f9573c90665002ef1fa070480a690fe136e8c707549db4c25ff');
+  assert.equal(task6Sha256(task6GateSource.slice(0, start)), '45eeecd986a1f702b5561fcd0a9c9b2ae5afb38e7044fdd7a2f9c92102b05994');
   const stripped = task6GateSource.slice(0, start) + task6GateSource.slice(end + endNeedle.length);
-  assert.equal(task6Sha256(stripped), '67a9fabf0454d7a305cceb79ae705a64b6e20246e0ca1ac42c6c49b1c4e84f53');
+  assert.equal(task6Sha256(stripped), '96da06d306babbbeefa85ac908c05bccb7a825376d2534ce7ceb3b12ee64fb64');
   assert.equal(stripped.includes(startMarker) || stripped.includes(endMarker), false);
   const names = [...task6GateSource.matchAll(/^(?:await\s+)?(?:check|checkAsync)\('([^']+)'/gm)].map((match) => match[1]);
   assert.equal(names.slice(0, 92).length, 92);
@@ -4920,7 +4921,7 @@ check('Task 6 preserves every existing isolated design-system fixture contract',
   const globalCssStart = task6DesignSystemHtml.indexOf('  .global-shell-doc {');
   const globalCssEnd = task6DesignSystemHtml.indexOf('\n</style>', globalCssStart);
   assert.ok(globalCssStart >= 0 && globalCssEnd > globalCssStart);
-  assert.equal(task6NormalizedSha256(task6DesignSystemHtml.slice(globalCssStart, globalCssEnd)), '161edd78a453aea14c36b130687f71717e28597d0c27d8faf62e7a70d5011656');
+  assert.equal(task6NormalizedSha256(task6DesignSystemHtml.slice(globalCssStart, globalCssEnd)), 'cec443f3f424b14997923dbd36fc94ec981da2f48e5292b8f915e1323a6025be');
 });
 
 check('Task 6 adds exactly one static Offers and private forms reference', () => {

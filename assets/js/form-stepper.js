@@ -89,7 +89,7 @@
         ['spk-email', 'email', 'email', 1, 0], ['spk-phone', 'phone', 'tel', 0, 0], ['spk-event_name', 'event_name', 'text', 0, 0],
         ['spk-event_date', 'event_date', 'date', 0, 0], ['spk-event_location', 'event_location', 'text', 0, 0],
         ['spk-audience_size', 'audience_size', 'text', 0, 1], ['spk-audience_description', 'audience_description', 'textarea', 0, 1],
-        ['spk-format', 'format', 'select-one', 0, 1], ['spk-topic', 'topic', 'text', 0, 1],
+        ['spk-talk', 'talk', 'select-one', 0, 1], ['spk-format', 'format', 'select-one', 0, 1], ['spk-topic', 'topic', 'text', 0, 1],
         ['spk-desired_outcome', 'desired_outcome', 'textarea', 0, 1], ['spk-length', 'length', 'text', 0, 1],
         ['spk-budget', 'budget', 'text', 0, 2], ['spk-travel_production', 'travel_production', 'textarea', 0, 2],
         ['spk-links', 'links', 'url', 0, 2], ['spk-how_heard', 'how_heard', 'text', 0, 2],
@@ -129,6 +129,39 @@
 
   function stripAnnotation(value) {
     return text(value).replace(/\s*\((?:required|optional)\)\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function applyAllowedPrefill(form, search) {
+    var controls = list(form, '[data-prefill-param]');
+    if (!controls.length) return true;
+    var params;
+    try { params = new URLSearchParams(search || ''); } catch (error) { return false; }
+    var commits = [];
+    for (var i = 0; i < controls.length; i += 1) {
+      var control = controls[i];
+      var key = control.getAttribute('data-prefill-param');
+      var values = params.getAll(key);
+      if (values.length !== 1) continue;
+      var value = values[0];
+      var allowed = (control.getAttribute('data-prefill-values') || '').split(/\s+/).filter(Boolean);
+      if (allowed.indexOf(value) !== -1) commits.push([control, value]);
+    }
+    try {
+      for (var c = 0; c < commits.length; c += 1) {
+        commits[c][0].value = commits[c][1];
+        if (isFunction(commits[c][0].dispatchEvent) && typeof Event === 'function') commits[c][0].dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (error) {
+      return false;
+    }
+    return true;
+  }
+
+  function valueForReview(element) {
+    if (element.tagName === 'SELECT' && typeof element.selectedIndex === 'number' && element.selectedIndex >= 0 && element.options[element.selectedIndex]) {
+      return text(element.options[element.selectedIndex].textContent || element.options[element.selectedIndex].text);
+    }
+    return text(element.value);
   }
 
   function generatedNodeContract(task5) {
@@ -973,6 +1006,7 @@
     var submitting = false;
     var listeners = [];
     var persistInSession = form.getAttribute('data-persist') === 'session';
+    var prefillValues = refs.controls.map(function (control) { return control.value; });
     if (persistInSession) return false;
 
     function listen(target, eventName, handler) {
@@ -1013,7 +1047,7 @@
           for (var c = 0; c < controls.length; c += 1) {
             var control = controls[c];
             if ((control.type === 'checkbox' || control.type === 'radio') && control.checked) rows.push([labelFor(control), optionLabel(control)]);
-            else if (control.type !== 'checkbox' && control.type !== 'radio' && String(control.value).trim()) rows.push([labelFor(control), String(control.value)]);
+            else if (control.type !== 'checkbox' && control.type !== 'radio' && String(control.value).trim()) rows.push([labelFor(control), valueForReview(control)]);
           }
           if (!rows.length) return;
           var group = document.createElement('section');
@@ -1151,6 +1185,7 @@
       back: refs.back.hidden, label: refs.next.textContent, ready: form.getAttribute('data-stepper-ready')
     };
     try {
+      if (!applyAllowedPrefill(form, window.location.search || '')) throw new Error('Unable to apply speaking context');
       listen(form, 'submit', submit);
       listen(refs.next, 'click', next);
       listen(refs.back, 'click', back);
@@ -1161,6 +1196,7 @@
     } catch (error) {
       for (var l = 0; l < listeners.length; l += 1) listeners[l][0].removeEventListener(listeners[l][1], listeners[l][2]);
       for (var s = 0; s < refs.steps.length; s += 1) refs.steps[s].hidden = authored.hidden[s];
+      for (var v = 0; v < refs.controls.length; v += 1) refs.controls[v].value = prefillValues[v];
       refs.nav.hidden = authored.nav;
       refs.back.hidden = authored.back;
       refs.next.textContent = authored.label;

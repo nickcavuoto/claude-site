@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/forms.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"PodcastSeries","name":"Second to None","url":"https://nickcavuoto.com/second-to-none/","image":"https://nickcavuoto.com/assets/img/og-s2n.jpg","author":{"@id":"https://nickcavuoto.com/#person"}},
@@ -228,7 +229,7 @@
   </div>
 </header>
 
-<main id="main-content" tabindex="-1">
+<main id="main-content" tabindex="-1" data-public-room="second-to-none">
 
   <!-- Hero: dark studio identity -->
   <section class="stn-hero">
@@ -279,16 +280,16 @@
   </section>
 
   <!-- Manifesto: who you will meet + the questions -->
-  <section class="rule-top">
+  <section class="rule-top" data-show-question-field>
     <div class="shell">
       <p class="eyebrow accent">Who you will meet</p>
       <h2 class="sec-h2">The connective tissue <span class="dim">is uncommon depth.</span></h2>
       <p class="prose">Entrepreneurs and CEOs. Athletes and coaches. Artists and creators. Investors and operators. People who survived, rebuilt, or reinvented. The show is not limited to one industry, and every conversation returns to the same questions.</p>
       <ul class="qs">
-        <li data-reveal><span class="q" aria-hidden="true">Q</span><p>What did it cost to become who you are?</p></li>
-        <li data-reveal><span class="q" aria-hidden="true">Q</span><p>Where did talent stop being enough?</p></li>
-        <li data-reveal><span class="q" aria-hidden="true">Q</span><p>What did failure teach you that success could not?</p></li>
-        <li data-reveal><span class="q" aria-hidden="true">Q</span><p>What does &ldquo;second to none&rdquo; actually mean to you?</p></li>
+        <li data-reveal data-show-question><span class="q" aria-hidden="true">Q</span><p>What did it cost to become who you are?</p></li>
+        <li data-reveal data-show-question><span class="q" aria-hidden="true">Q</span><p>Where did talent stop being enough?</p></li>
+        <li data-reveal data-show-question><span class="q" aria-hidden="true">Q</span><p>What did failure teach you that success could not?</p></li>
+        <li data-reveal data-show-question><span class="q" aria-hidden="true">Q</span><p>What does &ldquo;second to none&rdquo; actually mean to you?</p></li>
       </ul>
     </div>
   </section>
@@ -297,7 +298,7 @@
   <section class="rule-top" style="background:var(--ink-900);">
     <div class="shell">
       <p class="eyebrow">The conversations</p>
-      <div class="prelaunch">
+      <div class="prelaunch" data-show-production-state>
         <span class="k">In production</span>
         <p>The first conversations are being recorded now. Episodes will be published here, full video, notes, and transcripts, as they are released.</p>
         <a href="#follow" class="button button--primary">Get notified at launch</a>
@@ -335,13 +336,13 @@
           <a href="https://www.youtube.com/@nick.cavuoto" class="button button--secondary button--compact">YouTube</a>
         </div>
         <h2 class="sec-h2" style="margin-inline:auto; margin-top:clamp(36px,4.4vw,52px);">Get the best ideas from every conversation.</h2>
-        <div data-success hidden class="sub-ok">You&rsquo;re in. Watch your inbox.</div>
-        <form name="second-to-none-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="sub-form">
+        <div id="second-to-none-success" data-success data-dock-protect hidden tabindex="-1" role="status" class="sub-ok">You&rsquo;re in. Watch your inbox.</div>
+        <form name="second-to-none-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="sub-form" data-public-form data-dock-protect data-success-target="second-to-none-success" aria-busy="false">
           <input type="hidden" name="form-name" value="second-to-none-subscribe">
           <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label for="stn-email" class="lab">Email address <span class="opt">(required)</span></label>
           <input name="email" id="stn-email" autocomplete="email" type="email" required>
-          <button type="submit" data-submit class="button button--primary">Join the List</button>
+          <button type="submit" data-submit data-idle-label="Join the List" data-busy-label="Sending" class="button button--primary"><span data-submit-label>Join the List</span></button>
           <div role="alert" data-error hidden tabindex="-1" class="sub-err">That did not go through. Your email is still here. Please try again.</div>
         </form>
         <p class="consent">Occasional emails about new episodes and ideas from the show. Unsubscribe anytime.</p>
@@ -407,41 +408,7 @@
 
 <script src="/assets/js/menu.js" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
-<script>
-(function () {
-  var form = document.querySelector('form[name="second-to-none-subscribe"]');
-  if (!form) return;
-  var err = form.querySelector('[data-error]');
-  var btn = form.querySelector('[data-submit]');
-  var ok = document.querySelector('[data-success]');
-  var busy = false;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    busy = true;
-    err.hidden = true;
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(form)).toString()
-    }).then(function (res) {
-      if (!res.ok) throw new Error(String(res.status));
-      form.hidden = true;
-      ok.hidden = false;
-      ok.setAttribute('tabindex', '-1');
-      ok.focus();
-    }).catch(function () {
-      busy = false;
-      btn.disabled = false;
-      btn.textContent = 'Join the List';
-      err.hidden = false;
-      err.focus();
-    });
-  });
-})();
-</script>
+<script src="/assets/js/public-form.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

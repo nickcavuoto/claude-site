@@ -89,6 +89,9 @@ node scripts/qa-conversion-dock.mjs || fail=1
 note "== Results evidence system =="
 node scripts/qa-results-evidence.mjs || fail=1
 
+note "== public identity pages =="
+node scripts/qa-public-identity.mjs || fail=1
+
 note "== case-study contract + responsive images =="
 node scripts/qa-case-studies.mjs || fail=1
 node scripts/qa-case-images.mjs || fail=1

@@ -461,3 +461,26 @@ select.field option {
     scroll-behavior: auto;
   }
 }
+
+/* Native-first public subscription and media forms */
+[data-public-form] {
+  position: relative;
+}
+
+[data-public-form][aria-busy="true"] {
+  cursor: wait;
+}
+
+[data-public-form] [data-submit],
+[data-public-form] input,
+[data-public-form] textarea,
+[data-public-form] select,
+[data-public-form] a {
+  min-height: 44px;
+}
+
+[data-public-form] :focus-visible,
+[data-success-target]:focus-visible {
+  outline: 2px solid var(--signal-hover);
+  outline-offset: 3px;
+}

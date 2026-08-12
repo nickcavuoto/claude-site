@@ -52,7 +52,8 @@ Audit every production page section by section, preserve the established typogra
 - Results hub Task 1 completed, independently approved, pushed, and deployed through commit `b9d14b1`; the live hub now has a truthful seven-record explorer, static evidence fallback, and dock-safe filtered states.
 - Launch cut approved for tonight: ship the completed Foundations, Core Decision Journey, and Offers/conversion-flow waves after one consolidated release gate, Netlify preview smoke, and production verification.
 - The complete Results and evidence family is implemented and verified through the current branch: the hub and all seven case records now have truthful, source-aware evidence views, complete fail-open fallback, narrow dock protection, and a seven-kind static design reference. Focused coverage is 34/34, the 21-row responsive matrix and 69 interactive states are clean, and all shared/full-route gates pass.
-- Remaining queue: public-identity routes, utility routes, final design-system completion, consolidated release verification, and production deployment.
+- The Public Identity family is implemented and verified through the current branch: About is a restrained monograph; Speaking and Media use bounded approved-record selectors; Speaking Inquiry accepts safe visible context; Second to None and Insights retain honest prelaunch states; and all three simple forms share a recoverable native-first enhancement. Focused coverage is 15/15, the 30-row responsive matrix is clean, and the full route suite passes.
+- Remaining queue: utility routes, final design-system completion, consolidated release verification, and production deployment.
 
 ### Specification
 

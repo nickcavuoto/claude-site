@@ -181,6 +181,14 @@
     .global-shell-doc .ds-shell-foot-col { padding-top: 28px; border-top: 1px solid var(--border-subtle); }
     .global-shell-doc .ds-shell-legal { align-items: flex-start; flex-direction: column; }
   }
+  /* PUBLIC_IDENTITY_DOCS_CSS_START */
+  .ds-public-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--space-16); margin-top:var(--space-24); }
+  .ds-public-card { min-width:0; border:1px solid var(--border-subtle); border-radius:var(--radius-card); padding:var(--space-20); background:var(--surface-2); }
+  .ds-public-card h3 { margin:0; font:500 1rem/1.35 var(--font-sans); color:var(--text-primary); }
+  .ds-public-card p { margin:var(--space-8) 0 0; color:var(--text-muted); font:400 .875rem/1.55 var(--font-sans); }
+  .ds-public-card a { display:inline-flex; align-items:center; min-height:44px; margin-top:var(--space-12); color:var(--text-primary); }
+  .ds-public-state { display:inline-flex; align-items:center; min-height:28px; margin-top:var(--space-12); padding:0 var(--space-8); border:1px solid var(--border-strong); border-radius:999px; color:var(--text-secondary); font:500 .6875rem/1 var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
+  /* PUBLIC_IDENTITY_DOCS_CSS_END */
 </style>
 </head>
 <body>
@@ -700,6 +708,25 @@
     </div>
   </section>
   <!-- OFFERS_PRIVATE_FORMS_DOCS_END -->
+
+  <!-- PUBLIC_IDENTITY_DOCS_START -->
+  <section class="ds-section" aria-labelledby="ds-public-title">
+    <p class="t-eyebrow" style="color:var(--text-muted); margin:0;">Public identity</p>
+    <h2 id="ds-public-title" class="t-section">Editorial rooms and bounded selection states</h2>
+    <div class="ds-public-grid">
+      <div class="ds-public-card" data-ds-public-kind="monograph"><h3>Personal monograph</h3><p>Three seasons, nine beliefs, one decision anatomy, and a quiet truth about fit.</p><a href="/about/">Open About</a></div>
+      <div class="ds-public-card" data-ds-public-kind="talk-default"><h3>Talk selector: default</h3><p>Choose an audience, desired shift, or format. All four talks remain visible.</p><a href="/speaking/#keynotes">Explore talks</a></div>
+      <div class="ds-public-card" data-ds-public-kind="talk-selected"><h3>Talk selector: selected</h3><p>Clarity Is Contagious. Matched by audience, shift, and format.</p><a href="/speaking-inquiry/?talk=clarity-is-contagious&amp;format=keynote">Ask about this talk</a></div>
+      <div class="ds-public-card" data-ds-public-kind="studio-status"><h3>Second to None</h3><span class="ds-public-state">In production</span><p>The first conversations are being recorded now.</p><a href="/second-to-none/">Enter the studio</a></div>
+      <div class="ds-public-card" data-ds-public-kind="reading-desk"><h3>Editorial reading desk</h3><p>Results, Second to None, and the convictions behind the work.</p><a href="/insights/">Open Insights</a></div>
+      <div class="ds-public-card" data-ds-public-kind="media-incomplete"><h3>Media brief: incomplete</h3><p>Choose a topic, angle, format, and audience.</p><a href="/media-inquiries/#angle-builder">Build an angle</a></div>
+      <div class="ds-public-card" data-ds-public-kind="media-complete"><h3>Media brief: complete</h3><p>Podcast for business owners and entrepreneurs: Owner dependence and decision bottlenecks.</p><a href="/media-inquiries/#media-form">Use in inquiry</a></div>
+      <div class="ds-public-card" data-ds-public-kind="subscription-failure"><h3>Subscription failure</h3><span class="ds-public-state">Try again</span><p>Your email remains available for a retry.</p></div>
+      <div class="ds-public-card" data-ds-public-kind="subscription-success"><h3>Subscription success</h3><span class="ds-public-state">Received</span><p>You are in. Watch your inbox.</p></div>
+      <div class="ds-public-card" data-ds-public-kind="form-prefill"><h3>Visible form context</h3><p>Selected talk and format remain visible, editable, and absent from storage.</p><a href="/speaking-inquiry/">Open the inquiry</a></div>
+    </div>
+  </section>
+  <!-- PUBLIC_IDENTITY_DOCS_END -->
 
   <section class="ds-section" aria-label="Global shell documentation">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Global shell</h2>
