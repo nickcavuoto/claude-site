@@ -441,7 +441,7 @@ check('Home composition uses the approved section contracts without altering the
   assert.match(homeHtml, /src="\/assets\/img\/hero-wide-1600\.jpg"/);
   for (const contract of ['nc-route-map', 'nc-comparison', 'nc-ledger', 'nc-pause']) assert.ok(homeHtml.includes(contract), `Home is missing ${contract}`);
   assert.equal((homeHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Home must retain its two Strategic Lens entry points');
-  assert.equal((homeHtml.match(/src="\/assets\/js\/constraint-map\.js"/g) || []).length, 1, 'Home must load constraint-map.js exactly once');
+  assert.equal((homeHtml.match(/src="\/assets\/js\/constraint-map\.js\?v=20260812"/g) || []).length, 1, 'Home must load constraint-map.js exactly once');
   const pause = homeHtml.match(/<section\b[^>]*\bclass="[^"]*nc-pause[^"]*"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
   assert.ok(pause, 'Give something back must be the quiet nc-pause section');
   assert.doesNotMatch(pause, /<(?:a|button|input|select|textarea)\b/);
@@ -732,8 +732,8 @@ check('Work composition preserves the settled hero, shell, Lens entries, and sec
   assert.match(workHtml, /href="#path-1" class="button button--primary">Start with your situation/);
   assert.match(workHtml, /href="https:\/\/calendly\.com\/nickcavuoto\/15min"[^>]*>Book a 15-minute call<\/a>/);
   assert.equal((workHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Work With Nick must retain both Strategic Lens entry points');
-  assert.equal((workHtml.match(/src="\/assets\/js\/decision-field\.js"/g) || []).length, 1, 'Work With Nick must load decision-field.js exactly once');
-  assert.match(workHtml, /src="\/assets\/js\/decision-field\.js" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
+  assert.equal((workHtml.match(/src="\/assets\/js\/decision-field\.js\?v=20260812"/g) || []).length, 1, 'Work With Nick must load decision-field.js exactly once');
+  assert.match(workHtml, /src="\/assets\/js\/decision-field\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js\?v=20260812" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
   assert.match(workHtml, /data-work-secondary="speaking"/);
   assert.match(workHtml, /data-work-lens-note[^>]*hidden/);
   assert.match(workHtml, /<div class="other"\s+data-dock-protect>/, 'the secondary route ledger must suppress the fixed dock before it can cover a route');
@@ -1337,8 +1337,8 @@ check('Bottleneck recomposition preserves exact hero, narrative, fit, reassuranc
   assert.match(final, /href="\/about\/"/);
   assert.match(scoreHtml, /<footer class="site-footer" id="contact">/);
   assert.match(scoreHtml, /See what others miss\. Move what matters\./);
-  assert.equal((scoreHtml.match(/src="\/assets\/js\/operating-map\.js"/g) || []).length, 1);
-  assert.match(scoreHtml, /src="\/assets\/js\/operating-map\.js" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
+  assert.equal((scoreHtml.match(/src="\/assets\/js\/operating-map\.js\?v=20260812"/g) || []).length, 1);
+  assert.match(scoreHtml, /src="\/assets\/js\/operating-map\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js\?v=20260812" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
   const ids = [...scoreHtml.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, 'Bottleneck route contains duplicate IDs');
 });
@@ -1691,8 +1691,8 @@ check('Contact preserves hero, location, shell, script adjacency, and no-dock po
   assert.match(contactHtml, /Nick is based in the Nashville \/ Franklin, Tennessee area and works with clients, companies, media, and events across the United States and selected international locations\./);
   assert.match(contactHtml, /<footer class="site-footer" id="contact">/);
   assert.match(contactHtml, /See what others miss\. Move what matters\./);
-  assert.equal((contactHtml.match(/src="\/assets\/js\/contact-router\.js"/g) || []).length, 1, 'Contact must load contact-router.js exactly once');
-  assert.match(contactHtml, /src="\/assets\/js\/route-context\.js" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js" defer><\/script>\s*<script src="\/assets\/js\/conversion-dock\.js" defer><\/script>\s*<script src="\/assets\/js\/contact-router\.js" defer><\/script>/, 'Contact router must follow the required global chain');
+  assert.equal((contactHtml.match(/src="\/assets\/js\/contact-router\.js\?v=20260812"/g) || []).length, 1, 'Contact must load contact-router.js exactly once');
+  assert.match(contactHtml, /src="\/assets\/js\/route-context\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/conversion-dock\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/contact-router\.js\?v=20260812" defer><\/script>/, 'Contact router must follow the required global chain');
   assert.doesNotMatch(contactHtml, /<script>(?:(?!<\/script>)[\s\S])*form\.addEventListener\('submit'/, 'duplicate inline form enhancement must be removed');
   assert.doesNotMatch(contactHtml, /\bdata-dock-protect\b|\bdata-sx-dock\b/, 'Contact is a no-dock route and must not add dock workarounds');
   assert.equal(dockContext.resolveDockConfig('/contact/'), null, 'Contact route must remain ineligible for the adaptive dock');
@@ -2248,7 +2248,7 @@ const coreRouteManifests = [
     pathname: '/',
     html: homeHtml,
     moduleSource: homeSource,
-    modulePath: '/assets/js/constraint-map.js',
+    modulePath: '/assets/js/constraint-map.js?v=20260812',
     rootToken: 'data-constraint-map',
     fallbackToken: 'data-constraint-fallback-record=',
     fallbackCount: 5,
@@ -2256,14 +2256,14 @@ const coreRouteManifests = [
     targetSelector: '.nc-instrument__option',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.nc-instrument \*/,
     eventName: 'constraint_select',
-    scripts: ['/assets/js/menu.js', '/assets/js/constraint-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/reveal.js']
+    scripts: ['/assets/js/menu.js?v=20260812', '/assets/js/constraint-map.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812', '/assets/js/reveal.js?v=20260812']
   },
   {
     name: 'Work With Nick',
     pathname: '/work-with-nick/',
     html: workHtml,
     moduleSource: workSource,
-    modulePath: '/assets/js/decision-field.js',
+    modulePath: '/assets/js/decision-field.js?v=20260812',
     rootToken: 'data-work-field',
     fallbackToken: 'data-work-dossier=',
     fallbackCount: 4,
@@ -2271,14 +2271,14 @@ const coreRouteManifests = [
     targetSelector: '.work-path-control',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.work-path-control[\s\S]*?transition:\s*none/s,
     eventName: 'work_path_select',
-    scripts: ['/assets/js/menu.js', '/assets/js/decision-field.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
+    scripts: ['/assets/js/menu.js?v=20260812', '/assets/js/decision-field.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']
   },
   {
     name: "Owner's Bottleneck",
     pathname: '/owners-bottleneck-score/',
     html: scoreHtml,
     moduleSource: scoreSource,
-    modulePath: '/assets/js/operating-map.js',
+    modulePath: '/assets/js/operating-map.js?v=20260812',
     rootToken: 'data-operating-map',
     fallbackToken: 'data-operating-fallback-record=',
     fallbackCount: 6,
@@ -2286,14 +2286,14 @@ const coreRouteManifests = [
     targetSelector: '.obs-operating-control',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.obs-operating-control[\s\S]*?transition:\s*none/s,
     eventName: 'operating_area_select',
-    scripts: ['/assets/js/menu.js', '/assets/js/reveal.js', '/assets/js/operating-map.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
+    scripts: ['/assets/js/menu.js?v=20260812', '/assets/js/reveal.js?v=20260812', '/assets/js/operating-map.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']
   },
   {
     name: 'Contact',
     pathname: '/contact/',
     html: contactHtml,
     moduleSource: contactSource,
-    modulePath: '/assets/js/contact-router.js',
+    modulePath: '/assets/js/contact-router.js?v=20260812',
     rootToken: 'data-contact-router',
     fallbackToken: 'data-general-inquiry',
     fallbackCount: 1,
@@ -2301,7 +2301,7 @@ const coreRouteManifests = [
     targetSelector: '.contact-route',
     reducedPattern: /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.contact-route[\s\S]*?transition:\s*none/s,
     eventName: 'contact_route_select',
-    scripts: ['/assets/js/menu.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js', '/assets/js/contact-router.js']
+    scripts: ['/assets/js/menu.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812', '/assets/js/contact-router.js?v=20260812']
   }
 ];
 
@@ -2330,7 +2330,7 @@ check('Core route manifest joins the exact four roots, modules, fallbacks, scrip
   for (const contract of coreRouteManifests) {
     assert.equal((contract.html.match(new RegExp(`\\b${contract.rootToken}(?=\\s|=|>)`, 'g')) || []).length, 1, `${contract.name} must expose exactly one route root`);
     assert.equal((contract.html.match(new RegExp(contract.fallbackToken, 'g')) || []).length, contract.fallbackCount, `${contract.name} author fallback is incomplete`);
-    assert.equal((contract.html.match(new RegExp(`src="${contract.modulePath.replaceAll('/', '\\/')}"`, 'g')) || []).length, 1, `${contract.name} must load its route module once`);
+    assert.equal((contract.html.match(new RegExp(`src="${escapeRegex(contract.modulePath)}"`, 'g')) || []).length, 1, `${contract.name} must load its route module once`);
     assert.deepEqual(extractScriptSources(contract.html), contract.scripts, `${contract.name} script count or order drifted`);
     assert.equal((contract.html.match(/<h1\b/g) || []).length, 1, `${contract.name} must retain exactly one H1`);
     const ids = idsIn(contract.html);
@@ -2447,7 +2447,7 @@ check('Core fixture remains noindex, script-free, runtime-hook-free, local, toke
   assert.ok(styles, 'fixture-local Core styles are missing');
   assert.match(fixtureHtml, /<meta name="robots" content="noindex, nofollow">/);
   assert.equal((fixtureHtml.match(/<script\b/g) || []).length, 0, 'design-system fixture must remain script-free');
-  assert.deepEqual([...fixtureHtml.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]), ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css']);
+  assert.deepEqual([...fixtureHtml.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]), ['/assets/css/fonts.css?v=20260812', '/assets/css/foundations.css?v=20260812', '/assets/css/section-patterns.css?v=20260812', '/assets/css/instruments.css?v=20260812', '/assets/css/utility.css?v=20260812']);
   const dataNames = [...section.matchAll(/\b(data-[a-z0-9-]+)(?:=|\s|>)/g)].map((match) => match[1]);
   assert.ok(dataNames.length > 0 && dataNames.every((name) => name.startsWith('data-ds-')), 'Core examples may use only data-ds-* documentation hooks');
   assert.doesNotMatch(section, /data-(?:constraint|work|operating|contact|sx|dock|menu|quick-nav)-|innerHTML|<script\b/i);

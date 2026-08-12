@@ -229,13 +229,13 @@ for (const study of cases) {
   const html = readFileSync(new URL(`../${study.path}`, import.meta.url), 'utf8');
 
   for (const token of [
-    '/assets/css/case-study.css', 'class="case-page"', 'class="case-intro"',
+    '/assets/css/case-study.css?v=20260812', 'class="case-page"', 'class="case-intro"',
     'class="case-deck"', 'class="case-meta"', 'class="case-stage"',
     'class="case-outcomes"', 'data-dock-trigger', 'class="case-context"',
     'class="case-quote"', 'class="case-next"',
     `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next,
     'class="case-evidence-stage nc-instrument"', 'data-case-evidence',
-    'class="case-evidence-fallback nc-instrument__fallback"', '/assets/js/case-evidence.js'
+    'class="case-evidence-fallback nc-instrument__fallback"', '/assets/js/case-evidence.js?v=20260812'
   ]) assert.ok(html.includes(token), `${study.name} missing ${token}`);
   if (study.editorial) {
     for (const marker of ['Leibovitz', 'Donald Miller', 'The Daily Wire', '12+ years']) {
