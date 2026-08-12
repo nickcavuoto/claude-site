@@ -49,7 +49,8 @@ Audit every production page section by section, preserve the established typogra
 - Shoulder to Shoulder completed and independently approved through commit `9687ab3`; the route now has an honest prelaunch founding room, explicit Confirmed/Open status, a fair advisory comparison, a hardened native-first interest form, and a clean independent 10,972-position dock sweep.
 - The Private Advisory and Fractional Executive application forms completed and independently approved through commit `87f352d`; both now use a calmer native-first step system with zero default storage, linked errors, safe review/retry, transactional success clearing, and byte-preserved Speaking Inquiry compatibility.
 - The complete Offers and conversion-flow family closed and was independently approved through commit `4b116b2`; its immutable 104-contract gate, six-example script-free reference, cross-route keyboard and accessibility checks, fail-open paths, transport isolation, and adaptive-dock behavior all pass without production drift.
-- Current implementation wave: elevate the Results hub and seven case records into a source-aware evidence system with distinct truthful instruments, complete fallbacks, preserved narrative identity, and fresh responsive, keyboard, accessibility, and route-family verification.
+- Launch cut approved for tonight: ship the completed Foundations, Core Decision Journey, and Offers/conversion-flow waves after one consolidated release gate, Netlify preview smoke, and production verification.
+- Post-launch queue: Results hub and seven case records, public-identity routes, utility routes, and final design-system completion. The independently reviewed Results Task 1 brief is ready for the next implementation session; no Results production edit entered tonight's launch cut.
 
 ### Specification
 
