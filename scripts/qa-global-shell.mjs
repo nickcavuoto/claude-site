@@ -289,7 +289,7 @@ const fixture = fs.readFileSync(new URL('../design-system/index.html', import.me
 assert.match(fixture, /<meta name="robots" content="noindex, nofollow">/, 'fixture must remain noindex, nofollow');
 assert.deepEqual(
   [...fixture.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]),
-  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css'],
+  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'],
   'fixture must load only its safe static stylesheets'
 );
 assert.equal((fixture.match(/<script\b/gi) || []).length, 0, 'fixture must not load or run behavior scripts');

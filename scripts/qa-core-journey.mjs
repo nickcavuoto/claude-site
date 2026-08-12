@@ -2447,7 +2447,7 @@ check('Core fixture remains noindex, script-free, runtime-hook-free, local, toke
   assert.ok(styles, 'fixture-local Core styles are missing');
   assert.match(fixtureHtml, /<meta name="robots" content="noindex, nofollow">/);
   assert.equal((fixtureHtml.match(/<script\b/g) || []).length, 0, 'design-system fixture must remain script-free');
-  assert.deepEqual([...fixtureHtml.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]), ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css']);
+  assert.deepEqual([...fixtureHtml.matchAll(/<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="([^"]+)")[^>]*>/g)].map((match) => match[1]), ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css']);
   const dataNames = [...section.matchAll(/\b(data-[a-z0-9-]+)(?:=|\s|>)/g)].map((match) => match[1]);
   assert.ok(dataNames.length > 0 && dataNames.every((name) => name.startsWith('data-ds-')), 'Core examples may use only data-ds-* documentation hooks');
   assert.doesNotMatch(section, /data-(?:constraint|work|operating|contact|sx|dock|menu|quick-nav)-|innerHTML|<script\b/i);

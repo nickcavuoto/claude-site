@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/utility.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -29,6 +30,23 @@
   .bar-row { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-8); font-size: .8125rem; color: var(--text-muted); }
   .field-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
   .surface-demo { padding: var(--space-24); border-radius: var(--radius-card); font-size: .875rem; }
+  .ds-final-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-16); margin-top: var(--space-24); }
+  .ds-final-example { min-width: 0; padding: var(--space-20); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+  .ds-final-example h3 { margin: 0 0 var(--space-12); }
+  .ds-final-example p { margin: var(--space-8) 0 0; color: var(--text-muted); }
+  .ds-final-example table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .ds-final-example th:first-child { width: 38%; }
+  .ds-final-example :is(th, td) { padding: var(--space-8); vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+  .ds-final-ledger { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8) var(--space-16); margin: 0; }
+  .ds-final-ledger dt { color: var(--text-muted); }
+  .ds-final-ledger dd { margin: 0; }
+  .ds-final-state-grid, .ds-final-mode-grid { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-20); }
+  .ds-final-chip { min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-secondary); }
+  .ds-final-chip[data-fixture-state="selected"], .ds-final-chip[data-fixture-state="success"] { border-color: var(--signal-on-dark); color: var(--text-primary); }
+  .ds-final-chip[data-fixture-state="disabled"] { opacity: .55; }
+  .ds-final-chip[data-fixture-state="loading"] { border-style: dashed; }
+  .ds-final-chip[data-fixture-state="error"] { border-color: var(--error); }
+  .ds-final-chip[data-fixture-state="focus"] { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
   /* CORE_DECISION_JOURNEY_DOCS_START */
   .ds-core-intro { max-width: 68ch; margin: var(--space-16) 0 0; color: var(--text-muted); }
   .ds-core-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); margin-top: var(--space-24); }
@@ -727,6 +745,66 @@
     </div>
   </section>
   <!-- PUBLIC_IDENTITY_DOCS_END -->
+
+  <!-- UTILITY_FINAL_FIXTURE_START -->
+  <section class="ds-section" aria-labelledby="ds-final-title">
+    <p class="t-eyebrow" style="color:var(--text-muted); margin:0;">Final experience fixture</p>
+    <h2 id="ds-final-title" class="t-section">Reusable themes, states, and fallback modes</h2>
+    <p class="t-body-sm" style="max-width:68ch; color:var(--text-muted);">Static, script-free reference states. Production behavior stays on the named routes and remains independently testable.</p>
+
+    <div class="ds-final-grid">
+      <div class="ds-final-example" data-fixture-theme="chapter">
+        <h3>Editorial chapter</h3><p>See what others miss. Move what matters.</p>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="ledger">
+        <h3>Evidence ledger</h3><dl class="ds-final-ledger"><dt>Commercial</dt><dd>Revenue, margin, and market movement.</dd><dt>Organizational</dt><dd>Ownership, capacity, and operating clarity.</dd></dl>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="comparison">
+        <h3>Decision comparison</h3><table><caption>Choose by the work required</caption><thead><tr><th scope="col">Path</th><th scope="col">Best fit</th></tr></thead><tbody><tr><th scope="row">Advisory</th><td>Private and customized around the entire business</td></tr><tr><th scope="row">Fractional</th><td>Executive authority within an agreed mandate</td></tr></tbody></table>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="instrument">
+        <h3>Instrument with fallback</h3><p>Choose the operating constraint that is carrying the most weight.</p><p><strong>Fallback:</strong> every approved path remains visible without JavaScript.</p>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="pause">
+        <h3>Quiet pause</h3><blockquote style="margin:0;">The owner should not have to carry every consequential decision alone.</blockquote>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="route-map">
+        <h3>Route map</h3><nav aria-label="Fixture route map"><a href="/work-with-nick/">Find the right path</a><a href="/results/">See the evidence</a></nav>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="reading-desk">
+        <h3>Reading desk</h3><details open><summary>On this page</summary><nav aria-label="Fixture contents"><a href="#ds-final-title">Purpose</a><a href="#ds-final-modes">Modes</a></nav></details>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="sequence">
+        <h3>Process sequence</h3><ol><li>Context</li><li>Constraint</li><li>Read</li><li>Move</li></ol>
+      </div>
+    </div>
+
+    <h3 style="margin-top:var(--space-40);">Shared states</h3>
+    <div class="ds-final-state-grid" aria-label="Static state reference">
+      <span class="ds-final-chip" data-fixture-state="default">Default</span>
+      <span class="ds-final-chip" data-fixture-state="hover">Hover</span>
+      <a class="ds-final-chip" data-fixture-state="focus" href="#ds-final-title">Focus</a>
+      <span class="ds-final-chip" data-fixture-state="selected">Selected</span>
+      <span class="ds-final-chip" data-fixture-state="disabled">Disabled</span>
+      <span class="ds-final-chip" data-fixture-state="loading">Loading</span>
+      <span class="ds-final-chip" data-fixture-state="error">Error</span>
+      <span class="ds-final-chip" data-fixture-state="success">Success</span>
+    </div>
+
+    <div class="ds-final-example" data-fixture-evidence style="margin-top:var(--space-32);">
+      <h3>Evidence frame</h3><dl class="ds-final-ledger"><dt>Unit</dt><dd>Annual revenue</dd><dt>Baseline</dt><dd>$282K</dd><dt>Period</dt><dd>During the engagement</dd><dt>Source</dt><dd>Client-approved case record</dd><dt>Context</dt><dd>Abundant Mines</dd></dl>
+    </div>
+
+    <h3 id="ds-final-modes" style="margin-top:var(--space-40);">Viewport and fallback notes</h3>
+    <div class="ds-final-mode-grid">
+      <span class="ds-final-chip" data-fixture-mode="wide">Wide: rail and document</span>
+      <span class="ds-final-chip" data-fixture-mode="tablet">Tablet: contained grids</span>
+      <span class="ds-final-chip" data-fixture-mode="narrow">Narrow: source order</span>
+      <span class="ds-final-chip" data-fixture-mode="reduced-motion">Reduced motion: immediate state</span>
+      <span class="ds-final-chip" data-fixture-mode="no-javascript">No JavaScript: full fallback</span>
+    </div>
+  </section>
+  <!-- UTILITY_FINAL_FIXTURE_END -->
 
   <section class="ds-section" aria-label="Global shell documentation">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Global shell</h2>

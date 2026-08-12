@@ -17,7 +17,6 @@
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
-<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -74,8 +73,9 @@
   .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 2px; display: inline-flex; align-items: center; }
   .foot-mast { font-family: var(--font-display); font-size: clamp(64px, 20vw, 300px); line-height: .78; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.08); text-align: center; white-space: nowrap; padding-bottom: clamp(8px, 2vw, 26px); user-select: none; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="/assets/css/utility.css">
 </head>
-<body>
+<body class="nc-utility-page">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
 <div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:1000; background:var(--ink-950); transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .24s cubic-bezier(.16,1,.3,1), opacity .24s ease; overflow-y:auto; overscroll-behavior:contain;">
@@ -129,28 +129,19 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <section class="cine-hero cine-hero--quiet">
-    <div class="cine-bg" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="/assets/img/hero/quiet-960.avif 960w, /assets/img/hero/quiet-1440.avif 1122w" sizes="100vw">
-        <source type="image/webp" srcset="/assets/img/hero/quiet-960.webp 960w, /assets/img/hero/quiet-1440.webp 1122w" sizes="100vw">
-        <img src="/assets/img/hero/quiet-1440.jpg" alt="" fetchpriority="high" decoding="async">
-      </picture>
-    </div>
-    <div class="shell">
-      <div class="cine-inner">
-        <div class="cine-mast in-1" aria-hidden="true">404</div>
-        <h1 class="cine-h1 in-2">This page moved, <span class="lift">or it never existed.</span></h1>
-        <p class="cine-lede in-3">Either way, you are too close to see it from here. Let&rsquo;s get you back to the thing affecting everything else.</p>
-        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
-        <div class="cine-ctas in-3">
-          <a href="/" class="button button--primary">Back to Homepage <span aria-hidden="true">&#8594;</span></a>
-          <a href="/work-with-nick/" class="button button--secondary">Work With Nick</a>
-        </div>
-        <p class="more in-3" style="margin-top:var(--space-16);">Or try <a href="/insights/">Insights</a> &middot; <a href="/contact/">Contact</a></p>
-      </div>
-    </div>
-  </section>
+  <header class="nc-utility-mast">
+    <p class="t-eyebrow">404</p>
+    <h1>This page moved, or it never existed.</h1>
+    <p class="nc-utility-mast__purpose">Either way, you are too close to see it from here. Let&rsquo;s get you back to the thing affecting everything else.</p>
+  </header>
+  <div class="nc-utility-content">
+    <nav class="nc-route-map nc-404-finder" data-route-finder="404" aria-label="Choose where to go next">
+      <a data-route-finder-link href="/work-with-nick/"><span>01</span><strong>I need a clearer next move.</strong><small>Explore ways to work together.</small></a>
+      <a data-route-finder-link href="/results/"><span>02</span><strong>I want to see evidence.</strong><small>Review outcomes and operating change.</small></a>
+      <a data-route-finder-link href="/about/"><span>03</span><strong>I want to understand Nick.</strong><small>Read the story, beliefs, and approach.</small></a>
+      <a data-route-finder-link href="/contact/"><span>04</span><strong>I need to reach the team.</strong><small>Choose the right contact path.</small></a>
+    </nav>
+  </div>
 </main>
 
 <footer class="site-footer" id="contact">

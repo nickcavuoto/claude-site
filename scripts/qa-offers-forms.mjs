@@ -4653,7 +4653,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/css/instruments.css': '39d0fa54c874137e38b0a61b9d67af38af027900c4b9a33b60ea314c69ca21e6',
   'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
   'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
-  'scripts/qa-routes.sh': '1abdbcf4be357f35a48397563657dcc07eb1da42da02278e84702e4347d2c647'
+  'scripts/qa-routes.sh': 'fc85daad42f2dcf117845cfc35778f4e0cd251782da5014d9e9aed991521fd6a'
 });
 
 const task6ExistingFixtureHashes = Object.freeze({
@@ -4903,7 +4903,7 @@ check('Task 6 preserves every existing isolated design-system fixture contract',
   assert.equal((task6DesignSystemHtml.match(/<meta name="robots" content="noindex, nofollow">/g) || []).length, 1);
   assert.equal((task6DesignSystemHtml.match(/<script\b/g) || []).length, 0);
   assert.deepEqual(extractStylesheetHrefs(task6DesignSystemHtml), [
-    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css'
+    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'
   ]);
   assert.equal((task6DesignSystemHtml.match(/<link rel="preload"/g) || []).length, 2);
   assert.equal((task6DesignSystemHtml.match(/<h1\b/g) || []).length, 1);
