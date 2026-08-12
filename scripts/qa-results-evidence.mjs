@@ -752,13 +752,13 @@ category('Shared case evidence parser rejects malformed and unsafe complete shap
 category('Every case publishes a valid source-aware evidence config', () => {
   const { parseEvidenceConfig } = loadCaseEvidenceEngine();
   const expectedViews = {
-    'west-bay-pools': ['revenue', 'current-record'],
-    'bmi-imaging': ['plan-actual', 'pipeline'],
-    'abundant-mines': ['monthly-revenue', 'efficiency'],
-    'glass-therapy': ['glass-first-half', 'sublimity-cumulative'],
-    'honey-rock': ['cumulative-sales', 'monthly-revenue'],
+    'west-bay-pools': ['revenue', 'trajectory', 'system', 'agent-day'],
+    'bmi-imaging': ['plan-actual', 'quota', 'build-index', 'receipts'],
+    'abundant-mines': ['monthly-revenue', 'funnel', 'spend', 'order-size'],
+    'glass-therapy': ['yoy', 'cumulative', 'record-month', 'owner-independence'],
+    'honey-rock': ['cumulative-sales', 'operating-income', 'savings', 'vacation'],
     'lord-studio': ['positioning'],
-    'paychex': ['brand-a', 'brand-b']
+    'paychex': ['brand-a', 'brand-b', 'compare']
   };
   for (const record of CASES) {
     const config = caseEvidenceConfig(CASE_HTML.get(record.id));
@@ -783,6 +783,7 @@ category('Every case keeps one complete visible fallback before enhancement', ()
     const fallback = html.match(/<div\b[^>]*data-case-evidence-fallback[^>]*>([\s\S]*?)<\/div>\s*<div\b[^>]*data-case-evidence-status/)?.[1] || '';
     assert.doesNotMatch(fallback.slice(0, 220), /\bhidden\b/, `${record.id} fallback must be author-visible`);
     assert.equal((fallback.match(/\bdata-evidence-fallback-view=/g) || []).length, config.views.length, `${record.id} fallback must mirror every view`);
+    assert.deepEqual([...fallback.matchAll(/data-evidence-fallback-view="([^"]+)"/g)].map((match) => match[1]), config.views.map(({ id }) => id), `${record.id} fallback order must match config order`);
     for (const view of config.views) {
       const article = fallback.match(new RegExp(`<article\\b[^>]*data-evidence-fallback-view="${view.id}"[^>]*>([\\s\\S]*?)<\\/article>`))?.[1] || '';
       assert.ok(article, `${record.id}/${view.id} fallback is missing`);
@@ -879,6 +880,67 @@ category('Shared case evidence runtime stays synchronous safe and navigation-neu
   assert.match(caseEvidenceSource, /window\.dispatchEvent\(new CustomEvent\('nc:experience'/);
 });
 
+category('West Bay coordinates revenue trajectory system and agent-day evidence', () => {
+  const html = CASE_HTML.get('west-bay-pools');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['revenue', 'trajectory', 'system', 'agent-day']);
+  for (const token of ['Revenue operating system', 'data-accordion', 'data-agents']) assert.match(html, new RegExp(token));
+});
+
+category('BMI separates plan quota build-index and receipt evidence', () => {
+  const html = CASE_HTML.get('bmi-imaging');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['plan-actual', 'quota', 'build-index', 'receipts']);
+  for (const token of ['Plan', 'Actual', 'Quota', 'Month 8 of 12']) assert.match(html, new RegExp(token));
+});
+
+category('Abundant Mines connects the truthful four-month trajectory', () => {
+  const html = CASE_HTML.get('abundant-mines');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['monthly-revenue', 'funnel', 'spend', 'order-size']);
+  for (const token of ['Four months', 'Team and market context']) assert.match(html, new RegExp(token));
+});
+
+category('Glass Therapy connects commercial movement and owner independence', () => {
+  const html = CASE_HTML.get('glass-therapy');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['yoy', 'cumulative', 'record-month', 'owner-independence']);
+  for (const token of ['truck', '5.1x', 'Sabbath']) assert.match(html.toLowerCase(), new RegExp(token.toLowerCase()));
+});
+
+category('Honey Rock gives commercial and human evidence equal weight', () => {
+  const html = CASE_HTML.get('honey-rock');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['cumulative-sales', 'operating-income', 'savings', 'vacation']);
+  for (const token of ['85', 'vacation', 'team']) assert.match(html.toLowerCase(), new RegExp(token));
+});
+
+category('Lord Studio stays static while exposing the three-layer receipt', () => {
+  const html = CASE_HTML.get('lord-studio');
+  for (const token of ['$15K', '$25K', 'Commercial', 'Organizational', 'Human', '12+ years']) assert.ok(html.includes(token));
+  assert.doesNotMatch(html, /data-lord-chart-toggle|data-live-dashboard/);
+  assert.equal(caseEvidenceConfig(html).views.length, 1);
+});
+
+category('Paychex offers separate and combined two-brand records', () => {
+  const html = CASE_HTML.get('paychex');
+  const config = caseEvidenceConfig(html);
+  assert.deepEqual(config.views.map(({ id }) => id), ['brand-a', 'brand-b', 'compare']);
+  for (const token of ['$25M', '45-year', 'Brand A', 'Brand B']) assert.ok(html.includes(token));
+});
+
+category('Design-system fixture documents every Results evidence state statically', () => {
+  const fixture = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
+  assert.equal((fixture.match(/<!-- RESULTS_EVIDENCE_DOCS_START -->/g) || []).length, 1);
+  assert.equal((fixture.match(/<!-- RESULTS_EVIDENCE_DOCS_END -->/g) || []).length, 1);
+  for (const kind of ['line', 'bar', 'two-point', 'comparison', 'table-fallback', 'selected', 'source-note']) {
+    assert.match(fixture, new RegExp(`data-ds-evidence-kind="${kind}"`));
+  }
+  assert.match(fixture, /<table\b[\s\S]*?<caption>Evidence table fallback<\/caption>/);
+  assert.match(fixture, /Unit[\s\S]*Period[\s\S]*Baseline[\s\S]*Source[\s\S]*Context/);
+  assert.doesNotMatch(fixture.match(/<!-- RESULTS_EVIDENCE_DOCS_START -->([\s\S]*?)<!-- RESULTS_EVIDENCE_DOCS_END -->/)?.[1] || '', /<script|<button|aria-live=/);
+});
+
 let passed = 0;
 const failures = [];
 for (const { name, run } of categories) {
@@ -897,5 +959,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-assert.equal(categories.length, 26);
-console.log('Results evidence contracts: 26/26 pass.');
+assert.equal(categories.length, 34);
+console.log('Results evidence contracts: 34/34 pass.');

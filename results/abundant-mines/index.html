@@ -224,7 +224,9 @@
         <div class="case-evidence-stage__layout">
           <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
         <button class="nc-instrument__option" type="button" data-evidence-view="monthly-revenue" aria-pressed="true" aria-controls="case-evidence-readout-abundant-mines">Four-month revenue record</button>
-        <button class="nc-instrument__option" type="button" data-evidence-view="efficiency" aria-pressed="false" aria-controls="case-evidence-readout-abundant-mines">Efficiency and order movement</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="funnel" aria-pressed="false" aria-controls="case-evidence-readout-abundant-mines">Four-month funnel</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="spend" aria-pressed="false" aria-controls="case-evidence-readout-abundant-mines">Ad spend</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="order-size" aria-pressed="false" aria-controls="case-evidence-readout-abundant-mines">Average order size</button>
           </div>
           <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-abundant-mines" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-abundant-mines" hidden>
             <h3 data-evidence-label></h3>
@@ -253,19 +255,47 @@
               <div><dt>Context</dt><dd>Reported figures; team, market, and product context contributed.</dd></div>
             </dl>
           </article>
-          <article data-evidence-fallback-view="efficiency">
-            <h3>Efficiency and order movement</h3>
+          <article data-evidence-fallback-view="funnel">
+            <h3>Four-month funnel</h3>
             <ul class="case-evidence-stage__points">
-              <li><strong>Monthly ad spend</strong> $24K</li>
-              <li><strong>Average order size</strong> $33,419</li>
-              <li><strong>Annual overhead removed</strong> $370K</li>
+              <li><strong>Leads</strong> 2,302</li>
+              <li><strong>Booked calls</strong> 703</li>
+              <li><strong>New customers</strong> 141</li>
             </ul>
             <dl class="nc-instrument__meta">
-              <div><dt>Unit</dt><dd>USD, separately labeled by measure</dd></div>
-              <div><dt>Period</dt><dd>Same four-month 2025 stretch</dd></div>
-              <div><dt>Baseline</dt><dd>$90K monthly ad spend and $15,680 average order size</dd></div>
+              <div><dt>Unit</dt><dd>People and booked calls</dd></div>
+              <div><dt>Period</dt><dd>May through August 2025</dd></div>
+              <div><dt>Baseline</dt><dd>$282K monthly revenue before the growth seat</dd></div>
               <div><dt>Source</dt><dd>Abundant Mines revenue dashboard and recorded working sessions, shared with client permission.</dd></div>
-              <div><dt>Context</dt><dd>The movements coexisted with the revenue record; no single factor is presented as sole cause.</dd></div>
+              <div><dt>Context</dt><dd>Team and market context contributed; the funnel is shown alongside, not as sole cause of, the revenue record.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="spend">
+            <h3>Ad spend</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Starting monthly spend</strong> $90K</li>
+              <li><strong>Ending monthly spend</strong> $24K</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD monthly advertising spend</dd></div>
+              <div><dt>Period</dt><dd>Same four-month 2025 stretch</dd></div>
+              <div><dt>Baseline</dt><dd>$90K per month</dd></div>
+              <div><dt>Source</dt><dd>Abundant Mines revenue dashboard, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Spend declined while revenue rose; no single factor is presented as sole cause.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="order-size">
+            <h3>Average order size</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Starting average</strong> $15,680</li>
+              <li><strong>Ending average</strong> $33,419</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD average order value</dd></div>
+              <div><dt>Period</dt><dd>Same four-month 2025 stretch</dd></div>
+              <div><dt>Baseline</dt><dd>$15,680 average order size</dd></div>
+              <div><dt>Source</dt><dd>Abundant Mines revenue dashboard, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Order size rose during the same operating period; team, market, and product context contributed.</dd></div>
             </dl>
           </article>
         </div>
@@ -296,29 +326,43 @@
               ]
             },
             {
-              "id": "efficiency",
-              "label": "Efficiency and order movement",
-              "unit": "USD, separately labeled by measure",
-              "period": "Same four-month 2025 stretch",
-              "baseline": "$90K monthly ad spend and $15,680 average order size",
+              "id": "funnel",
+              "label": "Four-month funnel",
+              "unit": "People and booked calls",
+              "period": "May through August 2025",
+              "baseline": "$282K monthly revenue before the growth seat",
               "source": "Abundant Mines revenue dashboard and recorded working sessions, shared with client permission.",
-              "context": "The movements coexisted with the revenue record; no single factor is presented as sole cause.",
+              "context": "Team and market context contributed; the funnel is shown alongside, not as sole cause of, the revenue record.",
               "points": [
-                {
-                  "label": "Monthly ad spend",
-                  "value": 24000,
-                  "display": "$24K"
-                },
-                {
-                  "label": "Average order size",
-                  "value": 33419,
-                  "display": "$33,419"
-                },
-                {
-                  "label": "Annual overhead removed",
-                  "value": 370000,
-                  "display": "$370K"
-                }
+                { "label": "Leads", "value": 2302, "display": "2,302" },
+                { "label": "Booked calls", "value": 703, "display": "703" },
+                { "label": "New customers", "value": 141, "display": "141" }
+              ]
+            },
+            {
+              "id": "spend",
+              "label": "Ad spend",
+              "unit": "USD monthly advertising spend",
+              "period": "Same four-month 2025 stretch",
+              "baseline": "$90K per month",
+              "source": "Abundant Mines revenue dashboard, shared with client permission.",
+              "context": "Spend declined while revenue rose; no single factor is presented as sole cause.",
+              "points": [
+                { "label": "Starting monthly spend", "value": 90000, "display": "$90K" },
+                { "label": "Ending monthly spend", "value": 24000, "display": "$24K" }
+              ]
+            },
+            {
+              "id": "order-size",
+              "label": "Average order size",
+              "unit": "USD average order value",
+              "period": "Same four-month 2025 stretch",
+              "baseline": "$15,680 average order size",
+              "source": "Abundant Mines revenue dashboard, shared with client permission.",
+              "context": "Order size rose during the same operating period; team, market, and product context contributed.",
+              "points": [
+                { "label": "Starting average", "value": 15680, "display": "$15,680" },
+                { "label": "Ending average", "value": 33419, "display": "$33,419" }
               ]
             }
           ]

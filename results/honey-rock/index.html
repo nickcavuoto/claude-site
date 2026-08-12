@@ -223,7 +223,9 @@
         <div class="case-evidence-stage__layout">
           <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
         <button class="nc-instrument__option" type="button" data-evidence-view="cumulative-sales" aria-pressed="true" aria-controls="case-evidence-readout-honey-rock">Cumulative sales</button>
-        <button class="nc-instrument__option" type="button" data-evidence-view="monthly-revenue" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">Monthly revenue and capacity</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="operating-income" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">Operating income</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="savings" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">Business savings</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="vacation" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">First vacation</button>
           </div>
           <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-honey-rock" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-honey-rock" hidden>
             <h3 data-evidence-label></h3>
@@ -252,18 +254,50 @@
               <div><dt>Context</dt><dd>Team, market, and product context contributed.</dd></div>
             </dl>
           </article>
-          <article data-evidence-fallback-view="monthly-revenue">
-            <h3>Monthly revenue and capacity</h3>
+          <article data-evidence-fallback-view="operating-income">
+            <h3>Operating income</h3>
             <ul class="case-evidence-stage__points">
-              <li><strong>January</strong> $6,450</li>
-              <li><strong>July</strong> $28,224</li>
+              <li><strong>January</strong> $4K</li>
+              <li><strong>February</strong> $9K</li>
+              <li><strong>March</strong> $8K</li>
+              <li><strong>April</strong> $18K</li>
+              <li><strong>May</strong> $12K</li>
             </ul>
             <dl class="nc-instrument__meta">
-              <div><dt>Unit</dt><dd>USD monthly revenue</dd></div>
-              <div><dt>Period</dt><dd>January through July 2026</dd></div>
-              <div><dt>Baseline</dt><dd>$6,450 in January 2026</dd></div>
-              <div><dt>Source</dt><dd>Honey Rock revenue dashboard and recorded working sessions, shared with client permission.</dd></div>
-              <div><dt>Context</dt><dd>The team ran shoots while Trey took his first vacation since founding; commercial and human evidence are shown together, not as sole-cause proof.</dd></div>
+              <div><dt>Unit</dt><dd>USD monthly net operating income</dd></div>
+              <div><dt>Period</dt><dd>January through May 2026</dd></div>
+              <div><dt>Baseline</dt><dd>$4K in January, in Trey's own accounting</dd></div>
+              <div><dt>Source</dt><dd>Honey Rock accounting records and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Profit moved unevenly month to month while the business built operating capacity.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="savings">
+            <h3>Business savings</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Post-April transfer</strong> $6K</li>
+              <li><strong>Business savings</strong> $45K</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD held in the business savings account</dd></div>
+              <div><dt>Period</dt><dd>2026 through the recorded May update</dd></div>
+              <div><dt>Baseline</dt><dd>Solo freelance operation one year earlier</dd></div>
+              <div><dt>Source</dt><dd>Owner accounting and recorded working sessions, shared with permission.</dd></div>
+              <div><dt>Context</dt><dd>Savings is shown as a capacity receipt alongside, not caused solely by, revenue growth.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="vacation">
+            <h3>First vacation</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Founder boundary</strong> First vacation since founding</li>
+              <li><strong>Team receipt</strong> Jake ran the shoots</li>
+              <li><strong>Operating system</strong> 85 recurring tasks</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Observable human and organizational receipts</dd></div>
+              <div><dt>Period</dt><dd>July 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Founder shooting all day and editing until 2 a.m.</dd></div>
+              <div><dt>Source</dt><dd>Recorded working sessions and founder testimony, shared with permission.</dd></div>
+              <div><dt>Context</dt><dd>The team ran shoots while Trey took his first vacation; commercial and human evidence are shown with equal weight.</dd></div>
             </dl>
           </article>
         </div>
@@ -294,24 +328,46 @@
               ]
             },
             {
-              "id": "monthly-revenue",
-              "label": "Monthly revenue and capacity",
-              "unit": "USD monthly revenue",
-              "period": "January through July 2026",
-              "baseline": "$6,450 in January 2026",
-              "source": "Honey Rock revenue dashboard and recorded working sessions, shared with client permission.",
-              "context": "The team ran shoots while Trey took his first vacation since founding; commercial and human evidence are shown together, not as sole-cause proof.",
+              "id": "operating-income",
+              "label": "Operating income",
+              "unit": "USD monthly net operating income",
+              "period": "January through May 2026",
+              "baseline": "$4K in January, in Trey's own accounting",
+              "source": "Honey Rock accounting records and recorded working sessions, shared with client permission.",
+              "context": "Profit moved unevenly month to month while the business built operating capacity.",
               "points": [
-                {
-                  "label": "January",
-                  "value": 6450,
-                  "display": "$6,450"
-                },
-                {
-                  "label": "July",
-                  "value": 28224,
-                  "display": "$28,224"
-                }
+                { "label": "January", "value": 4000, "display": "$4K" },
+                { "label": "February", "value": 9000, "display": "$9K" },
+                { "label": "March", "value": 8000, "display": "$8K" },
+                { "label": "April", "value": 18000, "display": "$18K" },
+                { "label": "May", "value": 12000, "display": "$12K" }
+              ]
+            },
+            {
+              "id": "savings",
+              "label": "Business savings",
+              "unit": "USD held in the business savings account",
+              "period": "2026 through the recorded May update",
+              "baseline": "Solo freelance operation one year earlier",
+              "source": "Owner accounting and recorded working sessions, shared with permission.",
+              "context": "Savings is shown as a capacity receipt alongside, not caused solely by, revenue growth.",
+              "points": [
+                { "label": "Post-April transfer", "value": 6000, "display": "$6K" },
+                { "label": "Business savings", "value": 45000, "display": "$45K" }
+              ]
+            },
+            {
+              "id": "vacation",
+              "label": "First vacation",
+              "unit": "Observable human and organizational receipts",
+              "period": "July 2026",
+              "baseline": "Founder shooting all day and editing until 2 a.m.",
+              "source": "Recorded working sessions and founder testimony, shared with permission.",
+              "context": "The team ran shoots while Trey took his first vacation; commercial and human evidence are shown with equal weight.",
+              "points": [
+                { "label": "Founder boundary", "value": "first-vacation", "display": "First vacation since founding" },
+                { "label": "Team receipt", "value": "jake-ran-shoots", "display": "Jake ran the shoots" },
+                { "label": "Operating system", "value": 85, "display": "85 recurring tasks" }
               ]
             }
           ]

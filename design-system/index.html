@@ -120,6 +120,30 @@
     .ds-offer-example { padding: var(--space-16); }
   }
   /* OFFERS_PRIVATE_FORMS_DOCS_END */
+  /* RESULTS_EVIDENCE_DOCS_START */
+  .ds-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); margin-top: var(--space-24); }
+  .ds-evidence-card { min-width: 0; padding: var(--space-20); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+  .ds-evidence-card h3 { margin: 0; }
+  .ds-evidence-card p { margin: var(--space-12) 0 0; color: var(--text-secondary); }
+  .ds-evidence-mark { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); align-items: end; min-height: 96px; margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--border-subtle); }
+  .ds-evidence-mark span { display: block; min-height: 20px; background: var(--signal-solid); }
+  .ds-evidence-mark span:nth-child(2) { min-height: 48px; }
+  .ds-evidence-mark span:nth-child(3) { min-height: 80px; }
+  .ds-evidence-point { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin-top: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-subtle); }
+  .ds-evidence-point strong { color: var(--signal-on-dark); }
+  .ds-evidence-card[data-ds-evidence-kind="selected"] { border-color: var(--signal-on-dark); box-shadow: inset 3px 0 0 var(--signal-on-dark); }
+  .ds-evidence-table { width: 100%; margin-top: var(--space-16); border-collapse: collapse; table-layout: fixed; }
+  .ds-evidence-table caption { padding-bottom: var(--space-8); color: var(--text-muted); text-align: left; }
+  .ds-evidence-table th,
+  .ds-evidence-table td { padding: var(--space-8); border: 1px solid var(--border-subtle); color: var(--text-secondary); text-align: left; vertical-align: top; }
+  .ds-evidence-meta { display: grid; gap: var(--space-8); margin: var(--space-16) 0 0; }
+  .ds-evidence-meta div { display: grid; grid-template-columns: minmax(5rem, .5fr) minmax(0, 1.5fr); gap: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); }
+  .ds-evidence-meta dt { color: var(--text-muted); }
+  .ds-evidence-meta dd { margin: 0; color: var(--text-secondary); }
+  @media (max-width: 48rem) {
+    .ds-evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* RESULTS_EVIDENCE_DOCS_END */
   .global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
   .global-shell-doc .ds-shell-menu { appearance: none; display: inline-flex; align-items: center; gap: 20px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
   .global-shell-doc .ds-shell-menu:focus-visible,
@@ -406,6 +430,56 @@
       </article>
     </div>
   </section>
+
+  <!-- RESULTS_EVIDENCE_DOCS_START -->
+  <section class="ds-section" aria-label="Results evidence reference" data-ds-evidence-reference>
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Results evidence</h2>
+    <p class="t-body-sm" style="color: var(--text-muted); max-width: 68ch;">Static references for line, bar, two-point, comparison, fallback, selected, and source-note states. Unit, Period, Baseline, Source, and Context stay with the evidence.</p>
+    <div class="ds-evidence-grid">
+      <article class="ds-evidence-card" data-ds-evidence-kind="line">
+        <h3 class="t-card">Line trajectory</h3>
+        <p class="t-body-sm">A chronological reading axis with each period named.</p>
+        <div class="ds-evidence-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="bar">
+        <h3 class="t-card">Bar comparison</h3>
+        <p class="t-body-sm">One measure, one scale, explicit baseline and actual labels.</p>
+        <div class="ds-evidence-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="two-point">
+        <h3 class="t-card">Two-point shift</h3>
+        <div class="ds-evidence-point"><span>Starting point</span><strong>$15K/mo</strong></div>
+        <div class="ds-evidence-point"><span>Five-week point</span><strong>$25K/mo</strong></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="comparison">
+        <h3 class="t-card">Two-record comparison</h3>
+        <p class="t-body-sm">Brand A and Brand B retain separately named lead and revenue measures.</p>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="table-fallback">
+        <h3 class="t-card">Complete authored fallback</h3>
+        <table class="ds-evidence-table t-body-sm">
+          <caption>Evidence table fallback</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Record</th></tr></thead>
+          <tbody><tr><th scope="row">2024</th><td>$2.2M</td></tr><tr><th scope="row">2025</th><td>$3.5M record</td></tr></tbody>
+        </table>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="selected">
+        <h3 class="t-card">Selected evidence state</h3>
+        <p class="t-body-sm">Annual revenue selected. The static reference uses no live control or announcement.</p>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="source-note">
+        <h3 class="t-card">Source-aware note</h3>
+        <dl class="ds-evidence-meta t-body-sm">
+          <div><dt>Unit</dt><dd>USD annual revenue</dd></div>
+          <div><dt>Period</dt><dd>2024 through 2026</dd></div>
+          <div><dt>Baseline</dt><dd>$2.2M in 2024</dd></div>
+          <div><dt>Source</dt><dd>Client dashboard, shared with permission</dd></div>
+          <div><dt>Context</dt><dd>Team, market, and product contributed</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+  <!-- RESULTS_EVIDENCE_DOCS_END -->
 
   <!-- OFFERS_PRIVATE_FORMS_DOCS_START -->
   <section class="ds-section" aria-label="Offers and private forms" data-ds-offer-reference>

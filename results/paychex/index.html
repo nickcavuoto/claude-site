@@ -222,6 +222,7 @@
           <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
         <button class="nc-instrument__option" type="button" data-evidence-view="brand-a" aria-pressed="true" aria-controls="case-evidence-readout-paychex">Brand A, applicant tracking</button>
         <button class="nc-instrument__option" type="button" data-evidence-view="brand-b" aria-pressed="false" aria-controls="case-evidence-readout-paychex">Brand B, expense management</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="compare" aria-pressed="false" aria-controls="case-evidence-readout-paychex">Compare both brands</button>
           </div>
           <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-paychex" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-paychex" hidden>
             <h3 data-evidence-label></h3>
@@ -264,6 +265,22 @@
               <div><dt>Baseline</dt><dd>Previous all-time lead record and post-acquisition revenue history</dd></div>
               <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
               <div><dt>Context</dt><dd>One of two acquired brands integrated inside a $1.25B portfolio; team and market context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="compare">
+            <h3>Two-brand comparison</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Brand A qualified leads</strong> +215% vs. prior year</li>
+              <li><strong>Brand A new revenue</strong> +39.6% · about 4x goal</li>
+              <li><strong>Brand B lead record</strong> 141% of prior all-time best</li>
+              <li><strong>Brand B new revenue</strong> +28.3% · about 3x goal</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Separately labeled lead-record and revenue percentages</dd></div>
+              <div><dt>Period</dt><dd>One operating year; Brand B turnaround under 90 days</dd></div>
+              <div><dt>Baseline</dt><dd>Each brand's own prior records and approved goals</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Two acquired brands inside a $1.25B portfolio; unlike metrics remain separately named and team and market context contributed.</dd></div>
             </dl>
           </article>
         </div>
@@ -322,6 +339,21 @@
                   "value": "number-one",
                   "display": "No. 1 since the 2011 acquisition"
                 }
+              ]
+            },
+            {
+              "id": "compare",
+              "label": "Two-brand comparison",
+              "unit": "Separately labeled lead-record and revenue percentages",
+              "period": "One operating year; Brand B turnaround under 90 days",
+              "baseline": "Each brand's own prior records and approved goals",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "Two acquired brands inside a $1.25B portfolio; unlike metrics remain separately named and team and market context contributed.",
+              "points": [
+                { "label": "Brand A qualified leads", "value": 215, "display": "+215% vs. prior year" },
+                { "label": "Brand A new revenue", "value": 39.6, "display": "+39.6% · about 4x goal" },
+                { "label": "Brand B lead record", "value": 141, "display": "141% of prior all-time best" },
+                { "label": "Brand B new revenue", "value": 28.3, "display": "+28.3% · about 3x goal" }
               ]
             }
           ]

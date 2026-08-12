@@ -51,8 +51,8 @@ Audit every production page section by section, preserve the established typogra
 - The complete Offers and conversion-flow family closed and was independently approved through commit `4b116b2`; its immutable 104-contract gate, six-example script-free reference, cross-route keyboard and accessibility checks, fail-open paths, transport isolation, and adaptive-dock behavior all pass without production drift.
 - Results hub Task 1 completed, independently approved, pushed, and deployed through commit `b9d14b1`; the live hub now has a truthful seven-record explorer, static evidence fallback, and dock-safe filtered states.
 - Launch cut approved for tonight: ship the completed Foundations, Core Decision Journey, and Offers/conversion-flow waves after one consolidated release gate, Netlify preview smoke, and production verification.
-- Results Task 2 completed locally: all seven case records now share a source-aware, fail-closed evidence reader with complete authored fallback, narrow dock protection, one-view restraint for Lord Studio, and clean desktop/mobile state checks. Focused RED/GREEN coverage reached 26/26, case/image/dock gates pass, and the full route suite is green after advancing the intentional shared-instrument hash pin.
-- Remaining queue: seven case-specific Results records after the shared contract, public-identity routes, utility routes, and final design-system completion.
+- The complete Results and evidence family is implemented and verified through the current branch: the hub and all seven case records now have truthful, source-aware evidence views, complete fail-open fallback, narrow dock protection, and a seven-kind static design reference. Focused coverage is 34/34, the 21-row responsive matrix and 69 interactive states are clean, and all shared/full-route gates pass.
+- Remaining queue: public-identity routes, utility routes, final design-system completion, consolidated release verification, and production deployment.
 
 ### Specification
 

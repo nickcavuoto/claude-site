@@ -243,7 +243,9 @@
         <div class="case-evidence-stage__layout">
           <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
         <button class="nc-instrument__option" type="button" data-evidence-view="revenue" aria-pressed="true" aria-controls="case-evidence-readout-west-bay-pools">Annual revenue</button>
-        <button class="nc-instrument__option" type="button" data-evidence-view="current-record" aria-pressed="false" aria-controls="case-evidence-readout-west-bay-pools">Late July 2026 record</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="trajectory" aria-pressed="false" aria-controls="case-evidence-readout-west-bay-pools">2026 trajectory</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="system" aria-pressed="false" aria-controls="case-evidence-readout-west-bay-pools">Revenue operating system</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="agent-day" aria-pressed="false" aria-controls="case-evidence-readout-west-bay-pools">AI agent day</button>
           </div>
           <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-west-bay-pools" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-west-bay-pools" hidden>
             <h3 data-evidence-label></h3>
@@ -273,8 +275,8 @@
               <div><dt>Context</dt><dd>Team, market, and product context contributed. The 2026 figure is an on-track trajectory, not a closed result.</dd></div>
             </dl>
           </article>
-          <article data-evidence-fallback-view="current-record">
-            <h3>Late July 2026 record</h3>
+          <article data-evidence-fallback-view="trajectory">
+            <h3>2026 trajectory</h3>
             <ul class="case-evidence-stage__points">
               <li><strong>Sold or scheduled</strong> 31 pools</li>
               <li><strong>Contract weeks</strong> $300K routine</li>
@@ -287,6 +289,36 @@
               <div><dt>Baseline</dt><dd>Four pools from matching the entire prior year</dd></div>
               <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
               <div><dt>Context</dt><dd>Five months remained on the calendar; all 49 Google reviews remained five stars.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="system">
+            <h3>Revenue operating system</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>System inventory</strong> 7 connected operating layers</li>
+              <li><strong>Pipeline standard</strong> Evidence-backed weekly inspection</li>
+              <li><strong>Ground truth</strong> CRM and phone-system records</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Connected operating layers</dd></div>
+              <div><dt>Period</dt><dd>Built from May 2025 through late July 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Founder-held process and fragmented reporting</dd></div>
+              <div><dt>Source</dt><dd>System inventory, CRM records, phone data, and recorded working sessions.</dd></div>
+              <div><dt>Context</dt><dd>The system supports the team; it does not replace team judgment or market contribution.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="agent-day">
+            <h3>AI agent day</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Active agents</strong> 10 scheduled or continuous workflows</li>
+              <li><strong>Cadence</strong> 7:00 through weekly review</li>
+              <li><strong>Processing cost</strong> About 99% lower after re-architecture</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Automated workflows and operating cadence</dd></div>
+              <div><dt>Period</dt><dd>Current operating day as documented in 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Manual pipeline inspection and follow-up coordination</dd></div>
+              <div><dt>Source</dt><dd>AI-agent schedule, phone data, and operating-system records.</dd></div>
+              <div><dt>Context</dt><dd>Agents surface and reconcile work; sales ownership remains with the human team.</dd></div>
             </dl>
           </article>
         </div>
@@ -322,8 +354,8 @@
               ]
             },
             {
-              "id": "current-record",
-              "label": "Late July 2026 record",
+              "id": "trajectory",
+              "label": "2026 trajectory",
               "unit": "Pools and USD contract value",
               "period": "Late July 2026",
               "baseline": "Four pools from matching the entire prior year",
@@ -350,6 +382,34 @@
                   "value": "40-45",
                   "display": "40–45 pools"
                 }
+              ]
+            },
+            {
+              "id": "system",
+              "label": "Revenue operating system",
+              "unit": "Connected operating layers",
+              "period": "Built from May 2025 through late July 2026",
+              "baseline": "Founder-held process and fragmented reporting",
+              "source": "System inventory, CRM records, phone data, and recorded working sessions.",
+              "context": "The system supports the team; it does not replace team judgment or market contribution.",
+              "points": [
+                { "label": "System inventory", "value": 7, "display": "7 connected operating layers" },
+                { "label": "Pipeline standard", "value": "weekly-inspection", "display": "Evidence-backed weekly inspection" },
+                { "label": "Ground truth", "value": "crm-phone", "display": "CRM and phone-system records" }
+              ]
+            },
+            {
+              "id": "agent-day",
+              "label": "AI agent day",
+              "unit": "Automated workflows and operating cadence",
+              "period": "Current operating day as documented in 2026",
+              "baseline": "Manual pipeline inspection and follow-up coordination",
+              "source": "AI-agent schedule, phone data, and operating-system records.",
+              "context": "Agents surface and reconcile work; sales ownership remains with the human team.",
+              "points": [
+                { "label": "Active agents", "value": 10, "display": "10 scheduled or continuous workflows" },
+                { "label": "Cadence", "value": "daily-weekly", "display": "7:00 through weekly review" },
+                { "label": "Processing cost", "value": 99, "display": "About 99% lower after re-architecture" }
               ]
             }
           ]
