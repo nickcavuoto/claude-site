@@ -8,25 +8,29 @@ Parent authority: `docs/superpowers/specs/2026-08-10-sitewide-section-elevation-
 
 Task authority: `.superpowers/sdd/2026-08-11-offers-conversion-flows/task-6-brief.md`
 
-Planning and audited HEAD: `5b8ed4a62e6a9f7c7ff91a404d6bf384e6bae1ea`
+Audited production source HEAD: `87f352dc0264471c54b76306c0f8f0eea0925535`
 
-Current implementation HEAD: `71c8972169bd61dccd40373bd3d0776531987adf`
+Preimplementation planning HEAD: `5b8ed4a62e6a9f7c7ff91a404d6bf384e6bae1ea`
 
 Implementation/test commit: `71c8972169bd61dccd40373bd3d0776531987adf`
 
-Preliminary docs commit SHA: pending final closeout
+Preliminary docs commit SHA: `e54fe89e543934a3d59be4610344a712a7bcc5fb`
 
-Independent review: pending
+Reviewed HEAD: `e54fe89e543934a3d59be4610344a712a7bcc5fb`
+
+Independent review: READY
 
 ## Status
 
-Task 6 implementation and required implementation-side evidence are complete. The focused gate passes exactly 104 categories with zero failures, the complete route harness ends `RESULT: PASS`, the required rendered matrix is complete, both fresh mobile keyboard journeys pass, and exactly four fresh Fractional accessibility states pass. Independent review is still pending, so this report does not claim READY or final completion.
+Task 6 is complete and independently approved. The independent read-only review at HEAD `e54fe89e543934a3d59be4610344a712a7bcc5fb` returned exact disposition `READY` with no Critical or Important findings. Its one Minor documentation finding was valid: the preliminary report conflated the audited production source HEAD with the later preimplementation planning HEAD. The two values are now recorded separately above. This final correction changes documentation only.
+
+The focused gate passes exactly 104 categories with zero failures, the complete route harness ends `RESULT: PASS`, the required rendered matrix is complete, both fresh mobile keyboard journeys pass, and exactly four fresh Fractional accessibility states pass.
 
 The implementation commit contains only the executable offer-family gate and the script-free design-system reference. No production route, runtime module, shared stylesheet, RouteContext file, dock file, form source, Speaking source, asset, or route harness changed.
 
 ## Authority and file audit
 
-The task brief, parent specification, plan, owner decisions, final Task 1 through Task 5 reports, current route sources, runtime modules, shared support files, fixture, and executable gates were read before editing. The worktree started clean at the audited planning HEAD.
+The task brief, parent specification, plan, owner decisions, final Task 1 through Task 5 reports, current route sources, runtime modules, shared support files, fixture, and executable gates were read before editing. Production was audited from source HEAD `87f352dc0264471c54b76306c0f8f0eea0925535`; implementation began from the clean preimplementation planning HEAD `5b8ed4a62e6a9f7c7ff91a404d6bf384e6bae1ea` after the independently approved brief was added.
 
 Authority was resolved as follows:
 
@@ -299,8 +303,21 @@ All commands ran from the repository root after the final fixture correction.
 
 The final source inspection also confirms one exact route-gate invocation, one Task 6 append marker pair, one fixture CSS marker pair, one fixture markup marker pair, UTF-8 text, no malformed artifact encoding, and no untracked repository evidence.
 
-## Review handoff
+## Independent review and final closeout
 
-Implementation/test commit `71c8972169bd61dccd40373bd3d0776531987adf` is ready for independent read-only review against `task-6-brief.md`. The reviewer should verify the implementation commit, this preliminary report, the exact 104-category result, immutable pins, fixture isolation, evidence boundaries, and cleanup state.
+Reviewer task reference: parent-dispatched independent Task 6 read-only review.
 
-Status: Independent review pending.
+The reviewer evaluated reviewed HEAD `e54fe89e543934a3d59be4610344a712a7bcc5fb` against `task-6-brief.md` and returned `READY`. There were no Critical or Important findings. The only Minor finding was the conflated baseline label corrected in this docs-only closeout; production, tests, the fixture, shared files, the brief, TaskPlanner state, and artifacts remain unchanged.
+
+Traceability is:
+
+- audited production source HEAD `87f352dc0264471c54b76306c0f8f0eea0925535`;
+- preimplementation planning HEAD `5b8ed4a62e6a9f7c7ff91a404d6bf384e6bae1ea`;
+- implementation/test commit `71c8972169bd61dccd40373bd3d0776531987adf`;
+- preliminary docs commit and reviewed HEAD `e54fe89e543934a3d59be4610344a712a7bcc5fb`.
+
+The final focused gate remains exactly 104 PASS and zero FAIL. The full route result at the unchanged reviewed source remains `RESULT: PASS`. Native OS reduced-motion remains explicitly unverified; the approved forced-media fallback and every other Task 6-mandatory category remain passed. Temporary evidence remains removed, servers and recorders remain stopped, viewport state remains restored, owned tabs remain closed, and the final tree is clean after the docs-only closeout commit.
+
+This closeout records every prior implementation and pending-review docs commit but intentionally does not attempt to record its own commit SHA.
+
+Status: Complete and independently approved READY.

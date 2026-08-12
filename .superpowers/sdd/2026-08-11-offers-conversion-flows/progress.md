@@ -22,7 +22,7 @@ Owner decisions: `docs/decisions/2026-08-06-phase-0-decisions.md`
 3. Emergency Room bounded decision triage: independently approved through evidence correction `51b5557` after implementation `24d8cdc`.
 4. Shoulder to Shoulder founding-room experience: independently approved through Review Fix Round 1 (documentation-only) after implementation `2d39cb7`.
 5. Private Advisory and Fractional Executive form system: complete and independently approved `READY` at reviewed HEAD `274068b` after implementation `c9d4e71` and Review Fix Rounds 1 through 3 at `96d7350`, `d658096`, and `12e90b6`.
-6. Offer-family integration, static reference, and rendered closeout: implementation/test commit `71c8972`; complete implementation-side evidence; independent review pending.
+6. Offer-family integration, static reference, and rendered closeout: complete and independently approved `READY` at reviewed HEAD `e54fe89` after implementation/test `71c8972` and preliminary evidence `e54fe89`.
 
 ## Review rule
 
@@ -177,6 +177,10 @@ Each task uses a design audit, strict RED to GREEN implementation, rendered acce
 - Final mandatory gates pass: all eight syntax checks, focused 104/104, Section Foundations, Global Shell, Core Journey, Strategic Lens, conversion dock, `git diff --check`, all 24 final pin comparisons, and `scripts/qa-routes.sh 53935` with `RESULT: PASS`.
 - The ignored Task 6 evidence root contained 44 sanitized files totaling about 2.4 MB during review. Every cited JPEG was encoding-checked and reopened at original resolution. The directory, local harnesses, synthetic state, servers, viewport state, and owned tabs were removed or restored before preliminary documentation.
 - Implementation/test commit: `71c8972169bd61dccd40373bd3d0776531987adf`.
-- Preliminary docs commit SHA: pending final closeout
-- Independent review: pending
-- Task 6 status: Independent review pending
+- Preliminary docs commit SHA: `e54fe89e543934a3d59be4610344a712a7bcc5fb`.
+- Independent review at HEAD `e54fe89e543934a3d59be4610344a712a7bcc5fb` returned exact disposition `READY` with no Critical or Important findings.
+- The one Minor finding was documentation-only: the preliminary report conflated audited production source HEAD `87f352dc0264471c54b76306c0f8f0eea0925535` with preimplementation planning HEAD `5b8ed4a62e6a9f7c7ff91a404d6bf384e6bae1ea`. The final report records both separately. No production, test, fixture, shared file, brief, TaskPlanner file, or artifact changed.
+- Final review preserves native OS reduced-motion as explicitly unverified while retaining the approved forced-media fallback. Temporary evidence remains removed, servers and recorders remain stopped, viewport state remains restored, owned tabs remain closed, and final lightweight gates pass.
+- Complete Task 6 trace: implementation/test `71c8972169bd61dccd40373bd3d0776531987adf`; preliminary evidence and reviewed HEAD `e54fe89e543934a3d59be4610344a712a7bcc5fb`. This final docs-only closeout does not claim its own commit hash.
+- Independent review: READY
+- Task 6 status: Complete and independently approved
