@@ -172,7 +172,7 @@
   .nc-home-gift-role[data-room="show"] { grid-area: show; }
   .nc-home-gift-center { grid-area: center; display: grid; align-content: center; min-height: 100%; padding: clamp(28px, 4vw, 48px); border-inline: 1px solid var(--signal-on-dark); text-align: center; background: rgba(8,13,21,.4); }
   .nc-home-gift-center .n { color: var(--signal-on-dark); }
-  .nc-home-gift-center p { margin: var(--space-12) 0 0; color: var(--text-primary); font: 400 clamp(1.75rem, 2.8vw, 2.75rem)/1.02 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+  .nc-home-gift-center p { margin: var(--space-12) 0 0; color: var(--text-primary); font: 300 clamp(1.75rem, calc(1.3rem + 1.85vw), 3rem)/1.12 var(--font-sans); letter-spacing: -.02em; text-transform: none; }
   .nc-home-gift-role .n { color: var(--signal-on-dark); font-family: var(--font-display); font-size: 16px; letter-spacing: .04em; }
   .nc-home-gift-role h3 { margin: var(--space-12) 0 0; color: var(--text-primary); font: 500 1.0625rem/1.35 var(--font-sans); }
   .nc-home-gift-role p { margin: var(--space-12) 0 0; color: var(--text-muted); font: 400 .906rem/1.6 var(--font-sans); }
@@ -180,20 +180,19 @@
   @media (max-width: 37.5rem) { .nc-home-gift-spine { grid-template-columns: 1fr; grid-template-areas: "center" "owner" "ceo" "stage" "show"; } .nc-home-gift-role { border-bottom: 1px solid var(--border-subtle); } }
 
   /* elevated router */
-  .router { margin-top: clamp(24px, 3.4vw, 40px); display: flex; flex-direction: column; }
-  .nc-home-route-map { grid-template-columns: 1fr; gap: 0; padding-block: 0; border-top: 0; }
-  .route { position: relative; display: grid; grid-template-columns: minmax(48px, 84px) 1fr; gap: clamp(16px, 2.6vw, 40px); padding: clamp(26px, 3.6vw, 44px) clamp(8px, 1.2vw, 18px); border-top: 1px solid var(--border-subtle); overflow: hidden; transition: padding-left .45s cubic-bezier(.22,1,.36,1); }
-  .route:last-child { border-bottom: 1px solid var(--border-subtle); }
-  .route::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(31,138,91,.09), transparent 58%); transform: translateX(-101%); transition: transform .5s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+  .router { margin-top: clamp(24px, 3.4vw, 40px); }
+  .nc-home-route-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1px; padding: 1px; border: 0; background: var(--border-subtle); }
+  .route { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(40px, 64px) minmax(0, 1fr); gap: clamp(16px, 2.2vw, 28px); min-height: 100%; padding: clamp(28px, 3.6vw, 44px); border: 0; background: var(--ink-950); overflow: hidden; }
+  .route > * { position: relative; z-index: 1; }
+  .route.sx-spot::after { background: radial-gradient(420px circle at var(--sx-mx, 50%) var(--sx-my, 50%), rgba(42,174,112,.18), rgba(31,138,91,.06) 42%, transparent 70%); }
   .route .n { font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 30px); color: #7A8492; transition: color .3s; }
   .route h3 { margin: 0; font: 300 clamp(1.5rem, calc(1.15rem + 1.4vw), 2.25rem)/1.14 var(--font-sans); letter-spacing: -.017em; color: var(--text-primary); }
   .route p { margin: var(--space-12) 0 0; font: 400 .9375rem/1.62 var(--font-sans); color: var(--text-muted); max-width: 64ch; }
   .route .acts { margin-top: var(--space-16); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-24); }
   @media (hover:hover) {
-    .route:hover::before { transform: translateX(0); }
-    .route:hover { padding-left: clamp(18px, 2.2vw, 34px); }
     .route:hover .n { color: var(--signal-on-dark); }
   }
+  @media (max-width: 47.99rem) { .nc-home-route-map { grid-template-columns: 1fr; } }
   @media (max-width: 37.5rem) { .route { grid-template-columns: 1fr; gap: var(--space-12); padding-inline: 0; } .route .n { font-size: 1rem; } .route .acts { display: grid; grid-template-columns: 1fr; } }
 
   /* ways to work decision ledger */
@@ -242,13 +241,13 @@
   .nc-home-scene--conversation .split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: end; }
   .nc-home-scene--conversation .media { grid-column: 1 / -1; grid-row: 1; border-radius: 0; }
   .nc-home-scene--conversation .media img { aspect-ratio: 16 / 5; object-fit: cover; object-position: center 48%; filter: grayscale(1) contrast(1.08); }
-  .nc-home-scene--conversation .copy { grid-column: 2; grid-row: 2; margin-top: calc(-1 * clamp(40px, 6vw, 84px)); padding: clamp(24px, 4vw, 52px); background: var(--ink-900); border-top: 1px solid var(--signal-on-dark); }
+  .nc-home-scene--conversation .copy { grid-column: 1 / -1; grid-row: 2; justify-self: start; width: min(100%, 760px); margin-top: clamp(28px, 4vw, 48px); padding: 0; background: transparent; border-top: 0; }
   .nc-home-scene--stage .split { grid-template-columns: minmax(220px, .58fr) minmax(0, 1.42fr); }
   .nc-home-scene--stage .media { max-width: 360px; justify-self: center; border-radius: 0; border: 1px solid var(--border-strong); box-shadow: 28px 28px 0 rgba(42,174,112,.08); }
   .nc-home-scene--stage .media img { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
   .nc-home-insights .shell { display: grid; grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
   .nc-home-insights .nc-home-insights-copy { border-top: 1px solid var(--border-strong); padding-top: var(--space-24); }
-  @media (max-width: 47.99rem) { .nc-home-scene--portrait .split, .nc-home-scene--conversation .split, .nc-home-scene--stage .split, .nc-home-insights .shell { grid-template-columns: 1fr; } .nc-home-scene--conversation .media, .nc-home-scene--conversation .copy { grid-column: 1; grid-row: auto; } .nc-home-scene--conversation .copy { margin-top: 0; padding-inline: 0; } }
+  @media (max-width: 47.99rem) { .nc-home-scene--portrait .split, .nc-home-scene--conversation .split, .nc-home-scene--stage .split, .nc-home-insights .shell { grid-template-columns: 1fr; } .nc-home-scene--conversation .media, .nc-home-scene--conversation .copy { grid-column: 1; grid-row: auto; } .nc-home-scene--conversation .media { order: 0; } .nc-home-scene--conversation .copy { order: 1; margin-top: 0; padding-inline: 0; } }
 
   /* arena split with ghost wordmark */
   .arena { position: relative; overflow: hidden; }
@@ -410,7 +409,7 @@
       <p class="eyebrow accent">Find your path</p>
       <h2 class="sec-h2">Why are you <span class="serif-i" style="color:var(--text-muted);">here?</span></h2>
       <div class="router nc-route-map nc-home-route-map">
-        <article class="route">
+        <article class="route sx-spot">
           <span class="n">01</span>
           <div>
             <h3>I own a business.</h3>
@@ -421,7 +420,7 @@
             </div>
           </div>
         </article>
-        <article class="route">
+        <article class="route sx-spot">
           <span class="n">02</span>
           <div>
             <h3>I lead an established company.</h3>
@@ -431,7 +430,7 @@
             </div>
           </div>
         </article>
-        <article class="route">
+        <article class="route sx-spot">
           <span class="n">03</span>
           <div>
             <h3>I am here for the ideas.</h3>
@@ -442,7 +441,7 @@
             </div>
           </div>
         </article>
-        <article class="route">
+        <article class="route sx-spot">
           <span class="n">04</span>
           <div>
             <h3>I want to bring Nick into the room.</h3>

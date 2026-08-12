@@ -1,5 +1,21 @@
 # Done
 
+## TASK-006: Refine evidence and homepage compositions
+**Priority:** P0 | **Tags:** production, responsive, results, homepage, work
+
+Corrected the remaining screenshot-backed composition issues across Results, Home, and Work With Nick.
+
+### Done summary
+
+- Rebuilt all seven case-study evidence surfaces as compact aligned desktop grids with a natural mobile stack and no horizontal overflow.
+- Replaced Austin Lord's nonexistent-control instruction with static-record language and a dedicated two-column layout.
+- Aligned Second to None copy beneath its image at desktop and mobile and restored the approved PP Neue Montreal headline treatment in the shared-gift section.
+- Recast Find Your Path as a balanced 2x2 desktop decision grid using the existing cursor-following green spotlight, while preserving a readable single-column mobile order.
+- Added stable clearance between the Work With Nick selection rail and its numbered dossier marker.
+- Passed focused RED/GREEN regressions, rendered desktop/mobile inspection, every family gate, and the complete route harness.
+
+---
+
 ## TASK-005: Correct launch-polish regressions
 **Priority:** P0 | **Tags:** production, responsive, results, homepage, media
 

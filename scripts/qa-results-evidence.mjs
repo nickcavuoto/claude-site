@@ -867,11 +867,23 @@ category('Shared case evidence uses accessible controls and narrow dock protecti
     for (const className of ['case-evidence-controls', 'case-evidence-stage__readout', 'case-evidence-fallback']) {
       assert.match(html, new RegExp(`class="[^"]*${className}[^"]*"[^>]*data-dock-protect|data-dock-protect[^>]*class="[^"]*${className}[^"]*"`));
     }
+    if (record.id === 'lord-studio') {
+      assert.match(html, /<section class="case-evidence-stage nc-instrument"[^>]*data-case-evidence-static/, 'the single-record Austin Lord evidence surface must identify its static composition');
+      assert.match(html, /This record keeps its unit, period, baseline, source, and context attached to the claim\./);
+      assert.doesNotMatch(html, /Choose a view when controls are available/, 'single-record evidence must not instruct visitors to use nonexistent controls');
+    } else {
+      assert.match(html, /Select an evidence view\. Every record keeps its unit, period, baseline, source, and context attached\./);
+    }
   }
   assert.match(instrumentsCss, /\.nc-instrument__option[^}]*min-height:\s*44px/s);
   assert.match(caseStudyCss, /\.case-evidence-stage,\s*\.case-evidence\s*\{[^}]*width:\s*min\(100%,\s*1240px\)[^}]*margin-inline:\s*auto/s, 'case evidence needs a readable shared desktop measure');
-  assert.match(caseStudyCss, /\.case-evidence-stage__layout[^}]*grid-template-columns:\s*minmax\(0,\s*\.72fr\)\s+minmax\(0,\s*1\.28fr\)/s);
-  assert.match(caseStudyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.case-evidence-stage__layout[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(caseStudyCss, /\.case-evidence-stage\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0,\s*\.72fr\)\s+minmax\(220px,\s*\.62fr\)\s+minmax\(0,\s*1\.28fr\)/s, 'desktop evidence must use one compact title, controls, and readout grid');
+  assert.match(caseStudyCss, /\.case-evidence-stage__header,\s*\.case-evidence-stage__layout\s*\{[^}]*display:\s*contents/s, 'evidence wrappers must participate in the compact desktop grid');
+  assert.match(caseStudyCss, /\.case-evidence-stage__readout\s*\{[^}]*grid-column:\s*3[^}]*grid-row:\s*1\s*\/\s*span\s*2/s, 'the readout must align with the title and controls instead of starting beneath them');
+  assert.match(caseStudyCss, /\.case-evidence-stage\[data-case-evidence-static\]\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*\.82fr\)\s+minmax\(0,\s*1\.18fr\)/s, 'single-record evidence must use a compact two-column composition');
+  assert.match(caseStudyCss, /\.case-evidence-stage\[data-case-evidence-static\]\s+\.case-evidence-stage__header\s*\{[^}]*display:\s*block[^}]*grid-column:\s*1[^}]*grid-row:\s*1/s, 'single-record explanation must remain directly beneath its heading');
+  assert.match(caseStudyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.case-evidence-stage\s*\{[^}]*display:\s*block/s, 'mobile evidence must return to a natural content stack');
+  assert.match(caseStudyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.case-evidence-stage__header\s*>\s*div,[\s\S]*?\.case-evidence-stage__readout\s*\{[^}]*grid-column:\s*1[^}]*grid-row:\s*auto/s, 'mobile evidence children must clear every desktop grid coordinate');
   assert.match(caseStudyCss, /\.case-evidence-stage \[hidden\]\s*\{[^}]*display:\s*none\s*!important/s, 'enhanced evidence must not reveal hidden fallback or readout surfaces');
   assert.match(`${caseStudyCss}\n${instrumentsCss}`, /prefers-reduced-motion:\s*reduce/);
 });
