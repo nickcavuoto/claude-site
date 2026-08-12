@@ -4642,7 +4642,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/js/shoulder-interest.js': '45a1d73687e2f1e58401d19dc938f5bf13ed18852f02a0056cbf4f59bd361a3c',
   'assets/js/form-stepper.js': '5fe2823591501d04f8d80ed184814e7035c0b6855a5db655f32b112268f7214e',
   'assets/js/route-context.js': 'f156a482352832263ee76cf820f362ee86fecca835186d45ec2b6d11b27cef8f',
-  'assets/js/conversion-dock.js': '3bbeee8d0bf30e58fcbc5d4bdf6404a87c32811c449d0b5a6d1a9f2422a290dd',
+  'assets/js/conversion-dock.js': 'a51f56f89dc3287e1a58021f2f852d0f41fb959130ac7dab10ce63c1d3e0e4ac',
   'assets/js/menu.js': '3c9fed3ff806c09408d52204ef6e29afe0d6e52a2e44b922fd1e7b182f065b9e',
   'assets/js/enhance.js': 'bd11a58d399dd96a78cc5e2b599f315777bee212880dfe4352a72663cee513c1',
   'assets/css/forms.css': 'e93bb375a3d59a4ac6e01a2b3abba63ac7a826ab5fac85c36cc70dd1494ccb1f',
@@ -4652,7 +4652,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/css/instruments.css': '022b914928735a605e812caca5c36cef6615afb110f7439137d6b4dd14b809a1',
   'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
   'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
-  'scripts/qa-routes.sh': '892b665130bd8982f78dc690cb3652f5b52d15ee425413949f4bbd1de672f307'
+  'scripts/qa-routes.sh': '73531c3338a8902a3863ac2cedfd51d9408211e0cfc3c07af360e76be4644b97'
 });
 
 const task6ExistingFixtureHashes = Object.freeze({

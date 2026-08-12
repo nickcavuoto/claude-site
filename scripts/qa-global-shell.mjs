@@ -175,10 +175,13 @@ for (const relativeFile of productionDocuments) {
     1,
     `${relativeFile} must load route-context.js exactly once`
   );
+  const routeContextChain = relativeFile === 'results/index.html'
+    ? /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/results-explorer\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/
+    : /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/;
   assert.match(
     html,
-    /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/,
-    `${relativeFile} must load route-context.js immediately before enhance.js`
+    routeContextChain,
+    `${relativeFile} must load its approved route-context and enhance script chain`
   );
 }
 

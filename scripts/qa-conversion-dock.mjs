@@ -71,6 +71,7 @@ assert.match(source, /if \(requestStrategicLens\(window, action\)\) event\.preve
 assert.doesNotMatch(source, /dock-action', 'calendly'/, 'internal dock actions must not be reported as Calendly');
 assert.equal((source.match(/document\.addEventListener\('focusin'/g) || []).length, 1, 'dock focus protection must use one capture listener');
 assert.match(source, /document\.addEventListener\('focusout'[\s\S]{0,260}requestAnimationFrame[\s\S]{0,260}document\.activeElement/s, 'focusout must reconcile protected focus on the next frame');
+assert.match(source, /registerDockGeometryRefresh\(window, window\.location\.pathname, function \(\) \{\s*syncFooterSuppression\(\);\s*syncGeometricContentSuppression\(\);\s*\}\);/s, 'Results experience events must synchronously refresh the production footer and protected-content geometry');
 assert.match(source, /state:\s*dockComponentState\(dockState\)/, 'dock measurement events must include component state');
 assert.ok(styles.includes('.sx-dock[hidden]'), 'dock suppression must remove the fixed surface from layout');
 assert.match(styles, /\.sx-dock\.is-compact\[hidden\][^{]*\{[^}]*display:\s*none/s, 'compact hidden dock must authoritatively resolve to display none');
@@ -251,6 +252,39 @@ assert.equal(context.protectedContentOverlapsDockBounds([
   { getBoundingClientRect: () => ({ top: 700, right: 20, bottom: 820, left: 0 }) }
 ], dockBounds), false, 'zones above or horizontally outside the dock do not suppress it');
 assert.equal(context.protectedContentOverlapsDockBounds([], dockBounds), false, 'routes without protected zones remain unaffected');
+
+const resultsRefreshListeners = new Map();
+const resultsRefreshTarget = {
+  addEventListener(type, listener) { resultsRefreshListeners.set(type, listener); },
+  dispatchEvent(event) { resultsRefreshListeners.get(event.type)?.(event); }
+};
+let resultsGeometryRefreshes = 0;
+context.registerDockGeometryRefresh(resultsRefreshTarget, '/results/', () => {
+  resultsGeometryRefreshes += 1;
+});
+resultsRefreshTarget.dispatchEvent({
+  type: 'nc:experience',
+  detail: { event: 'dock-reveal', route: '/results/', mode: 'results', state: 'expanded', action: '' }
+});
+assert.equal(resultsGeometryRefreshes, 0, 'dock-originated experience events cannot recurse into geometry refresh');
+resultsRefreshTarget.dispatchEvent({
+  type: 'nc:experience',
+  detail: { event: 'results_filter', route: '/about/', mode: 'results', state: 'matched', action: 'all' }
+});
+assert.equal(resultsGeometryRefreshes, 0, 'a mismatched route cannot refresh Results geometry');
+resultsRefreshTarget.dispatchEvent({
+  type: 'nc:experience',
+  detail: { event: 'results_filter', route: '/results/', mode: 'results', state: 'matched', action: 'all' }
+});
+assert.equal(resultsGeometryRefreshes, 1, 'a committed Results filter change refreshes dock geometry synchronously');
+
+const nonResultsRefreshTarget = {
+  addEventListener(type, listener) { resultsRefreshListeners.set(`other:${type}`, listener); }
+};
+context.registerDockGeometryRefresh(nonResultsRefreshTarget, '/private-advisory/', () => {
+  resultsGeometryRefreshes += 1;
+});
+assert.equal(resultsRefreshListeners.has('other:nc:experience'), false, 'routes without dynamic Results geometry do not register the refresh listener');
 
 const revealThresholds = [
   ['/', 0.30], ['/about/', 0.30], ['/results/', 0.30], ['/insights/', 0.30], ['/speaking/', 0.30], ['/second-to-none/', 0.30], ['/media-inquiries/', 0.30],
