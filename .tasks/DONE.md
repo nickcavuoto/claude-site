@@ -1,5 +1,44 @@
 # Done
 
+## TASK-002: Elevate every site section with a cohesive visual system
+**Priority:** P0 | **Tags:** ux, visual-design, frontend, sitewide, accessibility
+
+Audited and elevated every production route while preserving the established typography, brand foundations, approved claims, strongest heroes, and case-study identities.
+
+### Done summary
+
+- Established the approved adaptive intensity system: Controlled Editorial by default, Cinematic Expressive for landmark narrative moments, and Experimental Systems only where exploration clarifies a real decision.
+- Completed and independently reviewed the shared foundations, global shell, Strategic Lens coordination, adaptive conversion dock, and isolated static design reference.
+- Rebuilt the Core Decision Journey across Home, Work With Nick, the Owner's Bottleneck Score, and Contact with truthful fail-open instruments and native-first routing.
+- Completed all four offer pages and their attached conversion flows, including resilient forms, exact transport/privacy contracts, semantic comparisons, accessibility trees, and complete dock-lifecycle evidence.
+- Completed the Results hub and all seven case records with source-aware evidence views, approved mappings, visible fallback, and 34/34 executable contracts.
+- Completed About, Speaking, Speaking Inquiry, Second to None, Insights, and Media with bounded approved-record selectors and recoverable public forms; 15/15 executable contracts pass.
+- Replaced cinematic legal pages with compact native reading desks, added the Accessibility barrier-report path, built the four-way 404 route finder, and completed the final design-system fixture; 14/14 utility contracts and all 30 utility viewport rows pass.
+- Ran the consolidated release gate across all 29 production routes plus the isolated fixture. All JavaScript syntax, family contracts, shared gates, images, links, targets, and fresh-route checks pass.
+
+### Direction selected
+
+- Preserve existing typography, weights, color foundations, approved claims, and page identities.
+- Use evidence labels, normal links, native controls, complete fallbacks, and PII-free changed-only events.
+- Keep page-specific moments distinct without turning the site into a component demo.
+- Protect only meaningful inner surfaces from the adaptive dock so honest transition space remains available.
+
+### Specification
+
+- `docs/superpowers/specs/2026-08-10-sitewide-section-elevation-design.md`
+
+### Implementation plans
+
+- `docs/superpowers/plans/2026-08-10-sitewide-section-elevation-program.md`
+- `docs/superpowers/plans/2026-08-10-section-foundations-global-shell.md`
+- `docs/superpowers/plans/2026-08-10-core-decision-journey.md`
+- `docs/superpowers/plans/2026-08-10-offers-conversion-flows.md`
+- `docs/superpowers/plans/2026-08-10-results-evidence-system.md`
+- `docs/superpowers/plans/2026-08-10-public-identity-pages.md`
+- `docs/superpowers/plans/2026-08-10-utility-routes-final-qa.md`
+
+---
+
 ## TASK-001: Build and deploy Strategic Lens 2.0
 **Priority:** P0 | **Tags:** ux, frontend, accessibility, responsive, production
 

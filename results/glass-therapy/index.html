@@ -212,7 +212,174 @@
       </div>
 
       <!-- 4. Evidence -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-glass-therapy">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-glass-therapy">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="yoy" aria-pressed="true" aria-controls="case-evidence-readout-glass-therapy">Year-over-year revenue</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="cumulative" aria-pressed="false" aria-controls="case-evidence-readout-glass-therapy">Sublimity cumulative sales</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="record-month" aria-pressed="false" aria-controls="case-evidence-readout-glass-therapy">Record months</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="owner-independence" aria-pressed="false" aria-controls="case-evidence-readout-glass-therapy">Owner independence</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-glass-therapy" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-glass-therapy" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="yoy">
+            <h3>Year-over-year revenue</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Prior-year first half</strong> $135,973</li>
+              <li><strong>2026 first half</strong> $198,000 · +46%</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD first-half revenue</dd></div>
+              <div><dt>Period</dt><dd>January through June 2026 vs. the prior year</dd></div>
+              <div><dt>Baseline</dt><dd>$135,973 in the prior-year first half</dd></div>
+              <div><dt>Source</dt><dd>Glass Therapy revenue dashboard, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>The team handled a truck accident without the owner; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="cumulative">
+            <h3>Sublimity cumulative sales</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>All of 2025</strong> $17,751</li>
+              <li><strong>June 2026 cumulative</strong> $90,972 · 5.1x</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD cumulative sales</dd></div>
+              <div><dt>Period</dt><dd>January through June 2026</dd></div>
+              <div><dt>Baseline</dt><dd>$17,751 in all of 2025</dd></div>
+              <div><dt>Source</dt><dd>Client revenue dashboards, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>The business had been dormant a year earlier; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="record-month">
+            <h3>Record months</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>May 2026</strong> $44,058</li>
+              <li><strong>June 2026</strong> $51,384</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD monthly revenue</dd></div>
+              <div><dt>Period</dt><dd>May and June 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Prior monthly revenue records</dd></div>
+              <div><dt>Source</dt><dd>Glass Therapy revenue dashboard and recorded working sessions.</dd></div>
+              <div><dt>Context</dt><dd>The record months continued while the team handled operating work without routing every decision through the owner.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="owner-independence">
+            <h3>Owner independence</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Truck accident</strong> Team handled the calls and work</li>
+              <li><strong>Operations</strong> Hiring moved to the operations manager</li>
+              <li><strong>Team</strong> 6 people on proper W2s</li>
+              <li><strong>Boundary</strong> Sabbath protected</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Observable operating-capability receipts</dd></div>
+              <div><dt>Period</dt><dd>2026 advisory period</dd></div>
+              <div><dt>Baseline</dt><dd>Phones, hiring, and urgent decisions routed through the owner</dd></div>
+              <div><dt>Source</dt><dd>Recorded working sessions and owner testimony, shared with permission.</dd></div>
+              <div><dt>Context</dt><dd>Capability and commercial movement are coexisting evidence, not a sole-cause claim.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "glass-therapy",
+          "views": [
+            {
+              "id": "yoy",
+              "label": "Year-over-year revenue",
+              "unit": "USD first-half revenue",
+              "period": "January through June 2026 vs. the prior year",
+              "baseline": "$135,973 in the prior-year first half",
+              "source": "Glass Therapy revenue dashboard, shared with client permission.",
+              "context": "The team handled a truck accident without the owner; team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "Prior-year first half",
+                  "value": 135973,
+                  "display": "$135,973"
+                },
+                {
+                  "label": "2026 first half",
+                  "value": 198000,
+                  "display": "$198,000 · +46%"
+                }
+              ]
+            },
+            {
+              "id": "cumulative",
+              "label": "Sublimity cumulative sales",
+              "unit": "USD cumulative sales",
+              "period": "January through June 2026",
+              "baseline": "$17,751 in all of 2025",
+              "source": "Client revenue dashboards, shared with client permission.",
+              "context": "The business had been dormant a year earlier; team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "All of 2025",
+                  "value": 17751,
+                  "display": "$17,751"
+                },
+                {
+                  "label": "June 2026 cumulative",
+                  "value": 90972,
+                  "display": "$90,972 · 5.1x"
+                }
+              ]
+            },
+            {
+              "id": "record-month",
+              "label": "Record months",
+              "unit": "USD monthly revenue",
+              "period": "May and June 2026",
+              "baseline": "Prior monthly revenue records",
+              "source": "Glass Therapy revenue dashboard and recorded working sessions.",
+              "context": "The record months continued while the team handled operating work without routing every decision through the owner.",
+              "points": [
+                { "label": "May 2026", "value": 44058, "display": "$44,058" },
+                { "label": "June 2026", "value": 51384, "display": "$51,384" }
+              ]
+            },
+            {
+              "id": "owner-independence",
+              "label": "Owner independence",
+              "unit": "Observable operating-capability receipts",
+              "period": "2026 advisory period",
+              "baseline": "Phones, hiring, and urgent decisions routed through the owner",
+              "source": "Recorded working sessions and owner testimony, shared with permission.",
+              "context": "Capability and commercial movement are coexisting evidence, not a sole-cause claim.",
+              "points": [
+                { "label": "Truck accident", "value": "team-handled", "display": "Team handled the calls and work" },
+                { "label": "Operations", "value": "manager-owned", "display": "Hiring moved to the operations manager" },
+                { "label": "Team", "value": 6, "display": "6 people on proper W2s" },
+                { "label": "Boundary", "value": "sabbath", "display": "Sabbath protected" }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal="" style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 20px;">
               <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;">Glass Therapy monthly revenue, year over year</div>
@@ -328,6 +495,7 @@
 <script src="/assets/js/menu.js" defer></script>
 <script type="application/json" id="cw-quotes">[{"q": "\u201cFour years of work in 49 minutes.\u201d", "c": "After the first working session"}, {"q": "\u201cThat post just made me $3,000. Two people just paid. 12.5x ROI and 10 leads in 24 hours.\u201d", "c": "Three weeks in, on a single marketing post"}, {"q": "\u201cI didn\u2019t have to do anything.\u201d", "c": "On the week his team ran a crisis without him"}, {"q": "\u201cMaking money is so easy. It\u2019s wild.\u201d", "c": "February 2026"}, {"q": "\u201cI told Trey all about you, Nick, and how much you have helped me with my businesses.\u201d", "c": "Referring Nick to his own network, unprompted"}, {"q": "\u201cIt\u2019s a yes for me. I already knew that before I even got on the call.\u201d", "c": "On the discovery call, day one"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

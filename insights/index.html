@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/forms.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
 <link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
@@ -197,7 +198,7 @@
   </div>
 </header>
 
-<main id="main-content" tabindex="-1">
+<main id="main-content" tabindex="-1" data-public-room="insights">
 
   <!-- Hero -->
   <section class="cine-hero">
@@ -234,11 +235,11 @@
       <p class="eyebrow accent">The editorial promise</p>
       <h2 class="sec-h2">Nick writes about <span class="dim">the thing beneath the thing.</span></h2>
       <ul class="litany">
-        <li data-reveal><span class="n" aria-hidden="true">01</span><p>Why capable owners become the bottleneck.</p></li>
-        <li data-reveal><span class="n" aria-hidden="true">02</span><p>Why teams wait for leaders who keep rescuing them.</p></li>
-        <li data-reveal><span class="n" aria-hidden="true">03</span><p>Why more marketing does not fix a weak offer.</p></li>
-        <li data-reveal><span class="n" aria-hidden="true">04</span><p>Why AI makes judgment more, not less, valuable.</p></li>
-        <li data-reveal><span class="n" aria-hidden="true">05</span><p>Why the business eventually reflects the clarity of the people leading it.</p></li>
+        <li data-reveal data-editorial-conviction><span class="n" aria-hidden="true">01</span><p>Why capable owners become the bottleneck.</p></li>
+        <li data-reveal data-editorial-conviction><span class="n" aria-hidden="true">02</span><p>Why teams wait for leaders who keep rescuing them.</p></li>
+        <li data-reveal data-editorial-conviction><span class="n" aria-hidden="true">03</span><p>Why more marketing does not fix a weak offer.</p></li>
+        <li data-reveal data-editorial-conviction><span class="n" aria-hidden="true">04</span><p>Why AI makes judgment more, not less, valuable.</p></li>
+        <li data-reveal data-editorial-conviction><span class="n" aria-hidden="true">05</span><p>Why the business eventually reflects the clarity of the people leading it.</p></li>
       </ul>
     </div>
   </section>
@@ -260,7 +261,7 @@
     <div class="shell">
       <p class="eyebrow accent">Worth your time today</p>
       <h2 class="sec-h2">While the essays are in production, <span class="dim">the thinking is already public.</span></h2>
-      <div class="idx">
+      <div class="idx" data-reading-desk>
         <a href="/results/"><span class="t">Client results</span><span class="d">Documented engagements: the situation, the moves, and what changed.</span><span class="arrow" aria-hidden="true">&#8594;</span></a>
         <a href="/second-to-none/"><span class="t">Second to None</span><span class="d">Long-form conversations about the choices and disciplines behind uncommon work.</span><span class="arrow" aria-hidden="true">&#8594;</span></a>
         <a href="/about/"><span class="t">What Nick believes</span><span class="d">The nine convictions behind the work, in his own words.</span><span class="arrow" aria-hidden="true">&#8594;</span></a>
@@ -286,13 +287,13 @@
         <p class="eyebrow accent">The list</p>
         <h2 class="sec-h2" style="margin-inline:auto;">Get the idea before the algorithm decides whether you see it.</h2>
         <p class="prose" style="margin-inline:auto; max-width:48ch;">New essays, the strongest ideas from Second to None, and practical business frameworks. No daily noise.</p>
-        <div data-success hidden class="sub-ok">You&rsquo;re in. Watch your inbox.</div>
-        <form name="insights-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="sub-form">
+        <div id="insights-success" data-success data-dock-protect hidden tabindex="-1" role="status" class="sub-ok">You&rsquo;re in. Watch your inbox.</div>
+        <form name="insights-subscribe" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="sub-form" data-public-form data-dock-protect data-success-target="insights-success" aria-busy="false">
           <input type="hidden" name="form-name" value="insights-subscribe">
           <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <label for="ins-email" class="lab">Email address <span class="opt">(required)</span></label>
           <input name="email" id="ins-email" autocomplete="email" type="email" required>
-          <button type="submit" data-submit class="button button--primary">Join the List</button>
+          <button type="submit" data-submit data-idle-label="Join the List" data-busy-label="Sending" class="button button--primary"><span data-submit-label>Join the List</span></button>
           <div role="alert" data-error hidden tabindex="-1" class="sub-err">That did not go through. Your email is still here. Please try again.</div>
         </form>
         <p class="consent">Occasional emails when new essays and ideas go live. Unsubscribe anytime.</p>
@@ -340,41 +341,7 @@
 
 <script src="/assets/js/menu.js" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
-<script>
-(function () {
-  var form = document.querySelector('form[name="insights-subscribe"]');
-  if (!form) return;
-  var err = form.querySelector('[data-error]');
-  var btn = form.querySelector('[data-submit]');
-  var ok = document.querySelector('[data-success]');
-  var busy = false;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    busy = true;
-    err.hidden = true;
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(form)).toString()
-    }).then(function (res) {
-      if (!res.ok) throw new Error(String(res.status));
-      form.hidden = true;
-      ok.hidden = false;
-      ok.setAttribute('tabindex', '-1');
-      ok.focus();
-    }).catch(function () {
-      busy = false;
-      btn.disabled = false;
-      btn.textContent = 'Join the List';
-      err.hidden = false;
-      err.focus();
-    });
-  });
-})();
-</script>
+<script src="/assets/js/public-form.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

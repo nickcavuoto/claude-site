@@ -16,7 +16,6 @@
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
-<link rel="stylesheet" href="/assets/css/cine-hero.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -74,8 +73,9 @@
   .foot-legal a { color: #7A8492; min-height: 44px; padding: 0 2px; display: inline-flex; align-items: center; }
   .foot-mast { font-family: var(--font-display); font-size: clamp(64px, 20vw, 300px); line-height: .78; color: transparent; -webkit-text-stroke: 1px rgba(234,238,245,.08); text-align: center; white-space: nowrap; padding-bottom: clamp(8px, 2vw, 26px); user-select: none; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="/assets/css/utility.css">
 </head>
-<body>
+<body class="nc-utility-page">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
 <div id="nc-menu" aria-hidden="true" hidden inert style="position:fixed; inset:0; z-index:1000; background:var(--ink-950); transform:translateY(-100%); opacity:0; pointer-events:none; transition:transform .24s cubic-bezier(.16,1,.3,1), opacity .24s ease; overflow-y:auto; overscroll-behavior:contain;">
@@ -129,43 +129,37 @@
 </header>
 
 <main id="main-content" tabindex="-1">
-  <section class="cine-hero cine-hero--quiet" style="--mast-size: clamp(30px, 6.8vw, 100px);">
-    <div class="cine-bg" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="/assets/img/hero/terms2-960.avif 960w, /assets/img/hero/terms2-1440.avif 1122w" sizes="100vw">
-        <source type="image/webp" srcset="/assets/img/hero/terms2-960.webp 960w, /assets/img/hero/terms2-1440.webp 1122w" sizes="100vw">
-        <img src="/assets/img/hero/terms2-1440.jpg" alt="" fetchpriority="high" decoding="async">
-      </picture>
-    </div>
-    <div class="shell">
-      <div class="cine-inner">
-        <div class="cine-mast in-1" aria-hidden="true">Terms of Use</div>
-        <h1 class="cine-h1 in-2">The terms you agree to <span class="lift">by using this site.</span></h1>
-        <p class="cine-lede in-3">By using this website, booking a session, applying for an engagement, or joining a list, you agree to the following terms.</p>
-        <div class="motif motif--dot in-3" aria-hidden="true"><span></span></div>
-        <div class="cine-ctas in-3">
-          <a href="#doc" class="button button--primary">Read the terms <span aria-hidden="true">&#8595;</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-  <div class="shell" id="doc">
-    <div class="leg">
-      <p class="eyebrow">Legal</p>
-      <p class="updated">Last updated: <time datetime="2026-08">August 2026</time></p>
-      <h2>Use of the site</h2>
+  <header class="nc-utility-mast">
+    <p class="t-eyebrow">Legal</p>
+    <h1>The terms you agree to by using this site.</h1>
+    <p class="nc-utility-mast__purpose">By using this website, booking a session, applying for an engagement, or joining a list, you agree to the following terms.</p>
+    <p class="nc-utility-mast__updated">Last updated: <time datetime="2026-08">August 2026</time></p>
+  </header>
+  <div class="nc-reading-desk" data-legal-reading-desk>
+    <details class="nc-reading-desk__toc" open>
+      <summary>On this page</summary>
+      <nav aria-label="Document contents"><a href="#use-of-the-site">Use of the site</a><a href="#bookings-and-payments">Bookings and payments</a><a href="#no-guarantee-of-outcome">No guarantee of outcome</a><a href="#intellectual-property">Intellectual property</a><a href="#third-party-links">Third-party links</a><a href="#changes-to-these-terms">Changes to these terms</a></nav>
+    </details>
+    <div class="nc-reading-desk__close">
+    <article class="leg nc-reading-desk__document" data-legal-document>
+      <h2 id="use-of-the-site">Use of the site</h2>
       <p>This site and its content are provided for informational purposes. You agree not to misuse the site, misrepresent your identity in forms or bookings, or reproduce site content for commercial purposes without permission.</p>
-      <h2>Bookings and payments</h2>
+      <h2 id="bookings-and-payments">Bookings and payments</h2>
       <p>Paid sessions, including The Emergency Room, are booked through our scheduling provider and require payment to confirm. Cancellation and rescheduling policies will be communicated at the time of booking. Private 1:1 Advisory, Fractional Executive engagements, and Shoulder to Shoulder membership are governed by their own separate agreements once terms are finalized between the parties. Where a signed agreement exists, that agreement controls.</p>
-      <h2>No guarantee of outcome</h2>
+      <h2 id="no-guarantee-of-outcome">No guarantee of outcome</h2>
       <p>Advisory, fractional executive, speaking, and community services are provided based on professional judgment and available information. No specific business result is guaranteed. See the <a href="/disclaimer/">Disclaimer</a> for more detail.</p>
-      <h2>Intellectual property</h2>
+      <h2 id="intellectual-property">Intellectual property</h2>
       <p>Frameworks, essays, talk titles, podcast content, and other original material on this site belong to Nick Cavuoto / CavuotoX, Inc. and may not be reproduced without permission.</p>
-      <h2>Third-party links</h2>
+      <h2 id="third-party-links">Third-party links</h2>
       <p>This site links to third-party services such as scheduling and social platforms. Those services are governed by their own terms and policies.</p>
-      <h2>Changes to these terms</h2>
+      <h2 id="changes-to-these-terms">Changes to these terms</h2>
       <p>These terms may be updated from time to time. Continued use of the site after changes constitutes acceptance of the updated terms.</p>
       <p>Questions about these terms can be directed through the <a href="/contact/">contact page</a>.</p>
+    </article>
+    <aside class="nc-related-policies" aria-labelledby="terms-related-title">
+      <h2 id="terms-related-title">Related policies</h2>
+      <nav aria-label="Related policies"><a href="/privacy-policy/">Privacy</a><a href="/terms/" aria-current="page">Terms</a><a href="/disclaimer/">Disclaimer</a><a href="/accessibility/">Accessibility</a></nav>
+    </aside>
     </div>
   </div>
 </main>

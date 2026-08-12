@@ -212,7 +212,170 @@
       </div>
 
       <!-- Chart -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-honey-rock">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-honey-rock">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="cumulative-sales" aria-pressed="true" aria-controls="case-evidence-readout-honey-rock">Cumulative sales</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="operating-income" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">Operating income</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="savings" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">Business savings</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="vacation" aria-pressed="false" aria-controls="case-evidence-readout-honey-rock">First vacation</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-honey-rock" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-honey-rock" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="cumulative-sales">
+            <h3>Cumulative sales</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>All of 2025</strong> $55,223</li>
+              <li><strong>July 2026 cumulative</strong> $126,541</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD cumulative sales</dd></div>
+              <div><dt>Period</dt><dd>January through July 2026</dd></div>
+              <div><dt>Baseline</dt><dd>$55,223 in all of 2025</dd></div>
+              <div><dt>Source</dt><dd>Honey Rock revenue dashboard, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="operating-income">
+            <h3>Operating income</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>January</strong> $4K</li>
+              <li><strong>February</strong> $9K</li>
+              <li><strong>March</strong> $8K</li>
+              <li><strong>April</strong> $18K</li>
+              <li><strong>May</strong> $12K</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD monthly net operating income</dd></div>
+              <div><dt>Period</dt><dd>January through May 2026</dd></div>
+              <div><dt>Baseline</dt><dd>$4K in January, in Trey's own accounting</dd></div>
+              <div><dt>Source</dt><dd>Honey Rock accounting records and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Profit moved unevenly month to month while the business built operating capacity.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="savings">
+            <h3>Business savings</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Post-April transfer</strong> $6K</li>
+              <li><strong>Business savings</strong> $45K</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD held in the business savings account</dd></div>
+              <div><dt>Period</dt><dd>2026 through the recorded May update</dd></div>
+              <div><dt>Baseline</dt><dd>Solo freelance operation one year earlier</dd></div>
+              <div><dt>Source</dt><dd>Owner accounting and recorded working sessions, shared with permission.</dd></div>
+              <div><dt>Context</dt><dd>Savings is shown as a capacity receipt alongside, not caused solely by, revenue growth.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="vacation">
+            <h3>First vacation</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Founder boundary</strong> First vacation since founding</li>
+              <li><strong>Team receipt</strong> Jake ran the shoots</li>
+              <li><strong>Operating system</strong> 85 recurring tasks</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Observable human and organizational receipts</dd></div>
+              <div><dt>Period</dt><dd>July 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Founder shooting all day and editing until 2 a.m.</dd></div>
+              <div><dt>Source</dt><dd>Recorded working sessions and founder testimony, shared with permission.</dd></div>
+              <div><dt>Context</dt><dd>The team ran shoots while Trey took his first vacation; commercial and human evidence are shown with equal weight.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "honey-rock",
+          "views": [
+            {
+              "id": "cumulative-sales",
+              "label": "Cumulative sales",
+              "unit": "USD cumulative sales",
+              "period": "January through July 2026",
+              "baseline": "$55,223 in all of 2025",
+              "source": "Honey Rock revenue dashboard, shared with client permission.",
+              "context": "Team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "All of 2025",
+                  "value": 55223,
+                  "display": "$55,223"
+                },
+                {
+                  "label": "July 2026 cumulative",
+                  "value": 126541,
+                  "display": "$126,541"
+                }
+              ]
+            },
+            {
+              "id": "operating-income",
+              "label": "Operating income",
+              "unit": "USD monthly net operating income",
+              "period": "January through May 2026",
+              "baseline": "$4K in January, in Trey's own accounting",
+              "source": "Honey Rock accounting records and recorded working sessions, shared with client permission.",
+              "context": "Profit moved unevenly month to month while the business built operating capacity.",
+              "points": [
+                { "label": "January", "value": 4000, "display": "$4K" },
+                { "label": "February", "value": 9000, "display": "$9K" },
+                { "label": "March", "value": 8000, "display": "$8K" },
+                { "label": "April", "value": 18000, "display": "$18K" },
+                { "label": "May", "value": 12000, "display": "$12K" }
+              ]
+            },
+            {
+              "id": "savings",
+              "label": "Business savings",
+              "unit": "USD held in the business savings account",
+              "period": "2026 through the recorded May update",
+              "baseline": "Solo freelance operation one year earlier",
+              "source": "Owner accounting and recorded working sessions, shared with permission.",
+              "context": "Savings is shown as a capacity receipt alongside, not caused solely by, revenue growth.",
+              "points": [
+                { "label": "Post-April transfer", "value": 6000, "display": "$6K" },
+                { "label": "Business savings", "value": 45000, "display": "$45K" }
+              ]
+            },
+            {
+              "id": "vacation",
+              "label": "First vacation",
+              "unit": "Observable human and organizational receipts",
+              "period": "July 2026",
+              "baseline": "Founder shooting all day and editing until 2 a.m.",
+              "source": "Recorded working sessions and founder testimony, shared with permission.",
+              "context": "The team ran shoots while Trey took his first vacation; commercial and human evidence are shown with equal weight.",
+              "points": [
+                { "label": "Founder boundary", "value": "first-vacation", "display": "First vacation since founding" },
+                { "label": "Team receipt", "value": "jake-ran-shoots", "display": "Jake ran the shoots" },
+                { "label": "Operating system", "value": 85, "display": "85 recurring tasks" }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 20px;">
             <div style="font-size:13.5px; font-weight:500; color:#EAEEF5;">Honey Rock Media, cumulative 2026 sales</div>
@@ -334,6 +497,7 @@
 <script src="/assets/js/menu.js" defer></script>
 <script type="application/json" id="cw-quotes">[{"q": "\u201cThese ones are infinitely clear.\u201d", "c": "On priorities after a planning session, June 2026"}, {"q": "\u201cThe freeing part was knowing that the 85 other tasks would pop up on the day they\u2019re supposed to pop up... the hours that I\u2019ve gotten back just from knowing that there\u2019s a streamline here is insane.\u201d", "c": "On the operating system that replaced post-it notes"}, {"q": "\u201cYesterday Jake ran the full shoot, and I just shadowed, and he did phenomenal.\u201d", "c": "On transferring trust to his first hire"}, {"q": "\u201cI read through some scripture, had my coffee, did my thing, opened up my stuff, because I couldn\u2019t wait to get into it.\u201d", "c": "On mornings since the operating system, June 2026"}, {"q": "\u201cShe just messaged us both and was like, okay, between this ad and your coaching, we\u2019re raking in the leads.\u201d", "c": "A joint client win with a fellow Partnership member"}, {"q": "\u201cThe mornings that you can start that morning with other people who are big thinkers and driven people, it helps me conquer every battle that day.\u201d", "c": "On the peer network around the Partnership"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

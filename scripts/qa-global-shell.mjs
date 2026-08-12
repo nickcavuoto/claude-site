@@ -175,10 +175,13 @@ for (const relativeFile of productionDocuments) {
     1,
     `${relativeFile} must load route-context.js exactly once`
   );
+  const routeContextChain = relativeFile === 'results/index.html'
+    ? /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/results-explorer\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/
+    : /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/;
   assert.match(
     html,
-    /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/,
-    `${relativeFile} must load route-context.js immediately before enhance.js`
+    routeContextChain,
+    `${relativeFile} must load its approved route-context and enhance script chain`
   );
 }
 
@@ -286,7 +289,7 @@ const fixture = fs.readFileSync(new URL('../design-system/index.html', import.me
 assert.match(fixture, /<meta name="robots" content="noindex, nofollow">/, 'fixture must remain noindex, nofollow');
 assert.deepEqual(
   [...fixture.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]),
-  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css'],
+  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'],
   'fixture must load only its safe static stylesheets'
 );
 assert.equal((fixture.match(/<script\b/gi) || []).length, 0, 'fixture must not load or run behavior scripts');

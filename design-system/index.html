@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/utility.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ink-950); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
@@ -29,6 +30,23 @@
   .bar-row { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-8); font-size: .8125rem; color: var(--text-muted); }
   .field-demo { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-24); }
   .surface-demo { padding: var(--space-24); border-radius: var(--radius-card); font-size: .875rem; }
+  .ds-final-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-16); margin-top: var(--space-24); }
+  .ds-final-example { min-width: 0; padding: var(--space-20); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+  .ds-final-example h3 { margin: 0 0 var(--space-12); }
+  .ds-final-example p { margin: var(--space-8) 0 0; color: var(--text-muted); }
+  .ds-final-example table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .ds-final-example th:first-child { width: 38%; }
+  .ds-final-example :is(th, td) { padding: var(--space-8); vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+  .ds-final-ledger { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8) var(--space-16); margin: 0; }
+  .ds-final-ledger dt { color: var(--text-muted); }
+  .ds-final-ledger dd { margin: 0; }
+  .ds-final-state-grid, .ds-final-mode-grid { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-20); }
+  .ds-final-chip { min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); color: var(--text-secondary); }
+  .ds-final-chip[data-fixture-state="selected"], .ds-final-chip[data-fixture-state="success"] { border-color: var(--signal-on-dark); color: var(--text-primary); }
+  .ds-final-chip[data-fixture-state="disabled"] { opacity: .55; }
+  .ds-final-chip[data-fixture-state="loading"] { border-style: dashed; }
+  .ds-final-chip[data-fixture-state="error"] { border-color: var(--error); }
+  .ds-final-chip[data-fixture-state="focus"] { outline: 2px solid var(--signal-hover); outline-offset: 3px; }
   /* CORE_DECISION_JOURNEY_DOCS_START */
   .ds-core-intro { max-width: 68ch; margin: var(--space-16) 0 0; color: var(--text-muted); }
   .ds-core-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); margin-top: var(--space-24); }
@@ -120,6 +138,30 @@
     .ds-offer-example { padding: var(--space-16); }
   }
   /* OFFERS_PRIVATE_FORMS_DOCS_END */
+  /* RESULTS_EVIDENCE_DOCS_START */
+  .ds-evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); margin-top: var(--space-24); }
+  .ds-evidence-card { min-width: 0; padding: var(--space-20); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--surface-1); overflow-wrap: anywhere; }
+  .ds-evidence-card h3 { margin: 0; }
+  .ds-evidence-card p { margin: var(--space-12) 0 0; color: var(--text-secondary); }
+  .ds-evidence-mark { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); align-items: end; min-height: 96px; margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--border-subtle); }
+  .ds-evidence-mark span { display: block; min-height: 20px; background: var(--signal-solid); }
+  .ds-evidence-mark span:nth-child(2) { min-height: 48px; }
+  .ds-evidence-mark span:nth-child(3) { min-height: 80px; }
+  .ds-evidence-point { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin-top: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-subtle); }
+  .ds-evidence-point strong { color: var(--signal-on-dark); }
+  .ds-evidence-card[data-ds-evidence-kind="selected"] { border-color: var(--signal-on-dark); box-shadow: inset 3px 0 0 var(--signal-on-dark); }
+  .ds-evidence-table { width: 100%; margin-top: var(--space-16); border-collapse: collapse; table-layout: fixed; }
+  .ds-evidence-table caption { padding-bottom: var(--space-8); color: var(--text-muted); text-align: left; }
+  .ds-evidence-table th,
+  .ds-evidence-table td { padding: var(--space-8); border: 1px solid var(--border-subtle); color: var(--text-secondary); text-align: left; vertical-align: top; }
+  .ds-evidence-meta { display: grid; gap: var(--space-8); margin: var(--space-16) 0 0; }
+  .ds-evidence-meta div { display: grid; grid-template-columns: minmax(5rem, .5fr) minmax(0, 1.5fr); gap: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); }
+  .ds-evidence-meta dt { color: var(--text-muted); }
+  .ds-evidence-meta dd { margin: 0; color: var(--text-secondary); }
+  @media (max-width: 48rem) {
+    .ds-evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* RESULTS_EVIDENCE_DOCS_END */
   .global-shell-doc { display: grid; gap: var(--space-24); margin-top: var(--space-24); }
   .global-shell-doc .ds-shell-menu { appearance: none; display: inline-flex; align-items: center; gap: 20px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text-primary); font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
   .global-shell-doc .ds-shell-menu:focus-visible,
@@ -157,6 +199,14 @@
     .global-shell-doc .ds-shell-foot-col { padding-top: 28px; border-top: 1px solid var(--border-subtle); }
     .global-shell-doc .ds-shell-legal { align-items: flex-start; flex-direction: column; }
   }
+  /* PUBLIC_IDENTITY_DOCS_CSS_START */
+  .ds-public-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--space-16); margin-top:var(--space-24); }
+  .ds-public-card { min-width:0; border:1px solid var(--border-subtle); border-radius:var(--radius-card); padding:var(--space-20); background:var(--surface-2); }
+  .ds-public-card h3 { margin:0; font:500 1rem/1.35 var(--font-sans); color:var(--text-primary); }
+  .ds-public-card p { margin:var(--space-8) 0 0; color:var(--text-muted); font:400 .875rem/1.55 var(--font-sans); }
+  .ds-public-card a { display:inline-flex; align-items:center; min-height:44px; margin-top:var(--space-12); color:var(--text-primary); }
+  .ds-public-state { display:inline-flex; align-items:center; min-height:28px; margin-top:var(--space-12); padding:0 var(--space-8); border:1px solid var(--border-strong); border-radius:999px; color:var(--text-secondary); font:500 .6875rem/1 var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
+  /* PUBLIC_IDENTITY_DOCS_CSS_END */
 </style>
 </head>
 <body>
@@ -407,6 +457,56 @@
     </div>
   </section>
 
+  <!-- RESULTS_EVIDENCE_DOCS_START -->
+  <section class="ds-section" aria-label="Results evidence reference" data-ds-evidence-reference>
+    <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Results evidence</h2>
+    <p class="t-body-sm" style="color: var(--text-muted); max-width: 68ch;">Static references for line, bar, two-point, comparison, fallback, selected, and source-note states. Unit, Period, Baseline, Source, and Context stay with the evidence.</p>
+    <div class="ds-evidence-grid">
+      <article class="ds-evidence-card" data-ds-evidence-kind="line">
+        <h3 class="t-card">Line trajectory</h3>
+        <p class="t-body-sm">A chronological reading axis with each period named.</p>
+        <div class="ds-evidence-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="bar">
+        <h3 class="t-card">Bar comparison</h3>
+        <p class="t-body-sm">One measure, one scale, explicit baseline and actual labels.</p>
+        <div class="ds-evidence-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="two-point">
+        <h3 class="t-card">Two-point shift</h3>
+        <div class="ds-evidence-point"><span>Starting point</span><strong>$15K/mo</strong></div>
+        <div class="ds-evidence-point"><span>Five-week point</span><strong>$25K/mo</strong></div>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="comparison">
+        <h3 class="t-card">Two-record comparison</h3>
+        <p class="t-body-sm">Brand A and Brand B retain separately named lead and revenue measures.</p>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="table-fallback">
+        <h3 class="t-card">Complete authored fallback</h3>
+        <table class="ds-evidence-table t-body-sm">
+          <caption>Evidence table fallback</caption>
+          <thead><tr><th scope="col">Period</th><th scope="col">Record</th></tr></thead>
+          <tbody><tr><th scope="row">2024</th><td>$2.2M</td></tr><tr><th scope="row">2025</th><td>$3.5M record</td></tr></tbody>
+        </table>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="selected">
+        <h3 class="t-card">Selected evidence state</h3>
+        <p class="t-body-sm">Annual revenue selected. The static reference uses no live control or announcement.</p>
+      </article>
+      <article class="ds-evidence-card" data-ds-evidence-kind="source-note">
+        <h3 class="t-card">Source-aware note</h3>
+        <dl class="ds-evidence-meta t-body-sm">
+          <div><dt>Unit</dt><dd>USD annual revenue</dd></div>
+          <div><dt>Period</dt><dd>2024 through 2026</dd></div>
+          <div><dt>Baseline</dt><dd>$2.2M in 2024</dd></div>
+          <div><dt>Source</dt><dd>Client dashboard, shared with permission</dd></div>
+          <div><dt>Context</dt><dd>Team, market, and product contributed</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+  <!-- RESULTS_EVIDENCE_DOCS_END -->
+
   <!-- OFFERS_PRIVATE_FORMS_DOCS_START -->
   <section class="ds-section" aria-label="Offers and private forms" data-ds-offer-reference>
     <h2 id="ds-offer-title" class="ds-offer-title t-eyebrow">Offers &amp; private forms</h2>
@@ -626,6 +726,85 @@
     </div>
   </section>
   <!-- OFFERS_PRIVATE_FORMS_DOCS_END -->
+
+  <!-- PUBLIC_IDENTITY_DOCS_START -->
+  <section class="ds-section" aria-labelledby="ds-public-title">
+    <p class="t-eyebrow" style="color:var(--text-muted); margin:0;">Public identity</p>
+    <h2 id="ds-public-title" class="t-section">Editorial rooms and bounded selection states</h2>
+    <div class="ds-public-grid">
+      <div class="ds-public-card" data-ds-public-kind="monograph"><h3>Personal monograph</h3><p>Three seasons, nine beliefs, one decision anatomy, and a quiet truth about fit.</p><a href="/about/">Open About</a></div>
+      <div class="ds-public-card" data-ds-public-kind="talk-default"><h3>Talk selector: default</h3><p>Choose an audience, desired shift, or format. All four talks remain visible.</p><a href="/speaking/#keynotes">Explore talks</a></div>
+      <div class="ds-public-card" data-ds-public-kind="talk-selected"><h3>Talk selector: selected</h3><p>Clarity Is Contagious. Matched by audience, shift, and format.</p><a href="/speaking-inquiry/?talk=clarity-is-contagious&amp;format=keynote">Ask about this talk</a></div>
+      <div class="ds-public-card" data-ds-public-kind="studio-status"><h3>Second to None</h3><span class="ds-public-state">In production</span><p>The first conversations are being recorded now.</p><a href="/second-to-none/">Enter the studio</a></div>
+      <div class="ds-public-card" data-ds-public-kind="reading-desk"><h3>Editorial reading desk</h3><p>Results, Second to None, and the convictions behind the work.</p><a href="/insights/">Open Insights</a></div>
+      <div class="ds-public-card" data-ds-public-kind="media-incomplete"><h3>Media brief: incomplete</h3><p>Choose a topic, angle, format, and audience.</p><a href="/media-inquiries/#angle-builder">Build an angle</a></div>
+      <div class="ds-public-card" data-ds-public-kind="media-complete"><h3>Media brief: complete</h3><p>Podcast for business owners and entrepreneurs: Owner dependence and decision bottlenecks.</p><a href="/media-inquiries/#media-form">Use in inquiry</a></div>
+      <div class="ds-public-card" data-ds-public-kind="subscription-failure"><h3>Subscription failure</h3><span class="ds-public-state">Try again</span><p>Your email remains available for a retry.</p></div>
+      <div class="ds-public-card" data-ds-public-kind="subscription-success"><h3>Subscription success</h3><span class="ds-public-state">Received</span><p>You are in. Watch your inbox.</p></div>
+      <div class="ds-public-card" data-ds-public-kind="form-prefill"><h3>Visible form context</h3><p>Selected talk and format remain visible, editable, and absent from storage.</p><a href="/speaking-inquiry/">Open the inquiry</a></div>
+    </div>
+  </section>
+  <!-- PUBLIC_IDENTITY_DOCS_END -->
+
+  <!-- UTILITY_FINAL_FIXTURE_START -->
+  <section class="ds-section" aria-labelledby="ds-final-title">
+    <p class="t-eyebrow" style="color:var(--text-muted); margin:0;">Final experience fixture</p>
+    <h2 id="ds-final-title" class="t-section">Reusable themes, states, and fallback modes</h2>
+    <p class="t-body-sm" style="max-width:68ch; color:var(--text-muted);">Static, script-free reference states. Production behavior stays on the named routes and remains independently testable.</p>
+
+    <div class="ds-final-grid">
+      <div class="ds-final-example" data-fixture-theme="chapter">
+        <h3>Editorial chapter</h3><p>See what others miss. Move what matters.</p>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="ledger">
+        <h3>Evidence ledger</h3><dl class="ds-final-ledger"><dt>Commercial</dt><dd>Revenue, margin, and market movement.</dd><dt>Organizational</dt><dd>Ownership, capacity, and operating clarity.</dd></dl>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="comparison">
+        <h3>Decision comparison</h3><table><caption>Choose by the work required</caption><thead><tr><th scope="col">Path</th><th scope="col">Best fit</th></tr></thead><tbody><tr><th scope="row">Advisory</th><td>Private and customized around the entire business</td></tr><tr><th scope="row">Fractional</th><td>Executive authority within an agreed mandate</td></tr></tbody></table>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="instrument">
+        <h3>Instrument with fallback</h3><p>Choose the operating constraint that is carrying the most weight.</p><p><strong>Fallback:</strong> every approved path remains visible without JavaScript.</p>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="pause">
+        <h3>Quiet pause</h3><blockquote style="margin:0;">The owner should not have to carry every consequential decision alone.</blockquote>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="route-map">
+        <h3>Route map</h3><nav aria-label="Fixture route map"><a href="/work-with-nick/">Find the right path</a><a href="/results/">See the evidence</a></nav>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="reading-desk">
+        <h3>Reading desk</h3><details open><summary>On this page</summary><nav aria-label="Fixture contents"><a href="#ds-final-title">Purpose</a><a href="#ds-final-modes">Modes</a></nav></details>
+      </div>
+      <div class="ds-final-example" data-fixture-theme="sequence">
+        <h3>Process sequence</h3><ol><li>Context</li><li>Constraint</li><li>Read</li><li>Move</li></ol>
+      </div>
+    </div>
+
+    <h3 style="margin-top:var(--space-40);">Shared states</h3>
+    <div class="ds-final-state-grid" aria-label="Static state reference">
+      <span class="ds-final-chip" data-fixture-state="default">Default</span>
+      <span class="ds-final-chip" data-fixture-state="hover">Hover</span>
+      <a class="ds-final-chip" data-fixture-state="focus" href="#ds-final-title">Focus</a>
+      <span class="ds-final-chip" data-fixture-state="selected">Selected</span>
+      <span class="ds-final-chip" data-fixture-state="disabled">Disabled</span>
+      <span class="ds-final-chip" data-fixture-state="loading">Loading</span>
+      <span class="ds-final-chip" data-fixture-state="error">Error</span>
+      <span class="ds-final-chip" data-fixture-state="success">Success</span>
+    </div>
+
+    <div class="ds-final-example" data-fixture-evidence style="margin-top:var(--space-32);">
+      <h3>Evidence frame</h3><dl class="ds-final-ledger"><dt>Unit</dt><dd>Annual revenue</dd><dt>Baseline</dt><dd>$282K</dd><dt>Period</dt><dd>During the engagement</dd><dt>Source</dt><dd>Client-approved case record</dd><dt>Context</dt><dd>Abundant Mines</dd></dl>
+    </div>
+
+    <h3 id="ds-final-modes" style="margin-top:var(--space-40);">Viewport and fallback notes</h3>
+    <div class="ds-final-mode-grid">
+      <span class="ds-final-chip" data-fixture-mode="wide">Wide: rail and document</span>
+      <span class="ds-final-chip" data-fixture-mode="tablet">Tablet: contained grids</span>
+      <span class="ds-final-chip" data-fixture-mode="narrow">Narrow: source order</span>
+      <span class="ds-final-chip" data-fixture-mode="reduced-motion">Reduced motion: immediate state</span>
+      <span class="ds-final-chip" data-fixture-mode="no-javascript">No JavaScript: full fallback</span>
+    </div>
+  </section>
+  <!-- UTILITY_FINAL_FIXTURE_END -->
 
   <section class="ds-section" aria-label="Global shell documentation">
     <h2 class="t-eyebrow" style="color: var(--text-muted); margin: 0;">Global shell</h2>

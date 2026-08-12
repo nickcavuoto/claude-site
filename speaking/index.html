@@ -297,6 +297,60 @@
     <div class="shell">
       <p class="eyebrow accent">Signature keynotes</p>
       <h2 class="sec-h2">Four talks. One intent: <span class="dim">recognition that moves.</span></h2>
+      <div class="nc-instrument" data-talk-selector data-dock-protect aria-labelledby="talk-selector-title" aria-describedby="talk-selector-help">
+        <div>
+          <p class="eyebrow" id="talk-selector-title">Find the closest talk</p>
+          <p class="prose" id="talk-selector-help">Choose any audience, desired shift, or format. The selector recommends only from the four approved talks below.</p>
+        </div>
+        <div class="public-instrument__grid" data-talk-controls hidden>
+          <label class="public-instrument__field">Audience
+            <select name="talk-audience" data-talk-filter="audience">
+              <option value="">Any audience</option>
+              <option value="leadership">Leadership teams</option>
+              <option value="executive-teams">Executive teams</option>
+              <option value="business-owners">Business owners</option>
+              <option value="franchise-organizations">Franchise organizations</option>
+              <option value="family-businesses">Family businesses</option>
+              <option value="corporate">Corporate audiences</option>
+              <option value="technology">Technology audiences</option>
+              <option value="entrepreneurial">Entrepreneurial audiences</option>
+              <option value="leadership-retreats">Leadership retreats</option>
+              <option value="executive-wellness">Executive wellness</option>
+            </select>
+          </label>
+          <label class="public-instrument__field">Desired shift
+            <select name="talk-shift" data-talk-filter="shift">
+              <option value="">Any shift</option>
+              <option value="clarity">Clarity</option>
+              <option value="alignment">Alignment</option>
+              <option value="owner-dependence">Less owner dependence</option>
+              <option value="transferred-capability">Transferred capability</option>
+              <option value="ai-leverage">AI leverage</option>
+              <option value="human-judgment">Human judgment</option>
+              <option value="capacity">Capacity</option>
+              <option value="sustainable-success">Sustainable success</option>
+            </select>
+          </label>
+          <label class="public-instrument__field">Format
+            <select name="talk-format" data-talk-filter="format">
+              <option value="">Any format</option>
+              <option value="keynote">Keynote</option>
+              <option value="workshop">Workshop</option>
+              <option value="executive-session">Executive session</option>
+            </select>
+          </label>
+        </div>
+        <p class="public-instrument__status" data-talk-status aria-live="polite">Choose an audience, desired shift, or format to find the closest approved talk.</p>
+        <button class="button button--secondary button--compact" data-talk-clear type="button" hidden>Clear filters</button>
+        <div class="public-instrument__stage" data-talk-result hidden data-dock-protect>
+          <h3 data-talk-result-title></h3>
+          <p data-talk-result-reason></p>
+          <div class="public-instrument__actions">
+            <a class="button button--primary button--compact" data-talk-result-link href="/speaking-inquiry/">Ask about this talk</a>
+          </div>
+        </div>
+        <p class="nc-instrument__fallback">All four complete talk records remain available below when the selector is unavailable.</p>
+      </div>
       <div class="talks">
 
         <details class="talk" name="keynotes" open>
@@ -480,6 +534,13 @@
 
 <script src="/assets/js/menu.js" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
+<script id="speaking-talk-data" type="application/json">[
+  {"id":"clarity-is-contagious","title":"Clarity Is Contagious","audiences":["leadership","executive-teams"],"shifts":["clarity","alignment"],"formats":["keynote","workshop","executive-session"],"reason":"A company eventually reflects the clarity of the people leading it.","href":"/speaking-inquiry/?talk=clarity-is-contagious"},
+  {"id":"when-everything-runs-through-you","title":"When Everything Runs Through You","audiences":["business-owners","franchise-organizations","family-businesses"],"shifts":["owner-dependence","transferred-capability"],"formats":["keynote","workshop","executive-session"],"reason":"The strongest person in the business often becomes the most overloaded.","href":"/speaking-inquiry/?talk=when-everything-runs-through-you"},
+  {"id":"human-judgment-in-the-age-of-ai","title":"Human Judgment in the Age of AI","audiences":["corporate","executive-teams","technology"],"shifts":["ai-leverage","human-judgment"],"formats":["keynote","workshop","executive-session"],"reason":"AI is making information cheaper and execution faster.","href":"/speaking-inquiry/?talk=human-judgment-in-the-age-of-ai"},
+  {"id":"the-business-should-give-something-back","title":"The Business Should Give Something Back","audiences":["entrepreneurial","leadership-retreats","executive-wellness"],"shifts":["capacity","sustainable-success"],"formats":["keynote","workshop","executive-session"],"reason":"A company can grow while the owner's life becomes smaller.","href":"/speaking-inquiry/?talk=the-business-should-give-something-back"}
+]</script>
+<script src="/assets/js/talk-selector.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

@@ -210,7 +210,158 @@
       </div>
 
       <!-- Evidence -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-paychex">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-paychex">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="brand-a" aria-pressed="true" aria-controls="case-evidence-readout-paychex">Brand A, applicant tracking</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="brand-b" aria-pressed="false" aria-controls="case-evidence-readout-paychex">Brand B, expense management</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="compare" aria-pressed="false" aria-controls="case-evidence-readout-paychex">Compare both brands</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-paychex" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-paychex" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="brand-a">
+            <h3>Brand A, applicant tracking</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Qualified leads</strong> +215% vs. prior year</li>
+              <li><strong>New revenue</strong> +39.6% · about 4x goal</li>
+              <li><strong>Q1 FY17</strong> 110% to goal</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Percent change and quota attainment</dd></div>
+              <div><dt>Period</dt><dd>One year; FY16 and Q1 FY17 references as stated</dd></div>
+              <div><dt>Baseline</dt><dd>Prior-year qualified leads and quarterly sales goal</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>One of two acquired brands integrated inside a $1.25B portfolio; team and market context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="brand-b">
+            <h3>Brand B, expense management</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Previous all-time lead record</strong> 141%</li>
+              <li><strong>New revenue</strong> +28.3% · about 3x goal</li>
+              <li><strong>Revenue month and units</strong> No. 1 since the 2011 acquisition</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Percent of prior records and revenue change</dd></div>
+              <div><dt>Period</dt><dd>Turnaround completed in under 90 days</dd></div>
+              <div><dt>Baseline</dt><dd>Previous all-time lead record and post-acquisition revenue history</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>One of two acquired brands integrated inside a $1.25B portfolio; team and market context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="compare">
+            <h3>Two-brand comparison</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Brand A qualified leads</strong> +215% vs. prior year</li>
+              <li><strong>Brand A new revenue</strong> +39.6% · about 4x goal</li>
+              <li><strong>Brand B lead record</strong> 141% of prior all-time best</li>
+              <li><strong>Brand B new revenue</strong> +28.3% · about 3x goal</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Separately labeled lead-record and revenue percentages</dd></div>
+              <div><dt>Period</dt><dd>One operating year; Brand B turnaround under 90 days</dd></div>
+              <div><dt>Baseline</dt><dd>Each brand's own prior records and approved goals</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Two acquired brands inside a $1.25B portfolio; unlike metrics remain separately named and team and market context contributed.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "paychex",
+          "views": [
+            {
+              "id": "brand-a",
+              "label": "Brand A, applicant tracking",
+              "unit": "Percent change and quota attainment",
+              "period": "One year; FY16 and Q1 FY17 references as stated",
+              "baseline": "Prior-year qualified leads and quarterly sales goal",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "One of two acquired brands integrated inside a $1.25B portfolio; team and market context contributed.",
+              "points": [
+                {
+                  "label": "Qualified leads",
+                  "value": 215,
+                  "display": "+215% vs. prior year"
+                },
+                {
+                  "label": "New revenue",
+                  "value": 39.6,
+                  "display": "+39.6% · about 4x goal"
+                },
+                {
+                  "label": "Q1 FY17",
+                  "value": 110,
+                  "display": "110% to goal"
+                }
+              ]
+            },
+            {
+              "id": "brand-b",
+              "label": "Brand B, expense management",
+              "unit": "Percent of prior records and revenue change",
+              "period": "Turnaround completed in under 90 days",
+              "baseline": "Previous all-time lead record and post-acquisition revenue history",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "One of two acquired brands integrated inside a $1.25B portfolio; team and market context contributed.",
+              "points": [
+                {
+                  "label": "Previous all-time lead record",
+                  "value": 141,
+                  "display": "141%"
+                },
+                {
+                  "label": "New revenue",
+                  "value": 28.3,
+                  "display": "+28.3% · about 3x goal"
+                },
+                {
+                  "label": "Revenue month and units",
+                  "value": "number-one",
+                  "display": "No. 1 since the 2011 acquisition"
+                }
+              ]
+            },
+            {
+              "id": "compare",
+              "label": "Two-brand comparison",
+              "unit": "Separately labeled lead-record and revenue percentages",
+              "period": "One operating year; Brand B turnaround under 90 days",
+              "baseline": "Each brand's own prior records and approved goals",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "Two acquired brands inside a $1.25B portfolio; unlike metrics remain separately named and team and market context contributed.",
+              "points": [
+                { "label": "Brand A qualified leads", "value": 215, "display": "+215% vs. prior year" },
+                { "label": "Brand A new revenue", "value": 39.6, "display": "+39.6% · about 4x goal" },
+                { "label": "Brand B lead record", "value": 141, "display": "141% of prior all-time best" },
+                { "label": "Brand B new revenue", "value": 28.3, "display": "+28.3% · about 3x goal" }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px); display:flex; flex-direction:column;">
           <div style="font-size:13.5px; font-weight:500; color:#EAEEF5;">Brand A, applicant tracking</div>
           <div style="margin-top:6px; font-size:12px; color:#7A8492;">Acquired 2011, no quarterly goal beaten since 2012</div>
@@ -300,6 +451,7 @@
 
 <script src="/assets/js/menu.js" defer></script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

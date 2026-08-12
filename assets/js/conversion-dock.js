@@ -90,6 +90,16 @@
     });
   }
 
+  function registerDockGeometryRefresh(eventTarget, pathname, refresh) {
+    if (pathname !== '/results/' || !eventTarget || typeof eventTarget.addEventListener !== 'function' || typeof refresh !== 'function') return false;
+    eventTarget.addEventListener('nc:experience', function (event) {
+      var detail = event && event.detail;
+      if (!detail || detail.event !== 'results_filter' || detail.route !== pathname || detail.mode !== 'results') return;
+      refresh();
+    });
+    return true;
+  }
+
   function createDockContentSuppressionState() {
     return { geometry: false, focus: false };
   }
@@ -768,6 +778,10 @@
   });
 
   registerDockOverlaySuppression(window, setSuppression);
+  registerDockGeometryRefresh(window, window.location.pathname, function () {
+    syncFooterSuppression();
+    syncGeometricContentSuppression();
+  });
 
   document.addEventListener('focusin', function (event) {
     setDockContentSuppression(contentSuppression, 'focus', isDockFocusProtectedTarget(event.target));

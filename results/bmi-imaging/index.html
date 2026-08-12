@@ -225,7 +225,192 @@
       </section>
 
       <!-- Evidence -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-bmi-imaging">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-bmi-imaging">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="plan-actual" aria-pressed="true" aria-controls="case-evidence-readout-bmi-imaging">2026 revenue vs. plan</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="quota" aria-pressed="false" aria-controls="case-evidence-readout-bmi-imaging">Quota attainment</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="build-index" aria-pressed="false" aria-controls="case-evidence-readout-bmi-imaging">Build index</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="receipts" aria-pressed="false" aria-controls="case-evidence-readout-bmi-imaging">Operating receipts</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-bmi-imaging" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-bmi-imaging" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="plan-actual">
+            <h3>2026 revenue vs. plan</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Q2 quota</strong> $910K</li>
+              <li><strong>Q2 actual</strong> $1,368,765 · 150%</li>
+              <li><strong>First-half plan</strong> $1.82M</li>
+              <li><strong>First-half actual</strong> $2.38M · 130%</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD revenue</dd></div>
+              <div><dt>Period</dt><dd>Q2 and first half of 2026; month 8 of 12</dd></div>
+              <div><dt>Baseline</dt><dd>$910K Q2 quota and $1.82M first-half plan</dd></div>
+              <div><dt>Source</dt><dd>Final June QRAC reports via the July 2026 pipeline review executive summary and the August 2026 board update.</dd></div>
+              <div><dt>Context</dt><dd>All three reps were over quota; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="quota">
+            <h3>Quota attainment</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Q2 quota</strong> $910K</li>
+              <li><strong>Q2 actual</strong> $1,368,765</li>
+              <li><strong>Attainment</strong> 150%</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD revenue and percent of quota</dd></div>
+              <div><dt>Period</dt><dd>Q2 2026, Month 8 of 12</dd></div>
+              <div><dt>Baseline</dt><dd>$910K quarterly quota</dd></div>
+              <div><dt>Source</dt><dd>Final June QRAC reports and the August 2026 board update.</dd></div>
+              <div><dt>Context</dt><dd>All three reps were over quota; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="build-index">
+            <h3>Build index</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Sales pipeline</strong> 8 stages with exit criteria</li>
+              <li><strong>Playbook</strong> 33 pages</li>
+              <li><strong>Proposal turnaround</strong> One month to three days</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Operating-system components and cycle time</dd></div>
+              <div><dt>Period</dt><dd>First eight months of the 12-month engagement</dd></div>
+              <div><dt>Baseline</dt><dd>Passive-selling habits, stale pipeline, and month-long proposal turnaround</dd></div>
+              <div><dt>Source</dt><dd>Salesforce configuration, operating playbook, and executive review records.</dd></div>
+              <div><dt>Context</dt><dd>The index records what changed and what remains with the company after the engagement.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="receipts">
+            <h3>Operating receipts</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Pipeline cleared</strong> $6.15M stale and fiction pipeline</li>
+              <li><strong>Book transferred</strong> $2M+ in 48 hours</li>
+              <li><strong>Inbound record</strong> 80 leads in 30 days</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD pipeline and book value</dd></div>
+              <div><dt>Period</dt><dd>First eight months of the 12-month engagement</dd></div>
+              <div><dt>Baseline</dt><dd>Years of stale pipeline; one 35-year veteran retiring mid-quarter</dd></div>
+              <div><dt>Source</dt><dd>Salesforce records, pipeline review summaries, and board updates.</dd></div>
+              <div><dt>Context</dt><dd>System adoption and team execution contributed; the quarter still closed at 150% of quota.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "bmi-imaging",
+          "views": [
+            {
+              "id": "plan-actual",
+              "label": "2026 revenue vs. plan",
+              "unit": "USD revenue",
+              "period": "Q2 and first half of 2026; month 8 of 12",
+              "baseline": "$910K Q2 quota and $1.82M first-half plan",
+              "source": "Final June QRAC reports via the July 2026 pipeline review executive summary and the August 2026 board update.",
+              "context": "All three reps were over quota; team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "Q2 quota",
+                  "value": 910000,
+                  "display": "$910K"
+                },
+                {
+                  "label": "Q2 actual",
+                  "value": 1368765,
+                  "display": "$1,368,765 · 150%"
+                },
+                {
+                  "label": "First-half plan",
+                  "value": 1820000,
+                  "display": "$1.82M"
+                },
+                {
+                  "label": "First-half actual",
+                  "value": 2375000,
+                  "display": "$2.38M · 130%"
+                }
+              ]
+            },
+            {
+              "id": "quota",
+              "label": "Quota attainment",
+              "unit": "USD revenue and percent of quota",
+              "period": "Q2 2026, Month 8 of 12",
+              "baseline": "$910K quarterly quota",
+              "source": "Final June QRAC reports and the August 2026 board update.",
+              "context": "All three reps were over quota; team, market, and product context contributed.",
+              "points": [
+                { "label": "Q2 quota", "value": 910000, "display": "$910K" },
+                { "label": "Q2 actual", "value": 1368765, "display": "$1,368,765" },
+                { "label": "Attainment", "value": 150, "display": "150%" }
+              ]
+            },
+            {
+              "id": "build-index",
+              "label": "Build index",
+              "unit": "Operating-system components and cycle time",
+              "period": "First eight months of the 12-month engagement",
+              "baseline": "Passive-selling habits, stale pipeline, and month-long proposal turnaround",
+              "source": "Salesforce configuration, operating playbook, and executive review records.",
+              "context": "The index records what changed and what remains with the company after the engagement.",
+              "points": [
+                { "label": "Sales pipeline", "value": 8, "display": "8 stages with exit criteria" },
+                { "label": "Playbook", "value": 33, "display": "33 pages" },
+                { "label": "Proposal turnaround", "value": 3, "display": "One month to three days" }
+              ]
+            },
+            {
+              "id": "receipts",
+              "label": "Operating receipts",
+              "unit": "USD pipeline and book value",
+              "period": "First eight months of the 12-month engagement",
+              "baseline": "Years of stale pipeline; one 35-year veteran retiring mid-quarter",
+              "source": "Salesforce records, pipeline review summaries, and board updates.",
+              "context": "System adoption and team execution contributed; the quarter still closed at 150% of quota.",
+              "points": [
+                {
+                  "label": "Pipeline cleared",
+                  "value": 6150000,
+                  "display": "$6.15M stale and fiction pipeline"
+                },
+                {
+                  "label": "Book transferred",
+                  "value": 2000000,
+                  "display": "$2M+ in 48 hours"
+                },
+                {
+                  "label": "Inbound record",
+                  "value": 80,
+                  "display": "80 leads in 30 days"
+                }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 20px;">
             <div style="font-size:13.5px; font-weight:500; color:#EAEEF5;">2026 revenue vs. plan</div>
@@ -324,6 +509,7 @@
 <script src="/assets/js/menu.js" defer></script>
 <script type="application/json" id="cw-quotes">[{"q": "\u201cNick\u2019s objective when we hired him, he said, I want 12 million minimum for the company. So you take four people, there it is. There\u2019s the number.\u201d", "c": "Will Whitney, President & CEO, at the Sales Operating System kickoff"}, {"q": "\u201cGetting very close to not having any lead or opportunities without follow-up tasks. Nice work!\u201d", "c": "Will Whitney, team hygiene email, July 2026"}, {"q": "\u201cIt feels fun. It feels like we\u2019re doing the right stuff.\u201d", "c": "Jim Detrick, Sr. Account Executive"}, {"q": "\u201cStructured checklists, daily metrics, competitive scoreboards, that\u2019s like music to my ears... I see the value here for sure.\u201d", "c": "Mike Aufranc, VP Sales, a 30-year veteran"}, {"q": "\u201cYour insights have been epic, man. Thank you very, very much.\u201d", "c": "Mike Aufranc, team assessment, December 2025"}, {"q": "\u201cCLOSED WON!\u201d", "c": "Will Whitney, on a hard-fought government win, June 2026"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

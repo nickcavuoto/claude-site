@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/assets/css/foundations.css">
 <link rel="stylesheet" href="/assets/css/section-patterns.css">
 <link rel="stylesheet" href="/assets/css/instruments.css">
+<link rel="stylesheet" href="/assets/css/forms.css">
 <link rel="stylesheet" href="/assets/css/enhance.css">
 <link rel="stylesheet" href="/assets/css/cine-hero.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
@@ -187,7 +188,7 @@
   </div>
 </header>
 
-<main id="main-content" tabindex="-1">
+<main id="main-content" tabindex="-1" data-public-room="media">
 
   <!-- Hero -->
   <section class="cine-hero">
@@ -228,13 +229,66 @@
   <section class="rule-top" style="background:var(--ink-900);">
     <div class="shell">
       <p class="eyebrow accent">Topics Nick can speak to</p>
+      <div id="angle-builder" class="nc-instrument" data-media-angle-builder data-dock-protect aria-labelledby="angle-builder-title" aria-describedby="angle-builder-help">
+        <div>
+          <h2 class="sec-h2" id="angle-builder-title">Build an approved media angle.</h2>
+          <p class="prose" id="angle-builder-help">Combine one existing topic and angle with the format and audience for your request. Nothing here generates a quote, credential, or appearance.</p>
+        </div>
+        <div class="public-instrument__grid" data-media-controls hidden>
+          <label class="public-instrument__field">Topic
+            <select name="media-topic" data-media-topic>
+              <option value="">Choose a topic</option>
+              <option value="business-ownership">Business Ownership</option>
+              <option value="leadership-culture">Leadership and Culture</option>
+              <option value="revenue-marketing-growth">Revenue, Marketing and Growth</option>
+              <option value="ai-future-work">AI and the Future of Work</option>
+              <option value="entrepreneurship-personal-brand">Entrepreneurship and Personal Brand</option>
+              <option value="human-performance-meaning">Human Performance and Meaning</option>
+            </select>
+          </label>
+          <label class="public-instrument__field">Angle
+            <select name="media-angle" data-media-angle-select>
+              <option value="why-everything-runs-through-owner" data-media-angle data-topic="business-ownership">Why everything still runs through the owner</option>
+              <option value="owner-dependence" data-media-angle data-topic="business-ownership">Owner dependence and decision bottlenecks</option>
+              <option value="teams-wait" data-media-angle data-topic="leadership-culture">Why teams wait for leaders who keep rescuing them</option>
+              <option value="clarity-spreads" data-media-angle data-topic="leadership-culture">How clarity spreads through an organization</option>
+              <option value="visible-marketing-problem" data-media-angle data-topic="revenue-marketing-growth">Why the visible marketing problem is rarely the whole problem</option>
+              <option value="profitable-growth" data-media-angle data-topic="revenue-marketing-growth">Profitable vs. vanity growth</option>
+              <option value="human-judgment" data-media-angle data-topic="ai-future-work">Human judgment in the age of AI</option>
+              <option value="practical-ai" data-media-angle data-topic="ai-future-work">Practical implementation for established businesses</option>
+              <option value="building-authority" data-media-angle data-topic="entrepreneurship-personal-brand">Building authority without forcing one narrow label</option>
+              <option value="success-freedom" data-media-angle data-topic="human-performance-meaning">Why success does not automatically create freedom</option>
+              <option value="heroic-isolation" data-media-angle data-topic="human-performance-meaning">The cost of heroic isolation</option>
+            </select>
+          </label>
+          <label class="public-instrument__field">Format
+            <select name="media-format" data-media-format>
+              <option value="">Choose a format</option><option value="interview">Interview</option><option value="podcast">Podcast</option><option value="television">Television</option><option value="editorial">Editorial feature</option><option value="live">Live conversation</option><option value="commentary">Expert commentary</option>
+            </select>
+          </label>
+          <label class="public-instrument__field">Audience
+            <select name="media-audience" data-media-audience>
+              <option value="">Choose an audience</option><option value="business-owners">Business owners and entrepreneurs</option><option value="executives">CEOs and executive teams</option><option value="sales-marketing">Sales and marketing leaders</option><option value="service-franchise">Service-business and franchise groups</option><option value="general">General business audience</option>
+            </select>
+          </label>
+        </div>
+        <div class="public-instrument__stage" data-dock-protect>
+          <p data-media-brief>Choose a topic, angle, format, and audience.</p>
+          <p class="public-instrument__status" data-media-status aria-live="polite">Complete all four choices to build the brief.</p>
+          <div class="public-instrument__actions">
+            <button type="button" class="button button--secondary button--compact" data-media-copy disabled>Copy brief</button>
+            <button type="button" class="button button--primary button--compact" data-media-use disabled>Use in inquiry</button>
+          </div>
+        </div>
+        <p class="nc-instrument__fallback">The complete topic and angle ledger remains visible below when the builder is unavailable.</p>
+      </div>
       <div class="angles">
-        <div class="row" data-reveal><span class="term">Business Ownership</span><ul><li>Why everything still runs through the owner</li><li>Owner dependence and decision bottlenecks</li></ul></div>
-        <div class="row" data-reveal><span class="term">Leadership &amp; Culture</span><ul><li>Why teams wait for leaders who keep rescuing them</li><li>How clarity spreads through an organization</li></ul></div>
-        <div class="row" data-reveal><span class="term">Revenue, Marketing &amp; Growth</span><ul><li>Why the visible marketing problem is rarely the whole problem</li><li>Profitable vs. vanity growth</li></ul></div>
-        <div class="row" data-reveal><span class="term">AI &amp; the Future of Work</span><ul><li>Human judgment in the age of AI</li><li>Practical implementation for established businesses</li></ul></div>
-        <div class="row" data-reveal><span class="term">Entrepreneurship &amp; Personal Brand</span><ul><li>Building authority without forcing one narrow label</li></ul></div>
-        <div class="row" data-reveal><span class="term">Human Performance &amp; Meaning</span><ul><li>Why success does not automatically create freedom</li><li>The cost of heroic isolation</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="business-ownership"><span class="term">Business Ownership</span><ul><li data-media-angle-record="why-everything-runs-through-owner">Why everything still runs through the owner</li><li data-media-angle-record="owner-dependence">Owner dependence and decision bottlenecks</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="leadership-culture"><span class="term">Leadership &amp; Culture</span><ul><li data-media-angle-record="teams-wait">Why teams wait for leaders who keep rescuing them</li><li data-media-angle-record="clarity-spreads">How clarity spreads through an organization</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="revenue-marketing-growth"><span class="term">Revenue, Marketing &amp; Growth</span><ul><li data-media-angle-record="visible-marketing-problem">Why the visible marketing problem is rarely the whole problem</li><li data-media-angle-record="profitable-growth">Profitable vs. vanity growth</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="ai-future-work"><span class="term">AI &amp; the Future of Work</span><ul><li data-media-angle-record="human-judgment">Human judgment in the age of AI</li><li data-media-angle-record="practical-ai">Practical implementation for established businesses</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="entrepreneurship-personal-brand"><span class="term">Entrepreneurship &amp; Personal Brand</span><ul><li data-media-angle-record="building-authority">Building authority without forcing one narrow label</li></ul></div>
+        <div class="row" data-reveal data-media-topic-record="human-performance-meaning"><span class="term">Human Performance &amp; Meaning</span><ul><li data-media-angle-record="success-freedom">Why success does not automatically create freedom</li><li data-media-angle-record="heroic-isolation">The cost of heroic isolation</li></ul></div>
       </div>
     </div>
   </section>
@@ -282,17 +336,17 @@
     <div class="shell">
       <p class="eyebrow accent">Media inquiry</p>
       <h2 class="sec-h2">Looking for a clear, human perspective <span class="dim">on business, leadership, AI, or the life behind the work?</span></h2>
-      <div data-success hidden tabindex="-1" class="m-ok" style="margin-top:var(--space-24);">Received. Your inquiry goes straight to Nick&rsquo;s team. Expect a reply within two business days.</div>
-      <form name="media-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mform">
+      <div id="media-success" data-success data-dock-protect hidden tabindex="-1" role="status" class="m-ok" style="margin-top:var(--space-24);">Received. Your inquiry goes straight to Nick&rsquo;s team. Expect a reply within two business days.</div>
+      <form name="media-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mform" data-public-form data-dock-protect data-success-target="media-success" aria-busy="false">
         <input type="hidden" name="form-name" value="media-inquiry">
         <p style="position:absolute; left:-9999px;" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="field"><label for="mi-name">Your name <span class="opt">(required)</span></label><input id="mi-name" name="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="mi-outlet">Outlet or show <span class="opt">(required)</span></label><input id="mi-outlet" name="outlet" type="text" autocomplete="organization" required></div>
         <div class="field"><label for="mi-email">Email <span class="opt">(required)</span></label><input id="mi-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="mi-deadline">Deadline <span class="opt">(optional)</span></label><input id="mi-deadline" name="deadline" type="date"></div>
-        <div class="field"><label for="mi-request">The request <span class="opt">(required: topic, format, and what you need from Nick)</span></label><textarea id="mi-request" name="request" required></textarea></div>
+        <div class="field"><label for="mi-request">The request <span class="opt">(required: topic, format, and what you need from Nick)</span></label><textarea id="mi-request" name="request" data-media-request required></textarea></div>
         <div role="alert" data-error hidden tabindex="-1" class="m-err">That did not go through. Everything you typed is still here. Please try again.</div>
-        <button type="submit" data-submit class="button button--primary">Send the inquiry <span aria-hidden="true">&#8594;</span></button>
+        <button type="submit" data-submit data-idle-label="Send the inquiry" data-busy-label="Sending" class="button button--primary"><span data-submit-label>Send the inquiry</span> <span aria-hidden="true">&#8594;</span></button>
       </form>
     </div>
   </section>
@@ -337,54 +391,8 @@
 
 <script src="/assets/js/menu.js" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
-<script>
-(function () {
-  // copy-to-clipboard for approved bios
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var src = document.getElementById(btn.getAttribute('data-copy'));
-      if (!src || !navigator.clipboard) return;
-      navigator.clipboard.writeText(src.textContent.trim()).then(function () {
-        var prev = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(function () { btn.textContent = prev; }, 1800);
-      });
-    });
-  });
-
-  // media form: honest async submit
-  var form = document.querySelector('form[name="media-inquiry"]');
-  if (!form) return;
-  var err = form.querySelector('[data-error]');
-  var btn = form.querySelector('[data-submit]');
-  var ok = document.querySelector('[data-success]');
-  var busy = false;
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    busy = true;
-    err.hidden = true;
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(form)).toString()
-    }).then(function (res) {
-      if (!res.ok) throw new Error(String(res.status));
-      form.hidden = true;
-      ok.hidden = false;
-      ok.focus();
-    }).catch(function () {
-      busy = false;
-      btn.disabled = false;
-      btn.textContent = 'Send the inquiry';
-      err.hidden = false;
-      err.focus();
-    });
-  });
-})();
-</script>
+<script src="/assets/js/media-angle-builder.js" defer></script>
+<script src="/assets/js/public-form.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>
