@@ -4643,7 +4643,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/js/shoulder-interest.js': '45a1d73687e2f1e58401d19dc938f5bf13ed18852f02a0056cbf4f59bd361a3c',
   'assets/js/form-stepper.js': 'ac0cae6b81b2db5e94f7f6b25b71c122259c0d43b2e2832aa8bcb54fa595f716',
   'assets/js/route-context.js': 'f156a482352832263ee76cf820f362ee86fecca835186d45ec2b6d11b27cef8f',
-  'assets/js/conversion-dock.js': 'a51f56f89dc3287e1a58021f2f852d0f41fb959130ac7dab10ce63c1d3e0e4ac',
+  'assets/js/conversion-dock.js': 'aab2d92ac930951a9d5f8c51ac9db3d9f46b83513001f120b8eb01f1c9200996',
   'assets/js/menu.js': '3c9fed3ff806c09408d52204ef6e29afe0d6e52a2e44b922fd1e7b182f065b9e',
   'assets/js/enhance.js': 'bd11a58d399dd96a78cc5e2b599f315777bee212880dfe4352a72663cee513c1',
   'assets/css/forms.css': '3ac09f0c4406a8c94e1211205b60dcf43b0dc6236c002378dcbecddd9e8ceee9',

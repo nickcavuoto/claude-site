@@ -455,6 +455,7 @@
   var scrollIdleTimer = null;
   var wheelIdleTimer = null;
   var revealCheckTimer = null;
+  var contentReleaseTimer = null;
   var revealed = false;
   var lastDockSize = null;
   var activeScrollInputs = { touch: false, pointer: false, keyboard: false, wheel: false };
@@ -536,8 +537,22 @@
   }
 
   function syncGeometricContentSuppression() {
-    setDockContentSuppression(contentSuppression, 'geometry', protectedContentOverlapsDock());
-    syncContentSuppression();
+    var overlaps = protectedContentOverlapsDock();
+    if (overlaps) {
+      if (contentReleaseTimer) window.clearTimeout(contentReleaseTimer);
+      contentReleaseTimer = null;
+      setDockContentSuppression(contentSuppression, 'geometry', true);
+      syncContentSuppression();
+      return;
+    }
+    if (!contentSuppression.geometry) return;
+    if (contentReleaseTimer) window.clearTimeout(contentReleaseTimer);
+    contentReleaseTimer = window.setTimeout(function () {
+      contentReleaseTimer = null;
+      if (protectedContentOverlapsDock()) return;
+      setDockContentSuppression(contentSuppression, 'geometry', false);
+      syncContentSuppression();
+    }, 320);
   }
 
   function syncFooterSuppression() {
@@ -832,6 +847,8 @@
   function clearTransientTimers() {
     clearScrollCandidateTimers();
     cancelDockRevealCheck();
+    if (contentReleaseTimer) window.clearTimeout(contentReleaseTimer);
+    contentReleaseTimer = null;
     activeScrollInputs.touch = false;
     activeScrollInputs.pointer = false;
     activeScrollInputs.keyboard = false;

@@ -66,6 +66,10 @@
 
   /* shared */
   section { padding-block: var(--section-y); }
+  section[aria-label="Find your path"],
+  section[aria-label="Ways to work with Nick"],
+  section[aria-label="The record"],
+  .nc-home-insights { padding-block: var(--section-y-compact); }
   .eyebrow { font: 500 .6875rem/1.2 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: #7A8492; margin: 0; }
   .eyebrow.accent { color: var(--signal-on-dark); }
   .sec-h2 { margin: clamp(18px, 2.4vw, 26px) 0 0; font: 300 clamp(1.875rem, calc(1.35rem + 2vw), 3.25rem)/1.1 var(--font-sans); letter-spacing: -.022em; color: var(--text-primary); max-width: 26ch; }
@@ -90,7 +94,7 @@
   .hero-inner { position: relative; z-index: 3; }
   .hero-kicker { text-align: center; font: 500 .6875rem/1.5 var(--font-sans); letter-spacing: .3em; text-transform: uppercase; color: rgba(234,238,245,.75); margin: 0; }
   .mono-stack { margin: clamp(12px, 1.8vh, 22px) 0 0; text-align: center; font-family: var(--font-display); text-transform: uppercase; line-height: .88; letter-spacing: .006em; }
-  .mono-stack .row { display: block; font-size: clamp(56px, 11.5vw, 196px); }
+  .mono-stack .row { display: block; font-size: clamp(56px, 11.5vw, 196px); line-height: .94; }
   .mono-stack .row.ghost { color: transparent; -webkit-text-stroke: 1.5px rgba(234,238,245,.6); }
   .hero-whisper { margin: clamp(16px, 2.4vh, 28px) auto 0; text-align: center; font: 400 clamp(.9375rem, 1.4vw, 1.1875rem)/1.55 var(--font-sans); letter-spacing: .01em; color: rgba(234,238,245,.78); max-width: 50ch; }
   .hero-ctas { margin-top: clamp(20px, 2.8vh, 32px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
@@ -100,6 +104,7 @@
   .in-2 { animation: rise var(--motion-hero) var(--ease-enter) .04s backwards; }
   .in-3 { animation: rise var(--motion-slow) var(--ease-enter) .12s backwards; }
   @media (max-width: 599px) { .hero-meta { display: none; } .mono-stack .row { font-size: clamp(48px, 14vw, 90px); } }
+  @media (max-width: 56.25rem) and (max-height: 38.75rem) { .hero { min-height: auto; } .hero-meta { display: none; } .mono-stack .row { font-size: clamp(48px, 10vw, 78px); } }
 
   /* evidence rail */
   .rail { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--ink-950); }
@@ -167,7 +172,7 @@
   .nc-home-gift-role[data-room="show"] { grid-area: show; }
   .nc-home-gift-center { grid-area: center; display: grid; align-content: center; min-height: 100%; padding: clamp(28px, 4vw, 48px); border-inline: 1px solid var(--signal-on-dark); text-align: center; background: rgba(8,13,21,.4); }
   .nc-home-gift-center .n { color: var(--signal-on-dark); }
-  .nc-home-gift-center p { margin: var(--space-12) 0 0; color: var(--text-primary); font: 500 clamp(1.5rem, 2.3vw, 2.25rem)/1.2 var(--font-sans); letter-spacing: -.02em; }
+  .nc-home-gift-center p { margin: var(--space-12) 0 0; color: var(--text-primary); font: 400 clamp(1.75rem, 2.8vw, 2.75rem)/1.02 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
   .nc-home-gift-role .n { color: var(--signal-on-dark); font-family: var(--font-display); font-size: 16px; letter-spacing: .04em; }
   .nc-home-gift-role h3 { margin: var(--space-12) 0 0; color: var(--text-primary); font: 500 1.0625rem/1.35 var(--font-sans); }
   .nc-home-gift-role p { margin: var(--space-12) 0 0; color: var(--text-muted); font: 400 .906rem/1.6 var(--font-sans); }
@@ -189,6 +194,7 @@
     .route:hover { padding-left: clamp(18px, 2.2vw, 34px); }
     .route:hover .n { color: var(--signal-on-dark); }
   }
+  @media (max-width: 37.5rem) { .route { grid-template-columns: 1fr; gap: var(--space-12); padding-inline: 0; } .route .n { font-size: 1rem; } .route .acts { display: grid; grid-template-columns: 1fr; } }
 
   /* ways to work decision ledger */
   .nc-home-work-comparison { margin-top: clamp(32px, 4.8vw, 60px); grid-template-columns: 1fr; gap: 0; padding-block: 0; }
@@ -338,7 +344,7 @@
         <img src="/assets/img/hero-wide-1600.jpg" alt="">
       </picture>
     </div>
-    <div class="shell hero-inner" style="padding-top:calc(var(--header-h) + var(--space-16)); padding-bottom:0;">
+    <div class="shell hero-inner" data-dock-protect style="padding-top:calc(var(--header-h) + var(--space-16)); padding-bottom:0;">
       <p class="hero-kicker in-1">Nick Cavuoto &middot; Strategic Business Advisor &amp; Fractional Executive</p>
       <h1 class="mono-stack in-2" aria-label="See what others miss.">
         <span class="row">See what</span>
@@ -379,7 +385,7 @@
           <span class="lg-tall"><img src="/assets/img/press/gary-vaynerchuk.png" width="480" height="240" alt="Gary Vaynerchuk"></span>
           </div>
           <div class="trust-set" aria-hidden="true">
-          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener"><img src="/assets/img/press/forbes.png" width="618" height="240" alt="" data-brand="Forbes"></a>
+          <a href="https://www.forbes.com/sites/cognitiveworld/2019/07/26/how-to-market-in-the-twenty-first-century/" target="_blank" rel="noopener" tabindex="-1"><img src="/assets/img/press/forbes.png" width="618" height="240" alt="" data-brand="Forbes"></a>
           <img src="/assets/img/press/entrepreneur.png" width="480" height="240" alt="" data-brand="Entrepreneur Magazine">
           <img src="/assets/img/press/cbs.png" width="823" height="240" alt="" data-brand="CBS">
           <span class="lg-tall"><img src="/assets/img/press/nbc.png" width="244" height="240" alt="" data-brand="NBC"></span>
@@ -398,9 +404,62 @@
     </div>
   </div>
 
+  <!-- ROUTER -->
+  <section class="rule-top" aria-label="Find your path">
+    <div class="shell">
+      <p class="eyebrow accent">Find your path</p>
+      <h2 class="sec-h2">Why are you <span class="serif-i" style="color:var(--text-muted);">here?</span></h2>
+      <div class="router nc-route-map nc-home-route-map">
+        <article class="route">
+          <span class="n">01</span>
+          <div>
+            <h3>I own a business.</h3>
+            <p>Customers depend on you. Employees depend on you. Too much still travels through your head and your decisions. Bring the live problem directly into The Emergency Room, or start with the framework that shows where the company is stuck.</p>
+            <div class="acts">
+              <a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a>
+              <a class="tertiary" href="/owners-bottleneck-score/"><span class="arrow" aria-hidden="true">&#8627;</span> View the Bottleneck framework</a>
+            </div>
+          </div>
+        </article>
+        <article class="route">
+          <span class="n">02</span>
+          <div>
+            <h3>I lead an established company.</h3>
+            <p>You have resources, capable people, and real market opportunity. What you may need is an experienced executive who can see across functions and take direct ownership of the initiative that cannot remain another discussion.</p>
+            <div class="acts">
+              <a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Fractional Executive</a>
+            </div>
+          </div>
+        </article>
+        <article class="route">
+          <span class="n">03</span>
+          <div>
+            <h3>I am here for the ideas.</h3>
+            <p>Watch conversations with exceptional people. Read essays on business, leadership, AI, human behavior, and the decisions shaping our work and lives.</p>
+            <div class="acts">
+              <a class="tertiary" href="/second-to-none/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Second to None</a>
+              <a class="tertiary" href="/insights/"><span class="arrow" aria-hidden="true">&#8627;</span> Read the latest insights</a>
+            </div>
+          </div>
+        </article>
+        <article class="route">
+          <span class="n">04</span>
+          <div>
+            <h3>I want to bring Nick into the room.</h3>
+            <p>Book Nick for a keynote, executive session, interview, media appearance, or private event.</p>
+            <div class="acts">
+              <a class="tertiary" href="/speaking/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Speaking</a>
+              <a class="tertiary" href="/media-inquiries/"><span class="arrow" aria-hidden="true">&#8627;</span> Media inquiries</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- DIFFERENTIATOR -->
   <section aria-label="The differentiator">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <p class="eyebrow accent">The differentiator</p>
       <h2 class="sec-h2" id="constraint-map-title">The visible problem <span class="serif-i" style="color:var(--text-muted);">is rarely the whole problem.</span></h2>
       <p class="prose">A company can have smart people, a strong product, active marketing, and more opportunity than it can absorb, and still feel stuck. The owner thinks the problem is hiring. The CEO thinks it is execution. Marketing thinks it needs more budget. Sales thinks it needs better leads. A lead-generation problem can actually be an offer problem. A sales problem can actually be a trust problem. A team problem can actually be an ownership problem. This is why narrow advice so often disappoints.</p>
@@ -498,7 +557,7 @@
 
   <!-- ONE GIFT -->
   <section class="rule-top" style="background:var(--ink-900);" aria-label="One gift, different rooms">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <p class="eyebrow">One gift, different rooms</p>
       <h2 class="sec-h2">One person. Different rooms. <span class="serif-i" style="color:var(--text-muted);">The same gift.</span></h2>
       <div class="nc-home-gift-spine">
@@ -511,62 +570,9 @@
     </div>
   </section>
 
-  <!-- ROUTER -->
-  <section class="rule-top" aria-label="Find your path">
-    <div class="shell" data-reveal>
-      <p class="eyebrow accent">Find your path</p>
-      <h2 class="sec-h2">Why are you <span class="serif-i" style="color:var(--text-muted);">here?</span></h2>
-      <div class="router nc-route-map nc-home-route-map">
-        <article class="route">
-          <span class="n">01</span>
-          <div>
-            <h3>I own a business.</h3>
-            <p>Customers depend on you. Employees depend on you. Too much still travels through your head and your decisions. Bring the live problem directly into The Emergency Room, or start with the framework that shows where the company is stuck.</p>
-            <div class="acts">
-              <a class="tertiary" href="/emergency-room/"><span class="arrow" aria-hidden="true">&#8627;</span> Enter the Emergency Room</a>
-              <a class="tertiary" href="/owners-bottleneck-score/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore the Bottleneck framework</a>
-            </div>
-          </div>
-        </article>
-        <article class="route">
-          <span class="n">02</span>
-          <div>
-            <h3>I lead an established company.</h3>
-            <p>You have resources, capable people, and real market opportunity. What you may need is an experienced executive who can see across functions and take direct ownership of the initiative that cannot remain another discussion.</p>
-            <div class="acts">
-              <a class="tertiary" href="/fractional-executive/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Fractional Executive</a>
-            </div>
-          </div>
-        </article>
-        <article class="route">
-          <span class="n">03</span>
-          <div>
-            <h3>I am here for the ideas.</h3>
-            <p>Watch conversations with exceptional people. Read essays on business, leadership, AI, human behavior, and the decisions shaping our work and lives.</p>
-            <div class="acts">
-              <a class="tertiary" href="/second-to-none/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Second to None</a>
-              <a class="tertiary" href="/insights/"><span class="arrow" aria-hidden="true">&#8627;</span> Read the latest insights</a>
-            </div>
-          </div>
-        </article>
-        <article class="route">
-          <span class="n">04</span>
-          <div>
-            <h3>I want to bring Nick into the room.</h3>
-            <p>Book Nick for a keynote, executive session, interview, media appearance, or private event.</p>
-            <div class="acts">
-              <a class="tertiary" href="/speaking/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore Speaking</a>
-              <a class="tertiary" href="/media-inquiries/"><span class="arrow" aria-hidden="true">&#8627;</span> Media inquiries</a>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- WAYS MATRIX -->
   <section class="rule-top" style="background:var(--ink-900);" aria-label="Ways to work with Nick">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <p class="eyebrow">Ways to work with Nick</p>
       <h2 class="sec-h2">Four distinct ways to work together. <span class="serif-i" style="color:var(--text-muted);">Start with the situation, not the title.</span></h2>
       <div style="margin-top:var(--space-24);">
@@ -619,10 +625,10 @@
       <p class="eyebrow accent">The numbers have to move</p>
       <h2 class="sec-h2">Insight is not the finish line. <span class="serif-i" style="color:var(--text-muted);">The work has to show up in the numbers.</span></h2>
       <div class="nc-ledger nc-home-evidence-ledger">
-        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$2.4<span class="sig">B</span></span><span class="ll-label">in client results</span></div>
-        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$600<span class="sig">M+</span></span><span class="ll-label">client revenue generated</span></div>
-        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>215<span class="sig">+</span></span><span class="ll-label">CEOs advised</span></div>
-        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>17<span class="sig">+</span></span><span class="ll-label">years leading revenue</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$<span data-count="2.4" data-decimals="1">2.4</span><span class="sig">B</span></span><span class="ll-label">in client results</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric>$<span data-count="600">600</span><span class="sig">M+</span></span><span class="ll-label">client revenue generated</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric><span data-count="215">215</span><span class="sig">+</span></span><span class="ll-label">CEOs advised</span></div>
+        <div class="nc-home-evidence-row"><span class="ll-num" data-metric><span data-count="17">17</span><span class="sig">+</span></span><span class="ll-label">years leading revenue</span></div>
       </div>
       <p class="ledger-note">Aggregates span Nick&rsquo;s client engagements across 17+ years, attested by Nick as of August 2026. Named, dated case records, with baselines, timeframes, and source notes, live on the <a href="/results/">Results page</a>.</p>
       <div style="margin-top:var(--space-24);"><a class="tertiary" href="/results/"><span class="arrow" aria-hidden="true">&#8627;</span> Explore all results</a></div>
@@ -632,7 +638,7 @@
   <!-- GIVE BACK: SERIF MANIFESTO -->
   <section class="rule-top manifesto nc-pause" style="background:var(--ink-900);" aria-label="What the business is for" data-dock-protect>
     <div class="halo" aria-hidden="true"></div>
-    <div class="shell" data-reveal>
+    <div class="shell">
       <p class="eyebrow">What it&rsquo;s for</p>
       <p class="m-line">The business should <em>give something back.</em></p>
       <p class="prose">A larger company is not automatically a better company. More revenue is not automatically more freedom. Nick believes the business has to work commercially, and it should also create something for the person responsible for building it: time, stability, confidence, family experiences, meaningful work, and the ability to choose what happens next.</p>
@@ -642,7 +648,7 @@
   <!-- ARENA / ABOUT -->
   <section class="rule-top arena nc-home-scene nc-home-scene--portrait" aria-label="About Nick">
     <div class="arena-ghost" aria-hidden="true">CAVUOTO</div>
-    <div class="shell" data-reveal>
+    <div class="shell">
       <div class="split">
         <div class="copy">
           <p class="eyebrow accent">Built in the arena</p>
@@ -663,7 +669,7 @@
 
   <!-- SECOND TO NONE -->
   <section class="rule-top nc-home-scene nc-home-scene--conversation" style="background:var(--ink-900);" aria-label="Second to None">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <div class="split">
         <div class="copy">
           <p class="eyebrow">The podcast</p>
@@ -688,7 +694,7 @@
 
   <!-- SPEAKING -->
   <section class="rule-top nc-home-scene nc-home-scene--stage" aria-label="Speaking">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <div class="split">
         <div class="media">
           <picture>
@@ -712,7 +718,7 @@
 
   <!-- INSIGHTS -->
   <section class="rule-top nc-home-insights" style="background:var(--ink-900);" aria-label="Insights">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <div>
         <p class="eyebrow">Insights</p>
         <h2 class="sec-h2">Ideas for people <span class="serif-i" style="color:var(--text-muted);">carrying real responsibility.</span></h2>
@@ -726,7 +732,7 @@
 
   <!-- FINAL CTA -->
   <section class="rule-top final" aria-label="Next step">
-    <div class="shell" data-reveal>
+    <div class="shell">
       <h2 class="sec-h2">The right move often begins with <span class="serif-i" style="color:var(--text-muted);">seeing the situation differently.</span></h2>
       <div class="acts">
         <a class="button button--primary" href="/work-with-nick/">Explore working with Nick</a>
