@@ -140,6 +140,13 @@ for (const externalReferrer of [
 ]) assert.equal(api.readIntent({ referrer: externalReferrer }), null, `external same-path referrer is not trusted: ${externalReferrer}`);
 
 const root = new URL('../', import.meta.url);
+const netlifyConfig = fs.readFileSync(new URL('netlify.toml', root), 'utf8');
+const mutableAssetsHeaders = netlifyConfig.match(/\[\[headers\]\]\s*\n\s*for\s*=\s*"\/assets\/\*"([\s\S]*?)(?=\n\[\[headers\]\]|$)/)?.[1] || '';
+const fontAssetHeaders = netlifyConfig.match(/\[\[headers\]\]\s*\n\s*for\s*=\s*"\/assets\/fonts\/\*"([\s\S]*?)(?=\n\[\[headers\]\]|$)/)?.[1] || '';
+assert.match(mutableAssetsHeaders, /Cache-Control\s*=\s*"public,max-age=0,must-revalidate"/, 'mutable asset URLs must revalidate after a release');
+assert.doesNotMatch(mutableAssetsHeaders, /immutable/, 'mutable asset URLs must not be cached as immutable');
+assert.match(fontAssetHeaders, /Cache-Control\s*=\s*"public,\s*max-age=31536000,\s*immutable"/, 'version-stable font files retain immutable caching');
+assert.ok(netlifyConfig.indexOf('for = "/assets/fonts/*"') > netlifyConfig.indexOf('for = "/assets/*"'), 'the specific font rule must follow the general asset rule');
 const productionDocuments = [
   'index.html', '404.html', 'about/index.html', 'accessibility/index.html',
   'contact/index.html', 'disclaimer/index.html', 'emergency-room/index.html',

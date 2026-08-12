@@ -1,5 +1,20 @@
 # Done
 
+## TASK-003: Remove launch-blocking mobile overflow
+**Priority:** P0 | **Tags:** frontend, responsive, production, hotfix
+
+Resolved the stale-asset condition behind mobile overflow seen during the live launch check without changing approved page content or behavior.
+
+### Done summary
+
+- Reproduced the apparent 390px overflow on West Bay and Media, then isolated it to year-long immutable browser caching of mutable shared CSS and JavaScript.
+- Proved the current merged assets render both routes at 390px with zero horizontal overflow and complete enhancements when fetched fresh.
+- Changed mutable `/assets/*` responses to revalidate on release while preserving immutable one-year caching for version-stable font files.
+- Added an executable Global Shell regression that rejects immutable caching on mutable asset URLs.
+- Re-ran the complete 29-route release harness and every affected family gate successfully.
+
+---
+
 ## TASK-002: Elevate every site section with a cohesive visual system
 **Priority:** P0 | **Tags:** ux, visual-design, frontend, sitewide, accessibility
 
