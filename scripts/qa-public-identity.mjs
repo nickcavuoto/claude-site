@@ -71,7 +71,7 @@ check('Speaking keeps all four talks and adds one complete progressive selector'
   assert.match(speaking, /data-talk-status[^>]*aria-live="polite"/);
   assert.match(speaking, /class="[^"]*nc-instrument__fallback/);
   assert.match(speaking, /id="speaking-talk-data"[^>]*type="application\/json"/);
-  assert.match(speaking, /src="\/assets\/js\/talk-selector\.js"/);
+  assert.match(speaking, /src="\/assets\/js\/talk-selector\.js\?v=20260812"/);
   for (const [id, title] of talkRecords) {
     assert.match(speaking, new RegExp(id));
     assert.ok(speaking.includes(title));
@@ -175,7 +175,7 @@ check('Second to None is an honest studio with one recoverable subscription path
   assert.match(studio, /data-show-question-field/);
   assert.match(studio, /data-show-production-state/);
   assert.match(studio, /name="second-to-none-subscribe"[^>]*data-public-form/);
-  assert.match(studio, /src="\/assets\/js\/public-form\.js"/);
+  assert.match(studio, /src="\/assets\/js\/public-form\.js\?v=20260812"/);
   assert.doesNotMatch(studio, /data-episode-card|data-guest-card|data-transcript/);
   assert.equal(count(studio, /<li[^>]*data-show-question(?:\s|>)/g), 4);
 });
@@ -185,7 +185,7 @@ check('Insights is an honest editorial desk with five convictions and no fake ar
   assert.equal(count(insights, /data-editorial-conviction/g), 5);
   assert.match(insights, /data-reading-desk/);
   assert.match(insights, /name="insights-subscribe"[^>]*data-public-form/);
-  assert.match(insights, /src="\/assets\/js\/public-form\.js"/);
+  assert.match(insights, /src="\/assets\/js\/public-form\.js\?v=20260812"/);
   assert.doesNotMatch(insights, /data-article-card|data-read-time|data-topic-filter/);
 });
 
@@ -205,8 +205,8 @@ check('Media keeps six topics and eleven angles beside one complete builder', ()
   assert.match(media, /data-media-status[^>]*aria-live="polite"/);
   assert.match(media, /name="request"[^>]*data-media-request/);
   assert.match(media, /name="media-inquiry"[^>]*data-public-form/);
-  assert.match(media, /src="\/assets\/js\/media-angle-builder\.js"/);
-  assert.match(media, /src="\/assets\/js\/public-form\.js"/);
+  assert.match(media, /src="\/assets\/js\/media-angle-builder\.js\?v=20260812"/);
+  assert.match(media, /src="\/assets\/js\/public-form\.js\?v=20260812"/);
 });
 
 check('All public forms preserve exact native Netlify identity and shared states', () => {

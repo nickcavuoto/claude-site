@@ -712,7 +712,7 @@ category('Results protects exactly three meaningful inner dock zones', () => {
 
 category('Results script and full route gate integrate in exact order', () => {
   const scripts = [...resultsHtml.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*defer[^>]*><\/script>/g)].map((match) => match[1]);
-  assert.deepEqual(scripts, ['/assets/js/menu.js', '/assets/js/route-context.js', '/assets/js/results-explorer.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+  assert.deepEqual(scripts, ['/assets/js/menu.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/results-explorer.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']);
   assert.equal((routeGate.match(/node scripts\/qa-results-evidence\.mjs \|\| fail=1/g) || []).length, 1);
   const resultAt = routeGate.indexOf('node scripts/qa-results-evidence.mjs || fail=1');
   assert.ok(resultAt > routeGate.indexOf('node scripts/qa-conversion-dock.mjs || fail=1'));
@@ -858,7 +858,7 @@ category('Shared case evidence uses accessible controls and narrow dock protecti
   for (const record of CASES) {
     const html = CASE_HTML.get(record.id);
     const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*defer[^>]*><\/script>/g)].map((match) => match[1]);
-    assert.deepEqual(scripts, ['/assets/js/menu.js', '/assets/js/case-widgets.js', '/assets/js/case-evidence.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+    assert.deepEqual(scripts, ['/assets/js/menu.js?v=20260812', '/assets/js/case-widgets.js?v=20260812', '/assets/js/case-evidence.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']);
     assert.match(html, /data-case-evidence-controls[^>]*role="group"[^>]*aria-label="Choose an evidence view"/);
     assert.match(html, /data-case-evidence-stage[^>]*role="region"/);
     assert.match(html, /data-case-evidence-status[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);

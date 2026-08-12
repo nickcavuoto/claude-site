@@ -160,31 +160,38 @@ const productionDocuments = [
   'results/paychex/index.html', 'second-to-none/index.html', 'shoulder-to-shoulder/index.html',
   'speaking/index.html', 'speaking-inquiry/index.html', 'terms/index.html', 'work-with-nick/index.html'
 ];
+const launchAssetVersion = '20260812';
+const versionedAsset = (pathname) => `${pathname}?v=${launchAssetVersion}`;
 
 assert.equal(productionDocuments.length, 29, 'expected 29 production documents');
 for (const relativeFile of productionDocuments) {
   const html = fs.readFileSync(new URL(relativeFile, root), 'utf8');
+  const mutableAssetReferences = [...html.matchAll(/(?:href|src)="(\/assets\/(?:css|js)\/[^"?]+\.(?:css|js)(?:\?[^"#]+)?)"/g)].map((match) => match[1]);
+  assert.ok(mutableAssetReferences.length > 0, `${relativeFile} must load local CSS or JavaScript`);
+  for (const assetReference of mutableAssetReferences) {
+    assert.match(assetReference, new RegExp(`\\?v=${launchAssetVersion}$`), `${relativeFile} must bypass the prelaunch immutable cache for ${assetReference}`);
+  }
   const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]);
   for (const stylesheet of ['/assets/css/section-patterns.css', '/assets/css/instruments.css']) {
-    assert.equal(stylesheets.filter((href) => href === stylesheet).length, 1, `${relativeFile} must load ${stylesheet} exactly once`);
+    assert.equal(stylesheets.filter((href) => href === versionedAsset(stylesheet)).length, 1, `${relativeFile} must load ${stylesheet} exactly once`);
   }
-  const foundationsIndex = stylesheets.indexOf('/assets/css/foundations.css');
-  const sectionPatternsIndex = stylesheets.indexOf('/assets/css/section-patterns.css');
-  const instrumentsIndex = stylesheets.indexOf('/assets/css/instruments.css');
+  const foundationsIndex = stylesheets.indexOf(versionedAsset('/assets/css/foundations.css'));
+  const sectionPatternsIndex = stylesheets.indexOf(versionedAsset('/assets/css/section-patterns.css'));
+  const instrumentsIndex = stylesheets.indexOf(versionedAsset('/assets/css/instruments.css'));
   assert.ok(foundationsIndex >= 0 && foundationsIndex < sectionPatternsIndex, `${relativeFile} section patterns must follow foundations`);
   assert.equal(instrumentsIndex, sectionPatternsIndex + 1, `${relativeFile} instruments must immediately follow section patterns`);
   assert.equal(sectionPatternsIndex, foundationsIndex + 1, `${relativeFile} shared section styles must precede route and inline layers`);
-  const instrumentsSourceIndex = html.indexOf('<link rel="stylesheet" href="/assets/css/instruments.css">');
+  const instrumentsSourceIndex = html.indexOf(`<link rel="stylesheet" href="${versionedAsset('/assets/css/instruments.css')}">`);
   const firstInlineStyleIndex = html.indexOf('<style');
   assert.ok(firstInlineStyleIndex < 0 || instrumentsSourceIndex < firstInlineStyleIndex, `${relativeFile} shared section styles must precede inline route layers`);
   assert.equal(
-    (html.match(/<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>/g) || []).length,
+    (html.match(/<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js\?v=20260812"[^>]*><\/script>/g) || []).length,
     1,
     `${relativeFile} must load route-context.js exactly once`
   );
   const routeContextChain = relativeFile === 'results/index.html'
-    ? /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/results-explorer\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/
-    : /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>/;
+    ? /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js\?v=20260812"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/results-explorer\.js\?v=20260812"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js\?v=20260812"[^>]*><\/script>/
+    : /<script\b[^>]*\bsrc="\/assets\/js\/route-context\.js\?v=20260812"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js\?v=20260812"[^>]*><\/script>/;
   assert.match(
     html,
     routeContextChain,
@@ -296,7 +303,7 @@ const fixture = fs.readFileSync(new URL('../design-system/index.html', import.me
 assert.match(fixture, /<meta name="robots" content="noindex, nofollow">/, 'fixture must remain noindex, nofollow');
 assert.deepEqual(
   [...fixture.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((match) => match[1]),
-  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'],
+  ['/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'].map(versionedAsset),
   'fixture must load only its safe static stylesheets'
 );
 assert.equal((fixture.match(/<script\b/gi) || []).length, 0, 'fixture must not load or run behavior scripts');

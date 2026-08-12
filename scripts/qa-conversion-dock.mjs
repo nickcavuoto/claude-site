@@ -24,8 +24,8 @@ for (const file of enhancedDocuments) {
   const html = fs.readFileSync(file, 'utf8');
   const relativeFile = file.pathname.replace(root.pathname, '');
 
-  assert.equal((html.match(/<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js"[^>]*><\/script>/g) || []).length, 1, `${relativeFile} must load conversion-dock.js exactly once`);
-  assert.match(html, /<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js"[^>]*><\/script>/, `${relativeFile} must load conversion-dock.js immediately after enhance.js`);
+  assert.equal((html.match(/<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js\?v=20260812"[^>]*><\/script>/g) || []).length, 1, `${relativeFile} must load conversion-dock.js exactly once`);
+  assert.match(html, /<script\b[^>]*\bsrc="\/assets\/js\/enhance\.js\?v=20260812"[^>]*><\/script>\s*<script\b[^>]*\bsrc="\/assets\/js\/conversion-dock\.js\?v=20260812"[^>]*><\/script>/, `${relativeFile} must load conversion-dock.js immediately after enhance.js`);
   assert.ok(!html.includes('header-cta'), `${relativeFile} retains header CTA markup or orphaned CSS`);
   assert.ok(!html.includes('data-sx-dock'), `${relativeFile} must not include static dock markup`);
   if (!html.includes('class="mini-header"')) {

@@ -817,11 +817,11 @@ check('Private Advisory preserves the complete hero, metadata, shell, footer, an
 
   const scripts = extractScriptSources(advisoryHtml);
   assert.deepEqual(scripts, [
-    '/assets/js/menu.js',
-    '/assets/js/advisory-constraint-map.js',
-    '/assets/js/route-context.js',
-    '/assets/js/enhance.js',
-    '/assets/js/conversion-dock.js'
+    '/assets/js/menu.js?v=20260812',
+    '/assets/js/advisory-constraint-map.js?v=20260812',
+    '/assets/js/route-context.js?v=20260812',
+    '/assets/js/enhance.js?v=20260812',
+    '/assets/js/conversion-dock.js?v=20260812'
   ]);
   assert.equal(new Set(idsIn(advisoryHtml)).size, idsIn(advisoryHtml).length, 'Private Advisory contains duplicate IDs');
 });
@@ -1100,11 +1100,11 @@ check('Fractional Executive preserves the complete hero, metadata, shell, footer
   assert.match(fractionalHtml, /<footer class="site-footer" id="contact">/);
   assert.match(fractionalHtml, /See what others miss\. Move what matters\./);
   assert.deepEqual(extractScriptSources(fractionalHtml), [
-    '/assets/js/menu.js',
-    '/assets/js/fractional-mandate-map.js',
-    '/assets/js/route-context.js',
-    '/assets/js/enhance.js',
-    '/assets/js/conversion-dock.js'
+    '/assets/js/menu.js?v=20260812',
+    '/assets/js/fractional-mandate-map.js?v=20260812',
+    '/assets/js/route-context.js?v=20260812',
+    '/assets/js/enhance.js?v=20260812',
+    '/assets/js/conversion-dock.js?v=20260812'
   ]);
   assert.equal(new Set(idsIn(fractionalHtml)).size, idsIn(fractionalHtml).length, 'Fractional Executive contains duplicate IDs');
 });
@@ -1470,11 +1470,11 @@ check('Emergency Room preserves its complete cinematic hero, metadata, shell, fo
   assert.match(emergencyHtml, /<footer class="site-footer" id="contact">/);
   assert.match(emergencyHtml, /See what others miss\. Move what matters\./);
   assert.deepEqual(extractScriptSources(emergencyHtml), [
-    '/assets/js/menu.js',
-    '/assets/js/emergency-triage.js',
-    '/assets/js/route-context.js',
-    '/assets/js/enhance.js',
-    '/assets/js/conversion-dock.js'
+    '/assets/js/menu.js?v=20260812',
+    '/assets/js/emergency-triage.js?v=20260812',
+    '/assets/js/route-context.js?v=20260812',
+    '/assets/js/enhance.js?v=20260812',
+    '/assets/js/conversion-dock.js?v=20260812'
   ]);
   assert.equal(new Set(idsIn(emergencyHtml)).size, idsIn(emergencyHtml).length, 'Emergency Room contains duplicate IDs');
 });
@@ -1651,11 +1651,11 @@ check('Shoulder preserves its cinematic hero, metadata, schema, current menu sta
   assert.match(shoulderHtml, /<a href="\/shoulder-to-shoulder\/" class="menu-sub" aria-current="page">Shoulder to Shoulder<\/a>/);
   assert.doesNotMatch(shoulderHtml, /<a href="\/insights\/"[^>]*aria-current="page"/);
   assert.deepEqual(extractScriptSources(shoulderHtml), [
-    '/assets/js/menu.js',
-    '/assets/js/shoulder-interest.js',
-    '/assets/js/route-context.js',
-    '/assets/js/enhance.js',
-    '/assets/js/conversion-dock.js'
+    '/assets/js/menu.js?v=20260812',
+    '/assets/js/shoulder-interest.js?v=20260812',
+    '/assets/js/route-context.js?v=20260812',
+    '/assets/js/enhance.js?v=20260812',
+    '/assets/js/conversion-dock.js?v=20260812'
   ]);
   assert.doesNotMatch(shoulderHtml, /data-reveal|\/assets\/js\/reveal\.js/);
   assert.equal(new Set(idsIn(shoulderHtml)).size, idsIn(shoulderHtml).length, 'Shoulder contains duplicate IDs');
@@ -3773,9 +3773,9 @@ check('Task 5 Private source preserves the focused shell and exposes the exact f
   assert.equal((privateApplicationHtml.match(/<h1\b/g) || []).length, 1);
   assert.equal((privateApplicationHtml.match(/<footer\b/g) || []).length, 1);
   assert.deepEqual(extractStylesheetHrefs(privateApplicationHtml), [
-    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/enhance.css', '/assets/css/cine-hero.css', '/assets/css/forms.css'
+    '/assets/css/fonts.css?v=20260812', '/assets/css/foundations.css?v=20260812', '/assets/css/section-patterns.css?v=20260812', '/assets/css/instruments.css?v=20260812', '/assets/css/enhance.css?v=20260812', '/assets/css/cine-hero.css?v=20260812', '/assets/css/forms.css?v=20260812'
   ]);
-  assert.deepEqual(extractScriptSources(privateApplicationHtml), ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+  assert.deepEqual(extractScriptSources(privateApplicationHtml), ['/assets/js/form-stepper.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']);
   const form = extractFormByName(privateApplicationHtml, formModes.private.name);
   const opening = form.match(/^<form\b[^>]*>/)?.[0] || '';
   for (const token of ['method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"', 'data-stepper', 'data-persist="none"', 'class="nc-form"', 'aria-busy="false"']) assert.ok(opening.includes(token), `Private form missing ${token}`);
@@ -3802,9 +3802,9 @@ check('Task 5 Fractional source preserves the focused shell and exposes the exac
   assert.equal((fractionalInquiryHtml.match(/<h1\b/g) || []).length, 1);
   assert.equal((fractionalInquiryHtml.match(/<footer\b/g) || []).length, 1);
   assert.deepEqual(extractStylesheetHrefs(fractionalInquiryHtml), [
-    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/enhance.css', '/assets/css/cine-hero.css', '/assets/css/forms.css'
+    '/assets/css/fonts.css?v=20260812', '/assets/css/foundations.css?v=20260812', '/assets/css/section-patterns.css?v=20260812', '/assets/css/instruments.css?v=20260812', '/assets/css/enhance.css?v=20260812', '/assets/css/cine-hero.css?v=20260812', '/assets/css/forms.css?v=20260812'
   ]);
-  assert.deepEqual(extractScriptSources(fractionalInquiryHtml), ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+  assert.deepEqual(extractScriptSources(fractionalInquiryHtml), ['/assets/js/form-stepper.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']);
   const form = extractFormByName(fractionalInquiryHtml, formModes.fractional.name);
   const opening = form.match(/^<form\b[^>]*>/)?.[0] || '';
   for (const token of ['method="POST"', 'data-netlify="true"', 'netlify-honeypot="bot-field"', 'data-stepper', 'data-persist="none"', 'class="nc-form"', 'aria-busy="false"']) assert.ok(opening.includes(token), `Fractional form missing ${token}`);
@@ -4282,7 +4282,7 @@ check('Task 5 Review Fix 1 validates every reachable node capability and rolls b
 });
 
 await checkAsync('Task 5 Review Fix 1 makes the unchanged Speaking success receipt programmatically focusable', async () => {
-  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c');
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'dbd59509e64b0f1fcefa32f8d230b0b5ba9449bc1401ebd43b5af72f3ecabef4');
   const runtime = runTask5Module('speaking', { fetchPlan: [{ ok: true, status: 204 }] });
   assert.equal(runtime.success.getAttribute('tabindex'), null);
   fillTask5Required(runtime);
@@ -4571,7 +4571,7 @@ await checkAsync('Task 5 Review Fix 2 contains late observability failures and r
 });
 
 await checkAsync('Task 5 preserves byte-identical Speaking source and its complete authored and transformed compatibility flow', async () => {
-  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c');
+  assert.equal(crypto.createHash('sha256').update(speakingInquiryHtml).digest('hex'), 'dbd59509e64b0f1fcefa32f8d230b0b5ba9449bc1401ebd43b5af72f3ecabef4');
   assert.deepEqual(manifestFromAuthoredForm(speakingInquiryHtml, formModes.speaking.name), expectedManifest(speakingManifest));
   assert.match(formStepperSource, /'speaking-inquiry'\s*:\s*'speaking-compat'/);
   const authored = extractFormByName(speakingInquiryHtml, formModes.speaking.name);
@@ -4630,13 +4630,13 @@ check('Offer-family gate is invoked exactly once by the full route harness', () 
 const task6GateSource = fs.readFileSync(new URL('../scripts/qa-offers-forms.mjs', import.meta.url), 'utf8');
 const task6DesignSystemHtml = fs.readFileSync(new URL('../design-system/index.html', import.meta.url), 'utf8');
 const task6PinnedHashes = Object.freeze({
-  'private-advisory/index.html': 'b8516c4f2253f1253a916043a5c17391c6834e49e47d6c496ccdd128fe747d3c',
-  'fractional-executive/index.html': '30e0ebc512ab521cf2dea4f8f058e5409433e4e80a31b22f10a7bc9adda2cb84',
-  'emergency-room/index.html': '865384c5647bb428e4b59e2e71b0954269ebcf54473fc5813be82a8059ea1b6a',
-  'shoulder-to-shoulder/index.html': 'ecc473fc9d283786f9ec5e8185716d7b0abd87701d3422b5c2a88667fee3422b',
-  'private-advisory-application/index.html': '4aa8d0e8eaa8deaffe23ca99c1eb4fd7cf69da8bc6f4576789224967385b4c26',
-  'fractional-executive-inquiry/index.html': '3f8302f945d39425daca22897fbb6e477e14d3e323207e09366ac73c0cef100d',
-  'speaking-inquiry/index.html': '94df52e87d2430e5ce599962daabd29d0c35f7e0ef5265528d451512fdc3171c',
+  'private-advisory/index.html': '5a59645701eb7bc72b6ae4521c3a11aeffb8d722a99a96b7fab8bd012215bb43',
+  'fractional-executive/index.html': 'fe56a3e01e6617b83a45124ae1048726943e082d284ffbcaca4c973f198a3d21',
+  'emergency-room/index.html': '6918d7b783d7571aebe301f6d119fce95484f8892ce97efd8653ce1b366d3652',
+  'shoulder-to-shoulder/index.html': '43bc0fd08fd6cfff7e14dc972f53c18c908e8ada7b5b750b86241a668978e32a',
+  'private-advisory-application/index.html': 'd7ba91f8c11a8c323d1cf2ee81930146a28d756fc0d267a7ad65d5f1afdd7c9d',
+  'fractional-executive-inquiry/index.html': 'cd308382b4fd3921959e6373dcc283f430c011eb73cc5ef991bf520fbdd42f21',
+  'speaking-inquiry/index.html': 'dbd59509e64b0f1fcefa32f8d230b0b5ba9449bc1401ebd43b5af72f3ecabef4',
   'assets/js/advisory-constraint-map.js': 'be8f0c436e0f1ca1cbf6b8cb1c5e818944268272ed3b386bacc035cdf8b53732',
   'assets/js/fractional-mandate-map.js': '4d2f79bc4bbe23b85557eb91408af52330a7403c986c02a5d648ddf4a050b59f',
   'assets/js/emergency-triage.js': '7b3fa1b6b5a672613306ce7724266a4812b18135588241d429fe8541591a9479',
@@ -4762,19 +4762,19 @@ check('Task 6 joins the exact six-route offer family and canonical CTA fragments
   task6AssertPinnedHashes();
   const calendly = 'https://calendly.com/nickcavuoto/the-emergency-room-60-minute-session';
   const routes = [
-    ['/private-advisory/', advisoryHtml, 'offer', true, '/assets/js/advisory-constraint-map.js', '/private-advisory-application/', 'advisory', 'link'],
-    ['/fractional-executive/', fractionalHtml, 'offer', true, '/assets/js/fractional-mandate-map.js', '/fractional-executive-inquiry/', 'fractional', 'link'],
-    ['/emergency-room/', emergencyHtml, 'offer', true, '/assets/js/emergency-triage.js', calendly, 'emergency', 'link'],
-    ['/shoulder-to-shoulder/', shoulderHtml, 'offer', true, '/assets/js/shoulder-interest.js', '#founding-interest', 'shoulder', 'anchor'],
-    ['/private-advisory-application/', privateApplicationHtml, 'task', false, '/assets/js/form-stepper.js', null, null, null],
-    ['/fractional-executive-inquiry/', fractionalInquiryHtml, 'task', false, '/assets/js/form-stepper.js', null, null, null]
+    ['/private-advisory/', advisoryHtml, 'offer', true, '/assets/js/advisory-constraint-map.js?v=20260812', '/private-advisory-application/', 'advisory', 'link'],
+    ['/fractional-executive/', fractionalHtml, 'offer', true, '/assets/js/fractional-mandate-map.js?v=20260812', '/fractional-executive-inquiry/', 'fractional', 'link'],
+    ['/emergency-room/', emergencyHtml, 'offer', true, '/assets/js/emergency-triage.js?v=20260812', calendly, 'emergency', 'link'],
+    ['/shoulder-to-shoulder/', shoulderHtml, 'offer', true, '/assets/js/shoulder-interest.js?v=20260812', '#founding-interest', 'shoulder', 'anchor'],
+    ['/private-advisory-application/', privateApplicationHtml, 'task', false, '/assets/js/form-stepper.js?v=20260812', null, null, null],
+    ['/fractional-executive-inquiry/', fractionalInquiryHtml, 'task', false, '/assets/js/form-stepper.js?v=20260812', null, null, null]
   ];
   for (const [route, html, family, progress, ownedModule, action, mode, kind] of routes) {
     const routePattern = new RegExp(`'${escapeRegex(route)}':\\s*\\{\\s*family:\\s*'${family}',\\s*progress:\\s*${progress}`);
     assert.match(routeContextSource, routePattern, `${route} RouteContext family or progress drifted`);
     const expectedScripts = family === 'offer'
-      ? ['/assets/js/menu.js', ownedModule, '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']
-      : ['/assets/js/form-stepper.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js'];
+      ? ['/assets/js/menu.js?v=20260812', ownedModule, '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812']
+      : ['/assets/js/form-stepper.js?v=20260812', '/assets/js/route-context.js?v=20260812', '/assets/js/enhance.js?v=20260812', '/assets/js/conversion-dock.js?v=20260812'];
     assert.deepEqual(extractScriptSources(html), expectedScripts, `${route} script family drifted`);
     if (family === 'offer') {
       assert.match(routeContextSource, new RegExp(`'${escapeRegex(route)}':[\\s\\S]*?dock\\('${mode}'[\\s\\S]*?'${escapeRegex(action)}',\\s*'${kind}'\\)`));
@@ -4890,9 +4890,9 @@ check('Task 6 preserves every existing isolated design-system fixture contract',
   const start = task6GateSource.indexOf(startNeedle);
   const end = task6GateSource.indexOf(endNeedle, start + startNeedle.length);
   assert.ok(start >= 0 && end > start);
-  assert.equal(task6Sha256(task6GateSource.slice(0, start)), '45eeecd986a1f702b5561fcd0a9c9b2ae5afb38e7044fdd7a2f9c92102b05994');
+  assert.equal(task6Sha256(task6GateSource.slice(0, start)), '2607934b83de60ffce32fe4d90187ab1533527a1149ec6e238a18e800fee1d03');
   const stripped = task6GateSource.slice(0, start) + task6GateSource.slice(end + endNeedle.length);
-  assert.equal(task6Sha256(stripped), '96da06d306babbbeefa85ac908c05bccb7a825376d2534ce7ceb3b12ee64fb64');
+  assert.equal(task6Sha256(stripped), 'b72c4cbdfa5e471b3141265ce6515d470d19367cde44a638a30c1902763a7bd9');
   assert.equal(stripped.includes(startMarker) || stripped.includes(endMarker), false);
   const names = [...task6GateSource.matchAll(/^(?:await\s+)?(?:check|checkAsync)\('([^']+)'/gm)].map((match) => match[1]);
   assert.equal(names.slice(0, 92).length, 92);
@@ -4903,7 +4903,7 @@ check('Task 6 preserves every existing isolated design-system fixture contract',
   assert.equal((task6DesignSystemHtml.match(/<meta name="robots" content="noindex, nofollow">/g) || []).length, 1);
   assert.equal((task6DesignSystemHtml.match(/<script\b/g) || []).length, 0);
   assert.deepEqual(extractStylesheetHrefs(task6DesignSystemHtml), [
-    '/assets/css/fonts.css', '/assets/css/foundations.css', '/assets/css/section-patterns.css', '/assets/css/instruments.css', '/assets/css/utility.css'
+    '/assets/css/fonts.css?v=20260812', '/assets/css/foundations.css?v=20260812', '/assets/css/section-patterns.css?v=20260812', '/assets/css/instruments.css?v=20260812', '/assets/css/utility.css?v=20260812'
   ]);
   assert.equal((task6DesignSystemHtml.match(/<link rel="preload"/g) || []).length, 2);
   assert.equal((task6DesignSystemHtml.match(/<h1\b/g) || []).length, 1);

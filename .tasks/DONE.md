@@ -1,5 +1,19 @@
 # Done
 
+## TASK-004: Bust prelaunch immutable asset caches
+**Priority:** P0 | **Tags:** production, release, caching
+
+Guaranteed that returning visitors cannot reuse prelaunch CSS or JavaScript that was previously served with a one-year immutable cache policy.
+
+### Done summary
+
+- Added an executable release contract requiring one launch version token on every production CSS and JavaScript reference.
+- Versioned every shipped HTML reference without changing asset content, page copy, or runtime behavior.
+- Updated exact source-order and immutable-boundary assertions to recognize the release URLs.
+- Passed every syntax, family, route, fixture, and diff gate before production deployment.
+
+---
+
 ## TASK-003: Remove launch-blocking mobile overflow
 **Priority:** P0 | **Tags:** frontend, responsive, production, hotfix
 

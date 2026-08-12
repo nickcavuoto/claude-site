@@ -2,6 +2,7 @@
 
 Completed TaskPlanner work is recorded here with the newest entry first.
 
+- 2026-08-12: TASK-004 added a one-time version token to every shipped CSS and JavaScript reference so returning browsers cannot reuse prelaunch immutable assets.
 - 2026-08-12: TASK-003 corrected the mutable-asset cache policy after live mobile verification exposed stale CSS and JavaScript, then passed the complete release gate.
 - 2026-08-12: TASK-002 completed the full sitewide section-elevation program, including utility routes, the final static fixture, and the consolidated 29-route release gate.
 - 2026-08-12: TASK-002 completed the six-route Public Identity family with truthful editorial rooms, bounded Speaking and Media selectors, safe visible inquiry context, and resilient public forms.
