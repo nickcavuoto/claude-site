@@ -4649,7 +4649,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/css/fonts.css': 'b47433a1c515849f0c4befa2875b4c3a208367c33c8115111651480bb37cca3f',
   'assets/css/foundations.css': '20ccbbbd8c82af1cdc7306769554a20a1fbacab8e0f881321bbc9611aa61b4cd',
   'assets/css/section-patterns.css': 'd026f1d97e315c7a31a78a9ee37f265c3a7852848636ed9a7c7a23b293d7e051',
-  'assets/css/instruments.css': '022b914928735a605e812caca5c36cef6615afb110f7439137d6b4dd14b809a1',
+  'assets/css/instruments.css': '0cb4f18de5c269545b4d990b7dc03529f343e4953842825f03408d132ee0d419',
   'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
   'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
   'scripts/qa-routes.sh': '73531c3338a8902a3863ac2cedfd51d9408211e0cfc3c07af360e76be4644b97'

@@ -6,16 +6,19 @@ import vm from 'node:vm';
 
 const enhanceSource = readFileSync(new URL('../assets/js/enhance.js', import.meta.url), 'utf8');
 const widgetSource = readFileSync(new URL('../assets/js/case-widgets.js', import.meta.url), 'utf8');
+let evidenceSource = '';
+try { evidenceSource = readFileSync(new URL('../assets/js/case-evidence.js', import.meta.url), 'utf8'); } catch {}
 const caseStudyCss = readFileSync(new URL('../assets/css/case-study.css', import.meta.url), 'utf8');
 const enhanceCss = readFileSync(new URL('../assets/css/enhance.css', import.meta.url), 'utf8');
-const combinedSource = `${enhanceSource}\n${widgetSource}\n${caseStudyCss}`;
+const combinedSource = `${enhanceSource}\n${widgetSource}\n${evidenceSource}\n${caseStudyCss}`;
 
 for (const token of [
   "event: 'case_chapter'", "event: 'case_evidence'",
   "setAttribute('aria-current', 'location')",
   "scrollIntoView({ block: 'nearest', inline: 'center'",
   "setAttribute('aria-selected'",
-  "setAttribute('aria-controls'"
+  "setAttribute('aria-controls'",
+  "event: 'case_evidence_view'"
 ]) assert.ok(combinedSource.includes(token), `missing ${token}`);
 
 class FakeElement {
@@ -230,7 +233,9 @@ for (const study of cases) {
     'class="case-deck"', 'class="case-meta"', 'class="case-stage"',
     'class="case-outcomes"', 'data-dock-trigger', 'class="case-context"',
     'class="case-quote"', 'class="case-next"',
-    `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next
+    `data-case="${study.slug}"`, '<picture class="case-picture">', 'class="src-note"', study.next,
+    'class="case-evidence-stage nc-instrument"', 'data-case-evidence',
+    'class="case-evidence-fallback nc-instrument__fallback"', '/assets/js/case-evidence.js'
   ]) assert.ok(html.includes(token), `${study.name} missing ${token}`);
   if (study.editorial) {
     for (const marker of ['Leibovitz', 'Donald Miller', 'The Daily Wire', '12+ years']) {

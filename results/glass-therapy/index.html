@@ -212,7 +212,114 @@
       </div>
 
       <!-- 4. Evidence -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-glass-therapy">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-glass-therapy">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="glass-first-half" aria-pressed="true" aria-controls="case-evidence-readout-glass-therapy">Glass Therapy first half</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="sublimity-cumulative" aria-pressed="false" aria-controls="case-evidence-readout-glass-therapy">Sublimity cumulative sales</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-glass-therapy" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-glass-therapy" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="glass-first-half">
+            <h3>Glass Therapy first half</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Prior-year first half</strong> $135,973</li>
+              <li><strong>2026 first half</strong> $198,000 · +46%</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD first-half revenue</dd></div>
+              <div><dt>Period</dt><dd>January through June 2026 vs. the prior year</dd></div>
+              <div><dt>Baseline</dt><dd>$135,973 in the prior-year first half</dd></div>
+              <div><dt>Source</dt><dd>Glass Therapy revenue dashboard, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>The team handled a truck accident without the owner; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="sublimity-cumulative">
+            <h3>Sublimity cumulative sales</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>All of 2025</strong> $17,751</li>
+              <li><strong>June 2026 cumulative</strong> $90,972 · 5.1x</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD cumulative sales</dd></div>
+              <div><dt>Period</dt><dd>January through June 2026</dd></div>
+              <div><dt>Baseline</dt><dd>$17,751 in all of 2025</dd></div>
+              <div><dt>Source</dt><dd>Client revenue dashboards, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>The business had been dormant a year earlier; team, market, and product context contributed.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "glass-therapy",
+          "views": [
+            {
+              "id": "glass-first-half",
+              "label": "Glass Therapy first half",
+              "unit": "USD first-half revenue",
+              "period": "January through June 2026 vs. the prior year",
+              "baseline": "$135,973 in the prior-year first half",
+              "source": "Glass Therapy revenue dashboard, shared with client permission.",
+              "context": "The team handled a truck accident without the owner; team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "Prior-year first half",
+                  "value": 135973,
+                  "display": "$135,973"
+                },
+                {
+                  "label": "2026 first half",
+                  "value": 198000,
+                  "display": "$198,000 · +46%"
+                }
+              ]
+            },
+            {
+              "id": "sublimity-cumulative",
+              "label": "Sublimity cumulative sales",
+              "unit": "USD cumulative sales",
+              "period": "January through June 2026",
+              "baseline": "$17,751 in all of 2025",
+              "source": "Client revenue dashboards, shared with client permission.",
+              "context": "The business had been dormant a year earlier; team, market, and product context contributed.",
+              "points": [
+                {
+                  "label": "All of 2025",
+                  "value": 17751,
+                  "display": "$17,751"
+                },
+                {
+                  "label": "June 2026 cumulative",
+                  "value": 90972,
+                  "display": "$90,972 · 5.1x"
+                }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal="" style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px 20px;">
               <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7A8492; font-weight:600;">Glass Therapy monthly revenue, year over year</div>
@@ -328,6 +435,7 @@
 <script src="/assets/js/menu.js" defer></script>
 <script type="application/json" id="cw-quotes">[{"q": "\u201cFour years of work in 49 minutes.\u201d", "c": "After the first working session"}, {"q": "\u201cThat post just made me $3,000. Two people just paid. 12.5x ROI and 10 leads in 24 hours.\u201d", "c": "Three weeks in, on a single marketing post"}, {"q": "\u201cI didn\u2019t have to do anything.\u201d", "c": "On the week his team ran a crisis without him"}, {"q": "\u201cMaking money is so easy. It\u2019s wild.\u201d", "c": "February 2026"}, {"q": "\u201cI told Trey all about you, Nick, and how much you have helped me with my businesses.\u201d", "c": "Referring Nick to his own network, unprompted"}, {"q": "\u201cIt\u2019s a yes for me. I already knew that before I even got on the call.\u201d", "c": "On the discovery call, day one"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

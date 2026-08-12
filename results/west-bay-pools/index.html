@@ -232,7 +232,132 @@
       </section>
 
       <!-- Evidence -->
-      <div class="case-evidence" id="evidence">
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-west-bay-pools">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-west-bay-pools">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+        <button class="nc-instrument__option" type="button" data-evidence-view="revenue" aria-pressed="true" aria-controls="case-evidence-readout-west-bay-pools">Annual revenue</button>
+        <button class="nc-instrument__option" type="button" data-evidence-view="current-record" aria-pressed="false" aria-controls="case-evidence-readout-west-bay-pools">Late July 2026 record</button>
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-west-bay-pools" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-west-bay-pools" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="revenue">
+            <h3>Annual revenue</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>2024</strong> $2.2M</li>
+              <li><strong>2025</strong> $3.5M record</li>
+              <li><strong>2026</strong> $5M on track</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD annual revenue</dd></div>
+              <div><dt>Period</dt><dd>2024 through 2026; engagement began May 2025</dd></div>
+              <div><dt>Baseline</dt><dd>$2.2M in 2024</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Team, market, and product context contributed. The 2026 figure is an on-track trajectory, not a closed result.</dd></div>
+            </dl>
+          </article>
+          <article data-evidence-fallback-view="current-record">
+            <h3>Late July 2026 record</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Sold or scheduled</strong> 31 pools</li>
+              <li><strong>Contract weeks</strong> $300K routine</li>
+              <li><strong>Average deal size</strong> $120K</li>
+              <li><strong>Annual target</strong> 40–45 pools</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>Pools and USD contract value</dd></div>
+              <div><dt>Period</dt><dd>Late July 2026</dd></div>
+              <div><dt>Baseline</dt><dd>Four pools from matching the entire prior year</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards, CRM exports, and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>Five months remained on the calendar; all 49 Google reviews remained five stars.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "west-bay-pools",
+          "views": [
+            {
+              "id": "revenue",
+              "label": "Annual revenue",
+              "unit": "USD annual revenue",
+              "period": "2024 through 2026; engagement began May 2025",
+              "baseline": "$2.2M in 2024",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "Team, market, and product context contributed. The 2026 figure is an on-track trajectory, not a closed result.",
+              "points": [
+                {
+                  "label": "2024",
+                  "value": 2200000,
+                  "display": "$2.2M"
+                },
+                {
+                  "label": "2025",
+                  "value": 3500000,
+                  "display": "$3.5M record"
+                },
+                {
+                  "label": "2026",
+                  "value": 5000000,
+                  "display": "$5M on track"
+                }
+              ]
+            },
+            {
+              "id": "current-record",
+              "label": "Late July 2026 record",
+              "unit": "Pools and USD contract value",
+              "period": "Late July 2026",
+              "baseline": "Four pools from matching the entire prior year",
+              "source": "Client dashboards, CRM exports, and recorded working sessions, shared with client permission.",
+              "context": "Five months remained on the calendar; all 49 Google reviews remained five stars.",
+              "points": [
+                {
+                  "label": "Sold or scheduled",
+                  "value": 31,
+                  "display": "31 pools"
+                },
+                {
+                  "label": "Contract weeks",
+                  "value": 300000,
+                  "display": "$300K routine"
+                },
+                {
+                  "label": "Average deal size",
+                  "value": 120000,
+                  "display": "$120K"
+                },
+                {
+                  "label": "Annual target",
+                  "value": "40-45",
+                  "display": "40–45 pools"
+                }
+              ]
+            }
+          ]
+        }
+        </script>
+      </section>
+
+      <div class="case-evidence">
         <div data-reveal style="border:1px solid rgba(234,238,245,0.14); border-radius:12px; padding:clamp(18px,2.4vw,28px);">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 20px;">
             <div style="font-size:13.5px; font-weight:500; color:#EAEEF5;">Annual revenue</div>
@@ -333,6 +458,7 @@
 <script type="application/json" id="cw-quotes">[{"q": "\u201cRight now there\u2019s 31 on, and so that means if we sell four more, then we matched last year.\u201d", "c": "Jonathon, weekly call, July 2026, with five months left in the year"}, {"q": "\u201cWe sell 300 grand a week. That\u2019s fine with me.\u201d", "c": "Jonathon, on the new normal"}, {"q": "\u201cI was very skeptical that we were going to hit the target for this year, but I think that we will.\u201d", "c": "Jonathon, on the 40\u201345 pool annual target"}, {"q": "\u201cThe amount of stuff I built in a month would have taken four years.\u201d", "c": "Jonathon, on the AI systems adopted through the engagement"}, {"q": "\u201cHe\u2019s growing by 50 percent year over year.\u201d", "c": "Anas Naami, West Bay\u2019s Meta ads partner"}]</script>
 <script type="application/json" id="cw-agents">[{"time": "7:00", "shortName": "Drip Guardian", "kind": "Scheduled daily", "name": "Drip Stage Guardian", "desc": "Scans the pipeline before the day starts and catches deals incorrectly dumped into the nurture stage, pulling them back into active play before anyone logs on.", "receipt": "No deal gets parked out of sight."}, {"time": "8:00", "shortName": "Morning Brief", "kind": "Scheduled daily", "name": "Consolidated Morning Brief", "desc": "A full pipeline inspection delivered to the rep as a prioritized, no-guesswork plan: who to call, in what order, and why, with the week pre-planned every Sunday and capacity-loaded at 70%.", "receipt": "The rep walks into a pre-built day."}, {"time": "12:00", "shortName": "Waiting-Word Killer", "kind": "Scheduled daily", "name": "Waiting-Word Killer", "desc": "Attacks \u201cwaiting on them\u201d behavior: flags stalled deals and generates ready-to-send call, text, and email copy, grounded in real call-transcript evidence.", "receipt": "Excuses have nowhere to hide."}, {"time": "12:30", "shortName": "Loop-Close", "kind": "Scheduled daily", "name": "Midday Loop-Close", "desc": "Compares the morning\u2019s commitments against what actually happened by lunch, and escalates high-value deals that are stalling or being ignored.", "receipt": "Commitments get checked, not assumed."}, {"time": "4:00", "shortName": "EOD Reconciliation", "kind": "Scheduled daily", "name": "End-of-Day Reconciliation", "desc": "Scores the day against the plan and escalates misses directly to leadership, with a focus-activity gate engineered in so deals with scheduled work never get falsely flagged.", "receipt": "The day ends with a scoreboard."}, {"time": "5:00", "shortName": "Roll-Forward", "kind": "Scheduled daily", "name": "Call Roll-Forward", "desc": "Reconciles the day\u2019s named-call list and rolls every missed call forward to tomorrow\u2019s plan.", "receipt": "Nothing quietly disappears."}, {"time": "24/7", "shortName": "Ground Truth", "kind": "Always on", "name": "Phone-System Ground Truth", "desc": "The phone platform is wired in as the system of record: real call durations, answered vs. missed, timestamps, and AI transcripts, with real calls auto-documented into the CRM.", "receipt": "If it\u2019s not in the phone system, it didn\u2019t happen."}, {"time": "24/7", "shortName": "Stale-Deal Alerts", "kind": "Always on", "name": "Stale-Deal Escalation", "desc": "Alerts when a deal sits in stage over a day; escalates when a deal goes three days with no scheduled activity. Pipeline hygiene tells, like nine deals parked in \u201csite visit completed,\u201d became automated alarms.", "receipt": "Deals can\u2019t die silently anymore."}, {"time": "Weekly", "shortName": "Victor AI", "kind": "Always on", "name": "Victor AI", "desc": "Automated weekly marketing performance reports and soft-touch team check-ins in Slack, plus daily cost-per-lead monitoring with threshold alerts.", "receipt": "Leadership sees the numbers without asking."}, {"time": "Weekly", "shortName": "Call Coach", "kind": "Always on", "name": "AI Sales Call Coach", "desc": "Trained on the team\u2019s recorded sales calls, it runs a weekly feedback loop in Slack, including audio summaries, so every rep improves from real tape.", "receipt": "Every call becomes coaching material."}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>

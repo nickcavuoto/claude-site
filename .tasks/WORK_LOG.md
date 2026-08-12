@@ -2,4 +2,5 @@
 
 Completed TaskPlanner work is recorded here with the newest entry first.
 
+- 2026-08-12: TASK-002 Results Task 2 added a shared, source-aware evidence contract to all seven case records with complete fail-open fallback, accessible state changes, and dock-safe responsive rendering.
 - 2026-08-09: TASK-001 added and verified Strategic Lens 2.0 with six adaptive outcomes, accessible overlay behavior, responsive entry points, and production-ready QA.

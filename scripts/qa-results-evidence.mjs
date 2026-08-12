@@ -11,6 +11,9 @@ const read = (path) => {
 
 const resultsHtml = read('./results/index.html');
 const explorerSource = read('./assets/js/results-explorer.js');
+const caseEvidenceSource = read('./assets/js/case-evidence.js');
+const caseStudyCss = read('./assets/css/case-study.css');
+const instrumentsCss = read('./assets/css/instruments.css');
 const routeGate = read('./scripts/qa-routes.sh');
 
 const CASES = [
@@ -22,6 +25,8 @@ const CASES = [
   { id: 'lord-studio', engagement: 'advisory', stage: 'established', outcomes: ['commercial', 'organizational', 'human'], href: '/results/lord-studio/' },
   { id: 'paychex', engagement: 'historical', stage: 'enterprise', outcomes: ['commercial', 'organizational'], href: '/results/paychex/' }
 ];
+
+const CASE_HTML = new Map(CASES.map((record) => [record.id, read(`./results/${record.id}/index.html`)]));
 
 const FILTERS = [
   ['engagement', 'fractional', 'Fractional executive work'],
@@ -102,6 +107,20 @@ function loadEngine() {
   const context = {};
   vm.runInNewContext(`${matches[0][1]}; this.resultsApi = { filterCases, validateCaseRecords, serializeResultFilters };`, context);
   return context.resultsApi;
+}
+
+function loadCaseEvidenceEngine() {
+  const matches = [...caseEvidenceSource.matchAll(/\/\* CASE_EVIDENCE_ENGINE_START \*\/([\s\S]*?)\/\* CASE_EVIDENCE_ENGINE_END \*\//g)];
+  assert.equal(matches.length, 1, 'expected one case evidence engine marker pair');
+  const context = {};
+  vm.runInNewContext(`${matches[0][1]}; this.caseEvidenceApi = { parseEvidenceConfig, selectEvidenceView };`, context);
+  return context.caseEvidenceApi;
+}
+
+function caseEvidenceConfig(html) {
+  const scripts = [...html.matchAll(/<script\b[^>]*class="case-evidence-data"[^>]*type="application\/json"[^>]*data-case-evidence-config[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1, 'expected one case evidence config data island');
+  return JSON.parse(scripts[0][1]);
 }
 
 class FakeElement {
@@ -240,6 +259,147 @@ function makeRuntime(options = {}) {
   windowTarget.CustomEvent = FakeCustomEvent;
   vm.runInNewContext(explorerSource, context);
   return { ...parts, root: rootNode, context, windowEvents, documentEvents };
+}
+
+class EvidenceNode {
+  constructor(attrs = {}, tagName = 'DIV') {
+    this.attrs = new Map(Object.entries(attrs));
+    this.tagName = tagName;
+    this.hidden = false;
+    this.textContent = '';
+    this.listeners = new Map();
+    this.queryMap = new Map();
+    this.page = null;
+  }
+  getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null; }
+  hasAttribute(name) { return this.attrs.has(name); }
+  setAttribute(name, value) {
+    if (this.throwReady && name === 'data-case-evidence-ready') throw new Error('ready commit failed');
+    this.attrs.set(name, String(value));
+  }
+  removeAttribute(name) { this.attrs.delete(name); }
+  querySelectorAll(selector) { return this.queryMap.get(selector) || []; }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  addEventListener(type, listener) {
+    const listeners = this.listeners.get(type) || [];
+    listeners.push(listener);
+    this.listeners.set(type, listeners);
+  }
+  removeEventListener(type, listener) {
+    this.listeners.set(type, (this.listeners.get(type) || []).filter((item) => item !== listener));
+  }
+  closest(selector) {
+    if (selector === '.case-page') return this.page;
+    if (selector === '[data-evidence-view]' && this.hasAttribute('data-evidence-view')) return this;
+    return null;
+  }
+}
+
+class EvidenceRoot extends EvidenceNode {
+  constructor(parts) {
+    super({ 'data-case-evidence': '', 'aria-labelledby': 'case-evidence-title-sample' }, 'SECTION');
+    this.parts = parts;
+  }
+  querySelectorAll(selector) {
+    const map = {
+      'script.case-evidence-data[data-case-evidence-config][type="application/json"]': [this.parts.source],
+      '[data-case-evidence-controls]': [this.parts.controls],
+      '[data-evidence-view]': this.parts.buttons,
+      '[data-case-evidence-stage]': [this.parts.stage],
+      '[data-evidence-label]': [this.parts.label],
+      '[data-evidence-points]': [this.parts.points],
+      '[data-evidence-unit]': [this.parts.unit],
+      '[data-evidence-period]': [this.parts.period],
+      '[data-evidence-baseline]': [this.parts.baseline],
+      '[data-evidence-source]': [this.parts.sourceOutput],
+      '[data-evidence-context]': [this.parts.contextOutput],
+      '[data-case-evidence-fallback]': [this.parts.fallback],
+      '[data-evidence-fallback-view]': this.parts.fallbackViews,
+      '[data-case-evidence-status]': [this.parts.status]
+    };
+    return map[selector] || [];
+  }
+  contains(node) { return this.parts.all.has(node); }
+  click(target) {
+    for (const listener of this.listeners.get('click') || []) listener({ target });
+  }
+}
+
+function sampleEvidenceConfig() {
+  return {
+    caseId: 'sample',
+    views: [
+      {
+        id: 'revenue', label: 'Revenue record', unit: 'USD annual revenue',
+        period: '2024 to 2025', baseline: '$2.2M in 2024', source: 'Company dashboard.',
+        context: 'Team and market context contributed.',
+        points: [
+          { label: '2024', value: 2200000, display: '$2.2M' },
+          { label: '2025', value: 3500000, display: '$3.5M' }
+        ]
+      },
+      {
+        id: 'capacity', label: 'Capacity record', unit: 'Pools sold or scheduled',
+        period: 'Late July 2026', baseline: 'Four pools from the prior full-year count', source: 'CRM records.',
+        context: 'Five months remained on the calendar.',
+        points: [{ label: 'Current record', value: 31, display: '31 pools' }]
+      }
+    ]
+  };
+}
+
+function makeCaseEvidenceRuntime(options = {}) {
+  const config = sampleEvidenceConfig();
+  if (typeof options.mutateConfig === 'function') options.mutateConfig(config);
+  const page = new EvidenceNode({ 'data-case': options.pageCase || 'sample' }, 'MAIN');
+  const source = new EvidenceNode({ class: 'case-evidence-data', type: 'application/json', 'data-case-evidence-config': '' }, 'SCRIPT');
+  source.textContent = options.badJson ? '{bad json' : JSON.stringify(config);
+  const controls = new EvidenceNode({ 'data-case-evidence-controls': '', role: 'group', 'aria-label': 'Choose an evidence view' });
+  controls.hidden = true;
+  const buttons = (config.views.length > 1 ? config.views : []).map((view, index) => {
+    const button = new EvidenceNode({
+      type: 'button', 'data-evidence-view': view.id,
+      'aria-pressed': index === 0 ? 'true' : 'false',
+      'aria-controls': 'case-evidence-readout-sample'
+    }, 'BUTTON');
+    button.textContent = view.label;
+    return button;
+  });
+  const stage = new EvidenceNode({ id: 'case-evidence-readout-sample', 'data-case-evidence-stage': '', role: 'region', 'aria-labelledby': 'case-evidence-title-sample' });
+  stage.hidden = true;
+  const label = new EvidenceNode({ 'data-evidence-label': '' }, 'H3');
+  const points = new EvidenceNode({ 'data-evidence-points': '' }, 'P');
+  const unit = new EvidenceNode({ 'data-evidence-unit': '' }, 'DD');
+  const period = new EvidenceNode({ 'data-evidence-period': '' }, 'DD');
+  const baseline = new EvidenceNode({ 'data-evidence-baseline': '' }, 'DD');
+  const sourceOutput = new EvidenceNode({ 'data-evidence-source': '' }, 'DD');
+  const contextOutput = new EvidenceNode({ 'data-evidence-context': '' }, 'DD');
+  const fallbackViews = config.views.map((view) => new EvidenceNode({ 'data-evidence-fallback-view': view.id }, 'ARTICLE'));
+  const fallback = new EvidenceNode({ 'data-case-evidence-fallback': '', 'data-dock-protect': '' });
+  const status = new EvidenceNode({ 'data-case-evidence-status': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const parts = { source, controls, buttons, stage, label, points, unit, period, baseline, sourceOutput, contextOutput, fallbackViews, fallback, status };
+  const all = new Set(Object.values(parts).flat());
+  parts.all = all;
+  const rootNode = new EvidenceRoot(parts);
+  rootNode.page = page;
+  rootNode.throwReady = !!options.throwReady;
+  for (const button of buttons) button.page = page;
+  if (typeof options.mutateDom === 'function') options.mutateDom({ ...parts, root: rootNode, page });
+  const windowEvents = [];
+  const windowTarget = {
+    location: { pathname: '/results/sample/' },
+    dispatchEvent(event) { windowEvents.push(event); return true; }
+  };
+  class EvidenceCustomEvent {
+    constructor(type, init) { this.type = type; this.detail = init.detail; }
+  }
+  const documentTarget = { querySelectorAll(selector) { return selector === '[data-case-evidence]' ? [rootNode] : []; } };
+  const context = { window: windowTarget, document: documentTarget, CustomEvent: EvidenceCustomEvent };
+  windowTarget.window = windowTarget;
+  windowTarget.document = documentTarget;
+  windowTarget.CustomEvent = EvidenceCustomEvent;
+  vm.runInNewContext(caseEvidenceSource, context, { filename: 'assets/js/case-evidence.js' });
+  return { ...parts, root: rootNode, page, context, windowEvents };
 }
 
 const normalizedResults = normalizeHtmlText(resultsHtml);
@@ -559,6 +719,166 @@ category('Results script and full route gate integrate in exact order', () => {
   assert.ok(resultAt < routeGate.indexOf('note "== case-study contract + responsive images =="'));
 });
 
+category('Shared case evidence module exposes one strict pure engine', () => {
+  assert.ok(caseEvidenceSource.length > 0, 'case-evidence.js is missing');
+  const api = loadCaseEvidenceEngine();
+  assert.equal(typeof api.parseEvidenceConfig, 'function');
+  assert.equal(typeof api.selectEvidenceView, 'function');
+  const config = sampleEvidenceConfig();
+  const parsed = api.parseEvidenceConfig(JSON.stringify(config));
+  assert.deepEqual(plain(parsed), config);
+  assert.equal(api.selectEvidenceView(parsed, 'capacity').source, 'CRM records.');
+  assert.equal(api.selectEvidenceView(parsed, 'missing'), null);
+});
+
+category('Shared case evidence parser rejects malformed and unsafe complete shapes', () => {
+  const { parseEvidenceConfig, selectEvidenceView } = loadCaseEvidenceEngine();
+  const invalid = [
+    '{bad json',
+    'null',
+    JSON.stringify({ caseId: 'sample', views: [] }),
+    JSON.stringify({ ...sampleEvidenceConfig(), caseId: '<sample>' }),
+    JSON.stringify({ ...sampleEvidenceConfig(), views: sampleEvidenceConfig().views.map((view) => ({ ...view, id: 'same' })) }),
+    JSON.stringify({ ...sampleEvidenceConfig(), views: sampleEvidenceConfig().views.map((view, index) => index ? view : { ...view, source: '' }) }),
+    JSON.stringify({ ...sampleEvidenceConfig(), views: sampleEvidenceConfig().views.map((view, index) => index ? view : { ...view, points: [] }) }),
+    JSON.stringify({ ...sampleEvidenceConfig(), views: sampleEvidenceConfig().views.map((view, index) => index ? view : { ...view, points: [{ label: 'Bad', value: null, display: 'Bad' }] }) }),
+    JSON.stringify({ ...sampleEvidenceConfig(), views: sampleEvidenceConfig().views.map((view, index) => index ? view : { ...view, points: [{ label: 'Bad', value: 1, display: '' }] }) })
+  ];
+  for (const raw of invalid) assert.equal(parseEvidenceConfig(raw), null);
+  assert.equal(selectEvidenceView({ caseId: 'sample', views: [] }, 'revenue'), null);
+  assert.equal(parseEvidenceConfig(JSON.stringify(sampleEvidenceConfig())).views[0].points[0].value, 2200000);
+});
+
+category('Every case publishes a valid source-aware evidence config', () => {
+  const { parseEvidenceConfig } = loadCaseEvidenceEngine();
+  const expectedViews = {
+    'west-bay-pools': ['revenue', 'current-record'],
+    'bmi-imaging': ['plan-actual', 'pipeline'],
+    'abundant-mines': ['monthly-revenue', 'efficiency'],
+    'glass-therapy': ['glass-first-half', 'sublimity-cumulative'],
+    'honey-rock': ['cumulative-sales', 'monthly-revenue'],
+    'lord-studio': ['positioning'],
+    'paychex': ['brand-a', 'brand-b']
+  };
+  for (const record of CASES) {
+    const config = caseEvidenceConfig(CASE_HTML.get(record.id));
+    assert.deepEqual(config.views.map(({ id }) => id), expectedViews[record.id], `${record.id} evidence views changed`);
+    assert.deepEqual(plain(parseEvidenceConfig(JSON.stringify(config))), config, `${record.id} config is invalid`);
+    assert.equal(config.caseId, record.id);
+    for (const view of config.views) {
+      for (const field of ['label', 'unit', 'period', 'baseline', 'source', 'context']) assert.ok(view[field].trim(), `${record.id}/${view.id} missing ${field}`);
+      assert.ok(view.points.length > 0, `${record.id}/${view.id} needs evidence points`);
+    }
+  }
+});
+
+category('Every case keeps one complete visible fallback before enhancement', () => {
+  for (const record of CASES) {
+    const html = CASE_HTML.get(record.id);
+    const config = caseEvidenceConfig(html);
+    assert.equal((html.match(/class="[^"]*\bcase-evidence-stage\b[^"]*"[^>]*\bdata-case-evidence(?:="")?/g) || []).length, 1, `${record.id} needs one evidence root`);
+    assert.equal((html.match(/\bid="evidence"/g) || []).length, 1, `${record.id} needs one canonical evidence anchor`);
+    assert.match(html, /<section\b[^>]*\bclass="[^"]*\bcase-evidence-stage\b[^"]*"[^>]*\bid="evidence"[^>]*\bdata-case-evidence(?:="")?/, `${record.id} evidence anchor must belong to the shared stage`);
+    assert.equal((html.match(/\bdata-case-evidence-fallback(?:="")?/g) || []).length, 1, `${record.id} needs one fallback`);
+    const fallback = html.match(/<div\b[^>]*data-case-evidence-fallback[^>]*>([\s\S]*?)<\/div>\s*<div\b[^>]*data-case-evidence-status/)?.[1] || '';
+    assert.doesNotMatch(fallback.slice(0, 220), /\bhidden\b/, `${record.id} fallback must be author-visible`);
+    assert.equal((fallback.match(/\bdata-evidence-fallback-view=/g) || []).length, config.views.length, `${record.id} fallback must mirror every view`);
+    for (const view of config.views) {
+      const article = fallback.match(new RegExp(`<article\\b[^>]*data-evidence-fallback-view="${view.id}"[^>]*>([\\s\\S]*?)<\\/article>`))?.[1] || '';
+      assert.ok(article, `${record.id}/${view.id} fallback is missing`);
+      for (const label of ['Unit', 'Period', 'Baseline', 'Source', 'Context']) assert.match(normalizeHtmlText(article), new RegExp(`\\b${label}\\b`));
+      for (const point of view.points) assert.ok(normalizeHtmlText(article).includes(normalizeHtmlText(`${point.label} ${point.display}`)), `${record.id}/${view.id} missing ${point.label}`);
+    }
+    const controls = html.match(/<div\b[^>]*data-case-evidence-controls[^>]*>/)?.[0] || '';
+    const stage = html.match(/<div\b[^>]*data-case-evidence-stage[^>]*>/)?.[0] || '';
+    assert.match(controls, /\bhidden\b/);
+    assert.match(stage, /\bhidden\b/);
+    assert.equal((html.match(/<button\b[^>]*data-evidence-view=/g) || []).length, config.views.length > 1 ? config.views.length : 0);
+  }
+});
+
+category('Shared case evidence initialization is atomic fail-open and idempotent', () => {
+  const malformed = [
+    { badJson: true },
+    { pageCase: 'wrong-case' },
+    { mutateConfig: (config) => { config.views[1].id = config.views[0].id; } },
+    { mutateDom: ({ buttons }) => { buttons.pop(); } },
+    { mutateDom: ({ fallbackViews }) => { fallbackViews.pop(); } },
+    { throwReady: true }
+  ];
+  for (const [index, options] of malformed.entries()) {
+    const runtime = makeCaseEvidenceRuntime(options);
+    assert.equal(runtime.controls.hidden, true, `malformed ${index} controls`);
+    assert.equal(runtime.stage.hidden, true, `malformed ${index} stage`);
+    assert.equal(runtime.fallback.hidden, false, `malformed ${index} fallback`);
+    assert.equal(runtime.root.getAttribute('data-case-evidence-ready'), null, `malformed ${index} ready`);
+    assert.equal((runtime.root.listeners.get('click') || []).length, 0, `malformed ${index} listeners`);
+    assert.equal(runtime.windowEvents.length, 0, `malformed ${index} events`);
+  }
+  const runtime = makeCaseEvidenceRuntime();
+  assert.equal(runtime.controls.hidden, false, 'valid controls');
+  assert.equal(runtime.stage.hidden, false, 'valid stage');
+  assert.equal(runtime.fallback.hidden, true, 'valid fallback');
+  assert.equal(runtime.root.getAttribute('data-case-evidence-ready'), 'true');
+  assert.equal(runtime.label.textContent, 'Revenue record');
+  assert.equal(runtime.points.textContent, '2024: $2.2M · 2025: $3.5M');
+  assert.equal(runtime.windowEvents.length, 0, 'initial render must stay silent');
+  vm.runInNewContext(caseEvidenceSource, runtime.context);
+  assert.equal((runtime.root.listeners.get('click') || []).length, 1);
+  const staticRuntime = makeCaseEvidenceRuntime({ mutateConfig: (config) => { config.views = config.views.slice(0, 1); } });
+  assert.equal(staticRuntime.controls.hidden, true, 'single-view evidence stays intentionally non-interactive');
+  assert.equal(staticRuntime.stage.hidden, false);
+  assert.equal(staticRuntime.fallback.hidden, true);
+});
+
+category('Shared case evidence selection is changed-only and PII-free', () => {
+  const runtime = makeCaseEvidenceRuntime();
+  runtime.root.click(runtime.buttons[1]);
+  assert.deepEqual(runtime.buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'true']);
+  assert.equal(runtime.label.textContent, 'Capacity record');
+  assert.equal(runtime.points.textContent, 'Current record: 31 pools');
+  assert.equal(runtime.unit.textContent, 'Pools sold or scheduled');
+  assert.equal(runtime.period.textContent, 'Late July 2026');
+  assert.equal(runtime.baseline.textContent, 'Four pools from the prior full-year count');
+  assert.equal(runtime.sourceOutput.textContent, 'CRM records.');
+  assert.equal(runtime.contextOutput.textContent, 'Five months remained on the calendar.');
+  assert.equal(runtime.status.textContent, 'Capacity record selected.');
+  assert.deepEqual(plain(runtime.windowEvents), [{
+    type: 'nc:experience',
+    detail: { event: 'case_evidence_view', route: '/results/sample/', mode: 'case', caseId: 'sample', state: 'selected', action: 'capacity' }
+  }]);
+  runtime.root.click(runtime.buttons[1]);
+  runtime.root.click(new EvidenceNode({ 'data-evidence-view': 'outside' }, 'BUTTON'));
+  assert.equal(runtime.windowEvents.length, 1);
+  assert.deepEqual(Object.keys(runtime.windowEvents[0].detail).sort(), ['action', 'caseId', 'event', 'mode', 'route', 'state']);
+});
+
+category('Shared case evidence uses accessible controls and narrow dock protection', () => {
+  for (const record of CASES) {
+    const html = CASE_HTML.get(record.id);
+    const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*defer[^>]*><\/script>/g)].map((match) => match[1]);
+    assert.deepEqual(scripts, ['/assets/js/menu.js', '/assets/js/case-widgets.js', '/assets/js/case-evidence.js', '/assets/js/route-context.js', '/assets/js/enhance.js', '/assets/js/conversion-dock.js']);
+    assert.match(html, /data-case-evidence-controls[^>]*role="group"[^>]*aria-label="Choose an evidence view"/);
+    assert.match(html, /data-case-evidence-stage[^>]*role="region"/);
+    assert.match(html, /data-case-evidence-status[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+    assert.doesNotMatch(html, /<section\b[^>]*data-case-evidence[^>]*data-dock-protect|<section\b[^>]*data-dock-protect[^>]*data-case-evidence/);
+    for (const className of ['case-evidence-controls', 'case-evidence-stage__readout', 'case-evidence-fallback']) {
+      assert.match(html, new RegExp(`class="[^"]*${className}[^"]*"[^>]*data-dock-protect|data-dock-protect[^>]*class="[^"]*${className}[^"]*"`));
+    }
+  }
+  assert.match(instrumentsCss, /\.nc-instrument__option[^}]*min-height:\s*44px/s);
+  assert.match(caseStudyCss, /\.case-evidence-stage__layout[^}]*grid-template-columns:\s*minmax\(0,\s*\.72fr\)\s+minmax\(0,\s*1\.28fr\)/s);
+  assert.match(caseStudyCss, /@media\s*\(max-width:\s*760px\)[\s\S]*?\.case-evidence-stage__layout[^}]*grid-template-columns:\s*1fr/s);
+  assert.match(caseStudyCss, /\.case-evidence-stage \[hidden\]\s*\{[^}]*display:\s*none\s*!important/s, 'enhanced evidence must not reveal hidden fallback or readout surfaces');
+  assert.match(`${caseStudyCss}\n${instrumentsCss}`, /prefers-reduced-motion:\s*reduce/);
+});
+
+category('Shared case evidence runtime stays synchronous safe and navigation-neutral', () => {
+  assert.doesNotMatch(caseEvidenceSource, /localStorage|sessionStorage|document\.cookie|\bfetch\b|XMLHttpRequest|setTimeout|setInterval|requestAnimationFrame|MutationObserver|IntersectionObserver|ResizeObserver|scrollTo|scrollIntoView|\.focus\s*\(|\.blur\s*\(|preventDefault\s*\(/);
+  assert.doesNotMatch(caseEvidenceSource, /innerHTML|outerHTML|insertAdjacentHTML|eval\s*\(|new Function/);
+  assert.match(caseEvidenceSource, /window\.dispatchEvent\(new CustomEvent\('nc:experience'/);
+});
+
 let passed = 0;
 const failures = [];
 for (const { name, run } of categories) {
@@ -577,5 +897,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-assert.equal(categories.length, 18);
-console.log('Results evidence contracts: 18/18 pass.');
+assert.equal(categories.length, 26);
+console.log('Results evidence contracts: 26/26 pass.');

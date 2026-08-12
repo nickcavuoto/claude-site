@@ -189,7 +189,7 @@
 
 
       <!-- Story: photo left, ledger right -->
-      <section class="case-chapter case-chapter--flush" id="evidence" aria-label="Positioning narrative">
+      <section class="case-chapter case-chapter--flush" aria-label="Positioning narrative">
       <div class="case-context">
         <div data-reveal style="flex:0 1 clamp(240px,32%,400px); min-width:240px; display:flex; flex-direction:column;">
           <picture class="case-picture">
@@ -223,6 +223,83 @@
           </div>
         </div>
       </div>
+      </section>
+
+      <section class="case-evidence-stage nc-instrument" id="evidence" data-case-evidence aria-labelledby="case-evidence-title-lord-studio">
+        <header class="case-evidence-stage__header">
+          <div>
+            <p class="eyebrow accent">Evidence contract</p>
+            <h2 id="case-evidence-title-lord-studio">How to read the record.</h2>
+          </div>
+          <p>Choose a view when controls are available. Unit, period, baseline, source, and context stay beside every claim.</p>
+        </header>
+        <div class="case-evidence-stage__layout">
+          <div class="case-evidence-controls nc-instrument__controls" data-case-evidence-controls data-dock-protect role="group" aria-label="Choose an evidence view" hidden>
+
+          </div>
+          <div class="case-evidence-stage__readout nc-instrument__readout nc-instrument__stage" id="case-evidence-readout-lord-studio" data-case-evidence-stage data-dock-protect role="region" aria-labelledby="case-evidence-title-lord-studio" hidden>
+            <h3 data-evidence-label></h3>
+            <p class="nc-instrument__points" data-evidence-points></p>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd data-evidence-unit></dd></div>
+              <div><dt>Period</dt><dd data-evidence-period></dd></div>
+              <div><dt>Baseline</dt><dd data-evidence-baseline></dd></div>
+              <div><dt>Source</dt><dd data-evidence-source></dd></div>
+              <div><dt>Context</dt><dd data-evidence-context></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="case-evidence-fallback nc-instrument__fallback" data-case-evidence-fallback data-dock-protect>
+          <article data-evidence-fallback-view="positioning">
+            <h3>Positioning shift</h3>
+            <ul class="case-evidence-stage__points">
+              <li><strong>Starting point</strong> $15K per month</li>
+              <li><strong>Five-week point</strong> $25K per month</li>
+              <li><strong>Annualized retainer value</strong> +$120K</li>
+            </ul>
+            <dl class="nc-instrument__meta">
+              <div><dt>Unit</dt><dd>USD monthly revenue</dd></div>
+              <div><dt>Period</dt><dd>First five weeks of the 2026 advisory</dd></div>
+              <div><dt>Baseline</dt><dd>$15K per month</dd></div>
+              <div><dt>Source</dt><dd>Client dashboards and recorded working sessions, shared with client permission.</dd></div>
+              <div><dt>Context</dt><dd>The +$120K figure is annualized retainer value; it is not a closed full-year revenue result.</dd></div>
+            </dl>
+          </article>
+        </div>
+        <div class="case-evidence-status" data-case-evidence-status role="status" aria-live="polite" aria-atomic="true"></div>
+        <script class="case-evidence-data" type="application/json" data-case-evidence-config>
+        {
+          "caseId": "lord-studio",
+          "views": [
+            {
+              "id": "positioning",
+              "label": "Positioning shift",
+              "unit": "USD monthly revenue",
+              "period": "First five weeks of the 2026 advisory",
+              "baseline": "$15K per month",
+              "source": "Client dashboards and recorded working sessions, shared with client permission.",
+              "context": "The +$120K figure is annualized retainer value; it is not a closed full-year revenue result.",
+              "points": [
+                {
+                  "label": "Starting point",
+                  "value": 15000,
+                  "display": "$15K per month"
+                },
+                {
+                  "label": "Five-week point",
+                  "value": 25000,
+                  "display": "$25K per month"
+                },
+                {
+                  "label": "Annualized retainer value",
+                  "value": 120000,
+                  "display": "+$120K"
+                }
+              ]
+            }
+          ]
+        }
+        </script>
       </section>
 
       <!-- Closing testimony -->
@@ -297,6 +374,7 @@
 <script src="/assets/js/menu.js" defer></script>
 <script type="application/json" id="cw-quotes">[{"q": "\u201cI just booked my first client from that.\u201d", "c": "On the first win of the new positioning, June 2026"}, {"q": "\u201cAction precedes clarity, not the other way around.\u201d", "c": "A principle from the work, now his own"}, {"q": "\u201cMy mindset on the agency side of things the last few years has just been productized... a lot of our conversations have been unraveling that. This totally helps bring clarity to how to pivot.\u201d", "c": "On repositioning Lord Studio, July 2026"}, {"q": "\u201cOur first couple weeks working together, I feel like I have so much momentum and clarity.\u201d", "c": "On the cadence of the Partnership"}]</script>
 <script src="/assets/js/case-widgets.js" defer></script>
+<script src="/assets/js/case-evidence.js" defer></script>
 <script src="/assets/js/route-context.js" defer></script>
 <script src="/assets/js/enhance.js" defer></script>
 <script src="/assets/js/conversion-dock.js" defer></script>
