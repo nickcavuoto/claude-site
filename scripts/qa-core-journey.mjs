@@ -441,8 +441,12 @@ check('Home composition uses the approved section contracts without altering the
   assert.match(homeHtml, /<h1 class="mono-stack in-2" aria-label="See what others miss\.">/);
   assert.match(homeHtml, /src="\/assets\/img\/hero-wide-1600\.jpg"/);
   assert.match(homeHtml, /\.mono-stack \.row\s*\{[^}]*line-height:\s*\.9[2-6]/s, 'mobile hero rows need their own stable line box');
-  assert.match(homeHtml, /\.nc-home-gift-center p\s*\{[^}]*font:[^;}]*var\(--font-display\)/s, 'the central gift statement must use the approved display face');
+  assert.match(homeHtml, /\.nc-home-gift-center p\s*\{[^}]*font:\s*300[^;}]*var\(--font-sans\)[^}]*text-transform:\s*none/s, 'the central gift statement must use the same approved headline sans as the section heading');
+  assert.match(homeHtml, /\.nc-home-route-map\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s, 'desktop audience routes must form a balanced 2 by 2 decision table');
+  assert.equal((homeHtml.match(/<article class="route sx-spot">/g) || []).length, 4, 'all four audience routes must use the existing pointer-following signal glow');
   assert.match(homeHtml, /@media\s*\(max-width:\s*37\.5rem\)[\s\S]*?\.route\s*\{[^}]*grid-template-columns:\s*1fr/s, 'mobile audience routes must collapse to one column');
+  assert.match(homeHtml, /\.nc-home-scene--conversation \.copy\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*justify-self:\s*start/s, 'Second to None copy must align beneath the image instead of floating in the right half');
+  assert.match(homeHtml, /@media\s*\(max-width:\s*47\.99rem\)[\s\S]*?\.nc-home-scene--conversation \.media\s*\{[^}]*order:\s*0[^}]*\}[\s\S]*?\.nc-home-scene--conversation \.copy\s*\{[^}]*order:\s*1/s, 'Second to None must retain image then copy order on mobile');
   assert.match(homeHtml, /section\[aria-label="Find your path"\],[\s\S]*?\.nc-home-insights\s*\{[^}]*padding-block:\s*var\(--section-y-compact\)/s, 'decision sections need the compact rhythm');
   assert.ok(homeHtml.indexOf('aria-label="Find your path"') < homeHtml.indexOf('aria-label="The differentiator"'), 'the audience router must follow the proof rail before the long diagnostic section');
   assert.equal((homeHtml.match(/\bdata-reveal\b/g) || []).length, 1, 'Home must reserve scroll reveal for the high-value evidence transition');
@@ -747,6 +751,7 @@ check('Work composition preserves the settled hero, shell, Lens entries, and sec
   assert.equal((workHtml.match(/\bdata-sx-lens-open\b/g) || []).length, 2, 'Work With Nick must retain both Strategic Lens entry points');
   assert.equal((workHtml.match(/src="\/assets\/js\/decision-field\.js\?v=20260812"/g) || []).length, 1, 'Work With Nick must load decision-field.js exactly once');
   assert.match(workHtml, /src="\/assets\/js\/decision-field\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/route-context\.js\?v=20260812" defer><\/script>\s*<script src="\/assets\/js\/enhance\.js\?v=20260812" defer><\/script>/, 'route context and enhance must stay adjacent after the route module');
+  assert.match(workHtml, /\.work-dossier-number\s*\{[^}]*padding-inline-start:\s*clamp\(12px,\s*1\.4vw,\s*18px\)/s, 'Work dossier numbers must clear the selected green rail without moving the row');
   assert.match(workHtml, /data-work-secondary="speaking"/);
   assert.match(workHtml, /data-work-lens-note[^>]*hidden/);
   assert.match(workHtml, /<div class="other"\s+data-dock-protect>/, 'the secondary route ledger must suppress the fixed dock before it can cover a route');
