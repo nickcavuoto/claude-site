@@ -2,6 +2,7 @@
 
 Completed TaskPlanner work is recorded here with the newest entry first.
 
+- 2026-08-24: TASK-007 launched a concise qualification-first Private Advisory landing page and Netlify application at `/advisory/`, with complete responsive and release verification.
 - 2026-08-12: TASK-006 compacted shared case evidence, corrected Austin's static language, realigned the podcast and Work marker, restored approved gift typography, and rebuilt Find Your Path as a responsive glowing 2x2 grid.
 - 2026-08-12: TASK-005 corrected case-study spacing, Second to None imagery, mobile hero and dock behavior, homepage typography, routing rhythm, and selective metric motion, then passed the complete release gate.
 - 2026-08-12: TASK-004 added a one-time version token to every shipped CSS and JavaScript reference so returning browsers cannot reuse prelaunch immutable assets.

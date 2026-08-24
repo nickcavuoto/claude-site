@@ -1,5 +1,19 @@
 # Done
 
+## TASK-007: Launch concise private advisory application page
+**Priority:** P0 | **Tags:** production, advisory, conversion, form, responsive
+
+Launched a new `/advisory/` route that preserves the existing advisory work while translating the reference page's short, qualification-first application flow into Nick's established visual system.
+
+### Done summary
+
+- Added a distinct photo-led advisory landing page and retained `/private-advisory/` plus `/private-advisory-application/` unchanged.
+- Implemented the reference question sequence as an accessible one-page Netlify form with native fallback, resilient enhanced submission, and a focused receipt state.
+- Added responsive, metadata, sitemap, route, and form contracts and verified the complete site release harness.
+- Matched the approved desktop concepts, passed 1512px and 390px rendered QA with no overflow or console warnings, and published through the existing production path.
+
+---
+
 ## TASK-006: Refine evidence and homepage compositions
 **Priority:** P0 | **Tags:** production, responsive, results, homepage, work
 
