@@ -1,5 +1,19 @@
 # Done
 
+## TASK-008: Align advisory application with Nick's ICP
+**Priority:** P0 | **Tags:** production, advisory, conversion, copy, responsive
+
+Retained the concise five-question advisory application while rewriting its choices for established owners, executives, and leadership teams facing owner dependence, execution strain, plateaus, or consequential transitions.
+
+### Done summary
+
+- Replaced personal-brand and creator-oriented choices with owner, executive, market, business-stage, and outcome language grounded in Nick's current positioning.
+- Preserved the accessible field structure, five-question completion path, Netlify field names, option counts, and submission behavior.
+- Added regression coverage requiring the approved ICP language and rejecting inherited reference-audience phrases.
+- Passed focused and complete route verification, exercised the rendered selection flow with no overflow or browser errors, and published the change to production.
+
+---
+
 ## TASK-007: Launch concise private advisory application page
 **Priority:** P0 | **Tags:** production, advisory, conversion, form, responsive
 
