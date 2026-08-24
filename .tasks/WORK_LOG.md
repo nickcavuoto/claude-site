@@ -2,6 +2,7 @@
 
 Completed TaskPlanner work is recorded here with the newest entry first.
 
+- 2026-08-24: TASK-009 repaired the advisory receipt, native fallback, failure recovery, focus, semantics, privacy context, and responsive contracts, then passed the complete route and rendered QA gates.
 - 2026-08-24: TASK-008 aligned the concise advisory application with established owners and executives, preserved the form contract, passed complete verification, and published the revised choices.
 - 2026-08-24: TASK-007 launched a concise qualification-first Private Advisory landing page and Netlify application at `/advisory/`, with complete responsive and release verification.
 - 2026-08-12: TASK-006 compacted shared case evidence, corrected Austin's static language, realigned the podcast and Work marker, restored approved gift typography, and rebuilt Find Your Path as a responsive glowing 2x2 grid.

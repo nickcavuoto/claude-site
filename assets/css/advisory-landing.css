@@ -267,8 +267,12 @@ img { display: block; max-width: 100%; }
 
 .form-field > label { padding-top: 14px; }
 
-.form-field fieldset {
-  display: contents;
+.form-field > fieldset {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(12rem, .55fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
   min-width: 0;
   padding: 0;
   margin: 0;
@@ -367,6 +371,17 @@ img { display: block; max-width: 100%; }
   font-weight: 500;
 }
 
+.form-privacy {
+  margin: var(--space-16) 0 0;
+  color: var(--text-muted);
+  font: 400 .8125rem/1.55 var(--font-sans);
+}
+
+.form-privacy a {
+  color: var(--text-secondary);
+  text-underline-offset: 3px;
+}
+
 .submit-button {
   display: inline-flex;
   align-items: center;
@@ -427,9 +442,57 @@ img { display: block; max-width: 100%; }
 
 .form-success a { color: var(--text-primary); }
 
-.hp-field {
-  position: absolute;
-  left: -9999px;
+.hp-field[hidden] { display: none; }
+
+/* Submission receipt: deliberately compact, static, and noindex. */
+.advisory-receipt {
+  display: grid;
+  align-items: center;
+  min-height: 72svh;
+  padding: calc(var(--header-h) + var(--space-64)) 0 var(--section-y-landmark);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.advisory-receipt__inner { max-width: 54rem; }
+
+.advisory-receipt__eyebrow {
+  margin: 0;
+  color: var(--signal-hover);
+  font: 500 .75rem/1.2 var(--font-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.advisory-receipt h1 {
+  max-width: 9ch;
+  margin: var(--space-20) 0 0;
+  color: var(--text-primary);
+  font: 400 clamp(4rem, 11vw, 9rem)/.9 var(--font-display);
+  letter-spacing: .002em;
+  text-transform: uppercase;
+}
+
+.advisory-receipt__lede {
+  max-width: 48ch;
+  margin: var(--space-32) 0 0;
+  color: var(--text-secondary);
+  font: 400 clamp(1.0625rem, 1.5vw, 1.25rem)/1.6 var(--font-sans);
+}
+
+.advisory-receipt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-32);
+}
+
+.advisory-receipt__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font: 500 .875rem/1.2 var(--font-sans);
+  text-decoration: none;
 }
 
 @media (max-width: 64rem) {
@@ -440,6 +503,7 @@ img { display: block; max-width: 100%; }
   }
   .application__grid { grid-template-columns: minmax(14rem, .5fr) minmax(0, 1.5fr); }
   .form-field { grid-template-columns: 1fr; gap: var(--space-12); }
+  .form-field > fieldset { grid-template-columns: 1fr; gap: var(--space-12); }
   .form-field > label { padding-top: 0; }
 }
 
@@ -466,6 +530,10 @@ img { display: block; max-width: 100%; }
   .application h2 { font-size: clamp(3rem, 17vw, 4.8rem); }
   .form-field { padding-bottom: var(--space-20); margin-bottom: var(--space-20); }
   .choice { font-size: .9rem; }
+  .advisory-receipt { min-height: 65svh; padding-top: calc(var(--header-h) + var(--space-48)); }
+  .advisory-receipt h1 { font-size: clamp(3.5rem, 20vw, 5.7rem); }
+  .advisory-receipt__actions { flex-direction: column; }
+  .advisory-receipt__actions .button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

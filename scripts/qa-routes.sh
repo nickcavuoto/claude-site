@@ -11,7 +11,7 @@ SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT
 sleep 1
 
-ROUTES=(/ /404.html /about/ /accessibility/ /advisory/ /contact/ /disclaimer/ /emergency-room/
+ROUTES=(/ /404.html /about/ /accessibility/ /advisory/ /advisory/thanks/ /contact/ /disclaimer/ /emergency-room/
   /fractional-executive/ /fractional-executive-inquiry/ /insights/ /media-inquiries/
   /owners-bottleneck-score/ /privacy-policy/ /private-advisory/
   /private-advisory-application/ /results/ /results/west-bay-pools/ /results/bmi-imaging/ /results/abundant-mines/ /results/glass-therapy/ /results/honey-rock/ /results/lord-studio/ /results/paychex/ /second-to-none/ /shoulder-to-shoulder/
@@ -56,7 +56,7 @@ for u in 'href="https://www.linkedin.com/"' 'href="https://linkedin.com/"' 'href
 done
 
 note "== Strategic Lens entry points =="
-MINIMAL_MENU_FILES=(speaking-inquiry/index.html fractional-executive-inquiry/index.html private-advisory-application/index.html)
+MINIMAL_MENU_FILES=(advisory/thanks/index.html speaking-inquiry/index.html fractional-executive-inquiry/index.html private-advisory-application/index.html)
 for f in "${MINIMAL_MENU_FILES[@]}"; do
   grep -q 'data-sx-lens-open' "$f" && bad "$f must remain free of Strategic Lens entry points"
   grep -q 'data-nc-quicknav-open' "$f" && bad "$f must remain free of Quick Navigation entry points"
@@ -135,7 +135,7 @@ done
 
 note "== menu state-machine contract (§6.4) =="
 # Application/inquiry routes use the §8.1 minimal header (brand + back link, no menu).
-MENU_EXEMPT="private-advisory-application/index.html fractional-executive-inquiry/index.html speaking-inquiry/index.html"
+MENU_EXEMPT="advisory/thanks/index.html private-advisory-application/index.html fractional-executive-inquiry/index.html speaking-inquiry/index.html"
 for f in "${PAGES_ALL[@]}"; do
   case " $MENU_EXEMPT " in *" $f "*)
     grep -q 'class="mini-header"' "$f" || bad "$f exempt from menu but missing mini-header"

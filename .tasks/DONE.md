@@ -1,5 +1,20 @@
 # Done
 
+## TASK-009: Audit and repair the Private Advisory application page
+**Priority:** P1 | **Tags:** advisory, frontend, accessibility, responsive
+
+Audited the live `/advisory/` experience and repaired confirmed submission, receipt, focus, semantic, privacy, and responsive defects without changing the approved brand direction or unrelated routes.
+
+### Done summary
+
+- Replaced the forgeable query-string receipt with a dedicated noindex `/advisory/thanks/` page and a native Netlify fallback that works without JavaScript.
+- Hardened enhanced submission so synchronous and asynchronous failures restore the form, preserve responses, and focus a clear error; successful requests reset PII before the receipt redirect.
+- Restored accessible in-page focus, native radio-group semantics, a truly hidden honeypot, and adjacent privacy context.
+- Added focused release contracts for the new behavior and route, then passed the complete site harness plus rendered checks at 320px, 390px, 768px, and 1440px with no site-origin console errors or horizontal overflow.
+- Prepared the isolated `codex/advisory-audit-fix` branch for review; production remains unchanged until the verified commit receives explicit release approval.
+
+---
+
 ## TASK-008: Align advisory application with Nick's ICP
 **Priority:** P0 | **Tags:** production, advisory, conversion, copy, responsive
 
