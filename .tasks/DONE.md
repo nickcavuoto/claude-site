@@ -1,5 +1,20 @@
 # Done
 
+## TASK-010: Rebuild the Private Advisory hero composition
+**Priority:** P1 | **Tags:** advisory, hero, visual-design, responsive
+
+Replaced the cramped workshop hero with the approved portrait composition, established deliberate desktop and mobile spacing, and protected the result with visual and regression checks without changing the approved copy or application flow.
+
+### Done summary
+
+- Replaced the workshop action shot with the approved black-and-white portrait and preserved its complete 4:5 composition across responsive sources.
+- Rebuilt the hero as a controlled two-line headline, 46/54 desktop split, inset portrait, tighter copy rhythm, and clean stacked mobile composition without the hard divider seam.
+- Added regression coverage for the chosen asset, headline scale and leading, media ratio, balanced split, and mobile behavior.
+- Verified zero overflow or copy/photo collision at 320, 390, 768, 769, 1024, 1440, and 1920 pixels; confirmed the CTA focus handoff and no site-origin console errors.
+- Passed the focused contract and complete route harness, then verified the rebuilt hero on the Netlify PR preview at desktop and mobile sizes.
+
+---
+
 ## TASK-009: Audit and repair the Private Advisory application page
 **Priority:** P1 | **Tags:** advisory, frontend, accessibility, responsive
 
