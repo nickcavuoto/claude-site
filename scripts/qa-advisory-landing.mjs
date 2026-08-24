@@ -24,10 +24,35 @@ const questions = [
   'What market do you primarily serve?',
   'What best describes your current business stage?',
   'Which describes your desired outcome in the next 90 days?',
-  'How would you describe your willingness to invest in professional growth right now?',
-  'Is there anything else you think I should know about you?'
+  'How would you describe your readiness to invest in outside strategic support right now?',
+  'Is there anything else I should know about you, the business, or what is at stake?'
 ];
 for (const question of questions) assert.ok(html.includes(question), `Missing form question: ${question}`);
+
+const approvedIcpChoices = [
+  'I own an established business, but too much still depends on me',
+  'I lead an established company and need clearer alignment or execution',
+  'I am navigating a growth plateau, turnaround, or major transition',
+  'Small to mid-sized businesses',
+  'Established and profitable, but still heavily owner-dependent',
+  'Growing quickly and feeling execution strain',
+  'Identify the constraint affecting everything else',
+  'Align the leadership team around the right priorities',
+  'Reduce owner dependence and strengthen accountability',
+  'I am actively looking for an advisor to begin soon'
+];
+for (const choice of approvedIcpChoices) assert.ok(html.includes(choice), `Missing ICP choice: ${choice}`);
+
+for (const inheritedPhrase of [
+  'personal brand',
+  'Career professional',
+  'thought leadership',
+  'Write and launch a book',
+  'primary income stream',
+  'mentorship and implementation support'
+]) {
+  assert.ok(!html.includes(inheritedPhrase), `Reference-audience phrase remains: ${inheritedPhrase}`);
+}
 
 const expectedGroups = {
   current_situation: 5,
