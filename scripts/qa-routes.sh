@@ -11,7 +11,7 @@ SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT
 sleep 1
 
-ROUTES=(/ /404.html /about/ /accessibility/ /contact/ /disclaimer/ /emergency-room/
+ROUTES=(/ /404.html /about/ /accessibility/ /advisory/ /contact/ /disclaimer/ /emergency-room/
   /fractional-executive/ /fractional-executive-inquiry/ /insights/ /media-inquiries/
   /owners-bottleneck-score/ /privacy-policy/ /private-advisory/
   /private-advisory-application/ /results/ /results/west-bay-pools/ /results/bmi-imaging/ /results/abundant-mines/ /results/glass-therapy/ /results/honey-rock/ /results/lord-studio/ /results/paychex/ /second-to-none/ /shoulder-to-shoulder/
@@ -81,6 +81,7 @@ node scripts/qa-core-journey.mjs || fail=1
 
 note "== offers and conversion flows =="
 node scripts/qa-offers-forms.mjs || fail=1
+node scripts/qa-advisory-landing.mjs || fail=1
 
 note "== route-aware conversion dock =="
 node scripts/qa-global-shell.mjs || fail=1
