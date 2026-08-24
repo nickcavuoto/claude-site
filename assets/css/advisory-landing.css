@@ -126,7 +126,7 @@ img { display: block; max-width: 100%; }
 
 .advisory-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   min-height: calc(min(900px, 100svh) - var(--header-h));
 }
 
@@ -134,22 +134,22 @@ img { display: block; max-width: 100%; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(48px, 7vw, 104px) clamp(32px, 5vw, 76px) clamp(48px, 7vw, 104px) 0;
+  padding: clamp(56px, 6vw, 88px) clamp(32px, 4vw, 60px) clamp(56px, 6vw, 88px) 0;
 }
 
 .advisory-hero h1 {
-  max-width: 7.6ch;
   margin: 0;
   color: var(--text-primary);
-  font: 400 clamp(4.2rem, 9vw, 9rem)/.9 var(--font-display);
+  font: 400 clamp(4.75rem, 7.4vw, 7.25rem)/.9 var(--font-display);
   letter-spacing: .002em;
   text-transform: uppercase;
-  text-wrap: balance;
 }
+
+.advisory-hero h1 span { display: block; }
 
 .advisory-hero__lede {
   max-width: 31rem;
-  margin: clamp(28px, 4vw, 48px) 0 0;
+  margin: clamp(24px, 2.5vw, 36px) 0 0;
   color: var(--text-secondary);
   font: 400 clamp(1.05rem, 1.35vw, 1.25rem)/1.55 var(--font-sans);
 }
@@ -160,7 +160,7 @@ img { display: block; max-width: 100%; }
   gap: 18px;
   width: fit-content;
   min-height: 52px;
-  margin-top: clamp(30px, 4vw, 48px);
+  margin-top: clamp(24px, 2.5vw, 36px);
   border-bottom: 1px solid var(--signal-on-dark);
   color: var(--signal-hover);
   font: 500 .8125rem/1 var(--font-sans);
@@ -176,27 +176,32 @@ img { display: block; max-width: 100%; }
 }
 
 .advisory-hero__note {
-  margin: var(--space-16) 0 0;
+  margin: var(--space-12) 0 0;
   color: var(--text-muted);
   font: 400 .875rem/1.5 var(--font-sans);
 }
 
 .advisory-hero__media {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   min-width: 0;
   min-height: 520px;
-  border-left: 1px solid var(--border-subtle);
+  padding: clamp(32px, 4vw, 52px) 0 clamp(32px, 4vw, 52px) clamp(24px, 3.2vw, 48px);
+}
+
+.advisory-hero__media picture {
+  display: block;
+  width: min(100%, 36.5rem);
+  aspect-ratio: 4 / 5;
   overflow: hidden;
 }
 
-.advisory-hero__media picture,
 .advisory-hero__media img {
   width: 100%;
   height: 100%;
-}
-
-.advisory-hero__media img {
   object-fit: cover;
-  object-position: 48% center;
+  object-position: center;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -498,9 +503,10 @@ img { display: block; max-width: 100%; }
 @media (max-width: 64rem) {
   .advisory-hero { min-height: auto; }
   .advisory-hero__grid {
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
     min-height: 720px;
   }
+  .advisory-hero__media { padding: var(--space-32) 0 var(--space-32) var(--space-24); }
   .application__grid { grid-template-columns: minmax(14rem, .5fr) minmax(0, 1.5fr); }
   .form-field { grid-template-columns: 1fr; gap: var(--space-12); }
   .form-field > fieldset { grid-template-columns: 1fr; gap: var(--space-12); }
@@ -510,10 +516,14 @@ img { display: block; max-width: 100%; }
 @media (max-width: 48rem) {
   .advisory-hero { padding-top: var(--header-h); }
   .advisory-hero__grid { grid-template-columns: 1fr; min-height: auto; }
-  .advisory-hero__copy { padding: clamp(48px, 10vw, 76px) 0; }
-  .advisory-hero h1 { max-width: 6.8ch; font-size: clamp(4rem, 18vw, 7rem); }
-  .advisory-hero__media { min-height: min(72vw, 540px); border-top: 1px solid var(--border-subtle); border-left: 0; }
-  .advisory-hero__media img { object-position: 52% 42%; }
+  .advisory-hero__copy { padding: clamp(44px, 9vw, 64px) 0 clamp(32px, 7vw, 48px); }
+  .advisory-hero h1 { font-size: clamp(3.875rem, 17vw, 5.5rem); }
+  .advisory-hero__media {
+    justify-content: center;
+    min-height: 0;
+    padding: 0 0 clamp(40px, 10vw, 64px);
+  }
+  .advisory-hero__media picture { width: min(100%, 36.5rem); }
   .application { padding-block: var(--section-y); }
   .application__grid { grid-template-columns: 1fr; gap: var(--space-48); }
   .application__intro { position: static; }
@@ -524,7 +534,7 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 30rem) {
   .advisory-hero__copy { padding-block: var(--space-48); }
-  .advisory-hero h1 { font-size: clamp(3.5rem, 21vw, 5.7rem); }
+  .advisory-hero h1 { font-size: clamp(3.75rem, 17vw, 4.35rem); }
   .advisory-hero__lede { font-size: 1rem; }
   .advisory-hero__action { width: 100%; justify-content: space-between; }
   .application h2 { font-size: clamp(3rem, 17vw, 4.8rem); }

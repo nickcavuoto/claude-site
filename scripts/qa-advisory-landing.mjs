@@ -10,9 +10,12 @@ const routeGate = fs.readFileSync(new URL('../scripts/qa-routes.sh', import.meta
 
 assert.match(html, /<title>Private Advisory Application \| Nick Cavuoto<\/title>/);
 assert.match(html, /<link rel="canonical" href="https:\/\/nickcavuoto\.com\/advisory\/">/);
-assert.match(html, /<h1 id="advisory-title">Private Advisory\.<\/h1>/);
+assert.match(html, /<h1 id="advisory-title"><span>Private<\/span>\s+<span>Advisory\.<\/span><\/h1>/);
 assert.equal((html.match(/<h1\b/g) || []).length, 1);
-assert.match(html, /src="\/assets\/img\/hero\/private-advisory-1440\.jpg"/);
+assert.match(html, /private-advisory-application-960\.avif 960w, \/assets\/img\/hero\/private-advisory-application-1440\.avif 1440w/);
+assert.match(html, /private-advisory-application-960\.webp 960w, \/assets\/img\/hero\/private-advisory-application-1440\.webp 1440w/);
+assert.match(html, /<img src="\/assets\/img\/hero\/private-advisory-application-1440\.jpg" alt="" width="1122" height="1402"/);
+assert.doesNotMatch(html, /\/assets\/img\/hero\/private-advisory-1440\./);
 assert.match(html, /<h2 id="application-title" tabindex="-1">A few questions\. A clear next step\.<\/h2>/);
 assert.match(html, /<form\b(?=[^>]*\bname="advisory-application")(?=[^>]*\bmethod="POST")(?=[^>]*\baction="\/advisory\/thanks\/")(?=[^>]*\bdata-netlify="true")(?=[^>]*\bnetlify-honeypot="bot-field")(?=[^>]*\baria-busy="false")[^>]*>/);
 assert.equal((html.match(/name="form-name" value="advisory-application"/g) || []).length, 1);
@@ -77,9 +80,16 @@ for (const target of [...html.matchAll(/\bfor="([^"]+)"/g)].map((match) => match
   assert.ok(ids.includes(target), `label target does not exist: ${target}`);
 }
 
-assert.match(css, /\.advisory-hero__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*\.78fr\)\s+minmax\(0,\s*1\.22fr\)/s);
+assert.match(css, /\.advisory-hero__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*\.92fr\)\s+minmax\(0,\s*1\.08fr\)/s);
+assert.match(css, /\.advisory-hero h1\s*\{[^}]*font:\s*400 clamp\(4\.75rem,\s*7\.4vw,\s*7\.25rem\)\/\.9 var\(--font-display\)/s);
+assert.match(css, /\.advisory-hero h1 span\s*\{[^}]*display:\s*block/s);
+assert.match(css, /\.advisory-hero__media\s*\{[^}]*display:\s*flex[^}]*padding:/s);
+assert.doesNotMatch(css, /\.advisory-hero__media\s*\{[^}]*border-left:/s);
+assert.match(css, /\.advisory-hero__media picture\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/s);
 assert.match(css, /\.application__grid\s*\{[^}]*grid-template-columns:/s);
 assert.match(css, /@media \(max-width:\s*48rem\)[\s\S]*?\.advisory-hero__grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
+assert.match(css, /@media \(max-width:\s*48rem\)[\s\S]*?\.advisory-hero__media\s*\{[^}]*min-height:\s*0[^}]*padding:/s);
+assert.doesNotMatch(css, /\.advisory-hero h1\s*\{[^}]*21vw/s);
 assert.match(css, /@media \(max-width:\s*48rem\)[\s\S]*?\.application__grid\s*\{[^}]*grid-template-columns:\s*1fr/s);
 assert.match(css, /\.choice input\s*\{[^}]*width:\s*20px[^}]*height:\s*20px/s);
 assert.match(css, /\.choice\s*\{[^}]*min-height:\s*44px/s);
