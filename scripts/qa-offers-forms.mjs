@@ -4653,7 +4653,7 @@ const task6PinnedHashes = Object.freeze({
   'assets/css/instruments.css': '39d0fa54c874137e38b0a61b9d67af38af027900c4b9a33b60ea314c69ca21e6',
   'assets/css/enhance.css': 'e34931fb27d8bac03cb0606ac3f31cad8264f44b44593153d331fb20924b123b',
   'assets/css/cine-hero.css': '14a56136c67f7fe9c18fb9f5ff5a90460df0fdad19a85401d79ce98ec3f9ec80',
-  'scripts/qa-routes.sh': '950a0cd477d83bac4b4edd38ce634e4ac33f8488b75b5a1e62a1abf1c47ea627'
+  'scripts/qa-routes.sh': '9c5ac41769efddfcc6a735cd1f2ed9c3b36b92b8dc65d6ce12a1ab5b8c93abbb'
 });
 
 const task6ExistingFixtureHashes = Object.freeze({

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/css/section-patterns.css?v=20260812">
 <link rel="stylesheet" href="/assets/css/instruments.css?v=20260812">
 <link rel="stylesheet" href="/assets/css/enhance.css?v=20260812">
-<link rel="stylesheet" href="/assets/css/advisory-landing.css?v=20260812">
+<link rel="stylesheet" href="/assets/css/advisory-landing.css?v=20260824b">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Service","@id":"https://nickcavuoto.com/advisory/#service","name":"Private Advisory","url":"https://nickcavuoto.com/advisory/","provider":{"@id":"https://nickcavuoto.com/#person"},"description":"A private advisory relationship with Nick Cavuoto for owners, leaders, and builders."},
 {"@type":"WebPage","@id":"https://nickcavuoto.com/advisory/#webpage","url":"https://nickcavuoto.com/advisory/","name":"Private Advisory Application","isPartOf":{"@id":"https://nickcavuoto.com/#website"},"about":{"@id":"https://nickcavuoto.com/advisory/#service"}},
@@ -86,7 +86,7 @@
     <div class="shell">
       <div class="advisory-hero__grid">
         <div class="advisory-hero__copy">
-          <h1 id="advisory-title">Private Advisory.</h1>
+          <h1 id="advisory-title"><span>Private</span> <span>Advisory.</span></h1>
           <p class="advisory-hero__lede">Nick works privately with a small number of clients. Share where you are and what you want to change. If the relationship looks useful, we will invite you to a no-obligation conversation. Expect a direct response within three business days.</p>
           <a class="advisory-hero__action" href="#application">
             <span>Apply below</span>
@@ -96,9 +96,9 @@
         </div>
         <div class="advisory-hero__media" aria-hidden="true">
           <picture>
-            <source type="image/avif" srcset="/assets/img/hero/private-advisory-960.avif 960w, /assets/img/hero/private-advisory-1440.avif 1440w" sizes="(max-width: 48rem) 100vw, 58vw">
-            <source type="image/webp" srcset="/assets/img/hero/private-advisory-960.webp 960w, /assets/img/hero/private-advisory-1440.webp 1440w" sizes="(max-width: 48rem) 100vw, 58vw">
-            <img src="/assets/img/hero/private-advisory-1440.jpg" alt="" width="1440" height="1080" fetchpriority="high" decoding="async">
+            <source type="image/avif" srcset="/assets/img/hero/private-advisory-application-960.avif 960w, /assets/img/hero/private-advisory-application-1440.avif 1440w" sizes="(max-width: 48rem) calc(100vw - 40px), 38vw">
+            <source type="image/webp" srcset="/assets/img/hero/private-advisory-application-960.webp 960w, /assets/img/hero/private-advisory-application-1440.webp 1440w" sizes="(max-width: 48rem) calc(100vw - 40px), 38vw">
+            <img src="/assets/img/hero/private-advisory-application-1440.jpg" alt="" width="1122" height="1402" fetchpriority="high" decoding="async">
           </picture>
         </div>
       </div>
@@ -109,21 +109,15 @@
     <div class="shell">
       <div class="application__grid">
         <div class="application__intro">
-          <h2 id="application-title">A few questions. A clear next step.</h2>
+          <h2 id="application-title" tabindex="-1">A few questions. A clear next step.</h2>
           <div class="application__rule" aria-hidden="true"></div>
           <p>I personally review every response. If there is potential fit, we will schedule a no-obligation conversation.</p>
         </div>
 
         <div id="application-response">
-          <div class="form-success" data-advisory-success hidden role="status" tabindex="-1">
-            <h3>Responses received.</h3>
-            <p>Thank you. Nick will review what you shared and respond within three business days, whether the next step is a conversation, another direction, or an honest no.</p>
-            <p><a href="/">Return to the homepage</a></p>
-          </div>
-
-          <form class="advisory-form" name="advisory-application" method="POST" action="/advisory/?submitted=true#application-response" data-netlify="true" netlify-honeypot="bot-field" aria-busy="false">
+          <form class="advisory-form" name="advisory-application" method="POST" action="/advisory/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-busy="false">
             <input type="hidden" name="form-name" value="advisory-application">
-            <p class="hp-field" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+            <p class="hp-field" hidden aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
             <div class="form-field">
               <label for="advisory-name">Full name <span class="required-note">Required</span></label>
@@ -209,6 +203,7 @@
             </div>
 
             <p class="form-process"><strong>How this works:</strong> I will personally review your responses. If there is potential fit, we will schedule a no-obligation conversation. You will hear from me within three business days.</p>
+            <p class="form-privacy">Your information is used to review and respond to this request, as described in the <a href="/privacy-policy/">privacy policy</a>.</p>
             <button class="submit-button" type="submit">
               <span data-submit-label>Submit your responses</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -263,7 +258,7 @@
 </footer>
 
 <script src="/assets/js/menu.js?v=20260812" defer></script>
-<script src="/assets/js/advisory-landing.js?v=20260812" defer></script>
+<script src="/assets/js/advisory-landing.js?v=20260824a" defer></script>
 <script src="/assets/js/route-context.js?v=20260812" defer></script>
 <script src="/assets/js/enhance.js?v=20260812" defer></script>
 <script src="/assets/js/conversion-dock.js?v=20260812" defer></script>
