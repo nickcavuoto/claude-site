@@ -1,5 +1,17 @@
 # Done
 
+## TASK-011: Enrich Nick Cavuoto Person structured data
+**Priority:** P1 | **Tags:** seo, schema
+
+Improved the existing canonical Person entity on the homepage and About page for the Knowledge Panel project without changing its stable ID or duplicating the entity.
+
+### Done summary
+
+- Added the canonical bio, live portrait URL, and Franklin location to the existing `https://nickcavuoto.com/#person` node on both pages.
+- Parsed both JSON-LD graphs, confirmed exactly one Person per page and unchanged HTML outside the schema block, and confirmed the image returns HTTP 200 as JPEG.
+
+---
+
 ## TASK-010: Rebuild the Private Advisory hero composition
 **Priority:** P1 | **Tags:** advisory, hero, visual-design, responsive
 
