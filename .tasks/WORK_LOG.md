@@ -2,6 +2,7 @@
 
 Completed TaskPlanner work is recorded here with the newest entry first.
 
+- 2026-09-26: TASK-011 enriched the existing Person schema on the homepage and About page with bio, portrait, and Franklin location, preserving the stable ID and validating both graphs.
 - 2026-08-24: TASK-010 replaced the advisory workshop hero with the approved portrait, rebuilt desktop/mobile typography and spacing, added regression coverage, and passed complete local plus hosted preview verification.
 - 2026-08-24: TASK-009 repaired the advisory receipt, native fallback, failure recovery, focus, semantics, privacy context, and responsive contracts, then passed the complete route and rendered QA gates.
 - 2026-08-24: TASK-008 aligned the concise advisory application with established owners and executives, preserved the form contract, passed complete verification, and published the revised choices.
