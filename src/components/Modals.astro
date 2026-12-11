@@ -1,0 +1,86 @@
+---
+---
+
+<!-- ⌘K quick-jump palette -->
+<div
+  id="modal-cmdk"
+  data-modal-overlay
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-24 p-4 bg-black/80 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick command menu"
+>
+  <div class="modal-panel w-full max-w-lg rounded-[24px] bg-[#131313] border border-white/12 shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.08] flex items-center gap-3">
+      <svg class="w-4 h-4 text-athos-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input
+        id="cmdk-input"
+        type="text"
+        autocomplete="off"
+        aria-label="Search pages and actions"
+        placeholder="Jump to 30-Day Diagnostic, Services, About, Blog, Podcast..."
+        class="w-full bg-transparent text-sm text-white placeholder:text-neutral-500 focus:outline-none"
+      />
+      <span class="px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] text-athos-muted">ESC</span>
+    </div>
+    <div id="cmdk-list" class="p-2 max-h-80 overflow-y-auto space-y-1"></div>
+  </div>
+</div>
+
+<!-- Verified case study inspector -->
+<div
+  id="modal-case-study"
+  data-modal-overlay
+  class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cs-modal-title"
+>
+  <div class="modal-panel w-full max-w-xl rounded-[28px] bg-[#121212] border border-white/10 p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.08]">
+      <div>
+        <span id="cs-modal-tag" class="text-xs text-emerald-400 font-medium"></span>
+        <h3 id="cs-modal-title" class="font-display text-xl sm:text-2xl font-semibold tracking-tight text-white mt-1"></h3>
+      </div>
+      <button type="button" data-close-modal="modal-case-study" class="p-2 rounded-full bg-[#1C1C1C] hover:bg-[#282828] text-neutral-400 hover:text-white shrink-0" aria-label="Close">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 py-4 border-b border-white/[0.07] text-xs">
+      <div><div class="text-athos-subtle">Sector</div><div id="cs-meta-sector" class="text-white font-medium mt-0.5"></div></div>
+      <div><div class="text-athos-subtle">Revenue Shift</div><div id="cs-meta-shift" class="text-white font-medium mt-0.5 tabular-nums"></div></div>
+      <div><div class="text-athos-subtle">Efficiency</div><div id="cs-meta-efficiency" class="text-emerald-400 font-medium mt-0.5 tabular-nums"></div></div>
+    </div>
+
+    <div class="mt-5 space-y-4 text-xs sm:text-sm">
+      <div class="p-4 rounded-2xl bg-[#171717] border border-white/[0.06]">
+        <div class="text-[11px] uppercase tracking-wider text-athos-subtle font-medium mb-1">The Situation</div>
+        <p id="cs-modal-problem" class="text-neutral-300 leading-relaxed"></p>
+      </div>
+      <div class="p-4 rounded-2xl bg-[#171717] border border-white/[0.06]">
+        <div class="text-[11px] uppercase tracking-wider text-athos-subtle font-medium mb-1">Root Diagnosis</div>
+        <p id="cs-modal-constraint" class="text-neutral-300 leading-relaxed"></p>
+      </div>
+      <div class="p-4 rounded-2xl bg-[#171717] border border-white/[0.06]">
+        <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-medium mb-1">Strategic Compression™ Rebuild</div>
+        <p id="cs-modal-move" class="text-neutral-200 leading-relaxed"></p>
+      </div>
+      <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+        <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Verified Outcome</div>
+        <p id="cs-modal-result" class="text-white font-medium leading-relaxed"></p>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+      <button type="button" data-close-modal="modal-case-study" class="px-5 py-2.5 rounded-full bg-[#1C1C1C] text-xs font-medium text-neutral-300">Close</button>
+      <a href="/contact/?topic=diagnostic" class="btn-tactile px-6 py-2.5 rounded-full bg-white text-black text-xs font-semibold">Book a 30-Day Diagnostic ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- Non-blocking toast -->
+<div id="athos-toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-full bg-white text-black shadow-2xl text-xs font-semibold">
+  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+  <span id="athos-toast-text"></span>
+</div>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found | Nick Cavuoto" description="That page does not exist." noindex>
+  <section class="pt-20 pb-24 sm:pt-32 max-w-2xl">
+    <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-3">404</div>
+    <h1 class="font-display text-4xl sm:text-6xl font-semibold tracking-[-0.036em] leading-[1.07] text-white">
+      That page <span class="text-athos-muted">isn’t here.</span>
+    </h1>
+    <p class="mt-5 text-base sm:text-lg text-athos-muted leading-relaxed">
+      The link may be old. Start from the homepage, or jump straight to what you need.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn-tactile px-6 py-3 rounded-full bg-white text-black text-sm font-semibold">Home</a>
+      <a href="/services/" class="px-6 py-3 rounded-full bg-[#151515] hover:bg-[#1E1E1E] border border-white/[0.09] text-sm font-medium text-white">Services</a>
+      <a href="/contact/" class="px-6 py-3 rounded-full bg-[#151515] hover:bg-[#1E1E1E] border border-white/[0.09] text-sm font-medium text-white">Contact</a>
+    </div>
+  </section>
+</BaseLayout>

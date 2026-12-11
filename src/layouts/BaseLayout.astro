@@ -1,0 +1,147 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Modals from '../components/Modals.astro';
+import { CASE_STUDIES } from '../data/caseStudies';
+import { KEYNOTE_TOPICS } from '../data/services';
+import { CMDK_ITEMS, OFFICIAL_BIO, SITE } from '../data/site';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute path of the canonical URL, e.g. "/about/". Defaults to the current path. */
+  canonicalPath?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Extra JSON-LD nodes merged into the page graph. */
+  jsonLd?: Record<string, unknown>[];
+  publishedTime?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonicalPath,
+  ogImage = SITE.ogImage,
+  type = 'website',
+  noindex = false,
+  jsonLd = [],
+  publishedTime,
+} = Astro.props;
+
+const path = canonicalPath ?? Astro.url.pathname;
+const canonical = new URL(path, SITE.url).href;
+const ogUrl = new URL(ogImage, SITE.url).href;
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({ title: p.data.title, slug: p.id, category: p.data.category }));
+
+const siteData = JSON.stringify({
+  email: SITE.email,
+  bio: OFFICIAL_BIO,
+  siteUrl: SITE.url,
+  caseStudies: CASE_STUDIES,
+  keynotes: KEYNOTE_TOPICS,
+  cmdk: CMDK_ITEMS,
+  posts,
+}).replace(/</g, '\\u003c');
+
+const personId = `${SITE.url}/#person`;
+const orgId = `${SITE.url}/#organization`;
+const websiteId = `${SITE.url}/#website`;
+const graph: Record<string, unknown>[] = [
+  { '@type': 'WebSite', '@id': websiteId, url: `${SITE.url}/`, name: SITE.name, publisher: { '@id': orgId } },
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    jobTitle: 'Fractional CRO & Creator of Strategic Compression™',
+    worksFor: { '@id': orgId },
+    sameAs: Object.values(SITE.social),
+    description:
+      'Nick Cavuoto is a four-time founder and CEO, Fractional CRO, TEDx speaker, creator of Strategic Compression™, and host of Second to None.',
+    image: new URL('/images/nick-hero.jpg', SITE.url).href,
+    homeLocation: { '@type': 'Place', name: 'Franklin, Tennessee' },
+  },
+  { '@type': 'Organization', '@id': orgId, name: SITE.legalName, url: `${SITE.url}/`, founder: { '@id': personId } },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    isPartOf: { '@id': websiteId },
+    about: { '@id': personId },
+  },
+  ...jsonLd,
+];
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en" class="bg-athos-bg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#0A0A0A" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={ld} />
+  </head>
+  <body class="bg-athos-bg text-white font-sans antialiased selection:bg-white selection:text-black overflow-x-hidden">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-semibold">Skip to content</a>
+
+    <!-- Top viewport hairline scroll-progress beam -->
+    <div class="fixed top-0 inset-x-0 h-[1.5px] z-50 pointer-events-none bg-transparent" aria-hidden="true">
+      <div id="scroll-progress" class="h-full w-0 bg-linear-to-r from-white/30 via-white/90 to-white transition-[width] duration-75"></div>
+    </div>
+
+    <!-- Atmosphere: studio light cone + dot matrix + noise grain -->
+    <div class="athos-hero-glow fixed inset-x-0 top-0 h-[580px] pointer-events-none z-0" aria-hidden="true"></div>
+    <div class="athos-dot-matrix fixed inset-x-0 top-0 h-[460px] pointer-events-none z-0" aria-hidden="true"></div>
+    <div class="athos-noise fixed inset-0 pointer-events-none z-[1]" aria-hidden="true"></div>
+
+    <Nav />
+
+    <div class="relative z-10 max-w-[1040px] mx-auto px-5 sm:px-8">
+      <main id="main" class="page-view">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    <Modals />
+    <script type="application/json" id="site-data" set:html={siteData} />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>

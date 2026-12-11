@@ -1,0 +1,498 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* ── Athos Dark design tokens ─────────────────────────────────────────── */
+@theme {
+  --color-athos-bg: #0a0a0a;
+  --color-athos-card: #121212;
+  --color-athos-cardHover: #161616;
+  --color-athos-elevated: #1c1c1c;
+  --color-athos-pill: #1e1e1e;
+  --color-athos-muted: #8e8e93;
+  --color-athos-subtle: #5e5e63;
+
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+}
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  /* Tailwind v4 defaults borders to currentColor; keep the quiet hairline look. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #0a0a0a;
+    color: #ffffff;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 3px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+}
+
+/* Ultra-fine anodized film grain prevents dark banding & adds tactile depth */
+.athos-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Architectural dot matrix fading smoothly from the hero into matte #0A0A0A */
+.athos-dot-matrix {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black 15%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black 15%, transparent 80%);
+}
+
+/* Overhead radial studio light cone */
+.athos-hero-glow {
+  background:
+    radial-gradient(760px circle at 50% -60px, rgba(255, 255, 255, 0.075), transparent 68%),
+    radial-gradient(460px circle at 78% 120px, rgba(255, 255, 255, 0.04), transparent 65%);
+}
+
+/* Word-by-word blur-unveil hero entrance */
+@keyframes wordUnveil {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.word-reveal {
+  display: inline-block;
+  opacity: 0;
+  animation: wordUnveil 0.85s var(--ease-out-expo) forwards;
+}
+
+/* Scroll-triggered reveals. Hidden state only applies when JS is running, so
+   crawlers and no-JS visitors always see the content. */
+.js .reveal-on-scroll {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    filter 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+  will-change: opacity, transform, filter;
+}
+
+.js .reveal-on-scroll.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+/* Matte card surface + cursor-tracked radial border spotlight */
+.athos-surface {
+  position: relative;
+  background-color: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 18px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 255, 255, 0.05),
+    transparent 45%
+  );
+  z-index: 1;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    300px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 255, 255, 0.32),
+    transparent 50%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.athos-card-transition {
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.5s var(--ease-out-expo);
+}
+
+.athos-card-transition:hover {
+  transform: translateY(-3px);
+  background-color: #141414;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 26px 50px -22px rgba(0, 0, 0, 0.95);
+}
+
+/* Tactile primary pill button: sheen + press physics */
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s var(--ease-spring),
+    background-color 0.25s ease,
+    box-shadow 0.35s ease;
+}
+
+.btn-tactile:active {
+  transform: scale(0.97);
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -120%;
+  width: 65%;
+  height: 200%;
+  transform: rotate(24deg);
+  background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  transition: left 0.7s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  left: 165%;
+}
+
+/* Diagonal arrow-swap micro-interaction */
+.arrow-swap {
+  position: relative;
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.arrow-swap span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.38s var(--ease-out-expo);
+}
+
+.arrow-swap .arrow-in {
+  transform: translate(-110%, 110%);
+}
+
+.group:hover .arrow-swap .arrow-out,
+button:hover .arrow-swap .arrow-out,
+a:hover .arrow-swap .arrow-out {
+  transform: translate(110%, -110%);
+}
+
+.group:hover .arrow-swap .arrow-in,
+button:hover .arrow-swap .arrow-in,
+a:hover .arrow-swap .arrow-in {
+  transform: translate(0, 0);
+}
+
+/* Edge-faded seamless credibility marquee */
+.athos-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+@keyframes athosScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.athos-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: athosScroll 42s linear infinite;
+}
+
+.athos-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Self-drawing SVG spline chart on scroll */
+.js .chart-line-animate {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 1.6s var(--ease-out-expo);
+}
+
+.js .is-visible .chart-line-animate {
+  stroke-dashoffset: 0;
+}
+
+/* CSS-grid spring accordion */
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s var(--ease-out-expo),
+    opacity 0.32s ease;
+}
+
+.accordion-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Without JS every answer stays readable. */
+html:not(.js) .accordion-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Modal spring entrance */
+@keyframes modalSpring {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-panel {
+  animation: modalSpring 0.35s var(--ease-out-expo) forwards;
+}
+
+/* Subtle avatar halo shimmer */
+@keyframes slowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.avatar-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.45)
+  );
+  animation: slowSpin 9s linear infinite;
+  z-index: 0;
+}
+
+/* Page-to-page fade for real routes */
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.page-view {
+  animation: pageFadeIn 0.55s var(--ease-out-expo) both;
+}
+
+/* Sibling-dimming focus list (experience & blog rows) */
+.focus-list:hover .focus-row {
+  opacity: 0.42;
+}
+
+.focus-list .focus-row {
+  transition:
+    opacity 0.32s ease,
+    transform 0.35s var(--ease-out-expo),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.focus-list .focus-row:hover {
+  opacity: 1 !important;
+  transform: translateX(4px);
+}
+
+/* Editorial blog prose */
+.athos-prose p {
+  color: #d4d4d8;
+  line-height: 1.82;
+  margin-bottom: 1.35rem;
+  font-size: 1.05rem;
+}
+
+.athos-prose h2,
+.athos-prose h3 {
+  font-family: var(--font-display);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: -0.025em;
+  margin-top: 2.1rem;
+  margin-bottom: 0.8rem;
+}
+
+.athos-prose blockquote {
+  border-left: 2px solid rgba(255, 255, 255, 0.3);
+  padding-left: 1.25rem;
+  margin: 1.75rem 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+
+.athos-prose blockquote p {
+  color: #ffffff;
+  font-size: inherit;
+  margin-bottom: 0;
+}
+
+.athos-prose a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+
+.athos-prose ul,
+.athos-prose ol {
+  color: #d4d4d8;
+  margin: 0 0 1.35rem 1.25rem;
+  line-height: 1.8;
+}
+
+.athos-prose ul {
+  list-style: disc;
+}
+
+.athos-prose ol {
+  list-style: decimal;
+}
+
+/* Legal / long-form pages */
+.athos-legal h2 {
+  font-family: var(--font-display);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  margin: 2rem 0 0.7rem;
+}
+
+.athos-legal p,
+.athos-legal li {
+  color: #b4b4ba;
+  line-height: 1.75;
+  font-size: 0.95rem;
+}
+
+.athos-legal p {
+  margin-bottom: 1rem;
+}
+
+.athos-legal ul {
+  list-style: disc;
+  margin: 0 0 1rem 1.25rem;
+}
+
+.athos-legal a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .word-reveal,
+  .reveal-on-scroll,
+  .page-view {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .athos-marquee-track {
+    animation: none !important;
+  }
+  .chart-line-animate {
+    stroke-dashoffset: 0 !important;
+  }
+}

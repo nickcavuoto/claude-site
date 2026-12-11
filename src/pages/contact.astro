@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import {
+  AUDIENCE_OPTIONS,
+  BUDGET_OPTIONS,
+  INTAKE_TOPICS,
+  OWNERSHIP_OPTIONS,
+  REVENUE_OPTIONS,
+} from '../data/intake';
+
+const FIELD =
+  'w-full px-4 py-3 rounded-2xl bg-[#181818] border border-white/10 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-white/35';
+const first = INTAKE_TOPICS[0]!;
+---
+
+<BaseLayout
+  title="Contact Nick Cavuoto | Book a 30-Day Diagnostic"
+  description="Tell Nick what you are building and where growth feels stuck. Smart three-path intake for the 30-Day Diagnostic, private advisory, and keynote speaking. Franklin, TN."
+>
+  <section class="pt-14 pb-12 sm:pt-24 sm:pb-14">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/[0.09] text-xs font-medium text-neutral-300 mb-7">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+      <span>Direct Contact • {SITE.locationShort}</span>
+    </div>
+
+    <h1 class="font-display text-4xl sm:text-6xl font-semibold tracking-[-0.036em] leading-[1.07] text-white max-w-3xl">
+      Let’s diagnose <span class="text-athos-muted">what’s really going on.</span>
+    </h1>
+
+    <p class="mt-5 text-base sm:text-xl text-athos-muted leading-relaxed max-w-2xl">
+      No hard pitch. I topgrade every opportunity so we only partner where the fit and upside are undeniable. Tell me what you are building and where growth feels stuck.
+    </p>
+  </section>
+
+  <section class="pb-20 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+    <div class="lg:col-span-7 athos-surface spotlight-card rounded-[32px] p-7 sm:p-10">
+      <div class="relative z-10">
+        <div class="text-xs font-medium text-neutral-200 mb-3" id="topic-label">How are you looking to work together?</div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-7" role="group" aria-labelledby="topic-label">
+          {INTAKE_TOPICS.map((t, i) => (
+            <button
+              type="button"
+              data-topic={t.key}
+              data-label={t.label}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class:list={[
+                'contact-topic-btn p-3.5 rounded-2xl text-left border transition-all',
+                i === 0
+                  ? 'bg-white text-black border-white shadow-md'
+                  : 'bg-[#171717] text-white border-white/[0.08] hover:border-white/20',
+              ]}
+            >
+              <div class="text-xs font-semibold">{t.title}</div>
+              <div class:list={['text-[11px] mt-0.5', i === 0 ? 'opacity-75' : 'text-athos-muted']}>{t.sub}</div>
+            </button>
+          ))}
+        </div>
+
+        <form
+          id="contact-page-form"
+          name="contact"
+          method="POST"
+          action="/thanks/"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-netlify-ajax
+          class="space-y-4"
+        >
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="hidden" name="topic" id="contact-selected-topic" value={first.label} />
+          <p class="sr-only" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="c-name" class="block text-xs text-athos-muted mb-1.5">Your Name</label>
+              <input id="c-name" name="name" required type="text" autocomplete="name" placeholder="Alex Morgan" class={FIELD} />
+            </div>
+            <div>
+              <label for="c-email" class="block text-xs text-athos-muted mb-1.5">Email Address</label>
+              <input id="c-email" name="email" required type="email" autocomplete="email" placeholder="alex@company.com" class={FIELD} />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="c-company" class="block text-xs text-athos-muted mb-1.5">Company / Brand</label>
+              <input id="c-company" name="company" required type="text" autocomplete="organization" placeholder="Your company or brand" class={FIELD} />
+            </div>
+            <div>
+              <label for="c-website" class="block text-xs text-athos-muted mb-1.5">Website</label>
+              <input id="c-website" name="website" type="text" autocomplete="url" placeholder="yourcompany.com" class={FIELD} />
+            </div>
+          </div>
+
+          <!-- Path-specific fields. All three groups ship in the HTML so Netlify registers every field;
+               inactive groups are hidden + disabled and not submitted. -->
+          <div class="space-y-4 pt-1">
+            <div data-intake-group="diagnostic" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="c-revenue" class="block text-xs text-athos-muted mb-1.5">Current annual revenue &amp; team size?</label>
+                  <select id="c-revenue" name="revenue_team_size" class={FIELD}>
+                    {REVENUE_OPTIONS.map((o) => <option value={o}>{o}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label for="c-ownership" class="block text-xs text-athos-muted mb-1.5">Founder-owned or PE/investor-backed?</label>
+                  <select id="c-ownership" name="ownership" class={FIELD}>
+                    {OWNERSHIP_OPTIONS.map((o) => <option value={o}>{o}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="c-broken" class="block text-xs text-athos-muted mb-1.5">What feels most broken in your revenue engine right now?</label>
+                <textarea id="c-broken" name="broken" required rows="4" placeholder="Empty CRO/growth seat, stalled revenue, messy CRM pipeline & forecasting, or deploying AI/RevOps..." class={FIELD}></textarea>
+              </div>
+            </div>
+
+            <div data-intake-group="advisory" class="space-y-4 hidden">
+              <div>
+                <label for="c-what" class="block text-xs text-athos-muted mb-1.5">What do you do and who do you serve?</label>
+                <input id="c-what" name="what_you_do" required disabled type="text" placeholder="Example: Founder, bestselling author, athlete, or expert brand..." class={FIELD} />
+              </div>
+              <div>
+                <label for="c-calendar" class="block text-xs text-athos-muted mb-1.5">Where does your business depend too much on your own hours right now?</label>
+                <textarea id="c-calendar" name="calendar_dependence" required disabled rows="4" placeholder="Tell me where your calendar or offers feel stuck and what you want to simplify..." class={FIELD}></textarea>
+              </div>
+            </div>
+
+            <div data-intake-group="speaking" class="space-y-4 hidden">
+              <div>
+                <label for="c-event" class="block text-xs text-athos-muted mb-1.5">Event name, date, and city?</label>
+                <input id="c-event" name="event" required disabled type="text" placeholder="Example: Operating Partners Summit • Oct 14, 2027 • Dallas, TX" class={FIELD} />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="c-audience" class="block text-xs text-athos-muted mb-1.5">Expected audience size &amp; type?</label>
+                  <select id="c-audience" name="audience" disabled class={FIELD}>
+                    {AUDIENCE_OPTIONS.map((o) => <option value={o}>{o}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label for="c-budget" class="block text-xs text-athos-muted mb-1.5">Speaking budget range?</label>
+                  <select id="c-budget" name="budget" disabled class={FIELD}>
+                    {BUDGET_OPTIONS.map((o, i) => <option value={o} selected={i === 1}>{o}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-tactile btn-sheen w-full py-4 rounded-full bg-white text-black hover:bg-neutral-100 font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_0_35px_rgba(255,255,255,0.14)]"
+          >
+            <span>Send Directly to Nick</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <div id="contact-success-card" role="status" class="hidden mt-5 p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-200">
+          <div class="font-display font-semibold text-white">Message received.</div>
+          <p class="text-xs text-neutral-300 mt-1 leading-relaxed">Routed directly to Nick’s desk. Expect a personal response soon.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 space-y-4">
+      <div class="athos-surface spotlight-card rounded-[28px] p-7">
+        <div class="relative z-10">
+          <div class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium">Direct Line</div>
+          <a href={`mailto:${SITE.email}`} class="block font-display text-lg font-semibold text-white mt-1.5 hover:text-neutral-200">{SITE.email}</a>
+          <a href={SITE.phoneHref} class="inline-block font-display text-sm text-neutral-300 hover:text-white mt-1 tabular-nums transition-colors">{SITE.phoneDisplay}</a>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-action="copy-email"
+              class="px-4 py-2 rounded-full bg-[#1C1C1C] hover:bg-[#262626] border border-white/10 text-xs font-medium text-white transition-colors inline-flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span id="contact-copy-label">Copy email</span>
+            </button>
+            <a href={SITE.phoneHref} class="px-4 py-2 rounded-full bg-[#1C1C1C] hover:bg-[#262626] border border-white/10 text-xs font-medium text-neutral-300 hover:text-white transition-colors">Call {SITE.phoneDisplay}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="athos-surface spotlight-card rounded-[28px] p-7">
+        <div class="relative z-10 space-y-2 text-xs sm:text-sm">
+          <div class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium">Location &amp; Travel</div>
+          <div class="font-display text-base font-semibold text-white">{SITE.locationShort}</div>
+          <p class="text-xs text-athos-muted leading-relaxed">Advising mid-market, PE-backed, and global leaders worldwide.</p>
+        </div>
+      </div>
+
+      <div class="athos-surface spotlight-card rounded-[28px] p-7">
+        <div class="relative z-10">
+          <div class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium mb-3">Social &amp; Podcast</div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs font-medium">
+            {[
+              ['LinkedIn', SITE.social.linkedin],
+              ['X (@nickcavuoto)', SITE.social.x],
+              ['YouTube', SITE.social.youtube],
+              ['Instagram', SITE.social.instagram],
+            ].map(([label, href]) => (
+              <a href={href} target="_blank" rel="noreferrer noopener" class="px-4 py-3 rounded-2xl bg-[#181818] hover:bg-[#222222] border border-white/[0.07] text-neutral-200 hover:text-white flex items-center justify-between transition-colors">
+                <span>{label}</span><span aria-hidden="true">↗</span>
+              </a>
+            ))}
+            <a href="/secondtonone/" class="col-span-2 px-4 py-3 rounded-2xl bg-[#181818] hover:bg-[#222222] border border-emerald-400/25 text-white flex items-center justify-between transition-colors text-left">
+              <span>Podcast • Second to None</span><span class="text-emerald-400" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
