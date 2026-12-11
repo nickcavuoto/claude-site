@@ -1,0 +1,477 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE, MARQUEE_BRANDS } from '../data/site';
+import { PRODUCTION_HERO, productionConcept } from '../data/heroConcepts';
+
+const concept = productionConcept();
+const MUTED_START = concept.lead.split(/\s+/).length;
+const heroWords = [...concept.lead.split(/\s+/).map((text) => ({ text, muted: false })), ...concept.proof.split(/\s+/).map((text) => ({ text, muted: true }))].map(
+  (w, i) => ({ ...w, delay: 30 + i * 35 }),
+);
+const subDelay = 30 + heroWords.length * 35 + 40;
+const latest = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+void MUTED_START;
+---
+
+<BaseLayout
+  title={SITE.title}
+  description={SITE.description}
+>
+
+<section id="home-hero-section" class="pt-12 pb-16 sm:pt-20 sm:pb-20">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-9">
+    <div class="inline-flex items-center gap-2.5 pr-4 py-1.5 pl-1.5 rounded-full bg-[#141414] border border-white/[0.1] shadow-xs">
+<div class="relative w-7 h-7 rounded-full avatar-ring p-[1px]" aria-hidden="true">
+  <div class="relative z-10 w-full h-full rounded-full bg-linear-to-b from-[#242424] to-[#111111] flex items-center justify-center font-display font-semibold text-[10px] text-white">NC</div>
+</div>
+<span class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-white tracking-tight">
+  <span>{PRODUCTION_HERO.eyebrow}</span>
+  <span class="text-white/30" aria-hidden="true">•</span>
+  <span class="text-emerald-400 font-semibold">{PRODUCTION_HERO.eyebrowAccent}</span>
+</span>
+    </div>
+
+    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] text-xs text-athos-muted">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+<span>{PRODUCTION_HERO.locationPill}</span>
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-11 items-center">
+    <div class="lg:col-span-7">
+<h1
+  aria-label={`${concept.lead} ${concept.proof}`}
+  class="font-display text-4xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.036em] leading-[1.08] text-white"
+>
+  {heroWords.map((w) => (
+    <>
+      <span
+        aria-hidden="true"
+        class:list={['word-reveal', w.muted && 'text-athos-muted', /\d/.test(w.text) && 'tabular-nums']}
+        style={`animation-delay: ${w.delay}ms`}
+      >{w.text}</span>{' '}
+    </>
+  ))}
+</h1>
+
+<p class="word-reveal mt-6 text-base sm:text-lg text-athos-muted leading-relaxed max-w-xl font-normal" style={`animation-delay: ${subDelay}ms`}>
+  {PRODUCTION_HERO.subheadline}
+</p>
+
+<div class="word-reveal mt-8 flex flex-wrap items-center gap-3.5" style={`animation-delay: ${subDelay + 40}ms`}>
+  <a
+    href={PRODUCTION_HERO.primaryCta.href}
+    class="btn-tactile btn-sheen px-7 py-3.5 rounded-full bg-white text-black hover:bg-neutral-100 font-semibold text-sm tracking-tight flex items-center gap-2 shadow-[0_0_35px_rgba(255,255,255,0.16)]"
+  >
+    <span>{PRODUCTION_HERO.primaryCta.label}</span>
+    <span class="arrow-swap text-xs" aria-hidden="true">
+      <span class="arrow-out">↗</span>
+      <span class="arrow-in">↗</span>
+    </span>
+  </a>
+  <a
+    href={PRODUCTION_HERO.secondaryCta.href}
+    class="btn-tactile px-6 py-3.5 rounded-full bg-[#151515] hover:bg-[#1E1E1E] text-white border border-white/[0.09] font-medium text-sm tracking-tight flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+  >
+    <span>{PRODUCTION_HERO.secondaryCta.label}</span>
+    <span class="text-athos-muted text-xs">→</span>
+  </a>
+</div>
+    </div>
+
+    <div class="lg:col-span-5">
+<div class="athos-surface spotlight-card rounded-[28px] p-3 border-white/[0.11]">
+  <div class="relative z-10 aspect-[4/4.8] rounded-[22px] overflow-hidden bg-linear-to-b from-[#1B1B1B] via-[#131313] to-[#0D0D0D] border border-white/[0.07]">
+    <img
+      src="/images/nick-hero.jpg"
+      width="1024"
+      height="1024"
+      fetchpriority="high"
+      decoding="async"
+      alt="Nick Cavuoto, Fractional CRO and 4x Founder"
+      class="w-full h-full object-cover object-center opacity-95"
+    />
+    <div class="absolute top-3.5 right-3.5 flex items-center gap-2 pointer-events-none">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/25 text-[10px] font-medium text-emerald-300">{PRODUCTION_HERO.portraitBadge}</span>
+    </div>
+    <div class="absolute inset-x-3.5 bottom-3.5 p-4 rounded-2xl bg-[#0B0B0B]/85 backdrop-blur-xl border border-white/10">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="font-display text-sm font-semibold text-white">{PRODUCTION_HERO.portraitCaption.name}</div>
+          <div class="text-[11px] text-athos-muted mt-0.5">{PRODUCTION_HERO.portraitCaption.role}</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-white/[0.07] text-[11px] font-medium text-white tabular-nums shrink-0">{PRODUCTION_HERO.portraitCaption.stat}</span>
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+
+  <div class="mt-12 pt-7 border-t border-white/[0.07] flex flex-wrap items-center gap-y-2.5 gap-x-5 text-xs sm:text-sm">
+    {PRODUCTION_HERO.proofStrip.map((item, i) => (
+<>
+  {i > 0 && <span class="text-white/25" aria-hidden="true">•</span>}
+  <span
+    class:list={[
+      'tabular-nums',
+      item.tone === 'strong' && 'font-semibold text-white',
+      item.tone === 'normal' && 'font-medium text-neutral-200',
+      item.tone === 'accent' && 'font-medium text-emerald-400',
+    ]}
+  >{item.text}</span>
+</>
+    ))}
+  </div>
+</section>
+
+<section aria-label="Fortune 500 brands and media features" class="pb-20 sm:pb-28">
+  <div class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium mb-4">Fortune 500 Pedigree &amp; Media Features</div>
+  <div class="athos-marquee-mask overflow-hidden">
+    <div class="athos-marquee-track gap-3.5">
+{[0, 1].map((copy) =>
+  MARQUEE_BRANDS.map((b) => (
+    <div class="athos-surface spotlight-card rounded-2xl px-4 py-3 flex items-center gap-3.5 min-w-[234px] mr-3.5" aria-hidden={copy === 1 ? 'true' : undefined}>
+      <div class="relative z-10 w-9 h-9 rounded-xl bg-[#1D1D1D] border border-white/[0.08] flex items-center justify-center font-display font-bold text-xs text-white shrink-0">{b.icon}</div>
+      <div class="relative z-10">
+        <div class="font-display font-semibold text-sm text-white leading-tight">{b.name}</div>
+        <div class="text-xs text-athos-muted mt-0.5">{b.desc}</div>
+      </div>
+    </div>
+  ))
+)}
+    </div>
+  </div>
+</section>
+
+  <section class="reveal-on-scroll pb-24 sm:pb-32">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+<div>
+  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">HOW WE WORK</div>
+  <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] leading-[1.15]">
+    Start with a 30-day fix, or bring me into the seat.
+  </h2>
+</div>
+<a href="/services/" class="self-start sm:self-auto text-xs sm:text-sm font-medium text-athos-muted hover:text-white transition-colors inline-flex items-center gap-1.5">
+  <span>Compare all engagements</span>
+  <span>→</span>
+</a>
+    </div>
+
+    <a href="/services/#entry-wedge-diagnostic" class="athos-surface spotlight-card athos-card-transition rounded-[26px] p-6 sm:p-7 mb-5 border-emerald-400/25 flex flex-col md:flex-row md:items-center justify-between gap-5 group">
+<div class="relative z-10 max-w-2xl">
+  <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-400 mb-1.5">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+    <span>LOW-RISK ENTRY WEDGE • 30-DAY SPRINT</span>
+  </div>
+  <h3 class="font-display text-lg sm:text-xl font-semibold text-white">
+    The 30-Day Strategic Compression™ Diagnostic
+  </h3>
+  <p class="text-xs sm:text-sm text-athos-muted mt-1 leading-relaxed">
+    Earn trust before a 6-month commitment. Walk away in 30 days with a 90-day rebuild plan, pipeline forecast fixes, and a live AI implementation roadmap.
+  </p>
+</div>
+<span class="relative z-10 self-start md:self-center px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold shrink-0 group-hover:bg-neutral-200 transition-colors">
+  Book 30-Day Diagnostic ↗
+</span>
+    </a>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<a href="/services/#service-fractional" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group border-white/[0.14]">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between mb-6">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-400">01 • Primary Focus</span>
+      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
+        ↗
+      </span>
+    </div>
+    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
+      Fractional CRO &amp; Revenue Engine
+    </h3>
+    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
+      Built for mid-market ($10M–$100M+) and PE-backed teams with stalled growth or an empty leadership seat. We start with a 30-Day Strategic Compression™ Diagnostic, then I step into the seat to rebuild your pipeline, RevOps, and AI systems until growth runs on its own.
+    </p>
+  </div>
+  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
+    <span class="text-white group-hover:text-emerald-300 transition-colors">Start With the 30-Day Diagnostic →</span>
+  </div>
+</a>
+
+<a href="/services/#service-advisory" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between mb-6">
+      <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-medium text-neutral-300">02 • 1:1 Counsel</span>
+      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
+        ↗
+      </span>
+    </div>
+    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
+      Private 1:1 Executive Advisory
+    </h3>
+    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
+      For established founders, experts, and public figures whose income still depends too heavily on their own hours. We simplify your offers, sharpen your positioning, and deploy practical AI workflows so you get your time and margin back.
+    </p>
+  </div>
+  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
+    <span class="text-neutral-200 group-hover:text-white transition-colors">Apply for Private Advisory →</span>
+  </div>
+</a>
+
+<a href="/services/#service-speaking" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between mb-6">
+      <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-medium text-neutral-300">03 • Live Stages</span>
+      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
+        ↗
+      </span>
+    </div>
+    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
+      Keynote Speaking
+    </h3>
+    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
+      Real lessons from behind closed doors, not textbook theory. I share the exact psychology and systems behind $600M+ in growth across Fortune 500 boardrooms, sports, and entertainment.
+    </p>
+  </div>
+  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
+    <span class="text-neutral-200 group-hover:text-white transition-colors">Book Nick to Speak →</span>
+  </div>
+</a>
+    </div>
+  </section>
+
+  <section id="home-results-section" class="scroll-mt-24 reveal-on-scroll pb-24 sm:pb-32">
+    <div class="mb-10">
+<div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">Verified Results</div>
+<h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] leading-[1.15]">
+  Measured in weeks, not years, across 20+ industries.
+</h2>
+    </div>
+
+    <div class="athos-surface spotlight-card rounded-[32px] p-7 sm:p-11 mb-5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="relative z-10 lg:col-span-7">
+  <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-neutral-300 mb-5">
+    <span>B2B Digital Infrastructure &amp; Energy</span>
+    <span class="text-white/25">•</span>
+    <span class="text-emerald-400 font-medium">B2B Revenue Engine Rebuild</span>
+  </div>
+
+  <h3 class="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white leading-snug">
+    Grew from $282K/month to $1.29M/month in 4 months while cutting ad spend 73% and trimming $370K in annual overhead.
+  </h3>
+
+  <p class="mt-4 text-sm sm:text-base text-athos-muted leading-relaxed">
+    Hit a 21x return on ad spend, cut monthly ad spend from $90K down to $24K/month, trimmed $370K in annual overhead, and broke four straight company sales records.
+  </p>
+
+  <div class="mt-7 pt-6 border-t border-white/[0.07] grid grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs text-athos-muted">Monthly Run-Rate</div>
+      <div class="font-display text-xl sm:text-2xl font-semibold text-white mt-1 tabular-nums">$1.29M/mo</div>
+    </div>
+    <div>
+      <div class="text-xs text-athos-muted">Return on Spend</div>
+      <div class="font-display text-xl sm:text-2xl font-semibold text-emerald-400 mt-1 tabular-nums">21x ROAS</div>
+    </div>
+    <div>
+      <div class="text-xs text-athos-muted">Overhead Trimmed</div>
+      <div class="font-display text-xl sm:text-2xl font-semibold text-white mt-1 tabular-nums">$370K/yr</div>
+    </div>
+  </div>
+
+  <button type="button" data-case="0" class="mt-7 inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white hover:text-neutral-300 transition-colors group">
+    <span>Inspect the 4-month rebuild</span>
+    <span class="arrow-swap text-xs" aria-hidden="true">
+      <span class="arrow-out">↗</span>
+      <span class="arrow-in">↗</span>
+    </span>
+  </button>
+</div>
+
+<div class="relative z-10 lg:col-span-5 rounded-[24px] bg-[#0D0D0D] border border-white/[0.07] p-6">
+  <div class="flex items-center justify-between text-xs mb-4">
+    <span class="text-athos-muted">4-Month Sales Records</span>
+    <span id="am-chart-readout" class="font-display font-semibold text-emerald-400 tabular-nums">Record #4: $1.29M/mo (21x ROAS)</span>
+  </div>
+
+  <svg viewBox="0 0 280 130" class="w-full h-32 overflow-visible" aria-label="4-Month Revenue Growth Trajectory">
+    <defs>
+      <linearGradient id="amArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#34D399" stop-opacity="0.24" />
+        <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <line x1="16" y1="28" x2="264" y2="28" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
+    <line x1="16" y1="68" x2="264" y2="68" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
+    <line x1="16" y1="108" x2="264" y2="108" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
+    <path d="M22 104 C 78 96, 118 76, 180 54 C 218 40, 240 28, 258 20 L 258 116 L 22 116 Z" fill="url(#amArea)" />
+    <path class="chart-line-animate" d="M22 104 C 78 96, 118 76, 180 54 C 218 40, 240 28, 258 20" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" />
+
+    <circle tabindex="0" role="img" aria-label="Baseline: $282K/mo ($90K/mo ad spend)" data-readout="Baseline: $282K/mo ($90K/mo ad spend)" cx="22" cy="104" r="5" class="fill-[#121212] stroke-white/70 hover:fill-white cursor-pointer" stroke-width="2" />
+    <circle tabindex="0" role="img" aria-label="Record #1: $540K/mo ($370K overhead trimmed)" data-readout="Record #1: $540K/mo ($370K overhead trimmed)" cx="98" cy="84" r="5" class="fill-[#121212] stroke-emerald-400 hover:fill-emerald-400 cursor-pointer" stroke-width="2" />
+    <circle tabindex="0" role="img" aria-label="Record #2–3: $890K/mo (RevOps & AI live)" data-readout="Record #2–3: $890K/mo (RevOps & AI live)" cx="180" cy="54" r="5" class="fill-[#121212] stroke-emerald-400 hover:fill-emerald-400 cursor-pointer" stroke-width="2" />
+    <circle tabindex="0" role="img" aria-label="Record #4: $1.29M/mo ($24K spend • 21x ROAS)" data-readout="Record #4: $1.29M/mo ($24K spend • 21x ROAS)" cx="258" cy="20" r="6" class="fill-emerald-400 stroke-white cursor-pointer" stroke-width="2" />
+  </svg>
+
+  <div class="flex items-center justify-between text-[10px] text-athos-subtle uppercase tracking-wider mt-2 tabular-nums">
+    <span>Start ($282K)</span>
+    <span>M1</span>
+    <span>M2–3</span>
+    <span>M4 ($1.29M)</span>
+  </div>
+  <p class="mt-3 pt-3 border-t border-white/[0.06] text-[11px] text-athos-muted">
+    Ad spend cut $90K → $24K/mo • Hover nodes to inspect.
+  </p>
+</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<button type="button" data-case="1" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between text-xs text-athos-muted">
+      <span>Paychex • Fortune 500 Turnaround</span>
+      <span class="group-hover:text-white transition-colors">↗</span>
+    </div>
+    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">+215% Leads • 3–4x Quota</div>
+    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
+      Managed a $1.25B portfolio, broke three 45-year company records, grew qualified leads 215% YoY, and beat sales goals by 3–4x.
+    </p>
+  </div>
+</button>
+
+<button type="button" data-case="2" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between text-xs text-athos-muted">
+      <span>Pro Sports Performance Practice</span>
+      <span class="group-hover:text-white transition-colors">↗</span>
+    </div>
+    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">$65K → $1.7M</div>
+    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
+      Rebuilt the offer and sales engine for a former NY Yankees Mental Performance Coach in ~18 months, including a $100K 1-day deal.
+    </p>
+  </div>
+</button>
+
+<button type="button" data-case="3" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
+  <div class="relative z-10">
+    <div class="flex items-center justify-between text-xs text-athos-muted">
+      <span>Creator Media • Embedded CRO</span>
+      <span class="group-hover:text-white transition-colors">↗</span>
+    </div>
+    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">$842K in 30 Days</div>
+    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
+      Led the launch and revenue engine for the #1 female content creator (1B+ monthly views), driving $842K in 30 days.
+    </p>
+  </div>
+</button>
+    </div>
+  </section>
+
+  <section class="reveal-on-scroll pb-24 sm:pb-32">
+    <div class="athos-surface spotlight-card rounded-[32px] p-8 sm:p-14">
+<div class="relative z-10">
+  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-5">Operating System • Not Slide Decks</div>
+
+  <p class="font-display text-xl sm:text-3xl font-medium tracking-[-0.024em] leading-[1.5] text-neutral-300">
+    Most advisors give you a slide deck and leave. I run
+    <a href="/services/" data-bio="Strategic Compression™ turns 17+ years of pattern recognition into a repeatable 30-to-90-day revenue rebuild playbook." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-emerald-500/15 hover:bg-white hover:text-black border border-emerald-400/30 text-emerald-300 text-base sm:text-2xl font-semibold align-middle transition-all">
+      <span>Strategic Compression™</span>
+    </a>,
+    a repeatable operating system backed by
+    <a href="/about/" data-bio="3,800+ documented leadership, pricing, RevOps, and GTM decisions mapped across 20+ industries." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
+      <span>3,800+ documented business decisions</span>
+    </a>.
+    Having
+    <a href="/about/" data-bio="Founded CavuotoX, CavuotoMedia ($385K/mo), Tenure Brands (125 clients in 4 mo), and Short Form Empire ($77K/mo)." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
+      <span>built 4 companies as CEO</span>
+    </a>
+    and advised
+    <a href="/about/" data-bio="215+ CEOs across mid-market, PE-backed, Fortune 500, sports, and creator-led enterprises." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
+      <span>215+ CEOs</span>
+    </a>,
+    I pair executive strategy with
+    <a href="/services/" data-bio="We build and deploy live CRM forecasting, automated GTM workflows, and RevOps dashboards your team uses daily." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
+      <span>live AI implementation</span>
+    </a>
+    so your team trusts the numbers again.
+  </p>
+
+  <div class="mt-8 pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <p id="bio-pill-caption" class="text-xs sm:text-sm text-athos-muted">
+      Hover any pill above to inspect the system, or read my full story.
+    </p>
+    <a href="/about/" class="inline-block self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#1A1A1A] hover:bg-[#252525] border border-white/10 text-xs font-semibold text-white transition-colors shrink-0">
+      Read Nick's Story →
+    </a>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section class="reveal-on-scroll pb-24 sm:pb-32">
+    <div class="flex items-end justify-between gap-4 mb-8">
+<div>
+  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">From The Blog</div>
+  <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em]">
+    Notes from behind closed doors.
+  </h2>
+</div>
+<a href="/blog/" class="inline-block text-xs sm:text-sm font-medium text-athos-muted hover:text-white transition-colors shrink-0">
+  Read all notes →
+</a>
+    </div>
+
+    <div class="focus-list space-y-3">
+{latest.map((post) => (
+  <a
+    href={`/blog/${post.id}/`}
+    class="focus-row w-full text-left athos-surface spotlight-card rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+  >
+    <div class="relative z-10">
+      <div class="flex items-center gap-2 text-[11px] text-athos-muted mb-1">
+        <span class="text-neutral-300 font-medium">{post.data.category}</span>
+        <span>•</span>
+        <span>{post.data.readTime}</span>
+      </div>
+      <div class="font-display text-base sm:text-lg font-semibold text-white group-hover:text-neutral-200">{post.data.title}</div>
+      <p class="text-xs text-athos-muted mt-1">{post.data.excerpt}</p>
+    </div>
+    <span class="relative z-10 text-xs font-medium text-athos-muted group-hover:text-white shrink-0 inline-flex items-center gap-1">
+      <span>Read</span>
+      <span>↗</span>
+    </span>
+  </a>
+))}
+    </div>
+  </section>
+
+  <section class="reveal-on-scroll pb-16">
+    <div class="athos-surface spotlight-card rounded-[32px] p-9 sm:p-14 text-center relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(420px_circle_at_50%_0%,rgba(255,255,255,0.09),transparent_75%)] pointer-events-none"></div>
+<div class="relative z-10 max-w-2xl mx-auto">
+  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs text-neutral-300 mb-5">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+    <span>Selective Partnerships • Topgraded for Fit &amp; Upside</span>
+  </span>
+  <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.032em] leading-[1.12] text-white">
+    Ready to fix the engine, not the symptoms?
+  </h2>
+  <p class="mt-4 text-sm sm:text-lg text-athos-muted leading-relaxed">
+    I topgrade every opportunity so we only build where leadership commitment and upside are real. Start with a 30-Day Strategic Compression™ Diagnostic or tell me what seat you need filled.
+  </p>
+  <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+    <a href="/contact/?topic=diagnostic" class="btn-tactile btn-sheen px-8 py-3.5 rounded-full bg-white text-black hover:bg-neutral-100 font-semibold text-sm flex items-center gap-2 shadow-[0_0_35px_rgba(255,255,255,0.16)]">
+      <span>Start a Conversation</span>
+      <span class="arrow-swap text-xs" aria-hidden="true">
+        <span class="arrow-out">↗</span>
+        <span class="arrow-in">↗</span>
+      </span>
+    </a>
+    <a href="/services/" class="inline-block btn-tactile px-6 py-3.5 rounded-full bg-[#191919] hover:bg-[#232323] text-white border border-white/10 font-medium text-sm">
+      See How We Work
+    </a>
+  </div>
+</div>
+    </div>
+  </section>
+</BaseLayout>

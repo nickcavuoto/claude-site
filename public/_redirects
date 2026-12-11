@@ -1,0 +1,54 @@
+# Legacy URL recovery for the Athos Dark relaunch (301s). The previous site is archived on the
+# `legacy-site` branch and the `legacy-site-2026-12-11` tag. Catch-all 404 is handled by /404.html.
+
+# Journal moved from /insights/ to /blog/
+/insights            /blog/                              301
+/insights/           /blog/                              301
+/insights/*          /blog/                              301
+
+# Retired offer pages fold into the new Services page
+/work-with-nick                /services/                301
+/work-with-nick/               /services/                301
+/owners-bottleneck-score       /services/                301
+/owners-bottleneck-score/      /services/                301
+/assessment-results            /services/                301
+/assessment-results/           /services/                301
+/emergency-room                /services/                301
+/emergency-room/               /services/                301
+/borrow-my-brain               /services/                301
+/shoulder-to-shoulder          /services/                301
+/shoulder-to-shoulder/         /services/                301
+/shoulder-to-shoulder/*        /services/                301
+/fractional-executive          /services/#service-fractional  301
+/fractional-executive/         /services/#service-fractional  301
+/fractionalcmo                 /services/#service-fractional  301
+/advisory                      /services/#service-advisory    301
+/advisory/                     /services/#service-advisory    301
+/advisory/*                    /services/#service-advisory    301
+/private-advisory              /services/#service-advisory    301
+/private-advisory/             /services/#service-advisory    301
+/profitable-partnership        /services/#service-advisory    301
+/profitable-partnership/       /services/#service-advisory    301
+/speaking                      /services/#service-speaking    301
+/speaking/                     /services/#service-speaking    301
+
+# Old inquiry/application forms now live in the Contact intake
+/fractional-executive-inquiry       /contact/?topic=diagnostic  301
+/fractional-executive-inquiry/      /contact/?topic=diagnostic  301
+/private-advisory-application       /contact/?topic=advisory    301
+/private-advisory-application/      /contact/?topic=advisory    301
+/profitable-partnership-application   /contact/?topic=advisory  301
+/profitable-partnership-application/  /contact/?topic=advisory  301
+/speaking-inquiry                   /contact/?topic=speaking    301
+/speaking-inquiry/                  /contact/?topic=speaking    301
+/media-inquiries                    /contact/                   301
+/media-inquiries/                   /contact/                   301
+
+# Podcast slug
+/second-to-none                /secondtonone/            301
+/second-to-none/               /secondtonone/            301
+
+# Client-named results pages are retired (private clients are no longer named)
+/results                       /                         301
+/results/                      /                         301
+/results/*                     /                         301

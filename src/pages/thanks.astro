@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Thank You | Nick Cavuoto" description="Your message was received." noindex>
+  <section class="pt-20 pb-24 sm:pt-32 max-w-2xl">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/[0.09] text-xs font-medium text-neutral-300 mb-7">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+      <span>Received</span>
+    </div>
+    <h1 class="font-display text-4xl sm:text-6xl font-semibold tracking-[-0.036em] leading-[1.07] text-white">
+      Got it. <span class="text-athos-muted">Talk soon.</span>
+    </h1>
+    <p class="mt-5 text-base sm:text-lg text-athos-muted leading-relaxed">
+      Your note went straight to Nick’s desk. Expect a personal response. Need to move faster? Call or email directly.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn-tactile px-6 py-3 rounded-full bg-white text-black text-sm font-semibold">Back to Home</a>
+      <a href="/blog/" class="px-6 py-3 rounded-full bg-[#151515] hover:bg-[#1E1E1E] border border-white/[0.09] text-sm font-medium text-white">Read the Blog</a>
+    </div>
+  </section>
+</BaseLayout>

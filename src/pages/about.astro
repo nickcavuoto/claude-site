@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { OFFICIAL_BIO } from '../data/site';
+---
+
+<BaseLayout
+  title={'About Nick Cavuoto | 4x Founder, Fractional CRO & Strategic Compression™ Creator'}
+  description={'Built 4 companies, advised 215+ CEOs, and created Strategic Compression™, a system that rebuilds stalled revenue engines for Fortune 500 leaders and PE-backed teams.'}
+>
+<section class="pt-14 pb-14 sm:pt-24 sm:pb-20">
+  <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/[0.09] text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-300 mb-7">
+    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+    <span>ABOUT NICK CAVUOTO</span>
+  </div>
+
+  <h1 class="font-display text-4xl sm:text-6xl font-semibold tracking-[-0.036em] leading-[1.07] text-white max-w-4xl">
+    Built 4 companies. Advised 215+ CEOs. <span class="text-athos-muted">Built a system that fixes broken revenue engines fast.</span>
+  </h1>
+
+  <p class="mt-6 text-base sm:text-xl text-athos-muted leading-relaxed max-w-3xl">
+    Most advisors have either run a company or given advice from the sidelines. I have done both. As a fifth-generation founder and CEO of CavuotoX, Inc., I step in as a Fractional CRO and strategic partner behind Fortune 500 leaders, PE-backed companies, award-winning celebrities, and America’s fastest-growing brands.
+  </p>
+</section>
+
+<section class="pb-20 sm:pb-24">
+  <div class="athos-surface spotlight-card rounded-[32px] p-7 sm:p-11 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+    <div class="relative z-10 md:col-span-5">
+      <div class="rounded-[24px] bg-[#0E0E0E] border border-white/[0.09] p-3">
+        <div class="relative aspect-[4/4.6] rounded-[18px] overflow-hidden bg-[#151515]">
+          <img width="2000" height="1334" loading="lazy" decoding="async"
+            src="/images/nick-about.jpg"
+            alt="Portrait of Nick Cavuoto"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+
+        <div class="mt-3 p-4 rounded-2xl bg-[#141414] border border-white/[0.06] flex items-center justify-between gap-3">
+          <blockquote class="font-display text-sm sm:text-base font-semibold text-white italic">
+            "The scars are the credential."
+          </blockquote>
+          <span class="text-[11px] text-athos-muted shrink-0">Franklin, TN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 md:col-span-7 space-y-6">
+      <div class="grid grid-cols-2 gap-3.5">
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#171717] border border-white/[0.07]">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-white tabular-nums">$600M+</div>
+          <div class="text-xs text-athos-muted mt-1">Verified Revenue</div>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#171717] border border-white/[0.07]">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-white tabular-nums">215+</div>
+          <div class="text-xs text-athos-muted mt-1">CEOs Advised</div>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#171717] border border-white/[0.07]">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-white tabular-nums">4x</div>
+          <div class="text-xs text-athos-muted mt-1">Founder &amp; CEO</div>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#171717] border border-white/[0.07]">
+          <div class="font-display text-2xl sm:text-3xl font-semibold text-emerald-400 tabular-nums">3,800+</div>
+          <div class="text-xs text-athos-muted mt-1">Mapped Decisions</div>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-[22px] bg-[#161616] border border-white/[0.07]">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium">Official Speaker &amp; Media Bio</span>
+          <span class="text-[11px] text-emerald-400 font-medium">TEDx Editor’s Pick</span>
+        </div>
+        <p id="official-speaker-bio-text" class="text-xs sm:text-sm text-neutral-300 leading-relaxed">{OFFICIAL_BIO}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" data-action="copy-bio" class="btn-tactile px-4 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200 inline-flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy Official Speaker Bio</span>
+          </button>
+          <a href="/contact/?topic=speaking" class="inline-block px-4 py-2 rounded-full bg-[#202020] hover:bg-[#292929] border border-white/10 text-xs font-medium text-white transition-colors">
+            Book Nick to Speak →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-24 sm:pb-28 grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="athos-surface spotlight-card rounded-[28px] p-8 sm:p-10">
+    <div class="relative z-10">
+      <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-medium text-neutral-300">Chapter 01 • Professional Story</span>
+      <h2 class="font-display text-2xl font-semibold tracking-tight text-white mt-5">
+        Both sides of the CEO desk.
+      </h2>
+      <div class="mt-4 space-y-4 text-sm sm:text-base text-athos-muted leading-relaxed">
+        <p>
+          My career did not start on a stage. It started at 19 years old as the Executive Assistant to a well-known public figure. That is where I learned what real leadership looks like behind closed doors when nobody is watching.
+        </p>
+        <p>
+          Next, I spent years as a Pastor. I helped grow a church from 1,000 to 10,000 people and hosted more than 1,000 live events. That season taught me how people think, what moves a room, and why teams either click or fall apart.
+        </p>
+        <p>
+          In 2009, I brought those lessons into business, and in 2015, I founded CavuotoX, Inc. Along the way, I was trained directly by MIT and Harvard professors Brian Halligan and Dharmesh Shah, the founders of HubSpot, and earned certifications across HubSpot, Google, and META.
+        </p>
+        <p>
+          Since then, I have worked with Fortune 500 leaders like Microsoft, Google, TikTok, Verizon, and Paychex, plus America’s #1 retail lender (Cross Country Mortgage), UFC champions, Grammy-winning artists, and bestselling authors. Sitting on both sides of the CEO desk gave me The Unfair Advantage: I know how heavy the founder’s seat feels, and I built Strategic Compression™, backed by 3,800+ documented decisions, so teams can diagnose the real problem and fix it in weeks.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="athos-surface spotlight-card rounded-[28px] p-8 sm:p-10">
+    <div class="relative z-10">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-400">Chapter 02 • Personal Story</span>
+      <h2 class="font-display text-2xl font-semibold tracking-tight text-white mt-5">
+        Conviction tested under fire.
+      </h2>
+      <div class="mt-4 space-y-4 text-sm sm:text-base text-athos-muted leading-relaxed">
+        <p>
+          I live in Franklin, Tennessee (Greater Nashville Area), with my wife, Ashley. We got married in 2013 and are raising our four kids. Everything I build in business is anchored by them.
+        </p>
+        <p>
+          Real life is not a highlight reel, and mine has been tested hard. In 2019, a business partner stole $2M from me. In 2020, COVID wiped out $1M in recurring revenue in two days. Then in March 2023, our family walked through the hardest moment of all when my children survived a school shooting.
+        </p>
+        <p>
+          Through all of it, I kept my family standing, kept my company running, and kept building. Every hard season became methodology. When you bring me into a boardroom or leadership seat, you do not get textbook theory. You get conviction that has been tested under fire.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-24 sm:pb-28">
+  <div class="mb-9">
+    <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">The Strategic Compression™ System</div>
+    <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em]">
+      Four operating rules behind every rebuild.
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <div class="athos-surface spotlight-card rounded-[26px] p-7">
+      <div class="relative z-10">
+        <div class="text-xs font-medium text-emerald-400 mb-2">01</div>
+        <h3 class="font-display text-lg font-semibold text-white">Fix the Engine, Not the Symptoms</h3>
+        <p class="text-sm text-athos-muted mt-2 leading-relaxed">
+          Quick patches never last. We diagnose the root failure in your revenue engine and rebuild the system so it runs on its own.
+        </p>
+      </div>
+    </div>
+
+    <div class="athos-surface spotlight-card rounded-[26px] p-7">
+      <div class="relative z-10">
+        <div class="text-xs font-medium text-neutral-400 mb-2">02</div>
+        <h3 class="font-display text-lg font-semibold text-white">Systems Beat Résumés</h3>
+        <p class="text-sm text-athos-muted mt-2 leading-relaxed">
+          My Strategic Compression™ framework turns 215+ CEO engagements and 3,800+ mapped decisions into a clear, repeatable playbook your team can run immediately.
+        </p>
+      </div>
+    </div>
+
+    <div class="athos-surface spotlight-card rounded-[26px] p-7">
+      <div class="relative z-10">
+        <div class="text-xs font-medium text-neutral-400 mb-2">03</div>
+        <h3 class="font-display text-lg font-semibold text-white">Build the AI, Don’t Just Talk About It</h3>
+        <p class="text-sm text-athos-muted mt-2 leading-relaxed">
+          Strategy without execution wastes money. I deploy real AI workflows, pipeline forecasting, and RevOps dashboards that your team uses every day.
+        </p>
+      </div>
+    </div>
+
+    <div class="athos-surface spotlight-card rounded-[26px] p-7">
+      <div class="relative z-10">
+        <div class="text-xs font-medium text-neutral-400 mb-2">04</div>
+        <h3 class="font-display text-lg font-semibold text-white">Topgrade Every Opportunity</h3>
+        <p class="text-sm text-athos-muted mt-2 leading-relaxed">
+          I stay deliberately selective and topgrade every engagement before stepping in. You never get handed off to a junior account manager—you get a Level 4 Vision Champion who owns the outcome with you.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-20">
+  <div class="mb-8">
+    <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">Track Record</div>
+    <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em]">
+      Seats held &amp; companies built.
+    </h2>
+  </div>
+
+  <div class="focus-list space-y-3">
+    <div class="focus-row athos-surface rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="font-display font-semibold text-base text-white">Founder &amp; Fractional CRO</div>
+        <div class="text-xs sm:text-sm text-athos-muted">CavuotoX, Inc. • Creator of Strategic Compression™</div>
+      </div>
+      <span class="text-xs font-medium text-emerald-400 tabular-nums shrink-0">2015–Present</span>
+    </div>
+
+    <div class="focus-row athos-surface rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="font-display font-semibold text-base text-white">Fractional Executive &amp; Brand Lead</div>
+        <div class="text-xs sm:text-sm text-athos-muted">Enterprise Document Tech (CRO), Creator Media Platform (CRO), Bestselling Author Media (CMO), 3x World Champion Michael Chandler (Brand)</div>
+      </div>
+      <span class="text-xs text-athos-muted tabular-nums shrink-0">2024–Present</span>
+    </div>
+
+    <div class="focus-row athos-surface rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="font-display font-semibold text-base text-white">Fortune 500 &amp; Enterprise Partner</div>
+        <div class="text-xs sm:text-sm text-athos-muted">Paychex ($1.25B portfolio), Microsoft, Google, TikTok, Verizon &amp; Cross Country Mortgage</div>
+      </div>
+      <span class="text-xs text-athos-muted tabular-nums shrink-0">2009–Present</span>
+    </div>
+
+    <div class="focus-row athos-surface rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="font-display font-semibold text-base text-white">4x Company Founder</div>
+        <div class="text-xs sm:text-sm text-athos-muted">CavuotoMedia ($385K/mo), Tenure Brands (125 clients in 4 mo), Short Form Empire ($77K/mo)</div>
+      </div>
+      <span class="text-xs text-athos-muted tabular-nums shrink-0">2015–Present</span>
+    </div>
+
+    <div class="focus-row athos-surface rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="font-display font-semibold text-base text-white">Pastor &amp; Live Event Host</div>
+        <div class="text-xs sm:text-sm text-athos-muted">Grew congregation from 1,000 to 10,000; hosted 1,000+ live events</div>
+      </div>
+      <span class="text-xs text-athos-muted tabular-nums shrink-0">Prior to 2009</span>
+    </div>
+  </div>
+
+  <div class="mt-10 flex flex-wrap items-center justify-between gap-4 p-7 rounded-[28px] bg-[#131313] border border-white/[0.08]">
+    <div>
+      <div class="font-display text-lg font-semibold text-white">Ready to run Strategic Compression™ inside your company?</div>
+      <p class="text-xs sm:text-sm text-athos-muted mt-0.5">Start with a focused 30-day diagnostic sprint.</p>
+    </div>
+    <a href="/services/" class="inline-block btn-tactile btn-sheen px-6 py-3 rounded-full bg-white text-black text-xs font-semibold">
+      See How We Work ↗
+    </a>
+  </div>
+</section>
+</BaseLayout>

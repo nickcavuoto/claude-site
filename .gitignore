@@ -1,16 +1,22 @@
-# Source archive — 145MB, exceeds GitHub's 100MB file limit
-*.zip
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
 
-# Raw source photos, not referenced by the site (98MB)
-uploads/
-
-# Netlify
+# Netlify local link state
 .netlify/
 
-# Local visual brainstorming artifacts
-.superpowers/
+# Env files
+.env
+.env.*
+!.env.example
 
-# Local feature worktrees
+# Source archives / raw photo dumps (keep the repo light)
+*.zip
+uploads/
+
+# Local tooling artifacts
+.superpowers/
 .worktrees/
 
 # OS cruft

@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, excerpt, category, readTime, date } = post.data;
+const url = `https://nickcavuoto.com/blog/${post.id}/`;
+const iso = date.toISOString().slice(0, 10);
+const shown = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+const articleLd = {
+  '@type': 'BlogPosting',
+  '@id': `${url}#article`,
+  headline: title,
+  description: excerpt,
+  datePublished: iso,
+  dateModified: iso,
+  author: { '@id': 'https://nickcavuoto.com/#person' },
+  publisher: { '@id': 'https://nickcavuoto.com/#organization' },
+  mainEntityOfPage: url,
+  image: 'https://nickcavuoto.com/og-home.jpg',
+  articleSection: category,
+};
+---
+
+<BaseLayout title={`${title} | Nick Cavuoto`} description={excerpt} type="article" publishedTime={iso} jsonLd={[articleLd]}>
+  <article class="pt-12 pb-20 sm:pt-20 max-w-[740px] mx-auto">
+    <div class="flex items-center justify-between gap-4 mb-8">
+      <a
+        href="/blog/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#151515] hover:bg-[#202020] border border-white/10 text-xs font-medium text-neutral-300 hover:text-white transition-colors"
+      >← Back to All Notes</a>
+      <button
+        type="button"
+        data-action="copy-link"
+        data-url={url}
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#151515] hover:bg-[#202020] border border-white/10 text-xs text-athos-muted hover:text-white transition-colors"
+      >Copy Link</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 text-xs text-athos-muted mb-4">
+      <span class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white font-medium">{category}</span>
+      <span aria-hidden="true">•</span>
+      <time datetime={iso}>{shown}</time>
+      <span aria-hidden="true">•</span>
+      <span>{readTime}</span>
+    </div>
+
+    <h1 class="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.032em] leading-[1.12] text-white">{title}</h1>
+    <p class="mt-4 text-base sm:text-xl text-athos-muted leading-relaxed">{excerpt}</p>
+
+    <div class="my-8 py-4 border-y border-white/[0.08] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-white text-black font-display font-bold text-xs flex items-center justify-center" aria-hidden="true">NC</div>
+        <div>
+          <div class="text-xs font-semibold text-white">Nick Cavuoto</div>
+          <div class="text-[11px] text-athos-muted">Fractional CRO &amp; Creator of Strategic Compression™</div>
+        </div>
+      </div>
+      <a href="/contact/?topic=diagnostic" class="text-xs font-medium text-white hover:text-neutral-300">Book 30-Day Diagnostic ↗</a>
+    </div>
+
+    <div class="athos-prose"><Content /></div>
+
+    <div class="mt-12 p-7 rounded-[28px] bg-[#131313] border border-white/[0.09] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs text-athos-muted">Seeing this inside your own company?</div>
+        <div class="font-display text-lg font-semibold text-white mt-0.5">Start with a 30-Day Strategic Compression™ Diagnostic.</div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="/blog/" class="px-4 py-2.5 rounded-full bg-[#1E1E1E] text-xs font-medium text-neutral-300 hover:text-white">More Notes</a>
+        <a href="/contact/?topic=diagnostic" class="btn-tactile px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold">Book Diagnostic ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

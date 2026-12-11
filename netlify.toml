@@ -1,18 +1,12 @@
 [build]
-  publish = "."
+  command = "npm run build"
+  publish = "dist"
 
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public,max-age=0,must-revalidate"
+[build.environment]
+  # Astro 7 needs Node >= 22.23.4; "22" resolves to the newest 22.x on Netlify.
+  NODE_VERSION = "22"
 
-[[headers]]
-  for = "/assets/fonts/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# Security headers on every route — the previous "/*.html" matcher missed all
-# clean URLs (/about/ etc.), so pages shipped with no security headers at all.
+# Security headers on every route.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -20,3 +14,15 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Hashed build assets never change — cache them for a year.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Photos are stable files; revalidate daily so a swapped photo shows up fast.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
