@@ -1,0 +1,222 @@
+---
+import { CHECKUP_SECTIONS, CHECKUP_SEGMENTS, GIFT_PDF } from '../data/checkup';
+const EMAIL_ENABLED = Boolean(process.env.RESEND_API_KEY);
+---
+
+  <div
+    id="modal-checkup"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/82 backdrop-blur-xl overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Free 5-Minute Business Checkup"
+  >
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#121212] border border-white/[0.12] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
+
+      <!-- Sticky Modal Header & Progress Bar -->
+      <div class="sticky top-0 z-20 bg-[#121212]/95 backdrop-blur-xl px-6 sm:px-8 pt-6 pb-4 border-b border-white/[0.08]">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div id="cm-step-eyebrow" class="text-[11px] font-mono uppercase tracking-[0.16em] text-signal">
+              Free 5-Minute Assessment
+            </div>
+            <h2 id="cm-step-heading" class="font-display text-lg sm:text-xl font-medium text-white mt-0.5">
+              Profit, Purpose &amp; Peace Checkup
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-checkup-close
+            aria-label="Close Checkup"
+            class="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-xs text-white flex items-center justify-center shrink-0 transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Step Progress Track -->
+        <div class="mt-4 h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
+          <div id="cm-progress-bar" class="h-full bg-signal rounded-full transition-all duration-300" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- Modal Dynamic Body -->
+      <div class="p-6 sm:p-8">
+
+        <!-- STEP 0: BASIC INFO (Name, Email, Which Best Describes Them + Free Gift Note) -->
+        <form id="cm-step-intro" action="/checkup/" class="space-y-5">
+          <p class="text-sm text-obsidian-muted leading-relaxed">
+            Answer 15 quick statements (1 to 5 scale) to see where your business is strong and what deserves your focus first. {EMAIL_ENABLED ? 'I will email your complete breakdown plus a free gift:' : 'You get your breakdown right away, plus a free gift:'} <strong class="text-white font-medium">The Owner’s One-Page Plan</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cm-name" class="block text-xs text-obsidian-muted mb-1.5">Your Name</label>
+              <input
+                id="cm-name"
+                required
+                type="text"
+                placeholder="Jordan Taylor"
+                class="w-full px-4 py-3 rounded-xl bg-[#0B0B0B] border border-white/[0.1] text-sm text-white placeholder:text-obsidian-subtle focus:border-signal"
+              />
+            </div>
+            <div>
+              <label for="cm-email" class="block text-xs text-obsidian-muted mb-1.5">Email Address</label>
+              <input
+                id="cm-email"
+                required
+                type="email"
+                placeholder="jordan@company.com"
+                class="w-full px-4 py-3 rounded-xl bg-[#0B0B0B] border border-white/[0.1] text-sm text-white placeholder:text-obsidian-subtle focus:border-signal"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs text-obsidian-muted mb-2.5">Which best describes you right now?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {CHECKUP_SEGMENTS.map((seg, i) => (
+                <button type="button" data-segment={seg.id} aria-pressed={i === 0 ? 'true' : 'false'} class="segment-btn p-3.5 rounded-xl text-left border border-white/[0.09] bg-[#0B0B0B] text-neutral-300 hover:border-white/25 transition-colors">
+                  <span class="block text-xs font-medium text-white">{seg.title}</span>
+                  <span class="block text-[11px] text-obsidian-muted mt-0.5">{seg.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Free Gift Highlight Strip -->
+          <div class="p-4 rounded-2xl bg-[#0B0B0B] border border-white/[0.08] flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-signal/15 border border-signal/35 text-signal flex items-center justify-center text-sm shrink-0 mt-0.5">
+              ✦
+            </div>
+            <div class="text-xs leading-relaxed">
+              <div class="text-white font-medium">Included Free When You Finish:</div>
+              <p class="text-obsidian-muted mt-0.5">
+                Your {EMAIL_ENABLED ? 'emailed ' : ''}Profit, Purpose &amp; Peace Scorecard + <strong class="text-neutral-200 font-normal">The Owner’s One-Page Plan &amp; Quarterly Decision Guide</strong> (the planning tool Nick uses with owners).
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="cta-signal-card w-full py-4 rounded-xl text-white font-display font-medium text-sm flex items-center justify-center gap-2"
+          >
+            <span>Start the 15 Quick Statements</span>
+            <span>→</span>
+          </button>
+        </form>
+
+        <!-- STEPS 1–3: GUIDED 5-QUESTION PARTS (Profit -> Purpose -> Peace) -->
+        <div id="cm-step-questions" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+            <div>
+              <div id="cm-part-title" class="font-display text-lg text-white"></div>
+              <p id="cm-part-sub" class="text-xs text-obsidian-muted mt-0.5"></p>
+            </div>
+            <div class="text-[11px] font-mono text-obsidian-subtle">1 = Not true · 5 = Always true</div>
+          </div>
+
+          {CHECKUP_SECTIONS.map((sec) => (
+            <div data-part={sec.key} data-label={sec.label} data-sub={sec.subtitle} class="hidden space-y-3">
+              {sec.questions.map((q, qi) => (
+                <div class="p-4 rounded-xl bg-[#0B0B0B] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p class="text-xs sm:text-sm text-neutral-200 leading-relaxed">{qi + 1}. {q}</p>
+                  <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label={q}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button type="button" data-score={n} data-pillar={sec.key} data-q={qi} aria-pressed={n === 3 ? 'true' : 'false'} class="score-btn w-9 h-9 rounded-lg font-mono text-xs font-medium bg-[#121212] text-obsidian-muted border border-white/[0.1] hover:text-white transition-colors">{n}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+
+          <div class="pt-3 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              data-checkup-back
+              class="px-5 py-3 rounded-xl bg-[#0B0B0B] hover:bg-white/[0.07] border border-white/[0.1] text-xs font-medium text-neutral-300 transition-colors"
+            >
+              ← Back
+            </button>
+            <button
+              id="cm-next-btn"
+              type="button"
+              data-checkup-next
+              class="cta-signal-card px-6 py-3.5 rounded-xl text-white font-display font-medium text-xs sm:text-sm inline-flex items-center gap-2"
+            >
+              <span>Next Section</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: RESULTS, CAPTURED CONFIRMATION & FREE GIFT DELIVERY -->
+        <div id="cm-step-results" class="hidden space-y-6">
+          <div class="p-4 rounded-2xl bg-signal/12 border border-signal/35 flex items-start gap-3" role="status">
+            <span class="w-2 h-2 rounded-full bg-signal mt-1.5 shrink-0"></span>
+            <div class="text-xs sm:text-sm leading-relaxed">
+              <div id="cm-status-title" class="text-white font-medium">Saving your answers…</div>
+              <p id="cm-status-body" class="text-obsidian-muted text-xs mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- Score Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-[#0B0B0B] border border-white/[0.08]">
+              <div class="text-[11px] uppercase tracking-wider text-obsidian-subtle">Profit</div>
+              <div id="cm-res-profit" class="font-display text-2xl text-white mt-0.5 tabular-nums"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#0B0B0B] border border-white/[0.08]">
+              <div class="text-[11px] uppercase tracking-wider text-obsidian-subtle">Purpose</div>
+              <div id="cm-res-purpose" class="font-display text-2xl text-white mt-0.5 tabular-nums"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#0B0B0B] border border-white/[0.08]">
+              <div class="text-[11px] uppercase tracking-wider text-obsidian-subtle">Peace</div>
+              <div id="cm-res-peace" class="font-display text-2xl text-white mt-0.5 tabular-nums"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#0B0B0B] border border-signal/40">
+              <div class="text-[11px] uppercase tracking-wider text-signal">Total</div>
+              <div id="cm-res-total" class="font-display text-2xl text-white mt-0.5 tabular-nums"></div>
+            </div>
+          </div>
+
+          <!-- Primary Diagnosis -->
+          <div class="p-5 rounded-2xl bg-[#0B0B0B] border border-white/[0.08]">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-signal mb-1">Your Primary Focus Right Now</div>
+            <h3 id="cm-res-headline" class="font-display text-xl text-white"></h3>
+            <p id="cm-res-body" class="text-xs sm:text-sm text-obsidian-muted mt-2 leading-relaxed"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" data-gift-download class="px-4 py-2.5 rounded-full bg-white text-[#0E0E0E] hover:bg-neutral-200 text-xs font-medium">Download My Answers + Free Gift</button>
+            <a href={GIFT_PDF} download class="px-4 py-2.5 rounded-full bg-[#0B0B0B] hover:bg-white/[0.07] border border-white/[0.12] text-xs text-neutral-200">Printable One-Page Plan (PDF)</a>
+            <button type="button" data-gift-preview aria-controls="cm-gift-preview" class="px-4 py-2.5 rounded-full bg-[#0B0B0B] hover:bg-white/[0.07] border border-white/[0.12] text-xs text-neutral-200">Read It Here</button>
+          </div>
+          <pre id="cm-gift-preview" class="hidden whitespace-pre-wrap font-sans text-xs text-neutral-300 leading-relaxed bg-[#111111] p-4 rounded-xl border border-white/[0.06]"></pre>
+
+          <!-- Natural Next Step CTA -->
+          <div class="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="text-xs text-obsidian-muted max-w-xs">
+              Want to walk through these exact numbers together and leave with a 90-day plan?
+            </div>
+            <button
+              type="button"
+              data-checkup-to-brain
+              class="cta-signal-card px-6 py-3.5 rounded-xl text-white font-display font-medium text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>Borrow My Brain ($497)</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<form name="business-checkup" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="business-checkup" />
+  <input name="bot-field" />
+  {['name', 'email', 'bestDescribes', 'profit', 'purpose', 'peace', 'total', 'primaryFocus'].map((f) => <input name={f} />)}
+  <textarea name="answers"></textarea>
+</form>

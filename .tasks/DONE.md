@@ -1,5 +1,18 @@
 # Done
 
+## TASK-012: Relaunch as the Life & Business Strategist site
+**Priority:** P1 | **Tags:** relaunch, design, checkup
+
+Replaced the Athos Dark site with the approved Life & Business Strategist design and copy, and added the Business Checkup.
+
+### Done summary
+
+- Built `/`, `/work-with-nick/`, `/process/`, `/checkup/`, `/about/`, `/contact/` from the approved design, with six real photos.
+- Added the 15-statement checkup pop-up, `POST /api/checkup`, a `business-checkup` Netlify form and a printable One-Page Plan.
+- Retired the blog and Second to None pages with 301 redirects, and updated the legal pages, sitemap and llms.txt.
+
+---
+
 ## TASK-011: Enrich Nick Cavuoto Person structured data
 **Priority:** P1 | **Tags:** seo, schema
 

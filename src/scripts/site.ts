@@ -1,524 +1,330 @@
-/**
- * Athos Dark client interactions. Everything here is progressive enhancement:
- * every page renders complete, crawlable HTML without it.
- */
+// All client behavior. Pages are real routes and readable without JavaScript;
+// this adds the menu, the Business Checkup, the contact lanes and form sending.
+import { CHECKUP_SECTIONS, CHECKUP_SEGMENTS, GIFT_NAME, giftText, scoreCheckup, type Answers, type PillarKey } from '../data/checkup';
 
-interface BlogRef {
-  title: string;
-  slug: string;
-  category: string;
-}
-interface CaseStudyData {
-  industry: string;
-  tag: string;
-  title: string;
-  metric1Value: string;
-  metric2Value: string;
-  problem: string;
-  constraint: string;
-  move: string;
-  result: string;
-}
-interface CmdItem {
-  label: string;
-  tag: string;
-  href?: string;
-  action?: 'copy-bio' | 'copy-email';
-}
-interface SiteData {
-  email: string;
-  bio: string;
-  siteUrl: string;
-  caseStudies: CaseStudyData[];
-  keynotes: { tag: string; title: string; desc: string }[];
-  cmdk: CmdItem[];
-  posts: BlogRef[];
-}
+const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
-  root.querySelector<T>(sel);
-const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
-  Array.from(root.querySelectorAll<T>(sel));
-
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function readSiteData(): SiteData | null {
-  const el = document.getElementById('site-data');
-  if (!el?.textContent) return null;
-  try {
-    return JSON.parse(el.textContent) as SiteData;
-  } catch {
-    return null;
-  }
-}
-const DATA = readSiteData();
-
-/* ── Toast + clipboard ─────────────────────────────────────────────── */
 let toastTimer: number | undefined;
 function toast(message: string) {
-  const el = $('#athos-toast');
-  const text = $('#athos-toast-text');
+  const el = byId('toast');
+  const text = byId('toast-msg');
   if (!el || !text) return;
   text.textContent = message;
-  el.classList.remove('hidden');
-  el.classList.add('flex');
+  el.classList.replace('hidden', 'flex');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    el.classList.add('hidden');
-    el.classList.remove('flex');
-  }, 3400);
+  toastTimer = window.setTimeout(() => el.classList.replace('flex', 'hidden'), 3200);
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* fall through to legacy path */
-  }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
-  } catch {
-    return false;
-  }
-}
+const encode = (data: FormData | Record<string, string>) => new URLSearchParams(data as Record<string, string>).toString();
+const postForm = (data: FormData | Record<string, string>) =>
+  fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: encode(data) })
+    .then((r) => r.ok, () => false);
 
-async function runAction(action: string, trigger?: HTMLElement) {
-  if (!DATA) return;
-  if (action === 'copy-email') {
-    const ok = await copyText(DATA.email);
-    const label = $('#contact-copy-label');
-    if (label) {
-      label.textContent = ok ? `Copied ${DATA.email} ✓` : 'Copy failed';
-      label.classList.add('text-emerald-400');
-      window.setTimeout(() => {
-        label.textContent = 'Copy email';
-        label.classList.remove('text-emerald-400');
-      }, 2500);
-    }
-    toast(ok ? `Copied ${DATA.email}` : `Copy failed. Email ${DATA.email}`);
-  } else if (action === 'copy-bio') {
-    const ok = await copyText(DATA.bio);
-    toast(ok ? 'Official speaker bio copied to clipboard.' : 'Copy failed. Select the bio text instead.');
-  } else if (action === 'copy-link') {
-    const url = trigger?.dataset.url || window.location.href;
-    const ok = await copyText(url);
-    toast(ok ? 'Copied link to clipboard.' : 'Copy failed. Copy the address bar link instead.');
-  }
-}
+/* ---------- Overlays (site menu and checkup pop-up) ---------- */
+let openOverlay: HTMLElement | null = null;
+let returnFocus: HTMLElement | null = null;
 
-document.addEventListener('click', (event) => {
-  const target = event.target as HTMLElement | null;
-  const trigger = target?.closest<HTMLElement>('[data-action]');
-  if (trigger?.dataset.action) {
-    event.preventDefault();
-    void runAction(trigger.dataset.action, trigger);
-  }
-});
-
-/* ── Modals (⌘K palette + case inspector) ──────────────────────────── */
-let lastFocused: HTMLElement | null = null;
-function openModal(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  lastFocused = document.activeElement as HTMLElement | null;
-  el.classList.remove('hidden');
-  el.classList.add('flex');
+function showOverlay(el: HTMLElement) {
+  if (openOverlay) hideOverlay(false);
+  else returnFocus = document.activeElement as HTMLElement | null;
+  openOverlay = el;
+  el.classList.replace('hidden', 'flex');
   document.body.style.overflow = 'hidden';
+  for (const child of document.body.children) if (child !== el && child.id !== 'toast') (child as HTMLElement).inert = true;
+  $<HTMLElement>('button, a, input', el)?.focus();
 }
-function closeModal(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add('hidden');
-  el.classList.remove('flex');
+
+function hideOverlay(restore = true) {
+  if (!openOverlay) return;
+  openOverlay.classList.replace('flex', 'hidden');
+  openOverlay = null;
   document.body.style.overflow = '';
-  lastFocused?.focus?.();
+  for (const child of document.body.children) (child as HTMLElement).inert = false;
+  if (restore) returnFocus?.focus();
 }
-function closeAllModals() {
-  ['modal-cmdk', 'modal-case-study'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el && !el.classList.contains('hidden')) closeModal(id);
+
+const menu = byId('nav-overlay');
+$$('[data-menu-open]').forEach((b) => b.addEventListener('click', () => menu && showOverlay(menu)));
+$$('[data-menu-close]').forEach((b) => b.addEventListener('click', () => hideOverlay()));
+document.addEventListener('keydown', (e) => e.key === 'Escape' && hideOverlay());
+
+/* ---------- Business Checkup ---------- */
+const PILLARS: PillarKey[] = ['profit', 'purpose', 'peace'];
+const answers: Answers = { profit: [3, 3, 3, 3, 3], purpose: [3, 3, 3, 3, 3], peace: [3, 3, 3, 3, 3] };
+const lead = { name: '', email: '', segment: CHECKUP_SEGMENTS[0].id };
+let step = 0;
+let giftCopy = '';
+
+function paintScores() {
+  $$('[data-score]').forEach((b) => {
+    const value = answers[b.dataset.pillar as PillarKey][Number(b.dataset.q)];
+    b.setAttribute('aria-pressed', String(Number(b.dataset.score) === value));
   });
 }
 
-$$('[data-modal-overlay]').forEach((overlay) => {
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal(overlay.id);
-  });
-});
-$$('[data-close-modal]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const id = btn.dataset.closeModal;
-    if (id) closeModal(id);
-  });
-});
-
-/* Case inspector */
-function openCase(index: number) {
-  const cs = DATA?.caseStudies[index];
-  if (!cs) return;
-  const set = (id: string, value: string) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
-  };
-  set('cs-modal-tag', `${cs.industry} • ${cs.tag}`);
-  set('cs-modal-title', cs.title);
-  set('cs-modal-problem', cs.problem);
-  set('cs-modal-constraint', cs.constraint);
-  set('cs-modal-move', cs.move);
-  set('cs-modal-result', cs.result);
-  set('cs-meta-sector', cs.industry);
-  set('cs-meta-shift', cs.metric1Value);
-  set('cs-meta-efficiency', cs.metric2Value);
-  openModal('modal-case-study');
+let pageTouched = false;
+function paintPageSummary() {
+  if (!byId('score-total')) return;
+  const { scores, focus } = scoreCheckup(answers);
+  PILLARS.forEach((p) => (byId(`score-${p}`)!.textContent = `${scores[p]} / 25`));
+  byId('score-total')!.textContent = `${scores.total} / 75`;
+  if (!pageTouched) return;
+  byId('checkup-diagnosis-title')!.textContent = `Primary Focus Area: ${focus.label} (${focus.value}/25) · Total ${scores.total}/75`;
+  byId('checkup-diagnosis-body')!.textContent = focus.message;
 }
-$$('[data-case]').forEach((btn) => {
-  btn.addEventListener('click', () => openCase(Number(btn.dataset.case)));
+
+$$('[data-score]').forEach((b) =>
+  b.addEventListener('click', () => {
+    answers[b.dataset.pillar as PillarKey][Number(b.dataset.q)] = Number(b.dataset.score);
+    pageTouched = true;
+    paintScores();
+    paintPageSummary();
+  }),
+);
+
+$('[data-checkup-reset]')?.addEventListener('click', () => {
+  PILLARS.forEach((p) => answers[p].fill(3));
+  pageTouched = false;
+  paintScores();
+  paintPageSummary();
+  byId('checkup-diagnosis-title')!.textContent = 'Your primary focus area';
+  byId('checkup-diagnosis-body')!.textContent = 'Rate the 15 statements above and your primary focus area shows up here.';
+  toast('Checkup reset.');
 });
 
-/* ⌘K palette */
-let activeItems: CmdItem[] = [];
-function renderCmdK(query: string) {
-  const list = $('#cmdk-list');
-  if (!list || !DATA) return;
-  const q = query.toLowerCase().trim();
-  const all: CmdItem[] = [
-    ...DATA.cmdk,
-    ...DATA.posts.map((p) => ({ label: `Note: ${p.title}`, tag: 'Blog', href: `/blog/${p.slug}/` })),
-  ];
-  activeItems = all.filter((i) => !q || i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
-  list.replaceChildren();
-  if (!activeItems.length) {
-    const empty = document.createElement('div');
-    empty.className = 'px-4 py-6 text-center text-xs text-athos-muted';
-    empty.textContent = 'No matching pages or actions.';
-    list.appendChild(empty);
-    return;
+const modal = byId('modal-checkup');
+
+function paintStep() {
+  if (!modal) return;
+  byId('cm-step-intro')!.classList.toggle('hidden', step !== 0);
+  byId('cm-step-questions')!.classList.toggle('hidden', step < 1 || step > 3);
+  byId('cm-step-results')!.classList.toggle('hidden', step !== 4);
+  byId('cm-progress-bar')!.style.width = ['20%', '45%', '70%', '92%', '100%'][step];
+
+  const eyebrow = byId('cm-step-eyebrow')!;
+  const heading = byId('cm-step-heading')!;
+  if (step === 0) {
+    eyebrow.textContent = 'Free 5-Minute Assessment';
+    heading.textContent = 'Profit, Purpose & Peace Business Checkup';
+  } else if (step <= 3) {
+    const section = CHECKUP_SECTIONS[step - 1];
+    eyebrow.textContent = `Part ${step} of 3 · ${section.key.toUpperCase()}`;
+    heading.textContent = 'Profit, Purpose & Peace Business Checkup';
+    byId('cm-part-title')!.textContent = section.label;
+    byId('cm-part-sub')!.textContent = section.subtitle;
+    $$('[data-part]', modal).forEach((part) => part.classList.toggle('hidden', part.dataset.part !== section.key));
+    $('[data-checkup-next] span', modal)!.textContent = step === 3 ? 'See My Score & Get My Gift' : 'Next Section';
+  } else {
+    eyebrow.textContent = 'Checkup Complete';
+    heading.textContent = `Here is where things stand, ${lead.name.split(' ')[0] || 'friend'}.`;
   }
-  activeItems.forEach((item, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.cmdIndex = String(idx);
-    btn.className =
-      'w-full px-3.5 py-2.5 rounded-xl hover:bg-white/[0.08] focus-visible:bg-white/[0.08] text-left flex items-center justify-between gap-3 group transition-colors';
-    const label = document.createElement('span');
-    label.className = 'text-xs sm:text-sm text-neutral-200 group-hover:text-white truncate';
-    label.textContent = item.label;
-    const tag = document.createElement('span');
-    tag.className = 'px-2 py-0.5 rounded-md bg-white/[0.05] text-[10px] text-athos-muted shrink-0';
-    tag.textContent = item.tag;
-    btn.append(label, tag);
-    list.appendChild(btn);
-  });
+  modal.firstElementChild!.scrollTop = 0;
 }
-function openCmdK() {
-  openModal('modal-cmdk');
-  const input = $<HTMLInputElement>('#cmdk-input');
-  if (input) {
-    input.value = '';
-    renderCmdK('');
-    window.setTimeout(() => input.focus(), 30);
-  }
-}
-$('#cmdk-input')?.addEventListener('input', (e) => renderCmdK((e.target as HTMLInputElement).value));
-$('#cmdk-input')?.addEventListener('keydown', (e) => {
-  if ((e as KeyboardEvent).key === 'Enter') {
-    $<HTMLButtonElement>('#cmdk-list button')?.click();
-  }
-});
-$('#cmdk-list')?.addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cmd-index]');
-  if (!btn) return;
-  const item = activeItems[Number(btn.dataset.cmdIndex)];
-  if (!item) return;
-  closeModal('modal-cmdk');
-  if (item.action) void runAction(item.action);
-  else if (item.href) window.location.assign(item.href);
-});
-$$('[data-open-cmdk]').forEach((btn) => btn.addEventListener('click', openCmdK));
 
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+function openCheckup() {
+  if (!modal) return;
+  step = 0;
+  paintStep();
+  showOverlay(modal);
+  byId<HTMLInputElement>('cm-name')?.focus();
+}
+
+$$('[data-open-checkup]').forEach((el) =>
+  el.addEventListener('click', (e) => {
     e.preventDefault();
-    openCmdK();
-  }
-  if (e.key === 'Escape') closeAllModals();
+    openCheckup();
+  }),
+);
+$$('[data-checkup-close]').forEach((b) => b.addEventListener('click', () => hideOverlay()));
+modal?.addEventListener('click', (e) => e.target === modal && hideOverlay());
+
+$$('[data-segment]').forEach((b) =>
+  b.addEventListener('click', () => {
+    lead.segment = b.dataset.segment!;
+    $$('[data-segment]').forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
+  }),
+);
+
+byId<HTMLFormElement>('cm-step-intro')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  lead.name = byId<HTMLInputElement>('cm-name')!.value.trim();
+  lead.email = byId<HTMLInputElement>('cm-email')!.value.trim();
+  step = 1;
+  paintStep();
 });
 
-/* ── Mobile nav drawer ─────────────────────────────────────────────── */
-const drawer = $('#mobile-nav-drawer');
-const drawerToggle = $<HTMLButtonElement>('#mobile-nav-toggle');
-drawerToggle?.addEventListener('click', () => {
-  if (!drawer) return;
-  const open = drawer.classList.toggle('hidden') === false;
-  drawerToggle.setAttribute('aria-expanded', String(open));
-});
+async function finishCheckup() {
+  const { scores, focus } = scoreCheckup(answers);
+  step = 4;
+  paintStep();
+  PILLARS.forEach((p) => (byId(`cm-res-${p}`)!.textContent = `${scores[p]} / 25`));
+  byId('cm-res-total')!.textContent = `${scores.total} / 75`;
+  byId('cm-res-headline')!.textContent = `${focus.label} (${focus.value}/25) · Overall ${scores.total}/75`;
+  byId('cm-res-body')!.textContent = focus.message;
 
-/* ── Sliding glass nav pill ────────────────────────────────────────── */
-const navTrack = $('#nav-track');
-const navPill = $('#nav-pill');
-const navItems = $$<HTMLAnchorElement>('.nav-item');
-const activeNav = navItems.find((a) => a.dataset.active === 'true') ?? null;
-function movePill(target: HTMLElement | null) {
-  if (!navPill || !navTrack || !target) return;
-  const t = navTrack.getBoundingClientRect();
-  const r = target.getBoundingClientRect();
-  if (r.width === 0) return;
-  navPill.style.width = `${r.width}px`;
-  navPill.style.transform = `translateX(${r.left - t.left}px)`;
-  navPill.style.opacity = '1';
-}
-navItems.forEach((a) => {
-  a.addEventListener('mouseenter', () => movePill(a));
-  a.addEventListener('focus', () => movePill(a));
-});
-navTrack?.addEventListener('mouseleave', () => (activeNav ? movePill(activeNav) : navPill && (navPill.style.opacity = '0')));
-window.addEventListener('resize', () => movePill(activeNav));
-if (activeNav) window.setTimeout(() => movePill(activeNav), 40);
+  giftCopy = giftText(lead.name.split(' ')[0], lead.segment, answers);
+  byId('cm-gift-preview')!.textContent = giftCopy;
 
-/* ── Scroll progress beam ──────────────────────────────────────────── */
-const progress = $('#scroll-progress');
-if (progress) {
-  const update = () => {
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
-    progress.style.width = `${pct}%`;
-  };
-  window.addEventListener('scroll', update, { passive: true });
-  update();
-}
+  const title = byId('cm-status-title')!;
+  const body = byId('cm-status-body')!;
+  title.textContent = 'Saving your answers…';
+  body.textContent = '';
 
-/* ── Cursor-tracked spotlight cards ────────────────────────────────── */
-if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
-  let ticking = false;
-  document.addEventListener('mousemove', (e) => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      $$('.spotlight-card').forEach((card) => {
-        const r = card.getBoundingClientRect();
-        if (r.width > 0 && r.bottom > -80 && r.top < window.innerHeight + 80) {
-          card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
-          card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
-        }
-      });
-      ticking = false;
-    });
-  });
-}
-
-/* ── Scroll reveals ────────────────────────────────────────────────── */
-const reveals = $$('.reveal-on-scroll');
-if (!('IntersectionObserver' in window) || reduceMotion) {
-  reveals.forEach((el) => el.classList.add('is-visible'));
-} else {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1, rootMargin: '0px 0px -30px 0px' },
+  const detail = CHECKUP_SECTIONS.flatMap((s) =>
+    s.questions.map((question, i) => ({ pillar: s.key, question, score: answers[s.key as PillarKey][i] })),
   );
-  reveals.forEach((el) => io.observe(el));
-}
-
-/* ── Home: interactive chart + bio pills ───────────────────────────── */
-const readout = $('#am-chart-readout');
-$$('[data-readout]').forEach((node) => {
-  const set = () => {
-    if (readout && node.dataset.readout) readout.textContent = node.dataset.readout;
+  const payload = {
+    submittedAt: new Date().toISOString(),
+    name: lead.name,
+    email: lead.email,
+    bestDescribes: lead.segment,
+    scores,
+    primaryFocus: focus.label,
+    giftDelivered: GIFT_NAME,
+    answers: detail,
   };
-  node.addEventListener('mouseenter', set);
-  node.addEventListener('focus', set);
-});
-const bioCaption = $('#bio-pill-caption');
-$$('[data-bio]').forEach((node) => {
-  const set = () => {
-    if (bioCaption && node.dataset.bio) {
-      bioCaption.textContent = node.dataset.bio;
-      bioCaption.classList.add('text-white');
-    }
-  };
-  node.addEventListener('mouseenter', set);
-  node.addEventListener('focus', set);
-});
 
-/* ── Services: keynote topics + FAQ accordion ──────────────────────── */
-const ACTIVE_PILL = 'kn-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition-all';
-const IDLE_PILL =
-  'kn-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#1A1A1A] text-neutral-300 hover:text-white border border-white/10 transition-all';
-$$('.kn-pill').forEach((pill, idx, pills) => {
-  pill.addEventListener('click', () => {
-    const topic = DATA?.keynotes[idx];
-    if (!topic) return;
-    const set = (id: string, value: string) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = value;
-    };
-    set('kn-preview-tag', topic.tag);
-    set('kn-preview-title', topic.title);
-    set('kn-preview-desc', topic.desc);
-    pills.forEach((p, i) => {
-      p.className = i === idx ? ACTIVE_PILL : IDLE_PILL;
-      p.setAttribute('aria-pressed', String(i === idx));
-    });
-  });
-});
-
-$$('[data-faq-toggle]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const item = btn.closest('[data-faq-item]');
-    const body = item?.querySelector<HTMLElement>('.accordion-body');
-    const plus = btn.querySelector<HTMLElement>('[data-faq-plus]');
-    if (!item || !body) return;
-    const willOpen = !body.classList.contains('is-open');
-    $$('[data-faq-item]').forEach((other) => {
-      other.querySelector('.accordion-body')?.classList.remove('is-open');
-      other.querySelector('[data-faq-plus]')?.classList.remove('rotate-45');
-      other.querySelector('[data-faq-toggle]')?.setAttribute('aria-expanded', 'false');
-    });
-    if (willOpen) {
-      body.classList.add('is-open');
-      plus?.classList.add('rotate-45');
-      btn.setAttribute('aria-expanded', 'true');
-    }
-  });
-});
-
-/* ── Blog: category filter + search ────────────────────────────────── */
-const blogItems = $$('[data-blog-item]');
-if (blogItems.length) {
-  let category = 'All';
-  let query = '';
-  const pills = $$<HTMLButtonElement>('[data-blog-filter]');
-  const empty = $('#blog-empty');
-  const ACTIVE = 'bg-white text-black font-semibold';
-  const IDLE = 'bg-[#151515] text-athos-muted hover:text-white border border-white/[0.08]';
-  const apply = () => {
-    let visible = 0;
-    blogItems.forEach((item) => {
-      const okCat = category === 'All' || item.dataset.category === category;
-      const okQuery = !query || (item.dataset.search ?? '').includes(query);
-      const show = okCat && okQuery;
-      item.classList.toggle('hidden', !show);
-      if (show) visible += 1;
-    });
-    empty?.classList.toggle('hidden', visible > 0);
-    pills.forEach((p) => {
-      const on = p.dataset.blogFilter === category;
-      p.setAttribute('aria-pressed', String(on));
-      ACTIVE.split(' ').forEach((c) => p.classList.toggle(c, on));
-      IDLE.split(' ').forEach((c) => p.classList.toggle(c, !on));
-    });
-  };
-  pills.forEach((p) =>
-    p.addEventListener('click', () => {
-      category = p.dataset.blogFilter ?? 'All';
-      apply();
+  const [stored, api] = await Promise.all([
+    postForm({
+      'form-name': 'business-checkup',
+      name: lead.name,
+      email: lead.email,
+      bestDescribes: lead.segment,
+      profit: String(scores.profit),
+      purpose: String(scores.purpose),
+      peace: String(scores.peace),
+      total: String(scores.total),
+      primaryFocus: focus.label,
+      answers: detail.map((a, i) => `${i + 1}. [${a.pillar} ${a.score}/5] ${a.question}`).join('\n'),
     }),
-  );
-  $<HTMLInputElement>('#blog-search-input')?.addEventListener('input', (e) => {
-    query = (e.target as HTMLInputElement).value.toLowerCase().trim();
-    apply();
-  });
+    fetch('/api/checkup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+
+  // Only say what actually happened.
+  if (api?.emailed) {
+    title.textContent = `Saved and emailed to ${lead.email}`;
+    body.textContent = 'Your 15 answers are saved for Nick. Your scorecard and free One-Page Plan are in your inbox and below.';
+  } else if (stored || api?.webhook || api?.emailedNick) {
+    title.textContent = 'Saved. Your scorecard and gift are ready.';
+    body.textContent = 'Your 15 answers are saved for Nick. Download your scorecard and free One-Page Plan below so you keep a copy.';
+  } else {
+    title.textContent = 'Your scorecard and gift are ready.';
+    body.textContent = 'We could not send a copy to Nick just now. Download yours below, or email it to nick@nickcavuoto.com.';
+  }
 }
 
-/* ── Contact: smart 3-path intake ──────────────────────────────────── */
-const intakeForm = $<HTMLFormElement>('#contact-page-form');
-if (intakeForm) {
-  const TOPICS = ['diagnostic', 'advisory', 'speaking'] as const;
-  type Topic = (typeof TOPICS)[number];
-  const ON = 'contact-topic-btn p-3.5 rounded-2xl text-left border transition-all bg-white text-black border-white shadow-md';
-  const OFF =
-    'contact-topic-btn p-3.5 rounded-2xl text-left border transition-all bg-[#171717] text-white border-white/[0.08] hover:border-white/20';
-  const topicInput = $<HTMLInputElement>('#contact-selected-topic');
-  const success = $('#contact-success-card');
-  let current: Topic = 'diagnostic';
+$('[data-checkup-next]')?.addEventListener('click', () => {
+  if (step < 3) {
+    step += 1;
+    paintStep();
+  } else void finishCheckup();
+});
+$('[data-checkup-back]')?.addEventListener('click', () => {
+  step = Math.max(0, step - 1);
+  paintStep();
+});
 
-  const select = (raw: string | null) => {
-    const normalized = raw === 'fractional' ? 'diagnostic' : raw;
-    const key: Topic = (TOPICS as readonly string[]).includes(normalized ?? '') ? (normalized as Topic) : 'diagnostic';
-    current = key;
-    $$<HTMLButtonElement>('.contact-topic-btn').forEach((btn) => {
-      const on = btn.dataset.topic === key;
-      btn.className = on ? ON : OFF;
-      btn.setAttribute('aria-pressed', String(on));
-      if (on && topicInput) topicInput.value = btn.dataset.label ?? key;
-    });
-    $$('[data-intake-group]').forEach((group) => {
-      const on = group.dataset.intakeGroup === key;
+$('[data-gift-download]')?.addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([giftCopy], { type: 'text/plain;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'Scorecard-and-Owners-One-Page-Plan.txt' });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+$('[data-gift-preview]')?.addEventListener('click', () => byId('cm-gift-preview')!.classList.toggle('hidden'));
+
+/* Carry details to the booking form in this tab only (never in the URL). */
+function toBooking(extra: Record<string, string>) {
+  const { scores } = scoreCheckup(answers);
+  const summary = `Profit ${scores.profit}/25, Purpose ${scores.purpose}/25, Peace ${scores.peace}/25 (Total ${scores.total}/75)`;
+  try {
+    sessionStorage.setItem('nc_prefill', JSON.stringify({ ...extra, scores: summary }));
+  } catch {}
+  window.location.assign('/contact/?lane=brain');
+}
+// The button in the pop-up carries name, email and profile; the one on /checkup/ carries scores.
+$$('[data-checkup-to-brain]').forEach((b) =>
+  b.addEventListener('click', () => toBooking(modal?.contains(b) ? { name: lead.name, email: lead.email, segment: lead.segment } : {})),
+);
+
+/* ---------- Contact intake ---------- */
+const form = byId<HTMLFormElement>('contact-form');
+if (form) {
+  const LANES = {
+    brain: ['Borrow My Brain', 'Request Borrow My Brain Session ($497)'],
+    ongoing: ['Advisory / Intensive / Sprint', 'Send Inquiry Directly to Nick'],
+    speaking: ['Speaking & Media', 'Send Speaking / Media Inquiry'],
+  } as const;
+  type Lane = keyof typeof LANES;
+  const field = <T extends HTMLElement = HTMLInputElement>(name: string) => form.elements.namedItem(name) as unknown as T;
+
+  const setLane = (lane: Lane) => {
+    $$('.lane-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lane === lane)));
+    $$('[data-lanes]', form).forEach((group) => {
+      const on = group.dataset.lanes!.split(' ').includes(lane);
       group.classList.toggle('hidden', !on);
-      group.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea').forEach(
-        (field) => {
-          field.disabled = !on;
-          if (field.dataset.requiredWhenOn === 'true') field.required = on;
-        },
-      );
+      if (group instanceof HTMLFieldSetElement) group.disabled = !on;
+      else $$<HTMLInputElement>('input, select', group).forEach((i) => (i.disabled = !on));
     });
-    success?.classList.add('hidden');
+    field('lane').value = LANES[lane][0];
+    byId('contact-submit-label')!.textContent = LANES[lane][1];
+    byId('contact-confirmation')!.classList.add('hidden');
   };
 
-  $$<HTMLButtonElement>('.contact-topic-btn').forEach((btn) => {
-    btn.addEventListener('click', () => select(btn.dataset.topic ?? null));
+  $$('.lane-btn').forEach((b) => b.addEventListener('click', () => setLane(b.dataset.lane as Lane)));
+
+  const params = new URLSearchParams(window.location.search);
+  const lane = params.get('lane');
+  setLane(lane && lane in LANES ? (lane as Lane) : 'brain');
+  const interest = params.get('interest');
+  if (interest === 'advisory') field<HTMLSelectElement>('engagement').value = 'Private 1:1 Advisory';
+  if (interest === 'fractional') field<HTMLSelectElement>('engagement').value = 'Fractional Executive';
+  const question = params.get('q');
+  if (question) field('challenge').value = question.slice(0, 300);
+
+  try {
+    const prefill = JSON.parse(sessionStorage.getItem('nc_prefill') || 'null');
+    if (prefill) {
+      if (prefill.name) field('name').value = prefill.name;
+      if (prefill.email) field('email').value = prefill.email;
+      const profile = prefill.segment ? `Profile: ${prefill.segment}\n` : '';
+      field('checkup').value = `${profile}Checkup: ${prefill.scores}`;
+      field('challenge').value = `${profile}My Business Checkup scores: ${prefill.scores}.\nWhat feels heaviest right now: `;
+      sessionStorage.removeItem('nc_prefill');
+    }
+  } catch {}
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = byId<HTMLButtonElement>('contact-submit-btn')!;
+    button.disabled = true;
+    const ok = await postForm(new FormData(form));
+    button.disabled = false;
+    const box = byId('contact-confirmation')!;
+    box.classList.remove('hidden');
+    box.firstElementChild!.textContent = ok ? 'Received.' : 'That did not send.';
+    box.lastElementChild!.textContent = ok
+      ? 'Your note has been sent to Nick with your details. Expect a personal reply with scheduling and next steps.'
+      : 'Please try again, or email nick@nickcavuoto.com.';
+    if (ok) {
+      const lane = $('.lane-btn[aria-pressed="true"]')!.dataset.lane as Lane;
+      form.reset();
+      setLane(lane);
+      box.classList.remove('hidden');
+    }
   });
-  // form.reset() restores the default hidden topic value; re-apply the active path.
-  intakeForm.addEventListener('intake:reset', () => select(current));
-  select(new URLSearchParams(window.location.search).get('topic'));
 }
 
-/* ── Netlify Forms over fetch (contact, newsletter, podcast list) ──── */
-$$<HTMLFormElement>('form[data-netlify-ajax]').forEach((form) => {
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const original = button?.innerHTML ?? '';
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Sending…';
-    }
-    try {
-      const body = new URLSearchParams();
-      new FormData(form).forEach((value, key) => {
-        if (typeof value === 'string') body.append(key, value);
-      });
-      const res = await fetch(window.location.pathname, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      form.reset();
-      form.dispatchEvent(new Event('intake:reset'));
-      if (form.id === 'contact-page-form') {
-        $('#contact-success-card')?.classList.remove('hidden');
-        const topic = $<HTMLInputElement>('#contact-selected-topic')?.value;
-        toast(topic ? `Sent to Nick (${topic}).` : 'Message sent to Nick.');
-      } else {
-        toast(form.dataset.successToast ?? 'Thanks. You are on the list.');
-      }
-    } catch {
-      toast(`Couldn’t send right now. Email ${DATA?.email ?? 'nick@nickcavuoto.com'} directly.`);
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.innerHTML = original;
-      }
-    }
-  });
+$('[data-copy-email]')?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText('nick@nickcavuoto.com');
+    toast('Copied nick@nickcavuoto.com');
+  } catch {
+    toast('Email: nick@nickcavuoto.com');
+  }
 });

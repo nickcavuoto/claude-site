@@ -1,94 +1,77 @@
 ---
-import { NAV, SITE } from '../data/site';
-
+import { SITE } from '../data/content';
 const path = Astro.url.pathname;
-const activeId =
-  NAV.find((n) => (n.href === '/' ? path === '/' : path.startsWith(n.href)))?.id ?? '';
+const links = [
+  { href: '/', label: 'Home', overlay: 'Home' },
+  { href: '/work-with-nick/', label: 'Work With Nick', overlay: 'Work With Nick' },
+  { href: '/process/', label: 'The Process', overlay: 'The Process' },
+  { href: '/checkup/', label: 'Free Checkup', overlay: 'Free Business Checkup', checkup: true },
+  { href: '/about/', label: 'About', overlay: 'About Nick' },
+];
+const pill = 'px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors';
 ---
 
-<header class="sticky top-5 z-40 px-4">
-  <nav
-    aria-label="Primary"
-    class="max-w-[1040px] mx-auto h-14 px-2.5 pl-4 rounded-full bg-[#111111]/85 backdrop-blur-2xl border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-between gap-2"
-  >
-    <a href="/" class="flex items-center gap-2.5 group text-left shrink-0" aria-label={`${SITE.name} home`}>
-      <span class="w-7 h-7 rounded-full bg-white text-black font-display font-bold text-xs flex items-center justify-center tracking-tight group-hover:scale-105 transition-transform shadow-xs">NC</span>
-      <span class="font-display font-semibold text-sm tracking-tight text-white">Nick Cavuoto</span>
-    </a>
-
-    <div id="nav-track" class="hidden md:flex relative items-center p-1 rounded-full">
-      <div id="nav-pill" class="absolute top-1 bottom-1 left-0 rounded-full bg-white/[0.10] border border-white/[0.08] transition-all duration-300 ease-out pointer-events-none opacity-0"></div>
-      {NAV.map((item) => (
-        <a
-          href={item.href}
-          data-nav-id={item.id}
-          data-active={item.id === activeId ? 'true' : 'false'}
-          aria-current={item.id === activeId ? 'page' : undefined}
-          class:list={[
-            'nav-item relative z-10 px-3.5 py-1.5 text-[13px] font-medium transition-colors',
-            item.id === activeId ? 'text-white' : 'text-athos-muted hover:text-white',
-          ]}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-
-    <div class="flex items-center gap-2">
-      <button
-        type="button"
-        data-open-cmdk
-        class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-athos-muted hover:text-white transition-colors"
-        title="Quick Command Menu (⌘K)"
-        aria-label="Open quick command menu"
-      >
-        <span>⌘K</span>
-      </button>
-
-      <a
-        href="/contact/?topic=diagnostic"
-        class="btn-tactile btn-sheen px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-100 text-xs font-semibold tracking-tight flex items-center gap-1.5 shadow-md"
-      >
-        <span class="hidden sm:inline">Book a 30-Day Diagnostic</span>
-        <span class="sm:hidden">30-Day Diagnostic</span>
-        <span class="arrow-swap text-[11px]" aria-hidden="true">
-          <span class="arrow-out">↗</span>
-          <span class="arrow-in">↗</span>
-        </span>
-      </a>
-
-      <button
-        id="mobile-nav-toggle"
-        type="button"
-        aria-controls="mobile-nav-drawer"
-        aria-expanded="false"
-        class="md:hidden w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.09] flex items-center justify-center text-neutral-300 hover:text-white"
-        aria-label="Toggle navigation menu"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
+<header class="fixed top-5 inset-x-0 z-40 px-5 sm:px-8 pointer-events-none">
+  <div class="max-w-[1160px] mx-auto flex items-center justify-between gap-4">
+    <div class="pointer-events-auto inline-flex items-center gap-3 pl-4 pr-2 py-1.5 rounded-full bg-[#121212]/82 backdrop-blur-xl border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.55)]">
+      <a href="/" class="font-display font-medium text-[15px] tracking-[-0.02em] text-white hover:text-neutral-200">nick cavuoto</a>
+      <span class="w-px h-3.5 bg-white/15" aria-hidden="true"></span>
+      <button type="button" data-menu-open aria-label="Open site menu" aria-controls="nav-overlay" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/90">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 8h16M4 12h16M4 16h16" /></svg>
       </button>
     </div>
-  </nav>
-
-  <div
-    id="mobile-nav-drawer"
-    class="hidden md:hidden max-w-[1040px] mx-auto mt-2 p-2 rounded-[24px] bg-[#121212]/95 backdrop-blur-2xl border border-white/[0.1] shadow-2xl"
-  >
-    <div class="grid grid-cols-3 gap-1.5 text-center">
-      {NAV.map((item) => (
-        <a
-          href={item.href}
-          aria-current={item.id === activeId ? 'page' : undefined}
-          class:list={[
-            'py-2.5 rounded-2xl text-xs',
-            item.id === activeId ? 'font-semibold bg-white text-black' : 'font-medium text-athos-muted hover:text-white',
-          ]}
-        >
-          {item.label}
-        </a>
+    <nav aria-label="Primary" class="pointer-events-auto hidden lg:flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#121212]/74 backdrop-blur-xl border border-white/[0.09] shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+      {links.map((l) => (
+        <a href={l.href} data-open-checkup={l.checkup ? '' : undefined} aria-current={path === l.href ? 'page' : undefined}
+          class:list={[pill, path === l.href ? 'text-white bg-white/[0.11]' : 'text-obsidian-muted hover:text-white']}>{l.label}</a>
       ))}
-    </div>
+      <a href="/contact/?lane=brain" class="ml-1 px-4 py-1.5 rounded-full text-xs font-medium text-white bg-signal hover:bg-signal-hover transition-colors">Borrow My Brain</a>
+    </nav>
   </div>
 </header>
+
+<div id="nav-overlay" class="fixed inset-0 z-50 hidden bg-[#0B0B0B]/96 backdrop-blur-2xl flex-col justify-between p-6 sm:p-10 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Site menu">
+  <div class="max-w-[1160px] w-full mx-auto flex items-center justify-between">
+    <div class="font-display text-base font-medium tracking-[-0.02em] text-white">nick cavuoto</div>
+    <button type="button" data-menu-close class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-xs font-medium text-white">
+      <span>Close</span><span aria-hidden="true">✕</span>
+    </button>
+  </div>
+  <div class="max-w-[1160px] w-full mx-auto py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <nav aria-label="Menu" class="lg:col-span-7 flex flex-col gap-3">
+      {[...links, { href: '/contact/?lane=brain', overlay: 'Borrow My Brain ($497)', signal: true }].map((l: any, i) => (
+        <a href={l.href} data-open-checkup={l.checkup ? '' : undefined} class="group flex items-baseline gap-4 py-1.5">
+          <span class="text-xs font-mono text-obsidian-subtle">{String(i + 1).padStart(2, '0')}</span>
+          <span class:list={['font-display text-3xl sm:text-5xl font-normal tracking-[-0.03em] transition-colors', l.signal ? 'text-signal group-hover:text-white' : 'text-white group-hover:text-signal']}>{l.overlay}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-8 lg:pt-0 lg:pl-10 space-y-6">
+      <div>
+        <div class="text-[11px] uppercase tracking-[0.14em] text-obsidian-subtle mb-2">Life &amp; Business Strategist</div>
+        <p class="text-sm text-obsidian-muted leading-relaxed">Private advisor to entrepreneurs doing $500K to $10M. Profitable, fulfilling and sustainable businesses built to support a meaningful life.</p>
+      </div>
+      <div>
+        <div class="text-[11px] uppercase tracking-[0.14em] text-obsidian-subtle mb-2">Direct Contact</div>
+        <a href={`mailto:${SITE.email}`} class="block text-sm text-white">{SITE.email}</a>
+        <a href={SITE.phoneHref} class="block text-sm text-obsidian-muted mt-0.5 tabular-nums">{SITE.phone}</a>
+        <div class="text-xs text-obsidian-subtle mt-1">{SITE.location}</div>
+      </div>
+      <a href="/contact/?lane=brain" class="cta-signal-card w-full p-5 rounded-2xl flex items-center justify-between gap-4">
+        <span>
+          <span class="block text-xs text-white/85">60-minute private strategy session · $497</span>
+          <span class="block font-display text-base font-medium text-white mt-0.5">Borrow My Brain</span>
+        </span>
+        <span class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center text-sm font-medium shrink-0" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <div class="max-w-[1160px] w-full mx-auto pt-6 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4 text-xs text-obsidian-subtle">
+    <span>Build a business you love. Live the life you want.</span>
+    <div class="flex items-center gap-5">
+      <a href={SITE.social.linkedin} target="_blank" rel="noopener" class="hover:text-white">LinkedIn ↗</a>
+      <a href={SITE.social.x} target="_blank" rel="noopener" class="hover:text-white">X ↗</a>
+      <a href={SITE.social.instagram} target="_blank" rel="noopener" class="hover:text-white">Instagram ↗</a>
+    </div>
+  </div>
+</div>

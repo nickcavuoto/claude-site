@@ -1,54 +1,51 @@
-# Legacy URL recovery for the Athos Dark relaunch (301s). The previous site is archived on the
-# `legacy-site` branch and the `legacy-site-2026-12-11` tag. Catch-all 404 is handled by /404.html.
+# Old URLs from earlier versions of the site (301s). Earlier sites are kept on the
+# `legacy-site` branch and the `athos-dark-2026-12` tag. 404s are handled by /404.html.
 
-# Journal moved from /insights/ to /blog/
-/insights            /blog/                              301
-/insights/           /blog/                              301
-/insights/*          /blog/                              301
-
-# Retired offer pages fold into the new Services page
-/work-with-nick                /services/                301
-/work-with-nick/               /services/                301
-/owners-bottleneck-score       /services/                301
-/owners-bottleneck-score/      /services/                301
-/assessment-results            /services/                301
-/assessment-results/           /services/                301
-/emergency-room                /services/                301
-/emergency-room/               /services/                301
-/borrow-my-brain               /services/                301
-/shoulder-to-shoulder          /services/                301
-/shoulder-to-shoulder/         /services/                301
-/shoulder-to-shoulder/*        /services/                301
-/fractional-executive          /services/#service-fractional  301
-/fractional-executive/         /services/#service-fractional  301
-/fractionalcmo                 /services/#service-fractional  301
-/advisory                      /services/#service-advisory    301
-/advisory/                     /services/#service-advisory    301
-/advisory/*                    /services/#service-advisory    301
-/private-advisory              /services/#service-advisory    301
-/private-advisory/             /services/#service-advisory    301
-/profitable-partnership        /services/#service-advisory    301
-/profitable-partnership/       /services/#service-advisory    301
-/speaking                      /services/#service-speaking    301
-/speaking/                     /services/#service-speaking    301
-
-# Old inquiry/application forms now live in the Contact intake
-/fractional-executive-inquiry       /contact/?topic=diagnostic  301
-/fractional-executive-inquiry/      /contact/?topic=diagnostic  301
-/private-advisory-application       /contact/?topic=advisory    301
-/private-advisory-application/      /contact/?topic=advisory    301
-/profitable-partnership-application   /contact/?topic=advisory  301
-/profitable-partnership-application/  /contact/?topic=advisory  301
-/speaking-inquiry                   /contact/?topic=speaking    301
-/speaking-inquiry/                  /contact/?topic=speaking    301
-/media-inquiries                    /contact/                   301
-/media-inquiries/                   /contact/                   301
-
-# Podcast slug
-/second-to-none                /secondtonone/            301
-/second-to-none/               /secondtonone/            301
-
-# Client-named results pages are retired (private clients are no longer named)
-/results                       /                         301
-/results/                      /                         301
-/results/*                     /                         301
+/insights                               /about/                           301
+/insights/                              /about/                           301
+/insights/*                             /about/                           301
+/blog                                   /about/                           301
+/blog/                                  /about/                           301
+/blog/*                                 /about/                           301
+/secondtonone                           /about/                           301
+/secondtonone/                          /about/                           301
+/second-to-none                         /about/                           301
+/second-to-none/                        /about/                           301
+/services                               /work-with-nick/                  301
+/services/                              /work-with-nick/                  301
+/emergency-room                         /work-with-nick/                  301
+/emergency-room/                        /work-with-nick/                  301
+/shoulder-to-shoulder                   /work-with-nick/                  301
+/shoulder-to-shoulder/                  /work-with-nick/                  301
+/shoulder-to-shoulder/*                 /work-with-nick/                  301
+/owners-bottleneck-score                /checkup/                         301
+/owners-bottleneck-score/               /checkup/                         301
+/assessment-results                     /checkup/                         301
+/assessment-results/                    /checkup/                         301
+/borrow-my-brain                        /contact/?lane=brain              301
+/borrow-my-brain/                       /contact/?lane=brain              301
+/fractional-executive                   /work-with-nick/#tier-fractional  301
+/fractional-executive/                  /work-with-nick/#tier-fractional  301
+/fractionalcmo                          /work-with-nick/#tier-fractional  301
+/advisory                               /work-with-nick/#tier-advisory    301
+/advisory/                              /work-with-nick/#tier-advisory    301
+/advisory/*                             /work-with-nick/#tier-advisory    301
+/private-advisory                       /work-with-nick/#tier-advisory    301
+/private-advisory/                      /work-with-nick/#tier-advisory    301
+/profitable-partnership                 /work-with-nick/#tier-advisory    301
+/profitable-partnership/                /work-with-nick/#tier-advisory    301
+/fractional-executive-inquiry           /contact/?lane=ongoing            301
+/fractional-executive-inquiry/          /contact/?lane=ongoing            301
+/private-advisory-application           /contact/?lane=ongoing            301
+/private-advisory-application/          /contact/?lane=ongoing            301
+/profitable-partnership-application     /contact/?lane=ongoing            301
+/profitable-partnership-application/    /contact/?lane=ongoing            301
+/speaking                               /contact/?lane=speaking           301
+/speaking/                              /contact/?lane=speaking           301
+/speaking-inquiry                       /contact/?lane=speaking           301
+/speaking-inquiry/                      /contact/?lane=speaking           301
+/media-inquiries                        /contact/?lane=speaking           301
+/media-inquiries/                       /contact/?lane=speaking           301
+/results                                /                                 301
+/results/                               /                                 301
+/results/*                              /                                 301

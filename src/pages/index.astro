@@ -1,477 +1,676 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import { SITE, MARQUEE_BRANDS } from '../data/site';
-import { PRODUCTION_HERO, productionConcept } from '../data/heroConcepts';
-
-const concept = productionConcept();
-const MUTED_START = concept.lead.split(/\s+/).length;
-const heroWords = [...concept.lead.split(/\s+/).map((text) => ({ text, muted: false })), ...concept.proof.split(/\s+/).map((text) => ({ text, muted: true }))].map(
-  (w, i) => ({ ...w, delay: 30 + i * 35 }),
-);
-const subDelay = 30 + heroWords.length * 35 + 40;
-const latest = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
-void MUTED_START;
+import { BRAIN_QUESTIONS, FRUSTRATIONS, HOME_FAQS } from '../data/content';
 ---
 
-<BaseLayout
-  title={SITE.title}
-  description={SITE.description}
->
+<BaseLayout title='Nick Cavuoto | Life & Business Strategist for Entrepreneurs' description='Private advisor to owners of $500K to $10M service businesses. More profit, more purpose, more peace. Franklin, TN (Greater Nashville Area).'>
+  <div class="">
 
-<section id="home-hero-section" class="pt-12 pb-16 sm:pt-20 sm:pb-20">
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-9">
-    <div class="inline-flex items-center gap-2.5 pr-4 py-1.5 pl-1.5 rounded-full bg-[#141414] border border-white/[0.1] shadow-xs">
-<div class="relative w-7 h-7 rounded-full avatar-ring p-[1px]" aria-hidden="true">
-  <div class="relative z-10 w-full h-full rounded-full bg-linear-to-b from-[#242424] to-[#111111] flex items-center justify-center font-display font-semibold text-[10px] text-white">NC</div>
-</div>
-<span class="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-white tracking-tight">
-  <span>{PRODUCTION_HERO.eyebrow}</span>
-  <span class="text-white/30" aria-hidden="true">•</span>
-  <span class="text-emerald-400 font-semibold">{PRODUCTION_HERO.eyebrowAccent}</span>
-</span>
-    </div>
 
-    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] text-xs text-athos-muted">
-<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-<span>{PRODUCTION_HERO.locationPill}</span>
-    </span>
-  </div>
+    <!-- SECTION 1: FULL-BLEED EDITORIAL HERO (OVERARCHING BRAND PROMISE) -->
+    <section class="hero-portrait-stage relative min-h-[90vh] flex flex-col justify-end overflow-hidden">
+      <!-- Full-Bleed Portrait Layer (/public/images/nick-hero.jpg) -->
+      <div class="absolute inset-0 pointer-events-none">
+        <img width="1320" height="2252" fetchpriority="high" decoding="async"
+          src="/images/nick-hero.jpg"
+          alt="Nick Cavuoto, Life and Business Strategist"
+          class="w-full h-full object-cover object-[50%_18%] sm:object-[56%_16%] scale-[1.06] opacity-95 transition-opacity duration-500"
+        />
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-11 items-center">
-    <div class="lg:col-span-7">
-<h1
-  aria-label={`${concept.lead} ${concept.proof}`}
-  class="font-display text-4xl sm:text-5xl lg:text-[50px] font-semibold tracking-[-0.036em] leading-[1.08] text-white"
->
-  {heroWords.map((w) => (
-    <>
-      <span
-        aria-hidden="true"
-        class:list={['word-reveal', w.muted && 'text-athos-muted', /\d/.test(w.text) && 'tabular-nums']}
-        style={`animation-delay: ${w.delay}ms`}
-      >{w.text}</span>{' '}
-    </>
-  ))}
-</h1>
+        <!-- Warm-vs-Cool Studio Fallback Plate -->
+        
 
-<p class="word-reveal mt-6 text-base sm:text-lg text-athos-muted leading-relaxed max-w-xl font-normal" style={`animation-delay: ${subDelay}ms`}>
-  {PRODUCTION_HERO.subheadline}
-</p>
+        <!-- Soft Cinema Scrims melting golden-hour portrait cleanly into #0E0E0E -->
+        <div class="absolute inset-0 bg-linear-to-t from-[#0E0E0E] via-[#0E0E0E]/42 to-[#0E0E0E]/16"></div>
+        <div class="absolute inset-0 bg-linear-to-r from-[#0E0E0E]/86 via-[#0E0E0E]/34 to-transparent"></div>
+      </div>
 
-<div class="word-reveal mt-8 flex flex-wrap items-center gap-3.5" style={`animation-delay: ${subDelay + 40}ms`}>
-  <a
-    href={PRODUCTION_HERO.primaryCta.href}
-    class="btn-tactile btn-sheen px-7 py-3.5 rounded-full bg-white text-black hover:bg-neutral-100 font-semibold text-sm tracking-tight flex items-center gap-2 shadow-[0_0_35px_rgba(255,255,255,0.16)]"
-  >
-    <span>{PRODUCTION_HERO.primaryCta.label}</span>
-    <span class="arrow-swap text-xs" aria-hidden="true">
-      <span class="arrow-out">↗</span>
-      <span class="arrow-in">↗</span>
-    </span>
-  </a>
-  <a
-    href={PRODUCTION_HERO.secondaryCta.href}
-    class="btn-tactile px-6 py-3.5 rounded-full bg-[#151515] hover:bg-[#1E1E1E] text-white border border-white/[0.09] font-medium text-sm tracking-tight flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-  >
-    <span>{PRODUCTION_HERO.secondaryCta.label}</span>
-    <span class="text-athos-muted text-xs">→</span>
-  </a>
-</div>
-    </div>
+      <!-- Bottom-Anchored Asymmetric Hero Lockup -->
+      <div class="relative z-10 max-w-[1160px] w-full mx-auto px-5 sm:px-8 pt-36 pb-14 sm:pb-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
 
-    <div class="lg:col-span-5">
-<div class="athos-surface spotlight-card rounded-[28px] p-3 border-white/[0.11]">
-  <div class="relative z-10 aspect-[4/4.8] rounded-[22px] overflow-hidden bg-linear-to-b from-[#1B1B1B] via-[#131313] to-[#0D0D0D] border border-white/[0.07]">
-    <img
-      src="/images/nick-hero.jpg"
-      width="1024"
-      height="1024"
-      fetchpriority="high"
-      decoding="async"
-      alt="Nick Cavuoto, Fractional CRO and 4x Founder"
-      class="w-full h-full object-cover object-center opacity-95"
-    />
-    <div class="absolute top-3.5 right-3.5 flex items-center gap-2 pointer-events-none">
-      <span class="px-3 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/25 text-[10px] font-medium text-emerald-300">{PRODUCTION_HERO.portraitBadge}</span>
-    </div>
-    <div class="absolute inset-x-3.5 bottom-3.5 p-4 rounded-2xl bg-[#0B0B0B]/85 backdrop-blur-xl border border-white/10">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <div class="font-display text-sm font-semibold text-white">{PRODUCTION_HERO.portraitCaption.name}</div>
-          <div class="text-[11px] text-athos-muted mt-0.5">{PRODUCTION_HERO.portraitCaption.role}</div>
+          <!-- Left 8 Cols: Brand Badge, 3-Line Promise, Conversational Subcopy -->
+          <div class="lg:col-span-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#0E0E0E] text-xs font-medium tracking-tight shadow-lg mb-5">
+              <span class="w-1.5 h-1.5 rounded-full bg-signal" aria-hidden="true"></span>
+              <span>Nick Cavuoto · Life &amp; Business Strategist</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-300 mb-5">
+              <span>Private Advisor to Entrepreneurs</span>
+              <span class="text-white/30" aria-hidden="true">·</span>
+              <span class="text-obsidian-muted">$500K to $10M Service Businesses</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-6xl lg:text-[68px] font-normal tracking-[-0.036em] leading-[1.04] text-white">
+              More profit.<br />
+              More purpose.<br />
+              <span class="text-neutral-300">More peace.</span>
+            </h1>
+
+            <p class="mt-6 text-base sm:text-lg text-neutral-200 leading-relaxed max-w-2xl font-light">
+              I help entrepreneurs build profitable, fulfilling and sustainable businesses so they can enjoy the life they've worked so hard to create.
+            </p>
+            <p class="mt-2.5 text-sm sm:text-base text-obsidian-muted leading-relaxed max-w-xl font-light">
+              Whether you're trying to make more money, simplify your business, build a better team or figure out what to do next, I'd love to help.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-6 text-sm">
+              <a
+                href="/checkup/" data-open-checkup=""
+                class="inline-flex items-center gap-2 text-white hover:text-signal font-medium transition-colors"
+              >
+                <span>Take the Free 5-Min Business Checkup</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="/work-with-nick/"
+                class="inline-flex items-center gap-2 text-obsidian-muted hover:text-white transition-colors"
+              >
+                <span>See Ways to Work Together</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right 4 Cols: Tactile Signal Vermilion CTA Card (Borrow My Brain $497) -->
+          <div class="lg:col-span-4 lg:pb-1">
+            <a
+              href="/contact/?lane=brain"
+              class="cta-signal-card w-full rounded-2xl p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
+            >
+              <div>
+                <div class="w-6 h-6 rounded-md border border-white/30 flex items-center justify-center mb-3">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                </div>
+                <div class="text-xs text-white/85 font-normal tabular-nums">60-min private strategy session · $497</div>
+                <div class="font-display text-xl font-medium text-white tracking-tight mt-0.5">
+                  Borrow My Brain
+                </div>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-white text-[#0E0E0E] flex items-center justify-center text-base font-medium shrink-0 group-hover:translate-x-0.5 transition-transform">
+                →
+              </span>
+            </a>
+            <p class="mt-2.5 text-xs text-obsidian-muted text-left lg:text-right">
+              Bring me a problem. Leave with a plan.
+            </p>
+          </div>
+
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-white/[0.07] text-[11px] font-medium text-white tabular-nums shrink-0">{PRODUCTION_HERO.portraitCaption.stat}</span>
       </div>
-    </div>
-  </div>
-</div>
-    </div>
-  </div>
+    </section>
 
-  <div class="mt-12 pt-7 border-t border-white/[0.07] flex flex-wrap items-center gap-y-2.5 gap-x-5 text-xs sm:text-sm">
-    {PRODUCTION_HERO.proofStrip.map((item, i) => (
-<>
-  {i > 0 && <span class="text-white/25" aria-hidden="true">•</span>}
-  <span
-    class:list={[
-      'tabular-nums',
-      item.tone === 'strong' && 'font-semibold text-white',
-      item.tone === 'normal' && 'font-medium text-neutral-200',
-      item.tone === 'accent' && 'font-medium text-emerald-400',
-    ]}
-  >{item.text}</span>
-</>
-    ))}
-  </div>
-</section>
-
-<section aria-label="Fortune 500 brands and media features" class="pb-20 sm:pb-28">
-  <div class="text-[11px] uppercase tracking-[0.14em] text-athos-subtle font-medium mb-4">Fortune 500 Pedigree &amp; Media Features</div>
-  <div class="athos-marquee-mask overflow-hidden">
-    <div class="athos-marquee-track gap-3.5">
-{[0, 1].map((copy) =>
-  MARQUEE_BRANDS.map((b) => (
-    <div class="athos-surface spotlight-card rounded-2xl px-4 py-3 flex items-center gap-3.5 min-w-[234px] mr-3.5" aria-hidden={copy === 1 ? 'true' : undefined}>
-      <div class="relative z-10 w-9 h-9 rounded-xl bg-[#1D1D1D] border border-white/[0.08] flex items-center justify-center font-display font-bold text-xs text-white shrink-0">{b.icon}</div>
-      <div class="relative z-10">
-        <div class="font-display font-semibold text-sm text-white leading-tight">{b.name}</div>
-        <div class="text-xs text-athos-muted mt-0.5">{b.desc}</div>
+    <!-- SIGNATURE QUESTION PAUSE -->
+    <section class="max-w-[920px] mx-auto px-5 sm:px-8 py-16 sm:py-24 text-center border-t border-white/[0.08]">
+      <div class="text-[11px] uppercase tracking-[0.18em] text-signal font-medium mb-5">
+        One Honest Question
       </div>
-    </div>
-  ))
-)}
-    </div>
-  </div>
-</section>
+      <blockquote class="font-display text-2xl sm:text-4xl font-normal tracking-[-0.028em] leading-[1.28] text-white">
+        “Is your business giving you what you wanted when you started it?”
+      </blockquote>
+      <p class="mt-5 text-sm sm:text-base text-obsidian-muted max-w-2xl mx-auto leading-relaxed font-light">
+        The purpose of building a successful business is to create the opportunity to live a meaningful life. You can love entrepreneurship and still hate the job you accidentally created for yourself.
+      </p>
+    </section>
 
-  <section class="reveal-on-scroll pb-24 sm:pb-32">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-<div>
-  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">HOW WE WORK</div>
-  <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] leading-[1.15]">
-    Start with a 30-day fix, or bring me into the seat.
-  </h2>
-</div>
-<a href="/services/" class="self-start sm:self-auto text-xs sm:text-sm font-medium text-athos-muted hover:text-white transition-colors inline-flex items-center gap-1.5">
-  <span>Compare all engagements</span>
-  <span>→</span>
-</a>
-    </div>
-
-    <a href="/services/#entry-wedge-diagnostic" class="athos-surface spotlight-card athos-card-transition rounded-[26px] p-6 sm:p-7 mb-5 border-emerald-400/25 flex flex-col md:flex-row md:items-center justify-between gap-5 group">
-<div class="relative z-10 max-w-2xl">
-  <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-400 mb-1.5">
-    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-    <span>LOW-RISK ENTRY WEDGE • 30-DAY SPRINT</span>
-  </div>
-  <h3 class="font-display text-lg sm:text-xl font-semibold text-white">
-    The 30-Day Strategic Compression™ Diagnostic
-  </h3>
-  <p class="text-xs sm:text-sm text-athos-muted mt-1 leading-relaxed">
-    Earn trust before a 6-month commitment. Walk away in 30 days with a 90-day rebuild plan, pipeline forecast fixes, and a live AI implementation roadmap.
-  </p>
-</div>
-<span class="relative z-10 self-start md:self-center px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold shrink-0 group-hover:bg-neutral-200 transition-colors">
-  Book 30-Day Diagnostic ↗
-</span>
-    </a>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-<a href="/services/#service-fractional" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group border-white/[0.14]">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between mb-6">
-      <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-400">01 • Primary Focus</span>
-      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
-        ↗
-      </span>
-    </div>
-    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
-      Fractional CRO &amp; Revenue Engine
-    </h3>
-    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
-      Built for mid-market ($10M–$100M+) and PE-backed teams with stalled growth or an empty leadership seat. We start with a 30-Day Strategic Compression™ Diagnostic, then I step into the seat to rebuild your pipeline, RevOps, and AI systems until growth runs on its own.
-    </p>
-  </div>
-  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
-    <span class="text-white group-hover:text-emerald-300 transition-colors">Start With the 30-Day Diagnostic →</span>
-  </div>
-</a>
-
-<a href="/services/#service-advisory" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between mb-6">
-      <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-medium text-neutral-300">02 • 1:1 Counsel</span>
-      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
-        ↗
-      </span>
-    </div>
-    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
-      Private 1:1 Executive Advisory
-    </h3>
-    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
-      For established founders, experts, and public figures whose income still depends too heavily on their own hours. We simplify your offers, sharpen your positioning, and deploy practical AI workflows so you get your time and margin back.
-    </p>
-  </div>
-  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
-    <span class="text-neutral-200 group-hover:text-white transition-colors">Apply for Private Advisory →</span>
-  </div>
-</a>
-
-<a href="/services/#service-speaking" class="athos-surface spotlight-card athos-card-transition rounded-[28px] p-7 flex flex-col justify-between group">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between mb-6">
-      <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] text-[11px] font-medium text-neutral-300">03 • Live Stages</span>
-      <span class="w-8 h-8 rounded-full bg-[#1C1C1C] border border-white/[0.08] flex items-center justify-center text-xs text-neutral-300 group-hover:bg-white group-hover:text-black transition-colors">
-        ↗
-      </span>
-    </div>
-    <h3 class="font-display text-xl font-semibold text-white tracking-tight">
-      Keynote Speaking
-    </h3>
-    <p class="mt-3 text-sm text-athos-muted leading-relaxed">
-      Real lessons from behind closed doors, not textbook theory. I share the exact psychology and systems behind $600M+ in growth across Fortune 500 boardrooms, sports, and entertainment.
-    </p>
-  </div>
-  <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.06] flex items-center justify-between text-xs font-medium">
-    <span class="text-neutral-200 group-hover:text-white transition-colors">Book Nick to Speak →</span>
-  </div>
-</a>
-    </div>
-  </section>
-
-  <section id="home-results-section" class="scroll-mt-24 reveal-on-scroll pb-24 sm:pb-32">
-    <div class="mb-10">
-<div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">Verified Results</div>
-<h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] leading-[1.15]">
-  Measured in weeks, not years, across 20+ industries.
-</h2>
-    </div>
-
-    <div class="athos-surface spotlight-card rounded-[32px] p-7 sm:p-11 mb-5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-<div class="relative z-10 lg:col-span-7">
-  <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-neutral-300 mb-5">
-    <span>B2B Digital Infrastructure &amp; Energy</span>
-    <span class="text-white/25">•</span>
-    <span class="text-emerald-400 font-medium">B2B Revenue Engine Rebuild</span>
-  </div>
-
-  <h3 class="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white leading-snug">
-    Grew from $282K/month to $1.29M/month in 4 months while cutting ad spend 73% and trimming $370K in annual overhead.
-  </h3>
-
-  <p class="mt-4 text-sm sm:text-base text-athos-muted leading-relaxed">
-    Hit a 21x return on ad spend, cut monthly ad spend from $90K down to $24K/month, trimmed $370K in annual overhead, and broke four straight company sales records.
-  </p>
-
-  <div class="mt-7 pt-6 border-t border-white/[0.07] grid grid-cols-3 gap-4">
-    <div>
-      <div class="text-xs text-athos-muted">Monthly Run-Rate</div>
-      <div class="font-display text-xl sm:text-2xl font-semibold text-white mt-1 tabular-nums">$1.29M/mo</div>
-    </div>
-    <div>
-      <div class="text-xs text-athos-muted">Return on Spend</div>
-      <div class="font-display text-xl sm:text-2xl font-semibold text-emerald-400 mt-1 tabular-nums">21x ROAS</div>
-    </div>
-    <div>
-      <div class="text-xs text-athos-muted">Overhead Trimmed</div>
-      <div class="font-display text-xl sm:text-2xl font-semibold text-white mt-1 tabular-nums">$370K/yr</div>
-    </div>
-  </div>
-
-  <button type="button" data-case="0" class="mt-7 inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white hover:text-neutral-300 transition-colors group">
-    <span>Inspect the 4-month rebuild</span>
-    <span class="arrow-swap text-xs" aria-hidden="true">
-      <span class="arrow-out">↗</span>
-      <span class="arrow-in">↗</span>
-    </span>
-  </button>
-</div>
-
-<div class="relative z-10 lg:col-span-5 rounded-[24px] bg-[#0D0D0D] border border-white/[0.07] p-6">
-  <div class="flex items-center justify-between text-xs mb-4">
-    <span class="text-athos-muted">4-Month Sales Records</span>
-    <span id="am-chart-readout" class="font-display font-semibold text-emerald-400 tabular-nums">Record #4: $1.29M/mo (21x ROAS)</span>
-  </div>
-
-  <svg viewBox="0 0 280 130" class="w-full h-32 overflow-visible" aria-label="4-Month Revenue Growth Trajectory">
-    <defs>
-      <linearGradient id="amArea" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#34D399" stop-opacity="0.24" />
-        <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <line x1="16" y1="28" x2="264" y2="28" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
-    <line x1="16" y1="68" x2="264" y2="68" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
-    <line x1="16" y1="108" x2="264" y2="108" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 3" />
-    <path d="M22 104 C 78 96, 118 76, 180 54 C 218 40, 240 28, 258 20 L 258 116 L 22 116 Z" fill="url(#amArea)" />
-    <path class="chart-line-animate" d="M22 104 C 78 96, 118 76, 180 54 C 218 40, 240 28, 258 20" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" />
-
-    <circle tabindex="0" role="img" aria-label="Baseline: $282K/mo ($90K/mo ad spend)" data-readout="Baseline: $282K/mo ($90K/mo ad spend)" cx="22" cy="104" r="5" class="fill-[#121212] stroke-white/70 hover:fill-white cursor-pointer" stroke-width="2" />
-    <circle tabindex="0" role="img" aria-label="Record #1: $540K/mo ($370K overhead trimmed)" data-readout="Record #1: $540K/mo ($370K overhead trimmed)" cx="98" cy="84" r="5" class="fill-[#121212] stroke-emerald-400 hover:fill-emerald-400 cursor-pointer" stroke-width="2" />
-    <circle tabindex="0" role="img" aria-label="Record #2–3: $890K/mo (RevOps & AI live)" data-readout="Record #2–3: $890K/mo (RevOps & AI live)" cx="180" cy="54" r="5" class="fill-[#121212] stroke-emerald-400 hover:fill-emerald-400 cursor-pointer" stroke-width="2" />
-    <circle tabindex="0" role="img" aria-label="Record #4: $1.29M/mo ($24K spend • 21x ROAS)" data-readout="Record #4: $1.29M/mo ($24K spend • 21x ROAS)" cx="258" cy="20" r="6" class="fill-emerald-400 stroke-white cursor-pointer" stroke-width="2" />
-  </svg>
-
-  <div class="flex items-center justify-between text-[10px] text-athos-subtle uppercase tracking-wider mt-2 tabular-nums">
-    <span>Start ($282K)</span>
-    <span>M1</span>
-    <span>M2–3</span>
-    <span>M4 ($1.29M)</span>
-  </div>
-  <p class="mt-3 pt-3 border-t border-white/[0.06] text-[11px] text-athos-muted">
-    Ad spend cut $90K → $24K/mo • Hover nodes to inspect.
-  </p>
-</div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<button type="button" data-case="1" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between text-xs text-athos-muted">
-      <span>Paychex • Fortune 500 Turnaround</span>
-      <span class="group-hover:text-white transition-colors">↗</span>
-    </div>
-    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">+215% Leads • 3–4x Quota</div>
-    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
-      Managed a $1.25B portfolio, broke three 45-year company records, grew qualified leads 215% YoY, and beat sales goals by 3–4x.
-    </p>
-  </div>
-</button>
-
-<button type="button" data-case="2" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between text-xs text-athos-muted">
-      <span>Pro Sports Performance Practice</span>
-      <span class="group-hover:text-white transition-colors">↗</span>
-    </div>
-    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">$65K → $1.7M</div>
-    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
-      Rebuilt the offer and sales engine for a former NY Yankees Mental Performance Coach in ~18 months, including a $100K 1-day deal.
-    </p>
-  </div>
-</button>
-
-<button type="button" data-case="3" class="athos-surface spotlight-card athos-card-transition rounded-[24px] p-6 text-left group">
-  <div class="relative z-10">
-    <div class="flex items-center justify-between text-xs text-athos-muted">
-      <span>Creator Media • Embedded CRO</span>
-      <span class="group-hover:text-white transition-colors">↗</span>
-    </div>
-    <div class="font-display text-2xl font-semibold text-white mt-2 tabular-nums">$842K in 30 Days</div>
-    <p class="text-xs text-athos-muted mt-2 leading-relaxed">
-      Led the launch and revenue engine for the #1 female content creator (1B+ monthly views), driving $842K in 30 days.
-    </p>
-  </div>
-</button>
-    </div>
-  </section>
-
-  <section class="reveal-on-scroll pb-24 sm:pb-32">
-    <div class="athos-surface spotlight-card rounded-[32px] p-8 sm:p-14">
-<div class="relative z-10">
-  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-5">Operating System • Not Slide Decks</div>
-
-  <p class="font-display text-xl sm:text-3xl font-medium tracking-[-0.024em] leading-[1.5] text-neutral-300">
-    Most advisors give you a slide deck and leave. I run
-    <a href="/services/" data-bio="Strategic Compression™ turns 17+ years of pattern recognition into a repeatable 30-to-90-day revenue rebuild playbook." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-emerald-500/15 hover:bg-white hover:text-black border border-emerald-400/30 text-emerald-300 text-base sm:text-2xl font-semibold align-middle transition-all">
-      <span>Strategic Compression™</span>
-    </a>,
-    a repeatable operating system backed by
-    <a href="/about/" data-bio="3,800+ documented leadership, pricing, RevOps, and GTM decisions mapped across 20+ industries." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
-      <span>3,800+ documented business decisions</span>
-    </a>.
-    Having
-    <a href="/about/" data-bio="Founded CavuotoX, CavuotoMedia ($385K/mo), Tenure Brands (125 clients in 4 mo), and Short Form Empire ($77K/mo)." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
-      <span>built 4 companies as CEO</span>
-    </a>
-    and advised
-    <a href="/about/" data-bio="215+ CEOs across mid-market, PE-backed, Fortune 500, sports, and creator-led enterprises." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
-      <span>215+ CEOs</span>
-    </a>,
-    I pair executive strategy with
-    <a href="/services/" data-bio="We build and deploy live CRM forecasting, automated GTM workflows, and RevOps dashboards your team uses daily." class="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-full bg-[#1F1F1F] hover:bg-white hover:text-black border border-white/10 text-white text-base sm:text-2xl font-semibold align-middle transition-all">
-      <span>live AI implementation</span>
-    </a>
-    so your team trusts the numbers again.
-  </p>
-
-  <div class="mt-8 pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <p id="bio-pill-caption" class="text-xs sm:text-sm text-athos-muted">
-      Hover any pill above to inspect the system, or read my full story.
-    </p>
-    <a href="/about/" class="inline-block self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#1A1A1A] hover:bg-[#252525] border border-white/10 text-xs font-semibold text-white transition-colors shrink-0">
-      Read Nick's Story →
-    </a>
-  </div>
-</div>
-    </div>
-  </section>
-
-  <section class="reveal-on-scroll pb-24 sm:pb-32">
-    <div class="flex items-end justify-between gap-4 mb-8">
-<div>
-  <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-athos-subtle mb-2">From The Blog</div>
-  <h2 class="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em]">
-    Notes from behind closed doors.
-  </h2>
-</div>
-<a href="/blog/" class="inline-block text-xs sm:text-sm font-medium text-athos-muted hover:text-white transition-colors shrink-0">
-  Read all notes →
-</a>
-    </div>
-
-    <div class="focus-list space-y-3">
-{latest.map((post) => (
-  <a
-    href={`/blog/${post.id}/`}
-    class="focus-row w-full text-left athos-surface spotlight-card rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
-  >
-    <div class="relative z-10">
-      <div class="flex items-center gap-2 text-[11px] text-athos-muted mb-1">
-        <span class="text-neutral-300 font-medium">{post.data.category}</span>
-        <span>•</span>
-        <span>{post.data.readTime}</span>
+    <!-- SECTION 2: THE SIX FRUSTRATIONS ENTREPRENEURS RECOGNIZE -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+        <div class="lg:col-span-7">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-obsidian-subtle mb-3">What Brings Business Owners Here</div>
+          <h2 class="font-display text-3xl sm:text-5xl font-normal tracking-[-0.032em] leading-[1.1] text-white">
+            The business is capable of more, and demanding too much from you.
+          </h2>
+        </div>
+        <p class="lg:col-span-5 text-sm sm:text-base text-obsidian-muted leading-relaxed font-light">
+          You have customers, experience, and responsibilities. Somewhere along the way, it got heavier than you expected. Every commercial bottleneck carries a personal weight.
+        </p>
       </div>
-      <div class="font-display text-base sm:text-lg font-semibold text-white group-hover:text-neutral-200">{post.data.title}</div>
-      <p class="text-xs text-athos-muted mt-1">{post.data.excerpt}</p>
-    </div>
-    <span class="relative z-10 text-xs font-medium text-athos-muted group-hover:text-white shrink-0 inline-flex items-center gap-1">
-      <span>Read</span>
-      <span>↗</span>
-    </span>
-  </a>
-))}
-    </div>
-  </section>
 
-  <section class="reveal-on-scroll pb-16">
-    <div class="athos-surface spotlight-card rounded-[32px] p-9 sm:p-14 text-center relative overflow-hidden">
-<div class="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(420px_circle_at_50%_0%,rgba(255,255,255,0.09),transparent_75%)] pointer-events-none"></div>
-<div class="relative z-10 max-w-2xl mx-auto">
-  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs text-neutral-300 mb-5">
-    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-    <span>Selective Partnerships • Topgraded for Fit &amp; Upside</span>
-  </span>
-  <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.032em] leading-[1.12] text-white">
-    Ready to fix the engine, not the symptoms?
-  </h2>
-  <p class="mt-4 text-sm sm:text-lg text-athos-muted leading-relaxed">
-    I topgrade every opportunity so we only build where leadership commitment and upside are real. Start with a 30-Day Strategic Compression™ Diagnostic or tell me what seat you need filled.
-  </p>
-  <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-    <a href="/contact/?topic=diagnostic" class="btn-tactile btn-sheen px-8 py-3.5 rounded-full bg-white text-black hover:bg-neutral-100 font-semibold text-sm flex items-center gap-2 shadow-[0_0_35px_rgba(255,255,255,0.16)]">
-      <span>Start a Conversation</span>
-      <span class="arrow-swap text-xs" aria-hidden="true">
-        <span class="arrow-out">↗</span>
-        <span class="arrow-in">↗</span>
-      </span>
-    </a>
-    <a href="/services/" class="inline-block btn-tactile px-6 py-3.5 rounded-full bg-[#191919] hover:bg-[#232323] text-white border border-white/10 font-medium text-sm">
-      See How We Work
-    </a>
+      <!-- Interactive 6-Problem Grid -->
+      <div id="frustrations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {FRUSTRATIONS.map((item) => (
+          <div class="p-7 rounded-[24px] bg-obsidian-surface border border-white/[0.08] flex flex-col justify-between hover:border-white/[0.16] transition-colors">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono mb-3">
+                <span class="text-signal">{item.num}</span>
+                <span class="text-obsidian-subtle uppercase tracking-wider">{item.title}</span>
+              </div>
+              <h3 class="font-display text-lg font-medium text-white leading-snug">{item.quote}</h3>
+              <p class="text-xs sm:text-sm text-obsidian-muted mt-2.5 leading-relaxed">{item.detail}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/[0.07] text-xs text-neutral-300 leading-relaxed">{item.weight}</div>
+          </div>
+        ))}
+        </div>
+
+      <!-- Bottom Callout connecting Business Problem to Personal Peace -->
+      <div class="mt-8 p-6 sm:p-7 rounded-[22px] bg-obsidian-surface border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p class="text-sm text-neutral-300 leading-relaxed max-w-2xl">
+          <strong class="text-white font-medium">You don't have to diagnose the root problem alone.</strong> Pick the issue keeping you awake this week and we will walk through the numbers and the path forward together.
+        </p>
+        <a
+          href="/contact/?lane=brain"
+          class="text-xs sm:text-sm font-medium text-signal hover:text-white shrink-0 transition-colors"
+        >
+          Bring it to Borrow My Brain →
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PERSONAL STORY & CREDIBILITY (SECOND TO NONE STUDIO SPLIT) -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Studio Photo (/public/images/nick-studio.jpg) -->
+        <div class="lg:col-span-6">
+          <div class="portrait-plate relative aspect-[16/11] rounded-[26px] overflow-hidden border border-white/[0.09]">
+            <img width="1800" height="1201" loading="lazy" decoding="async"
+              src="/images/nick-studio.jpg"
+              alt="Nick Cavuoto in the Second to None Studio"
+              class="w-full h-full object-cover object-center"
+            />
+            
+            <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#0E0E0E] via-[#0E0E0E]/65 to-transparent"></div>
+            <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-xs text-neutral-300">
+              <span>Franklin, TN (Greater Nashville Area)</span>
+              <span class="text-obsidian-muted">Trusted Advisor &amp; Confidant</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Story (Grounded Coffee-Table Voice) -->
+        <div class="lg:col-span-6">
+          <div class="text-xs text-obsidian-subtle mb-2">Meet your strategist</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white">
+            Hi, I'm Nick Cavuoto.
+          </h2>
+          <div class="mt-5 space-y-4 text-base text-obsidian-muted leading-relaxed font-light">
+            <p>
+              I work privately with entrepreneurs who have built successful businesses but know there is more they could be getting out of them. For some, that is more money. For others, it is a better team, a simpler business or a little more peace of mind. Usually, it is a combination of all three.
+            </p>
+            <p>
+              I have spent the better part of my career building companies, leading revenue, and advising business owners. One of the biggest lessons I have learned is that you can build a financially successful company and still find yourself living a life you never intended to create.
+            </p>
+            <p class="text-white font-normal">
+              I believe you can have both. My goal is to become someone you can call when you are making the biggest decisions in your life and business. Someone who is genuinely in your corner.
+            </p>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-6 text-sm">
+            <a
+              href="/about/"
+              class="text-white hover:text-signal font-medium transition-colors"
+            >
+              Read More About Nick →
+            </a>
+            <a
+              href="/process/"
+              class="text-obsidian-muted hover:text-white transition-colors"
+            >
+              See The Profit, Purpose &amp; Peace Process
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: THE THREE OUTCOMES (PROFIT · PURPOSE · PEACE) + 5 PERSONAL OUTCOMES -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="max-w-3xl mb-14">
+        <div class="text-[11px] uppercase tracking-[0.16em] text-signal font-medium mb-3">The Foundation</div>
+        <h2 class="font-display text-3xl sm:text-5xl font-normal tracking-[-0.032em] leading-[1.1] text-white">
+          A profitable, fulfilling and sustainable business creates more profit, purpose and peace.
+        </h2>
+        <p class="mt-4 text-base text-obsidian-muted leading-relaxed font-light">
+          One side describes the company you are building. The other describes the life you actually get to experience because of it.
+        </p>
+      </div>
+
+      <!-- 3 Open-Canvas Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-14 border-b border-white/[0.08]">
+        <div>
+          <div class="flex items-center justify-between text-xs font-mono text-obsidian-subtle mb-3">
+            <span class="text-signal">01</span>
+            <span>Business: Profitable</span>
+          </div>
+          <h3 class="font-display text-3xl font-normal text-white">Profit.</h3>
+          <div class="text-sm font-medium text-neutral-200 mt-1.5">Make a great living.</div>
+          <p class="text-sm text-obsidian-muted mt-3 leading-relaxed">
+            Create financial security, increase profitability, build wealth, provide for your family and have the ability to be generous.
+          </p>
+          <div class="mt-4 text-xs text-obsidian-subtle">
+            Revenue · Sales · Pricing · Margins · Personal income
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs font-mono text-obsidian-subtle mb-3">
+            <span class="text-signal">02</span>
+            <span>Business: Fulfilling</span>
+          </div>
+          <h3 class="font-display text-3xl font-normal text-white">Purpose.</h3>
+          <div class="text-sm font-medium text-neutral-200 mt-1.5">Enjoy the work you're doing.</div>
+          <p class="text-sm text-obsidian-muted mt-3 leading-relaxed">
+            Use your strengths, work with people you enjoy, make a meaningful contribution and build something that reflects your values.
+          </p>
+          <div class="mt-4 text-xs text-obsidian-subtle">
+            Identity · Calling · Strengths · Relationships · Impact
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs font-mono text-obsidian-subtle mb-3">
+            <span class="text-signal">03</span>
+            <span>Business: Sustainable</span>
+          </div>
+          <h3 class="font-display text-3xl font-normal text-white">Peace.</h3>
+          <div class="text-sm font-medium text-neutral-200 mt-1.5">Love the life you're living.</div>
+          <p class="text-sm text-obsidian-muted mt-3 leading-relaxed">
+            Have the confidence, capacity and peace of mind to sleep at night, trust your team, and be present with the people who matter most.
+          </p>
+          <div class="mt-4 text-xs text-obsidian-subtle">
+            Systems · Simplicity · Delegation · Trust · Presence
+          </div>
+        </div>
+      </div>
+
+      <!-- The Five Personal Outcomes Strip -->
+      <div class="pt-12">
+        <div class="text-[11px] uppercase tracking-[0.16em] text-obsidian-subtle mb-6">Five Personal Outcomes We Protect Together</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="p-5 rounded-2xl bg-obsidian-surface border border-white/[0.07]">
+            <div class="text-xs font-mono text-signal mb-2">01</div>
+            <div class="font-display text-sm font-medium text-white">Enjoy what you do.</div>
+            <p class="text-xs text-obsidian-muted mt-1.5 leading-relaxed">Spend more time on meaningful work using your real strengths.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian-surface border border-white/[0.07]">
+            <div class="text-xs font-mono text-signal mb-2">02</div>
+            <div class="font-display text-sm font-medium text-white">Enjoy who you do it with.</div>
+            <p class="text-xs text-obsidian-muted mt-1.5 leading-relaxed">Surround yourself with employees, customers and partners you trust.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian-surface border border-white/[0.07]">
+            <div class="text-xs font-mono text-signal mb-2">03</div>
+            <div class="font-display text-sm font-medium text-white">Make a difference.</div>
+            <p class="text-xs text-obsidian-muted mt-1.5 leading-relaxed">Build something that serves others beyond the financial scoreboard.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian-surface border border-white/[0.07]">
+            <div class="text-xs font-mono text-signal mb-2">04</div>
+            <div class="font-display text-sm font-medium text-white">Make a great living.</div>
+            <p class="text-xs text-obsidian-muted mt-1.5 leading-relaxed">Provide well for your family, build wealth and stay generous.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian-surface border border-white/[0.07] sm:col-span-2 lg:col-span-1">
+            <div class="text-xs font-mono text-signal mb-2">05</div>
+            <div class="font-display text-sm font-medium text-white">Live with peace.</div>
+            <p class="text-xs text-obsidian-muted mt-1.5 leading-relaxed">Have the margin and peace of mind to enjoy what you built.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PRIMARY FRONT-DOOR OFFER — BORROW MY BRAIN ($497) -->
+    <section id="borrow-my-brain" class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="rounded-[30px] bg-obsidian-surface border border-white/[0.1] p-7 sm:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+          <!-- Left 7 Cols: Offer Narrative & Clickable Question Chips -->
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-signal/15 border border-signal/35 text-xs font-medium text-signal mb-5">
+              <span>Start Here · Private Strategy Session</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl font-normal tracking-[-0.032em] text-white leading-tight">
+              Borrow My Brain.
+            </h2>
+            <p class="font-display text-lg sm:text-xl text-neutral-300 mt-2">
+              Bring me a problem. Leave with a plan.
+            </p>
+            <p class="mt-4 text-sm sm:text-base text-obsidian-muted leading-relaxed">
+              Sometimes you do not need a long consulting engagement. You just need someone you trust to sit down with you, look at the whole picture, and tell you what they would do in your position. Bring one decision, challenge, question or opportunity. We work through it together in 60 minutes, and you leave with a personalized <strong class="text-white font-medium">Decision Brief</strong> and three clear next steps.
+            </p>
+
+            <!-- Clickable Prompt Chips (Pre-fill the Booking Intake) -->
+            <div class="mt-7">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-obsidian-subtle mb-3">
+                Click any question below to bring it straight into your session:
+              </div>
+              <div id="brain-question-chips" class="flex flex-wrap gap-2">
+        {BRAIN_QUESTIONS.map((q) => (
+                <a href={`/contact/?lane=brain&q=${encodeURIComponent(q)}`} class="px-3.5 py-2 rounded-full bg-[#0E0E0E] hover:bg-white hover:text-[#0E0E0E] border border-white/[0.1] text-xs text-neutral-200 transition-colors">{q}</a>
+              ))}
+        </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: Investment, 60-Min Structure & Direct CTA -->
+          <div class="lg:col-span-5 rounded-[24px] bg-[#0E0E0E] border border-white/[0.08] p-6 sm:p-7 space-y-6">
+            <div class="flex items-end justify-between pb-5 border-b border-white/[0.08]">
+              <div>
+                <div class="text-[11px] uppercase tracking-[0.14em] text-obsidian-subtle">Investment</div>
+                <div class="font-display text-4xl font-normal text-white mt-1 tabular-nums">$497</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-medium text-white">60 Minutes</div>
+                <div class="text-xs text-obsidian-muted mt-0.5">Includes Written Decision Brief</div>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-obsidian-subtle">How We Spend the 60 Minutes</div>
+              <div class="flex gap-3">
+                <span class="font-mono text-signal shrink-0 tabular-nums">00–10</span>
+                <span class="text-obsidian-muted">Define the real decision and desired outcome.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-mono text-signal shrink-0 tabular-nums">10–25</span>
+                <span class="text-obsidian-muted">Understand your numbers and identify the constraint.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-mono text-signal shrink-0 tabular-nums">25–45</span>
+                <span class="text-obsidian-muted">Evaluate options, economics and personal impact.</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="font-mono text-signal shrink-0 tabular-nums">45–60</span>
+                <span class="text-obsidian-muted">Lock the recommendation and next three actions.</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <a
+                href="/contact/?lane=brain"
+                class="cta-signal-card w-full py-4 px-5 rounded-xl text-white font-display font-medium text-sm flex items-center justify-between"
+              >
+                <span>Book Borrow My Brain ($497)</span>
+                <span class="w-7 h-7 rounded-lg bg-white text-[#0E0E0E] flex items-center justify-center text-xs">→</span>
+              </a>
+              <p class="text-[11px] text-obsidian-subtle mt-2.5 leading-relaxed">
+                Stands completely on its own. If you have everything you need after 60 minutes, you are good to go.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: OTHER WAYS TO WORK TOGETHER (COMPLETE 5-TIER ECOSYSTEM) -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.16em] text-obsidian-subtle mb-2">Ways to Work Together</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white">
+            Start where you are. Go deeper only when it makes sense.
+          </h2>
+        </div>
+        <a
+          href="/work-with-nick/"
+          class="text-xs sm:text-sm text-white hover:text-signal transition-colors inline-flex items-center gap-1.5"
+        >
+          <span>Compare all 5 engagements in detail</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+        <!-- Tier 1 -->
+        <a href="/contact/?lane=brain" class="w-full py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-center group">
+          <div class="md:col-span-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs text-signal">01</span>
+            <div>
+              <div class="font-display text-xl text-white group-hover:text-signal transition-colors">Borrow My Brain</div>
+              <div class="text-xs text-obsidian-subtle">Primary Paid Entry · Thinking</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 text-sm text-obsidian-muted">
+            Bring me a problem. Leave with a clear plan and personalized Decision Brief in 60 minutes.
+          </div>
+          <div class="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end justify-between gap-2">
+            <span class="font-display text-lg text-white tabular-nums">$497</span>
+            <span class="text-xs text-signal">Book session →</span>
+          </div>
+        </a>
+
+        <!-- Tier 2 -->
+        <a href="/work-with-nick/#tier-advisory" class="w-full py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-center group">
+          <div class="md:col-span-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs text-obsidian-subtle">02</span>
+            <div>
+              <div class="font-display text-xl text-white group-hover:text-signal transition-colors">Private 1:1 Advisory</div>
+              <div class="text-xs text-obsidian-subtle">Ongoing Guidance · $500K to $2M</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 text-sm text-obsidian-muted space-y-1.5">
+            <div>Someone in your corner every month for life and business strategy, scorecards, priorities and direct access between calls.</div>
+            <div class="inline-flex items-center gap-1.5 text-xs text-white/90">
+              <span class="text-signal">✦</span>
+              <span>Includes Instant Access to Simple Systems + Advanced AI Training</span>
+            </div>
+          </div>
+          <div class="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end justify-between gap-2">
+            <span class="font-display text-lg text-white tabular-nums">$1,500 / mo</span>
+            <span class="text-xs text-obsidian-muted group-hover:text-white">See details →</span>
+          </div>
+        </a>
+
+        <!-- Tier 3 -->
+        <a href="/work-with-nick/#tier-intensives" class="w-full py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-center group">
+          <div class="md:col-span-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs text-obsidian-subtle">03</span>
+            <div>
+              <div class="font-display text-xl text-white group-hover:text-signal transition-colors">Custom Intensives</div>
+              <div class="text-xs text-obsidian-subtle">Focused Production · 10 Business Days</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 text-sm text-obsidian-muted">
+            Build one specific solution for your business: 90-Day Growth Plan, Offer, Sales Playbook, Profitability, Accountability or Systems.
+          </div>
+          <div class="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end justify-between gap-2">
+            <span class="font-display text-lg text-white tabular-nums">$2,500 to $5,000</span>
+            <span class="text-xs text-obsidian-muted group-hover:text-white">Explore 6 intensives →</span>
+          </div>
+        </a>
+
+        <!-- Tier 4 -->
+        <a href="/work-with-nick/#tier-sprints" class="w-full py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-center group">
+          <div class="md:col-span-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs text-obsidian-subtle">04</span>
+            <div>
+              <div class="font-display text-xl text-white group-hover:text-signal transition-colors">90 to 120 Day Executive Sprints</div>
+              <div class="text-xs text-obsidian-subtle">Hands-On Implementation · $2M to $10M</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 text-sm text-obsidian-muted">
+            Come into the business with your team to diagnose, build, install and transfer a core revenue, AI, sales or leadership system.
+          </div>
+          <div class="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end justify-between gap-2">
+            <span class="font-display text-lg text-white tabular-nums">$5K to $15K / mo</span>
+            <span class="text-xs text-obsidian-muted group-hover:text-white">See sprint phases →</span>
+          </div>
+        </a>
+
+        <!-- Tier 5 -->
+        <a href="/work-with-nick/#tier-fractional" class="w-full py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-center group">
+          <div class="md:col-span-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs text-obsidian-subtle">05</span>
+            <div>
+              <div class="font-display text-xl text-white group-hover:text-signal transition-colors">Fractional Executive</div>
+              <div class="text-xs text-obsidian-subtle">Embedded Leadership · CRO / CMO / Partner</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 text-sm text-obsidian-muted">
+            Join your leadership team and assume ongoing responsibility for revenue, marketing, people, systems and commercial performance.
+          </div>
+          <div class="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end justify-between gap-2">
+            <span class="font-display text-lg text-white tabular-nums">$15,000+ / mo</span>
+            <span class="text-xs text-obsidian-muted group-hover:text-white">See executive scope →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 7: CLIENT PATTERNS & ANONYMIZED INDUSTRY STORIES -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="max-w-3xl mb-12">
+        <div class="text-[11px] uppercase tracking-[0.16em] text-obsidian-subtle mb-2">Real Client Patterns (Confidential by Industry)</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white">
+          The business problem gets us in the room. The real work changes both the company and the life.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Story 1 -->
+        <div class="p-7 rounded-[24px] bg-obsidian-surface border border-white/[0.08] flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-signal mb-3">Specialty Automotive &amp; Glass Services</div>
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-obsidian-subtle block mb-1">What brought him in the door</span>
+                <p class="text-obsidian-muted leading-relaxed">Wanted to scale toward $700K, improve pricing, expand the team and build hiring and training systems.</p>
+              </div>
+              <div class="pt-3 border-t border-white/[0.06]">
+                <span class="text-xs uppercase tracking-wider text-white block mb-1">What the relationship became</span>
+                <p class="text-neutral-200 leading-relaxed">Leadership development, clear delegation, financial clarity, redefining his role as owner and being more present with his family.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 2 -->
+        <div class="p-7 rounded-[24px] bg-obsidian-surface border border-white/[0.08] flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-signal mb-3">Residential Exterior &amp; Window Services</div>
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-obsidian-subtle block mb-1">What brought him in the door</span>
+                <p class="text-obsidian-muted leading-relaxed">Initially wanted to launch a side marketing agency and was hesitant to invest in scaling his existing service company.</p>
+              </div>
+              <div class="pt-3 border-t border-white/[0.06]">
+                <span class="text-xs uppercase tracking-wider text-white block mb-1">What the relationship became</span>
+                <p class="text-neutral-200 leading-relaxed">Recognizing the larger opportunity already in front of him, developing a key internal leader, building operations and stepping out of routine fieldwork.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 3 -->
+        <div class="p-7 rounded-[24px] bg-obsidian-surface border border-white/[0.08] flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-signal mb-3">Independent B2B Consulting &amp; Advisory</div>
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-obsidian-subtle block mb-1">What brought him in the door</span>
+                <p class="text-obsidian-muted leading-relaxed">Wanted to grow from $15K to $30K/month toward $50K/month, sell higher-value engagements and sharpen his sales process.</p>
+              </div>
+              <div class="pt-3 border-t border-white/[0.06]">
+                <span class="text-xs uppercase tracking-wider text-white block mb-1">What the relationship became</span>
+                <p class="text-neutral-200 leading-relaxed">Clarifying his natural strengths, simplifying offers, integrating practical AI and building a profitable model around work he actually enjoys.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 4 -->
+        <div class="p-7 rounded-[24px] bg-obsidian-surface border border-white/[0.08] flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-mono text-signal mb-3">Commercial Construction &amp; Land Services</div>
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-obsidian-subtle block mb-1">What brought him in the door</span>
+                <p class="text-obsidian-muted leading-relaxed">Wanted a clearer ideal client, a consistent sales pipeline and predictable commercial opportunities without building a giant contracting firm.</p>
+              </div>
+              <div class="pt-3 border-t border-white/[0.06]">
+                <span class="text-xs uppercase tracking-wider text-white block mb-1">What the relationship became</span>
+                <p class="text-neutral-200 leading-relaxed">Monetizing leadership expertise, exploring land development and fractional consulting, and creating the financial margin to choose his best work.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-5 text-[11px] text-obsidian-subtle">
+        Client names are kept confidential by industry type. These patterns reflect real advisory engagements and illustrate how commercial urgency evolves into lasting business design and peace of mind.
+      </p>
+    </section>
+
+    <!-- SECTION 8: FREE BUSINESS CHECKUP PREVIEW CALLOUT -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-white/[0.08]">
+      <div class="rounded-[28px] bg-[#131313] border border-white/[0.09] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-signal font-medium mb-3">Free 5-Minute Assessment + Gift</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white">
+            The Profit, Purpose &amp; Peace Business Checkup.
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-obsidian-muted leading-relaxed max-w-2xl">
+            Answer 15 straightforward statements in a quick guided pop-up. See your live score right away, and I will email you a copy of your answers along with a free gift: <strong class="text-white font-normal">The Owner’s One-Page Plan</strong>.
+          </p>
+        </div>
+        <div class="lg:col-span-4 lg:text-right">
+          <a
+            href="/checkup/" data-open-checkup=""
+            class="px-7 py-4 rounded-full bg-white text-[#0E0E0E] hover:bg-neutral-200 font-display font-medium text-sm inline-flex items-center gap-2 transition-colors"
+          >
+            <span>Start Free 5-Min Checkup</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: FREQUENTLY ASKED QUESTIONS -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-obsidian-subtle mb-2">Questions</div>
+          <h2 class="font-display text-3xl font-normal tracking-[-0.03em] text-white">
+            Straight answers before we talk.
+          </h2>
+          <p class="text-sm text-obsidian-muted mt-3 leading-relaxed">
+            No hidden pitch traps, no complicated jargon. Just clear expectations.
+          </p>
+        </div>
+        <div id="home-faq-list" class="lg:col-span-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+        {HOME_FAQS.map((item, i) => (
+            <details class="group py-5" name="faq" open={i === 0}>
+              <summary class="flex items-center justify-between gap-4 list-none [&::-webkit-details-marker]:hidden">
+                <span class="font-display text-base sm:text-lg font-normal text-white group-hover:text-signal transition-colors">{item.q}</span>
+                <span class="text-lg text-obsidian-muted shrink-0 transition-transform group-open:rotate-45 group-open:text-signal" aria-hidden="true">+</span>
+              </summary>
+              <p class="pt-3 text-sm text-obsidian-muted leading-relaxed">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: FINAL INVITATION -->
+    <section class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-white/[0.08]">
+      <div class="rounded-[28px] bg-obsidian-surface border border-white/[0.08] p-8 sm:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-2xl">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-signal font-medium mb-3">Build a Business You Love. Live the Life You Want.</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white leading-tight">
+            Ready to make more money, simplify your business and sleep better at night?
+          </h2>
+          <p class="text-sm sm:text-base text-obsidian-muted mt-3 leading-relaxed">
+            Start with one focused 60-minute Borrow My Brain session, or take the free 5-minute Business Checkup first.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <a
+            href="/contact/?lane=brain"
+            class="cta-signal-card px-7 py-4 rounded-2xl text-white font-display font-medium text-sm inline-flex items-center justify-center gap-3"
+          >
+            <span>Borrow My Brain ($497)</span>
+            <span class="w-7 h-7 rounded-lg bg-white text-[#0E0E0E] flex items-center justify-center text-xs">→</span>
+          </a>
+          <a
+            href="/checkup/" data-open-checkup=""
+            class="px-7 py-3.5 rounded-2xl bg-[#0E0E0E] hover:bg-white/[0.06] border border-white/[0.1] text-xs font-medium text-neutral-200 transition-colors"
+          >
+            Take Free Business Checkup
+          </a>
+        </div>
+      </div>
+    </section>
   </div>
-</div>
-    </div>
-  </section>
 </BaseLayout>

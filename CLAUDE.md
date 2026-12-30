@@ -9,18 +9,21 @@
 - Preserve task IDs and unrelated task content.
 <!-- TASKPLANNER:END -->
 
-# nickcavuoto.com (Athos Dark)
+# nickcavuoto.com (Life & Business Strategist)
 
-Astro 7 static site + Tailwind v4, deployed on Netlify (`npm run build` → `dist/`). Routes: `/`, `/about/`, `/services/`, `/blog/` (+ `/blog/[slug]/`), `/secondtonone/`, `/contact/`, plus `/privacy-policy/`, `/terms/`, `/disclaimer/`, `/accessibility/`, `/thanks/`, `/404`.
+Astro 7 static site + Tailwind v4, deployed on Netlify (`npm run build` → `dist/`). Routes: `/`, `/work-with-nick/`, `/process/`, `/checkup/`, `/about/`, `/contact/`, plus `/privacy-policy/`, `/terms/`, `/disclaimer/`, `/accessibility/`, `/thanks/`, `/404`.
 
 ## Non-negotiable content rules
-- Never state or imply a client-count cap (no "3 to 6 clients", "3–6", "limited spots"). Position as deliberately selective: Nick "topgrades" every opportunity and gives direct executive ownership, never a junior handoff.
-- Name only public brands and media (Microsoft, Google, TikTok, Verizon, Paychex, Cross Country Mortgage, Forbes, Entrepreneur, ABC, NBC, Fox, Apple TV, TEDx) and public-figure descriptors (3x World Champion Michael Chandler, #1 female content creator with 1B+ monthly views, former NY Yankees Mental Performance Coach). Private clients are industry labels only.
+- Never state or imply a client-count cap (no "3 to 6 clients", "3–6", "limited spots"). Position as deliberately selective, with direct ownership from Nick and no junior handoff.
+- Never publish private client names. Describe clients by industry only.
 - Location is always "Franklin, TN (Greater Nashville Area)"; airport "Nashville, TN (BNA)".
-- Plain, crisp 7th-grade voice.
-- No preview toolbars, headline vaults, or prompt buttons on production. Hero options live in `src/data/heroConcepts.ts` (production = `PRODUCTION_HERO_ID`).
+- Plain, conversational, grounded voice. No hype, fake urgency or invented testimonials.
+- Private 1:1 Advisory always says it includes "Instant Access to Simple Systems + Advanced AI Training".
 
 ## Structure
-- Pages in `src/pages`, shared data in `src/data`, blog posts in `src/content/blog/*.md`, all client interactions in `src/scripts/site.ts` (progressive enhancement; pages must work without JS).
-- Forms use Netlify Forms (`data-netlify`, honeypot `bot-field`, hidden `form-name`). Keep form names `contact`, `insights-subscribe`, `second-to-none-subscribe` so existing notifications keep working.
-- Old URLs are 301-redirected in `public/_redirects`. The previous static site is archived on the `legacy-site` branch and `legacy-site-2026-12-11` tag.
+- Pages in `src/pages`. Shared copy in `src/data/content.ts`; checkup questions, scoring and gift text in `src/data/checkup.ts` (used by the browser and the function).
+- Client behavior in `src/scripts/site.ts`. Pages must read fine without JavaScript.
+- Photos in `public/images/` (six named `nick-*.jpg`). Strip location metadata before adding photos.
+- Forms use Netlify Forms (`data-netlify`, honeypot `bot-field`, hidden `form-name`): `contact` and `business-checkup`. Keep the names so email notifications keep working.
+- `netlify/functions/checkup.mts` serves `POST /api/checkup`. Env vars: `CHECKUP_WEBHOOK_URL` (CRM webhook), `RESEND_API_KEY` and `CHECKUP_FROM_EMAIL` (emails to Nick and the owner). Without them nothing is emailed by the function, and the UI must not say it was. Redeploy after adding them.
+- Old URLs are 301-redirected in `public/_redirects`. Earlier sites are kept on the `legacy-site` branch and the `athos-dark-2026-12` tag.
