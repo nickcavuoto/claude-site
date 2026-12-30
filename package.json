@@ -1,9 +1,9 @@
 {
   "name": "nickcavuoto-com",
   "type": "module",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "nickcavuoto.com — Athos Dark personal brand site (Astro, Tailwind, Netlify).",
+  "description": "nickcavuoto.com \u2014 Nick Cavuoto, Life & Business Strategist (Astro, Tailwind, Netlify).",
   "engines": {
     "node": ">=22.23.4"
   },
