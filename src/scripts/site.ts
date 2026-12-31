@@ -22,6 +22,31 @@ const postForm = (data: FormData | Record<string, string>) =>
   fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: encode(data) })
     .then((r) => r.ok, () => false);
 
+/* ---------- Lead tracking ---------- */
+// Netlify injects the tags, so any of them may be missing or blocked.
+// Never pass names, emails or answers to them.
+type Tags = Partial<Record<'gtag' | 'fbq' | 'lintrk', (...args: unknown[]) => void>>;
+const LEADS = {
+  checkup: { name: 'Business Checkup', linkedin: 33862193 },
+  brain: { name: 'Borrow My Brain', linkedin: 33862201 },
+};
+const counted = new Set<keyof typeof LEADS>();
+function trackLead(kind: keyof typeof LEADS) {
+  if (counted.has(kind)) return;
+  counted.add(kind);
+  const { name, linkedin } = LEADS[kind];
+  const w = window as unknown as Tags;
+  for (const send of [
+    () => w.gtag?.('event', 'generate_lead', { lead_source: name }),
+    () => w.fbq?.('track', 'Lead', { content_name: name }),
+    () => w.lintrk?.('track', { conversion_id: linkedin }),
+  ]) {
+    try {
+      send();
+    } catch {}
+  }
+}
+
 /* ---------- Overlays (site menu and checkup pop-up) ---------- */
 let openOverlay: HTMLElement | null = null;
 let returnFocus: HTMLElement | null = null;
@@ -204,6 +229,9 @@ async function finishCheckup() {
       .catch(() => null),
   ]);
 
+  // Count a lead only when the answers actually reached Nick.
+  if (stored || api?.webhook || api?.emailedNick) trackLead('checkup');
+
   // Only say what actually happened.
   if (api?.emailed) {
     title.textContent = `Saved and emailed to ${lead.email}`;
@@ -313,6 +341,7 @@ if (form) {
       : 'Please try again, or email nick@nickcavuoto.com.';
     if (ok) {
       const lane = $('.lane-btn[aria-pressed="true"]')!.dataset.lane as Lane;
+      if (lane === 'brain') trackLead('brain');
       form.reset();
       setLane(lane);
       box.classList.remove('hidden');
